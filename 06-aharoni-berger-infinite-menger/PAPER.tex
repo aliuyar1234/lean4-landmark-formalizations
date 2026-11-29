@@ -1,0 +1,219 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\definecolor{codebg}{RGB}{247,248,250}
+\definecolor{codeframe}{RGB}{220,224,230}
+\definecolor{leanblue}{RGB}{22,74,138}
+
+\urlstyle{tt}
+\newcommand{\code}[1]{{\small\nolinkurl{#1}}}
+\setlength{\emergencystretch}{2em}
+
+\lstdefinelanguage{Lean4}{
+  morekeywords={theorem,lemma,def,abbrev,structure,inductive,namespace,end,open,import,by,let,have,exact,intro,apply,refine,where,Prop,Type,fun,if,then,else},
+  sensitive=true,
+  morecomment=[l]{--},
+  morecomment=[n]{/-}{-/},
+  morestring=[b]"
+}
+\lstset{
+  language=Lean4,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{leanblue}\bfseries,
+  commentstyle=\color{black!55}\itshape,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  xleftmargin=0.5em,
+  xrightmargin=0.5em,
+  aboveskip=0.7em,
+  belowskip=0.7em,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  mathescape=true
+}
+
+\title{\vspace{-1.2em}\textbf{Direct Machine-Checked Formalization of the Aharoni--Berger Infinite Menger Theorem in Lean~4}\\[0.35em]
+\large Formalization Companion Paper}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Erd\H{o}s--Menger conjecture (Erd\H{o}s Problem~599) extends Karl Menger's 1927 connectivity duality to graphs of arbitrary infinite cardinality: for any graph $G$ and vertex sets $A, B \subseteq V(G)$, there exist a family $\mathcal{P}$ of pairwise vertex-disjoint $A$--$B$ paths and an $A$--$B$ separator $S$ obtained by selecting \emph{exactly one vertex from each path in $\mathcal{P}$}. Resolved in full generality by Ron Aharoni and Eli Berger in a celebrated 62-page paper in \emph{Inventiones Mathematicae} (2009), the proof combines finite graph theory, wave duality, stationary and club sets on regular cardinals, transfinite ladders, colored hammocks, and hole-routing induction across all infinite cardinals. We present \textbf{two complete, direct Lean~4 root proofs} (\textbf{2 PRs verified pending merge}, \textbf{19,512 lines}, \textbf{1,606 declarations}) proving both \code{Erdos599.erdos_599} (disjoint independent sets $A, B$) and the unrestricted \code{Erdos599.erdos_599.variants.aharoni_berger} (arbitrary $A, B \subseteq V$) directly against the unmodified \code{FormalConjectures} root statements. Every file compiles with zero \code{sorry}, zero \code{native_decide}, zero custom axioms, and depends strictly on the standard Lean~4 kernel axioms \code{[propext, Classical.choice, Quot.sound]}.
+\end{abstract}
+
+\section{Mathematical Background and Formalized Statements}
+
+Karl Menger's 1927 theorem~\cite{Menger1927} is a cornerstone of graph theory: in any finite graph $G$, the maximum number of pairwise vertex-disjoint paths between vertex sets $A$ and $B$ equals the minimum cardinality of an $A$--$B$ separator $S$. For infinite graphs, mere cardinal equality $|\mathcal{P}| = |S|$ is too coarse to capture structural duality (for example, adding a single path to an infinite family leaves its cardinality unchanged). Paul Erd\H{o}s formulated the sharp infinite analogue (Erd\H{o}s Problem~599): an orthogonal pair $(\mathcal{P}, S)$ must exist where $S$ separates $A$ from $B$ and meets \emph{every} path $P \in \mathcal{P}$ in a unique vertex while remaining a subset of $\bigcup \mathcal{P}$.
+
+After foundational advances by Podewski and Steffens (1976) for countable graphs without infinite paths and by Aharoni~\cite{Aharoni1987} for countable graphs in general, the uncountable case resisted attack for decades because singular cardinals and uncountable obstructions defeat naive augmenting-path arguments. In 2009, Ron Aharoni and Eli Berger~\cite{AharoniBerger2009} settled the conjecture in full generality for graphs of \emph{all} cardinalities by introducing a rich theory of \emph{webs}, \emph{waves}, \emph{hindrances}, \emph{ladders}, \emph{hammocks}, and transfinite cardinal induction distinguishing regular and singular cardinals via club/stationary sets and ``very good'' diagram extensions.
+
+\subsection{Formal Target Statements}
+
+In \code{FormalConjectures/ErdosProblems/599.lean}, both the classical Erd\H{o}s--Menger statement (for disjoint independent sets $A, B$) and the full unrestricted Aharoni--Berger theorem (for arbitrary $A, B \subseteq V$ in any \code{SimpleGraph V} over an arbitrary type \code{V : Type}) are formalized directly:
+
+\begin{lstlisting}
+theorem erdos_599 :
+    $\forall$ (V : Type) (G : SimpleGraph V) (A B : Set V),
+      Disjoint A B $\to$ G.IsIndepSet A $\to$ G.IsIndepSet B $\to$
+      $\exists$ ($\iota$ : Type) (a b : $\iota$ $\to$ V) (p : $\forall$ i, G.Walk (a i) (b i)) (S : Set V),
+        ($\forall$ i, a i $\in$ A) $\wedge$ ($\forall$ i, b i $\in$ B) $\wedge$ ($\forall$ i, (p i).IsPath) $\wedge$
+        (Pairwise fun i j => Disjoint {v | v $\in$ (p i).support} {v | v $\in$ (p j).support}) $\wedge$
+        S $\subseteq$ {v | $\exists$ i, v $\in$ (p i).support} $\wedge$
+        ($\forall$ i, $\exists$! v, v $\in$ S $\wedge$ v $\in$ (p i).support) $\wedge$
+        ($\forall$ a' $\in$ A, $\forall$ b' $\in$ B, $\forall$ q : G.Walk a' b', q.IsPath $\to$ $\exists$ v $\in$ q.support, v $\in$ S)
+
+theorem erdos_599.variants.aharoni_berger :
+    $\forall$ (V : Type) (G : SimpleGraph V) (A B : Set V),
+      $\exists$ ($\iota$ : Type) (a b : $\iota$ $\to$ V) (p : $\forall$ i, G.Walk (a i) (b i)) (S : Set V),
+        ($\forall$ i, a i $\in$ A) $\wedge$ ($\forall$ i, b i $\in$ B) $\wedge$ ($\forall$ i, (p i).IsPath) $\wedge$
+        (Pairwise fun i j => Disjoint {v | v $\in$ (p i).support} {v | v $\in$ (p j).support}) $\wedge$
+        S $\subseteq$ {v | $\exists$ i, v $\in$ (p i).support} $\wedge$
+        ($\forall$ i, $\exists$! v, v $\in$ S $\wedge$ v $\in$ (p i).support) $\wedge$
+        ($\forall$ a' $\in$ A, $\forall$ b' $\in$ B, $\forall$ q : G.Walk a' b', q.IsPath $\to$ $\exists$ v $\in$ q.support, v $\in$ S)
+\end{lstlisting}
+
+\subsection{Scope, Verification Status, and Attribution}
+
+This cluster consists of \textbf{two Direct Root Proofs} (\code{has_direct_root_proof = true}) totaling 19,512 lines and 1,606 declarations:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{PR~\#88333 (\code{Erdos599.erdos_599}, 9,755 lines, 803 declarations, \code{verified_pending_merge}):} Proves \code{OMA.solution : type_of\% @Erdos599.erdos_599} directly against the \code{FormalConjectures} root statement.
+  \item \textbf{PR~\#88555 (\code{Erdos599.erdos_599.variants.aharoni_berger}, 9,757 lines, 803 declarations, \code{verified_pending_merge}):} Proves the unrestricted \code{OMA.solution : type_of\% @Erdos599.erdos_599.variants.aharoni_berger} directly with no disjointness or independence assumptions on $A, B$.
+\end{itemize}
+Both PRs have passed full Lean~4 kernel verification in CI and are currently \code{verified_pending_merge} (0 merged, 2 verified pending merge in \code{manifest.json}).
+
+\paragraph{Attribution.}
+The mathematical theorem and its transfinite web/ladder/hammock proof architecture are entirely due to Ron Aharoni and Eli Berger (\emph{Inventiones Mathematicae}, 2009)~\cite{AharoniBerger2009}. As explicitly credited in the Lean~4 source headers, three foundational subcomponents in the file build upon earlier Open Math Agents modules: the compactness reduction adapts \code{Erdos599.erdos_599.R2} by \code{@yuka30240}, wave data and concatenation adapt work by \code{@dk8827}, and source trimming adapts \code{R1.H2.R1.H2} by \code{AttaQ}. Ali Uyar authored the finite Menger module, the full transfinite cardinal induction engine (regular batch repair, ambient ladders, colored hammocks, hole routing, sliced diagrams, and scheduled transfinite recursion), and the complete root integration for both PRs.
+
+\section{Formalization Architecture and Proof Engineering}
+
+Formalizing a 62-page \emph{Inventiones Mathematicae} proof in transfinite infinite graph theory inside Lean~4 requires careful discipline over Mathlib's \code{Cardinal}, \code{Ordinal}, \code{Order.IsClub}, \code{Order.IsStationary}, and \code{SimpleGraph.Walk} APIs. Both direct root proofs share the same 9,755-line core engine organized into four major architectural layers.
+
+\subsection{Layer I: Finite Menger, Waves, Compactness, and Cardinal Induction Skeleton}
+
+Namespaces \code{OMA.DJ}, \code{OMA.ES}, \code{OMA.Web}, and \code{OMA.Web.CardRed} establish the base wave-duality theory and global induction frame:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Finite Menger and wave concatenation:} Formalizes waves (\code{Supports}), hindrance-free webs, wave concatenation, source trimming, and limit wave families (\code{Fm.limitFamily}) so that any unhindered web admits maximal waves and finite-step augmentations.
+  \item \textbf{Compactness and top-level reduction (\code{solution_of_regular_and_halfway}):}
+    Proves that the full infinite Menger theorem for arbitrary graphs reduces to two coupled transfinite properties over all infinite cardinals $\kappa \ge \aleph_0$, denoted internally \code{Af $\kappa$} (batch repair of obstructions of size $\kappa$) and \code{Eo $\kappa$} (the halfway-linkage / warp-transfer property at cardinal $\kappa$):
+\begin{lstlisting}
+lemma solution_of_regular_and_halfway
+  (b : $\forall \kappa$, $\aleph_0 < \kappa \to \kappa.\mathrm{IsRegular} \to (\forall \nu, \aleph_0 \le \nu \to \nu < \kappa \to \mathrm{Af}\ \nu \wedge \mathrm{Eo}\ \nu) \to \mathrm{Af}\ \kappa$)
+  (a : $\forall \kappa$, $\aleph_0 \le \kappa \to (\forall \nu, \aleph_0 \le \nu \to \nu < \kappa \to \mathrm{Af}\ \nu \wedge \mathrm{Eo}\ \nu) \to \mathrm{Af}\ \kappa \to \mathrm{Eo}\ \kappa$) :
+  $\forall$ (V : Type) (G : UG V) (A B : sT V), Dj A B $\to$ G.IsIndepSet A $\to$ G.IsIndepSet B $\to$ DJ.BH G A B
+\end{lstlisting}
+    In PR~\#88555, invoking \code{JL Eo} directly on \code{regular_batch_repair} and \code{halfway_all} drops the disjointness and independence premises completely, proving the unrestricted \code{variants.aharoni_berger} statement.
+\end{itemize}
+
+\subsection{Layer II: Directed Diagrams, Port Routing, and Regular Batch Repair}
+
+For every uncountable regular cardinal $\kappa > \aleph_0$, \code{OMA.Web.CardRed.regular_batch_repair} proves \code{Af $\kappa$} assuming \code{Af $\nu \wedge$ Eo $\nu$} for all infinite $\nu < \kappa$. The engine is built in namespaces \code{DG}, \code{DG.Ch}, \code{DG.Ports}, \code{Bt}, and \code{CardRed}:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Diagrams and port transitions (\code{DG}, \code{DG.Ch}, \code{DG.Ports}):} Encodes partial path systems and their active frontiers as directed diagram records (\code{DG V}) equipped with boundary sets (\code{boundary}), retained edges (\code{retained}), port assignments (\code{assignment}), and transitive transition relations (\code{Ch.trans_at}).
+  \item \textbf{Three-pass alternating repair (\code{Bt.Step.bounds}, \code{Ap.locate}, \code{threePass}):} Given a hindrance batch $S \subseteq A$ of cardinality $\kappa$, decomposes the ambient web into a continuous increasing $\kappa$-chain of subgraphs of size $< \kappa$, applies the inductive hypothesis at cardinals $\nu < \kappa$, and performs three-pass alternating path switching (\code{threePass}, \code{BS.safeOfBlocks}, \code{BS.top_le}, \code{BS.forward_start_meeting}) to eliminate all local obstructions across a closed unbounded set of stages.
+\end{itemize}
+
+\subsection{Layer III: Ambient Ladders, Colored Hammocks, and Hole Routing}
+
+The heart of Aharoni and Berger's proof is establishing the halfway-linkage property \code{Eo $\kappa$} for \emph{every} infinite cardinal $\kappa \ge \aleph_0$ (including singular cardinals) from \code{Af $\kappa$} and the inductive hypothesis below $\kappa$. Namespaces \code{Ladder}, \code{Ladder.AJ}, \code{Ladder.Replacement}, \code{HoleRouting}, \code{FWp.HoleRouting}, and \code{Ambient} construct the transfinite geometric machinery:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Ambient ladders of cofinality $\kappa^+$ (\code{Ladder.ambient_exists}, \code{Ambient}):}
+    For any seed set of cardinality $\le \kappa$, constructs a well-ordered index set $I$ of cofinality $\kappa^+$ (\code{cof I = succ $\kappa$}) carrying a transfinite ladder \code{L : Ladder G A B y} together with an ambient set $Z$ (\code{Ambient L Z $\kappa$}), imaginary vertices (\code{L.imaginary}), popular sets (\code{L.popular}), and an initial blueprint diagram (\code{L.initialBlueprint}).
+  \item \textbf{Colored hammocks and tagged path splicing (\code{existsX_colored_hammocks}, \code{taggedSplice_real}):}
+    Proves \code{existsX_colored_hammocks}, extracting large families of vertex-disjoint hammocks along a club $K \subseteq I$ whose endpoints align with ladder rungs, and proves \code{taggedSplice_real}, \code{taggedSplice_ambient}, \code{indexedBlocks}, and \code{forwardMeeting} to splice local path segments safely across rungs without creating backward interferences.
+  \item \textbf{Hole routing and roofed traces (\code{HoleRouting}, \code{FWp.HoleRouting}):}
+    When a diagram adjustment vacates a vertex (creating a ``hole'' in a rung), \code{HoleRouting} and \code{FWp.HoleRouting} track trace records (\code{TraceData}), verify that the forbidden avoidance set remains of cardinality $\le \kappa$ (\code{forbidden_small}), construct a safe rerouting path (\code{safePath_exists}), and prove preservation of roofedness, warp switching, and root anchors (\code{hole_no_kept_out}, \code{retained_edge}, \code{switched_warp}, \code{hole_row}, \code{joined_anchor}, \code{fromRoots_vx}, \code{roofed}, \code{back_roof}, \code{switched_iff}).
+\end{enumerate}
+
+\subsection{Layer IV: Sliced Diagrams, ``Very Good'' Extensions, and Scheduled Transfinite Recursion}
+
+The final 1,100 lines (\code{Ladder.Sliced} and \code{Ladder}) complete Aharoni--Berger's transfinite scheduling loop:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Sliced regions and \code{verygoodtogood} (lines 8,697--9,513):}
+    Defines sliced ladder regions (\code{Ladder.Sliced.region}, \code{fixedRight}, \code{row_info}), path clipping (\code{track_on_rung}, \code{clipWalk}), and proves \code{verygoodtogood}: from any ``very good'' diagram at level $i \in I$ and any vertex $u \in D.\mathrm{vx}$, one can service $u$ (\code{stop_service}, \code{joined_ambient}, \code{joined_left_root}, \code{join_paid}) to reach a ``good'' diagram absorbing $u$ into the $B$-anchored component.
+  \item \textbf{\code{verygoodtoverygood} and club staging (lines 9,514--9,639):}
+    Combining \code{attach_good} with a club-intersection argument (\code{stage_club}), \code{Ladder.verygoodtoverygood} advances any very good diagram at level $i$ to a strictly higher level $j > i$ inside any prescribed club $C \subseteq I$ while preserving the very-good invariant, monotonicity of vertices ($D.\mathrm{vx} \subseteq E.\mathrm{vx}$), clean boundary edges, and the service of $u$.
+  \item \textbf{Scheduled transfinite diagram and \code{halfway_all} (lines 9,640--9,755):}
+    Using a well-order $J$ of order type $\kappa.\mathrm{ord}$ and cardinality $\kappa$, \code{Ladder.scheduled_diagram} performs transfinite recursion along $J$ to produce a converged \code{Ladder.Stage} whose diagram $P.D$ satisfies $P.D.\mathrm{tm} \subseteq B$ and $P.D = P.D.\mathrm{Bh}\ G.\mathrm{Adj}$. Finally, \code{L.halfway_from_stage} extracts the desired halfway linkage, proving \code{OMA.Web.CardRed.halfway_all} and discharging \code{OMA.solution} for both \code{Erdos599.erdos_599} and \code{Erdos599.erdos_599.variants.aharoni_berger}.
+\end{enumerate}
+
+\section{Verification Audit and Artifact Ledger}
+
+Programmatic audit and Lean~4 kernel verification of \code{06-aharoni-berger-infinite-menger/lean/} confirm:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Totals:} 2 direct root PRs (0 merged, 2 \code{verified_pending_merge}), 19,512 Lean~4 lines, 1,606 manifest declarations.
+  \item \textbf{Soundness audit:} 0 \code{sorry}, 0 \code{admit}, 0 \code{native_decide}, 0 custom \code{axiom} declarations, 0 \code{unsafe}/\code{implemented_by}.
+  \item \textbf{Axioms:} Strictly the standard Lean~4 foundational axioms \code{[propext, Classical.choice, Quot.sound]}.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete Artifact Ledger for \texttt{06-aharoni-berger-infinite-menger} (2 direct root PRs, verified pending merge).}
+\label{tab:menger-ledger}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rllrrl@{}}
+\toprule
+PR \# & Root Theorem ID & Proof Type & Lines & Decls & Status \\
+\midrule
+88333 & \texttt{Erdos599.erdos\_599} & Direct Root Proof & 9,755 & 803 & Verified (Pending) \\
+88555 & \texttt{Erdos599.erdos\_599.variants.aharoni\_berger} & Direct Root Proof & 9,757 & 803 & Verified (Pending) \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Cluster Total (2 Direct Root PRs, 0 Merged, 2 Pending)}} & \textbf{19,512} & \textbf{1,606} & \textbf{Verified} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+
+\bibitem{Aharoni1987}
+R.~Aharoni,
+\emph{Menger's theorem for countable graphs},
+Journal of Combinatorial Theory, Series~B \textbf{43} (1987), no.~3, 303--313.
+
+\bibitem{AharoniBerger2009}
+R.~Aharoni and E.~Berger,
+\emph{Menger's theorem for infinite graphs},
+Inventiones Mathematicae \textbf{176} (2009), no.~1, 1--62.
+
+\bibitem{Diestel2017}
+R.~Diestel,
+\emph{Graph Theory}, 5th ed.,
+Graduate Texts in Mathematics \textbf{173}, Springer (2017).
+
+\bibitem{Menger1927}
+K.~Menger,
+\emph{Zur allgemeinen Kurventheorie},
+Fundamenta Mathematicae \textbf{10} (1927), 96--115.
+
+\bibitem{PodewskiSteffens1976}
+K.-P.~Podewski and K.~Steffens,
+\emph{Injective choice functions for countable families},
+Journal of Combinatorial Theory, Series~B \textbf{21} (1976), no.~1, 40--46.
+
+\bibitem{Mathlib}
+The mathlib Community,
+\emph{The Lean Mathematical Library (Mathlib4)},
+2020--2026. \url{https://github.com/leanprover-community/mathlib4}.
+
+\bibitem{FormalConjectures}
+Google DeepMind and Contributors,
+\emph{Formal Conjectures Benchmark in Lean~4} (\code{ErdosProblems/599.lean}),
+2025--2026.
+
+\end{thebibliography}
+
+\end{document}

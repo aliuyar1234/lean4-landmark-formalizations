@@ -1,0 +1,181 @@
+{
+  "cluster": "07-guth-katz-distinct-distances",
+  "root_ids": [
+    "Erdos100.erdos_100.variants.guth_katz",
+    "Erdos89.erdos_89.variants.n_dvd_log_n",
+    "Erdos95.erdos_95.variants.guth_katz"
+  ],
+  "pr_count": 3,
+  "merged_count": 3,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": true,
+  "total_lean_lines": 15461,
+  "total_declarations": 788,
+  "catalog": {
+    "Erdos100.erdos_100.variants.guth_katz": {
+      "title": "Erd\u0151s Problem 100 \u2014 guth katz",
+      "difficulty": 31,
+      "kind": "known",
+      "fields": [
+        "Convex & Discrete Geometry"
+      ],
+      "ref": "https://www.erdosproblems.com/100",
+      "statement": "From [GuKa15]: diameter $\\gg n / \\log n$.",
+      "lean": "theorem erdos_100.variants.guth_katz :\n    \u2203 C > (0 : \u211d), \u2200\u1da0 n in atTop, \u2200 A : Finset \u211d\u00b2,\n      A.card = n \u2192\n      DistancesSeparated A \u2192\n      diam (A : Set \u211d\u00b2) \u2265 C * n / log n",
+      "file": "FormalConjectures/ErdosProblems/100.lean"
+    },
+    "Erdos89.erdos_89.variants.n_dvd_log_n": {
+      "title": "Erd\u0151s Problem 89 \u2014 n dvd log n",
+      "difficulty": 47,
+      "kind": "known",
+      "fields": [
+        "Convex & Discrete Geometry"
+      ],
+      "ref": "https://www.erdosproblems.com/89",
+      "statement": "Guth and Katz [GuKa15] proved that there are always $\\gg \\frac{n}{\\log n}$\nmany distinct distances.",
+      "lean": "theorem erdos_89.variants.n_dvd_log_n :\n    (fun (n : \u2115) => n/(n : \u211d).log) =O[atTop]\n      (fun n => (minimalDistinctDistances \u211d\u00b2 n : \u211d))",
+      "file": "FormalConjectures/ErdosProblems/89.lean"
+    },
+    "Erdos95.erdos_95.variants.guth_katz": {
+      "title": "Erd\u0151s Problem 95 \u2014 guth katz",
+      "difficulty": 47,
+      "kind": "known",
+      "fields": [
+        "Combinatorics",
+        "Convex & Discrete Geometry"
+      ],
+      "ref": "https://www.erdosproblems.com/95",
+      "statement": "Guth and Katz [GuKa15] proved the upper bound $\\sum_i f(u_i)^2 \\ll n^3\\log n$.",
+      "lean": "theorem erdos_95.variants.guth_katz : \u2203 C : \u211d, 0 < C \u2227 \u2200 P : Finset \u211d\u00b2, 2 \u2264 P.card \u2192\n    \u2211 u \u2208 distanceSet P, (distanceMultiplicity P u : \u211d) ^ 2 \u2264\n      C * (P.card : \u211d) ^ 3 * Real.log P.card",
+      "file": "FormalConjectures/ErdosProblems/95.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 39219,
+      "problem_id": "Erdos89.erdos_89.variants.n_dvd_log_n",
+      "root_id": "Erdos89.erdos_89.variants.n_dvd_log_n",
+      "cluster": "07-guth-katz-distinct-distances",
+      "status": "merged",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/39219",
+      "date": "2026-11-28",
+      "additions": 5124,
+      "files": [
+        {
+          "repo_path": "proofs/Erdos89.erdos_89.variants.n_dvd_log_n.lean",
+          "local_rel": "lean/Erdos89.erdos_89.variants.n_dvd_log_n.lean",
+          "lines": 5124,
+          "decl_count": 261,
+          "sample_decls": [
+            "Point",
+            "Space",
+            "Pair",
+            "ESLine.atHeight",
+            "ESLine.Contains",
+            "esLine",
+            "point_ext",
+            "esLine_injective",
+            "exists_meeting_height",
+            "same_source",
+            "incidentPairs_card_le",
+            "plane_line_cap",
+            "RichPointBound",
+            "meeting_mem",
+            "nontranslations_le",
+            "multiplicity_layers",
+            "energy_of_rich",
+            "equal_displacement_count",
+            "H1",
+            "H2"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 39250,
+      "problem_id": "Erdos100.erdos_100.variants.guth_katz",
+      "root_id": "Erdos100.erdos_100.variants.guth_katz",
+      "cluster": "07-guth-katz-distinct-distances",
+      "status": "merged",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/39250",
+      "date": "2026-11-28",
+      "additions": 5253,
+      "files": [
+        {
+          "repo_path": "proofs/Erdos100.erdos_100.variants.guth_katz.lean",
+          "local_rel": "lean/Erdos100.erdos_100.variants.guth_katz.lean",
+          "lines": 5253,
+          "decl_count": 269,
+          "sample_decls": [
+            "DistinctDistanceBound",
+            "Point",
+            "Space",
+            "Pair",
+            "ESLine.atHeight",
+            "ESLine.Contains",
+            "esLine",
+            "point_ext",
+            "esLine_injective",
+            "exists_meeting_height",
+            "same_source",
+            "incidentPairs_card_le",
+            "plane_line_cap",
+            "RichPointBound",
+            "meeting_mem",
+            "nontranslations_le",
+            "multiplicity_layers",
+            "energy_of_rich",
+            "equal_displacement_count",
+            "H1"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 40784,
+      "problem_id": "Erdos95.erdos_95.variants.guth_katz",
+      "root_id": "Erdos95.erdos_95.variants.guth_katz",
+      "cluster": "07-guth-katz-distinct-distances",
+      "status": "merged",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/40784",
+      "date": "2026-11-28",
+      "additions": 5084,
+      "files": [
+        {
+          "repo_path": "proofs/Erdos95.erdos_95.variants.guth_katz.lean",
+          "local_rel": "lean/Erdos95.erdos_95.variants.guth_katz.lean",
+          "lines": 5084,
+          "decl_count": 258,
+          "sample_decls": [
+            "Point",
+            "Space",
+            "Pair",
+            "ESLine.atHeight",
+            "ESLine.Contains",
+            "esLine",
+            "point_ext",
+            "esLine_injective",
+            "exists_meeting_height",
+            "same_source",
+            "incidentPairs_card_le",
+            "plane_line_cap",
+            "RichPointBound",
+            "meeting_mem",
+            "nontranslations_le",
+            "multiplicity_layers",
+            "energy_of_rich",
+            "equal_displacement_count",
+            "four_mul_sum_mult_sq_le",
+            "solution_of_incidence"
+          ]
+        }
+      ]
+    }
+  ]
+}

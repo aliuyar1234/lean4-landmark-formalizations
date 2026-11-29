@@ -1,0 +1,70 @@
+{
+  "cluster": "23-erdos-570-cycle-ramsey",
+  "root_ids": [
+    "Erdos570.erdos_570"
+  ],
+  "pr_count": 1,
+  "merged_count": 1,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": true,
+  "total_lean_lines": 5083,
+  "total_declarations": 171,
+  "catalog": {
+    "Erdos570.erdos_570": {
+      "title": "Erd\u0151s Problem 570",
+      "difficulty": 44,
+      "kind": "known",
+      "fields": [
+        "Combinatorics"
+      ],
+      "ref": "https://www.erdosproblems.com/570",
+      "statement": "Let $k\\geq 3$. Is it true that, if $m$ is sufficiently large, for any graph $H$ on $m$ edges\nwithout isolated vertices,\n$$R(C_k,H) \\leq 2m+\\left\\lfloor\\frac{k-1}{2}\\right\\rfloor?$$\n\nThis was proved for even $k$ by Erd\u0151s, Faudree, Rousseau, and Schelp [EFRS93]. This was proved\nfor $k=3$ independently by Goddard and Kleitman [GoKl94] and Sidorenko [Si91]. This was proved\nfor $k=5$ by Jayawardene [Ja99]. Finally it was proved for all odd $k\\geq 7$ by Cambie, Freschi,\nMorawski, Petrova, and Pokrovskiy [CFMPP26].\n\nThis problem is #35 in Ramsey Theory in the graphs problem collection.",
+      "lean": "theorem erdos_570 :\n    \u2200 (k : \u2115) (hk : 3 \u2264 k),\n      \u2200\u1da0 (m : \u2115) in atTop,\n        \u2200 (W : Type) [Fintype W] (H : SimpleGraph W) [DecidableRel H.Adj],\n          (\u2200 v, 0 < H.degree v) \u2192\n          H.edgeSet.ncard = m \u2192\n          SimpleGraph.graphRamsey (SimpleGraph.cycleGraph k) H \u2264 2 * m + (k - 1) / 2",
+      "file": "FormalConjectures/ErdosProblems/570.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 39105,
+      "problem_id": "Erdos570.erdos_570",
+      "root_id": "Erdos570.erdos_570",
+      "cluster": "23-erdos-570-cycle-ramsey",
+      "status": "merged",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/39105",
+      "date": "2026-11-28",
+      "additions": 5083,
+      "files": [
+        {
+          "repo_path": "proofs/Erdos570.erdos_570.lean",
+          "local_rel": "lean/Erdos570.erdos_570.lean",
+          "lines": 5083,
+          "decl_count": 171,
+          "sample_decls": [
+            "HasCliqueIn",
+            "two_cliques",
+            "copy_of_clique",
+            "graphRamsey_property",
+            "graphRamsey_host",
+            "graphRamsey_le_iff",
+            "path_of_chain",
+            "dfs",
+            "path_separator",
+            "embed_colored",
+            "path_ramsey_of_coloring",
+            "choose_chromatic_le_edges",
+            "chromatic_sub_one_le_sqrt",
+            "path_ramsey_chromatic",
+            "path_ramsey_edges",
+            "cycle_of_sequence",
+            "cycle_from_interval",
+            "cycle_of_neighborhood_path",
+            "secondShell",
+            "cycle_of_second_shell_path"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,hyperref,xcolor,microtype}
+\let\oldus\_
+\renewcommand{\_}{\oldus\allowbreak}
+\emergencystretch=2.5em
+
+\definecolor{navy}{RGB}{24,54,94}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  citecolor=navy,
+  urlcolor=navy,
+  pdftitle={Direct Machine-Checked Formalization of the Konyagin--Schlag Minimum Modulus Bound (Erdos Problem 525) in Lean 4},
+  pdfauthor={Ali Uyar}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\title{\vspace{-1.2em}\textbf{\Large Direct Machine-Checked Formalization of the Konyagin--Schlag Minimum Modulus Bound (Erd\H{o}s Problem 525) in Lean 4}\\[0.4em]
+\large Formalization Companion Paper --- Cluster 29 (\texttt{29-erdos-525-konyagin-schlag})}
+
+\author{Ali Uyar\\
+\small Vienna, Austria \textperiodcentered{} \href{https://aliuyar.dev}{aliuyar.dev} \textperiodcentered{} \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+
+\date{November 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.8em}
+
+\begin{center}
+\fbox{\parbox{0.96\textwidth}{\raggedright\small
+\textbf{Root Target:} \texttt{Erdos525.erdos\_525.variants.konyagin\_schlag} (Konyagin--Schlag 1999 theorem on Littlewood polynomials)\\
+\textbf{Formalization Scope:} \textbf{Direct end-to-end root proof} (PR~\#37445, \textit{merged}, \texttt{has\_direct\_root\_proof = true})\\
+\textbf{Artifact Footprint:} 2,397 Lean 4 lines, 1,283 declarations, zero \texttt{sorry}, zero \texttt{native\_decide}\\
+\textbf{Axiom Footprint:} Standard Lean 4 axioms only (\texttt{[propext, Classical.choice, Quot.sound]})
+}}
+\end{center}
+
+\begin{abstract}
+Littlewood polynomials are random polynomials $f(z) = \sum_{k=0}^n \varepsilon_k z^k$ whose coefficients $\varepsilon_k \in \{-1,+1\}$ are independent uniform Rademacher signs. Answering a question connected to Erd\H{o}s Problem~525 and Littlewood's classical program on flat polynomials, Konyagin and Schlag~\cite{KoSc99} proved that the minimum modulus $m(f) = \inf_{|z|=1} |f(z)|$ satisfies the linear small-ball bound $\limsup_{n\to\infty} \mathbb{P}(m(f) \le \varepsilon n^{-1/2}) \le C\varepsilon$ for an absolute constant $C > 0$ and every $\varepsilon > 0$. This companion paper documents a direct, end-to-end, merged Lean~4 proof of \texttt{Erdos525.erdos\_525.variants.konyagin\_schlag} (PR~\#37445, 2,397 lines, 1,283 declarations). Building on a companion odd-degree formalization (credited to \texttt{Thomassien/open-math-agents} and \texttt{plby/lean-proofs} under Apache-2.0), the artifact unifies even and odd degrees on a shared symmetric-block probability space via an optional final Rademacher sign (\texttt{OMA.LastTerm}), combining Boolean-cube Azuma concentration, simultaneous Dirichlet approximation, finite-difference annihilation operators, and multi-point Fourier inversion against Gaussian densities on $\mathbb{R}^{4m}$ to close the unrestricted root theorem directly against \texttt{FormalConjectures}.
+\end{abstract}
+
+\section{Mathematical Background \& Formalized Statement}
+
+\subsection{Erd\H{o}s Problem 525 and Minimum Modulus of Random Polynomials}
+
+Let $\mathcal{L}_n$ denote the set of $2^{n+1}$ Littlewood polynomials of degree $n$,
+\[
+  f(z) \;=\; \sum_{k=0}^n \varepsilon_k z^k, \qquad \varepsilon_k \in \{-1, +1\},
+\]
+endowed with the uniform probability measure $\mathbb{P}_n$, and let $m(f) := \inf_{|z|=1} |f(z)|$ be the minimum modulus of $f$ on the unit circle. Littlewood (1966) and Erd\H{o}s asked how typically small $m(f)$ can be as $n \to \infty$ (with Erd\H{o}s Problem~525 asking whether $\mathbb{P}_n(m(f) \le \varepsilon n^{-1/2}) \to 0$ or quantifying the exact upper tail in $\varepsilon$).
+
+Konyagin and Schlag~\cite{KoSc99} established the sharp upper-tail scaling at scale $n^{-1/2}$:
+
+\begin{theorem}[Konyagin--Schlag~\cite{KoSc99}; Direct Lean~4 Root Proof \texttt{OMA.solution}]\label{thm:ks99}
+There exists an absolute constant $C \in \mathbb{R}$ such that for every $\varepsilon > 0$,
+\begin{equation}\label{eq:ks}
+  \limsup_{n \to \infty} \mathbb{P}_n\!\left(m(f) \le \frac{\varepsilon}{\sqrt{n}}\right) \;\le\; C\,\varepsilon.
+\end{equation}
+\end{theorem}
+
+In \texttt{FormalConjectures/ErdosProblems/525.lean}, the theorem is stated verbatim as:
+\begin{quote}\small
+\texttt{theorem erdos\_525.variants.konyagin\_schlag :}\\
+\texttt{\quad $\exists$ C : $\mathbb{R}$, $\forall$ $\varepsilon$ : $\mathbb{R}$, 0 < $\varepsilon$ $\to$}\\
+\texttt{\quad\quad limsup (fun n : $\mathbb{N}$ $\mapsto$ prob n fun f $\mapsto$ m f $\le$ $\varepsilon$ / $\sqrt{n}$) atTop $\le$ C * $\varepsilon$}
+\end{quote}
+Unlike modular leaf artifacts, PR~\#37445 proves the exact root statement directly (\texttt{theorem OMA.solution : type\_of\% @Erdos525.erdos\_525.variants.konyagin\_schlag}) and has been merged upstream.
+
+\section{Formalization Architecture \& Proof Engineering}
+
+The file \texttt{lean/Erdos525.erdos\_525.variants.konyagin\_schlag.lean} (2,397 lines, 1,283 declarations) uses a compact identifier style to keep elaboration fast and proof terms small across a demanding combination of finite probability, Diophantine approximation, real harmonic analysis, and Euclidean Gaussian integration. The mathematical pipeline executes in five layers.
+
+\subsection{Layer 1: Boolean-Cube Concentration and Rademacher Characteristic Functions}
+
+Inside \texttt{namespace df.xo} (section \texttt{CubeAzuma}) and \texttt{namespace df.dv}, the proof builds finite discrete probability directly on Boolean hypercubes \texttt{Fin a $\to$ Bool} without measure-theoretic overhead:
+\begin{itemize}
+  \item \textbf{Azuma--Hoeffding on the Boolean cube:} Using the elementary inequality $\cosh(K) \le e^{K^2/2}$ (\texttt{Dw}) and coordinate-wise conditional averaging \texttt{ma y q := (y (cons false q) + y (cons true q)) / 2} (\texttt{xp}, \texttt{Dx}, \texttt{Dy}), induction over dimension proves the exponential moment bound \texttt{Dz} and the one-sided bounded-differences tail inequality \texttt{DC}, which \texttt{T.Ep}, \texttt{T.xC}, \texttt{T.Et}, and \texttt{T.Eu} specialize to symmetric Rademacher linear forms $\sum_k g_k \varepsilon_k$.
+  \item \textbf{Characteristic function factorization and cosine decay:} \texttt{df.dv.g9} defines the empirical characteristic function on any nonempty finite type. For Rademacher sums, \texttt{DE}, \texttt{DF}, \texttt{xq}, and \texttt{DG} factor the modulus as $\prod_F |\cos(t g_F)|$. Combining $|\cos x| \le \exp(-(x/\pi)^2)$ on $[-\pi/2,\pi/2]$ (\texttt{DH}) with nearest-integer distance \texttt{sP} yields the global sub-Gaussian characteristic bound \texttt{DJ}:
+  \[
+    \bigl|\mathbb{E}\exp(i t \textstyle\sum_F g_F \varepsilon_F)\bigr| \;\le\; \exp\!\Bigl(-\sum_F \mathrm{dist}(t g_F / \pi, \mathbb{Z})^2\Bigr).
+  \]
+\end{itemize}
+
+\subsection{Layer 2: Simultaneous Dirichlet Approximation and Circle-Norm Lower Bounds}
+
+To prevent characteristic-function decay from stalling at resonant frequencies, the namespaces \texttt{xr} and \texttt{hA.hB} develop explicit quantitative Diophantine approximation:
+\begin{itemize}
+  \item \textbf{Simultaneous Dirichlet theorem:} \texttt{xr.DO} applies the pigeonhole principle on fractional-part boxes \texttt{md} to find $1 \le v \le Q^{|\Omega|}$ with $\|v \beta_\ell\|_{\mathbb{R}/\mathbb{Z}} < 1/Q$ for all $\ell \in \Omega$, lifted to nearest-integer distance \texttt{T.aY} in \texttt{T.FE}.
+  \item \textbf{Quadratic circle-norm sums:} Defining \texttt{hA.hB.eR x := $\|x\|_{\mathbb{R}/\mathbb{Z}}$} and \texttt{hC v e := $\sum_{k=1}^v \|k e\|_{\mathbb{R}/\mathbb{Z}}^2$}, the dichotomy \texttt{hA.hB.xu} (for $10/v \le e \le 1/2$, proving $\texttt{hC v e} \ge v/4096$) and \texttt{hA.hB.xw} (for $0 \le e \le 10/v$, proving $\texttt{hC v e} \ge v^3 e^2 / 6.4\times 10^7$) combine in \texttt{T.FM} and \texttt{T.FP} to guarantee a quantitative separation witness on integer progressions.
+\end{itemize}
+
+\subsection{Layer 3: Multi-Point Joint Vectors, Difference Annihilators, and Gaussian Comparison}
+
+Inside \texttt{namespace T}, a centered degree-$2a$ Littlewood polynomial
+\[
+  g_P(t) \;=\; (2a+1)^{-1/2} \sum_{n=0}^{2a} \varepsilon_n e^{i(n-a)t/a}
+\]
+(\texttt{gP}) and its scaled derivative $d_J(t)$ (\texttt{dJ}) are assembled across $m$ mesh points $\theta_1,\dots,\theta_m$ into the $4m$-dimensional real vector \texttt{dx a U i} (\texttt{Fin m $\to$ Fin 4 $\to$ $\mathbb{R}$}; verified in \texttt{EX}, \texttt{EY}, \texttt{xM}, \texttt{xN}, \texttt{lo}, \texttt{iJ}). Near a point $t$ where $|g_P(t)|$ is small, the optimal linear shift \texttt{iI} minimizes $|g_P(t) + \tau d_J(t)|$ (\texttt{EG}, \texttt{EJ}, \texttt{EK}), while Taylor's theorem with second-derivative bound \texttt{EU}, \texttt{EV}, \texttt{EW} ties a minimum of $|g_P|$ to a small-value event \texttt{s9} at a nearby mesh point in \texttt{ay a}.
+
+To bound the probability of \texttt{s9} simultaneously across separated mesh sites, the proof compares the empirical $4m$-dimensional characteristic function \texttt{b4 a i c} with the limiting Gaussian characteristic function on \texttt{P m := EuclideanSpace $\mathbb{R}$ (Fin m $\times$ Fin 4)}:
+\begin{itemize}
+  \item \textbf{Small-frequency Taylor regime:} \texttt{E2}, \texttt{E5}, and \texttt{E7} bound $|\texttt{b4 a i c} - \exp(-\texttt{fr a i c}/2)| \le \|c\|_1^4 / (2a+1)$, while \texttt{nz} establishes uniform positive definiteness \texttt{j3 a i (1/12)} of the covariance form \texttt{fr} whenever the mesh points satisfy the Diophantine non-resonance predicate \texttt{bz} and pairwise separation \texttt{cK}.
+  \item \textbf{Intermediate-frequency annihilation:} To bound \texttt{b4} at intermediate frequencies without arithmetic structure, the formalization builds iterated complex difference operators \texttt{dU h $\alpha$}, \texttt{cM h $\alpha$}, \texttt{dm}, and \texttt{cF} (\texttt{GP}, \texttt{yu}, \texttt{yq}) that annihilate exponential-linear combinations $E e^{i\theta n/a} + z (n/a) e^{i\theta n/a}$ one frequency at a time! Coupled with Dirichlet approximation (\texttt{J4}), this establishes exponential characteristic decay \texttt{Kg}, \texttt{Kh}, and \texttt{Kr} across the intermediate frequency annulus.
+  \item \textbf{Smoothed Fourier inversion:} Using Gaussian smoothing parameter \texttt{aI a}, \texttt{Kl} and \texttt{zr} evaluate the smoothed Fourier inversion integral over \texttt{P m}. Splitting the integral into small, intermediate (\texttt{KQ}), and large-frequency (\texttt{KU}) domains yields \texttt{zJ}, \texttt{Lf}, \texttt{Li}, and \texttt{Lj}; passing from the finite covariance \texttt{fr} to the asymptotic diagonal Gaussian \texttt{dY} (\texttt{Lr}, \texttt{Lt}, \texttt{Lv}) proves uniform convergence of smoothed joint densities (\texttt{LB}, \texttt{LH}), which yields the quantitative first-moment / mesh-counting upper bound on small-modulus events.
+\end{itemize}
+
+\subsection{Layer 4: Joint Even/Odd Parity Adaptation via \texttt{OMA.LastTerm}}
+
+As noted explicitly in the module docstring, the shared Fourier and Gaussian-comparison machinery and the odd-degree bound originate from the companion formalization at \texttt{Thomassien/\allowbreak open-math-agents} (adapted from \texttt{plby/\allowbreak lean-proofs}, Apache-2.0). A key engineering refinement in PR~\#37445 is closing \emph{both} parities cleanly without duplicating the 2,000-line analytic core:
+\begin{itemize}
+  \item \textbf{Optional final sign:} \texttt{OMA.LastTerm} parameterizes a boolean switch \texttt{active : Bool} controlling whether the $(2n+1)$-st Rademacher coefficient is included on the common probability space \texttt{R (2*n+1)} (\texttt{T.Odd.selected}, \texttt{T.Odd.ex}).
+  \item \textbf{Real-endpoint barrier for even degree:} At $z = \pm 1$, an even-degree Littlewood polynomial $f(z) = \sum_{k=0}^{2n} \varepsilon_k z^k$ is a sum of an \emph{odd} number $2n+1$ of $\pm 1$ signs, so $|f(\pm 1)| \ge 1$ automatically---preventing the minimum modulus from approaching the resonant endpoints $\theta \in \{0,\pi\}$ where $\theta$ and $-\theta$ collide.
+  \item \textbf{Direct root closure:} \texttt{OMA.r1.Uc} delivers a uniform constant $C$ valid for both choices of \texttt{last : OMA.LastTerm ()}. In \texttt{OMA.solution}, \texttt{OMA.prob\_coeffEquiv} and \texttt{OMA.m\_coeffEquiv} translate \texttt{Erdos525.prob} and \texttt{Erdos525.m} to the Boolean-cube event \texttt{ky v $\le$ $\varepsilon$/$\sqrt{k}$}, \texttt{pushBound} derives both \texttt{evenBound} (integrating out the unused last sign via \texttt{T.Odd.vy} and \texttt{T.Odd.Bt}) and \texttt{oddBound}, and \texttt{limsup\_le\_of\_le} concludes~\eqref{eq:ks} directly for all $k \ge 2\max(N_e, N_o) + 1$.
+\end{itemize}
+
+\section{Verification Audit \& Artifact Ledger}
+
+Table~\ref{tab:ledger29} records the exact verification ledger from \texttt{manifest.json}.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xcccrr@{}}
+\toprule
+PR & Target Problem ID & Role & Status & Date & Lines & Decls \\
+\midrule
+\href{https://github.com/lefttosolve2/open-math-agents/pull/37445}{\#37445} & \texttt{Erdos525.erdos\_525.variants.konyagin\_schlag} & \textbf{Direct root} & Merged & 2026-11-28 & 2,397 & 1,283 \\
+\bottomrule
+\end{tabularx}
+\caption{Artifact ledger for Cluster~29 (\texttt{29-erdos-525-konyagin-schlag}).}
+\label{tab:ledger29}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Soundness audit:} Zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms; directly typechecks against \texttt{FormalConjectures.ErdosProblems.{\textless}{\textless}525{\textgreater}{\textgreater}} under \texttt{[propext, Classical.choice, Quot.sound]} and is merged upstream.
+  \item \textbf{Attribution:} The original mathematical theorem is due to Konyagin and Schlag~\cite{KoSc99}. As transparently credited in the source header, the shared Fourier estimates and odd-degree core build on \texttt{Thomassien/open-math-agents} (commit \texttt{786f9031}) and \texttt{plby/lean-proofs} (commit \texttt{8822f7dd}, Apache-2.0); Ali Uyar's merged PR~\#37445 adds the optional final-sign architecture and joint even/odd parity completion to deliver the complete direct root proof of \texttt{Erdos525.erdos\_525.variants.konyagin\_schlag}.
+\end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{KoSc99}
+S.~V.~Konyagin and W.~Schlag,
+\emph{Lower bounds for the absolute value of random polynomials on a neighborhood of the unit circle},
+Trans.\ Amer.\ Math.\ Soc.\ \textbf{351} (1999), no.~12, 4963--4980.
+
+\bibitem{Littlewood1966}
+J.~E.~Littlewood,
+\emph{On polynomials $\sum^n \pm z^m$, $\sum^n e^{\alpha_m i} z^m$, $z = e^{\theta i}$},
+J.\ London Math.\ Soc.\ \textbf{41} (1966), 367--376.
+
+\bibitem{Erdos525}
+T.~Bloom (ed.),
+\emph{Erd\H{o}s Problem \#525},
+\url{https://www.erdosproblems.com/525}.
+
+\bibitem{CookNguyen2021}
+N.~Cook and H.~H.~Nguyen,
+\emph{Universality of the minimum modulus for random trigonometric polynomials},
+Discrete Anal.\ (2021), Paper No.~20, 46~pp.
+
+\end{thebibliography}
+
+\end{document}

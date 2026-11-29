@@ -1,0 +1,210 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\definecolor{codebg}{RGB}{247,248,250}
+\definecolor{codeframe}{RGB}{220,224,230}
+\definecolor{leanblue}{RGB}{22,74,138}
+
+\urlstyle{tt}
+\newcommand{\code}[1]{{\small\nolinkurl{#1}}}
+\setlength{\emergencystretch}{2em}
+
+\lstdefinelanguage{Lean4}{
+  morekeywords={theorem,lemma,def,abbrev,structure,inductive,namespace,end,open,import,by,let,have,exact,intro,apply,refine,where,Prop,Type,fun,if,then,else},
+  sensitive=true,
+  morecomment=[l]{--},
+  morecomment=[n]{/-}{-/},
+  morestring=[b]"
+}
+\lstset{
+  language=Lean4,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{leanblue}\bfseries,
+  commentstyle=\color{black!55}\itshape,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  xleftmargin=0.5em,
+  xrightmargin=0.5em,
+  aboveskip=0.7em,
+  belowskip=0.7em,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  mathescape=true
+}
+
+\title{\vspace{-1.2em}\textbf{Direct Machine-Checked Formalization of Ordinal Ramsey Theory for $\omega^{\omega^2}$ (Erd\H{o}s Problems~118 and~591) in Lean~4}\\[0.35em]
+\large Formalization Companion Paper}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In ordinal partition calculus, an ordinal $\alpha$ is called a \emph{partition ordinal} if $\alpha \to (\alpha, 3)^2$, meaning every red/blue $2$-coloring of pairs from $\alpha$ yields either a red copy of $\alpha$ or a blue triangle $K_3$. Erd\H{o}s and Hajnal posed two landmark questions: whether $\omega^{\omega^2} \to (\omega^{\omega^2}, 3)^2$ (Erd\H{o}s Problem~591), and whether every partition ordinal satisfies $\alpha \to (\alpha, n)^2$ for all $n \ge 3$ (Erd\H{o}s Problem~118). Independently, Schipperus (1999, 2010) and Darby (1999) proved $\omega^{\omega^2} \to (\omega^{\omega^2}, 3)^2$, and Larson (2000) established the sharp negative relation $\omega^{\omega^2} \not\to (\omega^{\omega^2}, 5)^2$, refuting Erd\H{o}s Problem~118 already at $n = 5$. We present \textbf{three complete, direct, merged Lean~4 root proofs} totaling \textbf{27,628 lines} and \textbf{2,175 declarations} resolving \code{Erdos591.erdos_591}, \code{Erdos118.erdos_118}, and \code{Erdos118.erdos_118.variants.larson} directly against the unmodified \code{FormalConjectures} root statements. The formalizations develop self-contained game-theoretic pair-game and height-two cut-synchronization machinery for $\omega^{\omega^2} \to (\omega^{\omega^2}, 3)^2$, together with an explicit word-tape pattern-splitting coloring proving $\omega^{\omega^2} \not\to (\omega^{\omega^2}, 5)^2$. All three files compile with zero \code{sorry}, zero \code{native_decide}, zero custom axioms, and depend strictly on the standard Lean~4 kernel axioms \code{[propext, Classical.choice, Quot.sound]}.
+\end{abstract}
+
+\section{Mathematical Background and Formalized Statements}
+
+Infinite Ramsey theory on countable ordinals reveals dramatic transitions already below $\varepsilon_0$. Specker (1957) proved $\omega^2 \to (\omega^2, n)^2$ for all finite $n$ yet $\omega^3 \not\to (\omega^3, 3)^2$, showing that an ordinal must be an indecomposable power $\omega^{\omega^\beta}$ to satisfy $\alpha \to (\alpha, 3)^2$. Chang (1972) established $\omega^\omega \to (\omega^\omega, 3)^2$, and Milner and Larson~\cite{Larson1973} extended this to $\omega^\omega \to (\omega^\omega, n)^2$ for every finite $n \ge 3$.
+
+This raised two central problems of Erd\H{o}s and Hajnal:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Erd\H{o}s Problem~591:} Does the next indecomposable threshold $\alpha = \omega^{\omega^2}$ satisfy $\omega^{\omega^2} \to (\omega^{\omega^2}, 3)^2$?
+  \item \textbf{Erd\H{o}s Problem~118:} Does the partition-ordinal property $\alpha \to (\alpha, 3)^2$ automatically imply $\alpha \to (\alpha, n)^2$ for all integers $n \ge 3$?
+\end{enumerate}
+Both questions were resolved around 1999--2000: Rene Schipperus~\cite{Schipperus1999,Schipperus2010} and Carl Darby~\cite{Darby1999} independently proved $\omega^{\omega^2} \to (\omega^{\omega^2}, 3)^2$ (with Schipperus characterizing indecomposable exponents $\omega^\beta$ with $\beta$ additively indecomposable via $\le 2$ summands), while Jean A.~Larson~\cite{Larson2000} proved $\omega^{\omega^2} \not\to (\omega^{\omega^2}, 5)^2$ (see also~\cite{HST2010,Schipperus2010} for the full history and the sharp boundary at $n = 4$ versus $n = 5$). Consequently, $\omega^{\omega^2}$ is a partition ordinal that fails the $5$-clique relation, settling Erd\H{o}s Problem~591 affirmatively and Erd\H{o}s Problem~118 negatively.
+
+\subsection{Formal Target Statements}
+
+In \code{FormalConjectures/ErdosProblems/591.lean} and \code{FormalConjectures/ErdosProblems/118.lean}, these three landmark theorems are formalized directly over Mathlib's \code{Ordinal}:
+
+\begin{lstlisting}
+theorem erdos_591 : OrdinalCardinalRamsey ($\omega$ ^ $\omega$ ^ 2) ($\omega$ ^ $\omega$ ^ 2) 3
+
+theorem erdos_118 :
+    $\neg$ $\forall$ $\alpha$ : Ordinal.{0}, OrdinalRamsey $\alpha$ $\alpha$ 3 $\to$
+      $\forall$ n : $\mathbb{N}$, 3 $\le$ n $\to$ OrdinalRamsey $\alpha$ $\alpha$ n
+
+theorem larson : OrdinalRamsey ($\omega$ ^ $\omega$ ^ (2 : Ordinal)) ($\omega$ ^ $\omega$ ^ (2 : Ordinal)) 3 $\wedge$
+    $\neg$ OrdinalRamsey ($\omega$ ^ $\omega$ ^ (2 : Ordinal)) ($\omega$ ^ $\omega$ ^ (2 : Ordinal)) 5
+\end{lstlisting}
+
+\subsection{Scope and Attribution of This Formalization Suite}
+
+This cluster consists of \textbf{three complete Direct Root Proofs} (\code{has_direct_root_proof = true}, \textbf{3 merged PRs}, 0 pending) totaling 27,628 lines of Lean~4 and 2,175 manifest declarations. Each PR proves \code{OMA.solution : type_of\% @<target>} directly against the root theorem imported from \code{FormalConjectures}, with no intermediate reduction files and no external proof-code adaptations beyond standard Mathlib ordinal, order, and ultrafilter libraries. All underlying mathematical theorems are credited to Schipperus~\cite{Schipperus1999,Schipperus2010}, Darby~\cite{Darby1999}, and Larson~\cite{Larson2000}.
+
+\section{Formalization Architecture and Proof Engineering}
+
+The cluster comprises two independent, fully self-contained formalization pipelines: a dedicated height-two game proof of $\omega^{\omega^2} \to (\omega^{\omega^2}, 3)^2$ for Erd\H{o}s~591 (PR~\#35820, 9,147 lines), and a unified architect pair-game plus word-tape counterexample architecture resolving both Erd\H{o}s~118 and its Larson variant (PRs~\#36789 and~\#37022, 9,240--9,241 lines).
+
+\subsection{Pipeline I: Height-Two Pair Games for $\omega^{\omega^2} \to (\omega^{\omega^2}, 3)^2$ (PR~\#35820)}
+
+To formalize $\omega^{\omega^2} \to (\omega^{\omega^2}, 3)^2$ without heavy infinite-combinatorics boilerplate, PR~\#35820 represents $\omega^{\omega^2}$ concretely as a lexicographically ordered tree of finite words (\code{Word}, \code{Tree}) whose levels correspond to Cantor normal forms of bounded exponent degree, establishing the order-type equivalence and homogeneous thinning via \code{homogeneousOrdinalLevels} and \code{vertexPartition}.
+
+The core of the proof lives in four progressively structured namespaces under \code{Erdos591Proof}:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Finite-horizon pair games (\code{Erdos591Proof.PairGame}, \code{LabelledGame}):}
+    Defines an inductive game type \code{PairGame} played over increasing natural-number draws (\code{Script}, \code{Reaches}, \code{Reads}). Using finite determinacy and subsequence thinning (\code{dichotomy}, \code{finiteDichotomy}, \code{finiteDichotomyWithin}, \code{PairGame.outcomeSubsequence}, \code{scoreMapLabel}), every $2$-coloring $G$ of pairs from \code{Tree} induces a determinate winning outcome for either the \emph{independent-copy} player (\code{IndependentCopy}, building a red copy of $\omega^{\omega^2}$) or the \emph{triangle} player.
+  \item \textbf{Thinning and spaced full-order families (\code{Erdos591Proof.ThinFamilies}, \code{HeightTwoGame}):}
+    Using ultrafilter and pigeonhole thinning (\code{avoidOne}, \code{decorate}, \code{advance}, \code{stageBoundMono}), \code{spacedFamilies} constructs a full order-type $\omega^{\omega^2}$ subfamily (\code{stagedWordsOrderType}) whose pairwise interactions correspond to spaced height-two games recording cuts at marked leaves. The central reduction \code{ramseyOfPositiveOpening} reduces \code{Erdos591.erdos_591} to showing that whenever the left player wins an interleaved positive-opening game (\code{(node (d+1) block).interleave tree} scored under \code{wins G b}) for either polarity \code{b : Bool}, the graph $G$ must contain a blue triangle (\code{HasTriangle G}).
+  \item \textbf{Synchronized weave and triangle extraction (\code{outsideTriangle}, \code{insideTriangle}):}
+    Proving \code{Erdos591Proof.HeightTwoGame.triangle} splits on the opening cut polarity \code{b}:
+    \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+      \item \emph{Outside case (\code{b = false}, \code{outsideTriangle}):} Synchronizes opening roots (\code{synchronizeOpeningRoots}, \code{synchronizeNodes}, \code{NodeCursor.ofHeader}) and tracks cut-balance invariants (\code{Weave.cutBalance}, \code{leftTurnBuilder}, \code{Transfers}) to force three mutually adjacent vertices via \code{fromOutsideSharedCut}.
+      \item \emph{Inside case (\code{b = true}, \code{insideTriangle}):} Initiates a first handoff (\code{insideFirstHandoff}, \code{openInsidePivotBlock}, \code{handoffInsidePivot}), then runs a well-founded exclusive-rank advancement loop (\code{inductive Exclusive}, \code{Exclusive.rank}, \code{Exclusive.advance}) that terminates at a realized blue triangle via \code{realizeInsideHandoff}.
+    \end{itemize}
+\end{enumerate}
+The final root proof is a one-line composition:
+\begin{lstlisting}
+theorem OMA.solution : type_of% @Erdos591.erdos_591 := by
+  exact Erdos591Proof.HeightTwoGame.ramseyOfPositiveOpening Erdos591Proof.HeightTwoGame.triangle
+\end{lstlisting}
+
+\subsection{Pipeline II: The Larson Counterexample $\omega^{\omega^2} \not\to (\omega^{\omega^2}, 5)^2$ and Unified Architect Game (PRs~\#36789 and~\#37022)}
+
+To establish \code{Erdos118.erdos_118.variants.larson} (and immediately deduce \code{Erdos118.erdos_118} by specializing $\alpha = \omega^{\omega^2}$ and $n = 5$), PRs~\#36789 and~\#37022 prove \emph{both} halves over a single shared word model of $\omega^{\omega^2}$ in namespace \code{Larson}:
+
+\paragraph{1. Concrete Word Representation and Negative $5$-Clique Coloring (\code{Larson.Words}, \code{Larson.Pattern}).}
+The ordinal $\omega^{\omega^2}$ is realized as the lexicographic order on finite integer-indexed words (\code{Larson.Words.wordType}, \code{wordTokens}, \code{fromTape}, \code{wholeTape}), transferred to Mathlib's \code{OrdinalRamsey} via \code{Larson.ramseyLift}. Over this order, \code{Larson.Pattern.blueGraph} defines an explicit symmetric graph encoding Larson's 2000 pinning/splitting coloring~\cite{Larson2000}: an edge is colored blue according to relative split positions (\code{hasSplit}) between the tapes of two words.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{No blue $K_5$:} A finite pattern-interaction analysis rules out any five mutually blue-adjacent words. Rather than using untrusted reflection, the finite case tree (1,734 intervals decomposed recursively via \code{combine}) is kernel-verified directly inside Lean~4.
+  \item \emph{No red $\omega^{\omega^2}$:} Any subset of order type $\omega^{\omega^2}$ contains a pair realizing a forced split configuration, hence a blue edge (\code{counterexampleOfGraph}).
+\end{itemize}
+Together, these yield \code{Larson.negative}:
+\[
+  \neg\,\mathrm{OrdinalRamsey}\big(\omega^{\omega^2},\, \omega^{\omega^2},\, 5\big).
+\]
+
+\paragraph{2. Positive Partition Half via the Architect Pair-Game (\code{Larson.Branching}, \code{Larson.Staged}, \code{Larson.PairGame}).}
+To avoid any glue mismatch between the word model used for \code{negative} and the partition proof for $n=3$, PRs~\#36789 and~\#37022 re-engineer the positive partition theorem $\omega^{\omega^2} \to (\omega^{\omega^2}, 3)^2$ directly on \code{Larson.Words.Word}:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \code{RedCopy}, \code{Larson.fromCrossBlock}, \code{freeSectionType}, \code{MarkedTree}, \code{nextBatch}, and \code{finalStageDecoration} reduce finding either a red copy of $\omega^{\omega^2}$ or a blue triangle to proving that no \emph{architect strategy} can avoid a triangle in the coupled pair game (\code{coupledBlock}, \code{PairStep}, \code{Link.profileBalance}, \code{Focus.rightEnded}).
+  \item \code{Larson.PairGame.architectTriangle} establishes this unconditionally by case-splitting on the root plan value \code{plan []}: the zero-root case (\code{architectTriangleZeroRoot}), the outside polarity (\code{outsideTriangle}), the single-step inside case (\code{insideOneTriangle}, using \code{insideEmptyYZ}, \code{RightEmpty}, and \code{thinRightEmpty}), and the multi-step inside case (\code{insideManyTriangle}, tracked via \code{WordPrefix.append}, \code{WordPrefix.sound}, \code{WordRun.finishBind}, and \code{GoodLog}).
+\end{itemize}
+Combining \code{Larson.negative} with \code{Larson.PairGame.architectTriangle} yields both root theorems directly via \code{Larson.larsonOfArchitect} (PR~\#37022) and \code{Larson.parentOfArchitect} (PR~\#36789).
+
+\section{Verification Audit and Artifact Ledger}
+
+Programmatic inspection and Lean~4 kernel checking across all three direct root proofs in \code{04-ordinal-ramsey-erdos-118-591/lean/} confirm:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Totals:} 3 direct root PRs (all 3 \code{merged}, 0 pending), 27,628 Lean~4 lines, 2,175 manifest declarations.
+  \item \textbf{Soundness audit:} 0 \code{sorry}, 0 \code{admit}, 0 \code{native_decide}, 0 custom \code{axiom} declarations, 0 \code{unsafe}/\code{implemented_by}.
+  \item \textbf{Axioms:} Strictly the standard Lean~4 kernel axioms \code{[propext, Classical.choice, Quot.sound]}.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete Artifact Ledger for \texttt{04-ordinal-ramsey-erdos-118-591} (all 3 merged direct root PRs).}
+\label{tab:ordinal-ledger}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rllrrl@{}}
+\toprule
+PR \# & Root Theorem ID & Proof Type & Lines & Decls & Status \\
+\midrule
+35820 & \texttt{Erdos591.erdos\_591} & Direct Root Proof & 9,147 & 625 & Merged \\
+36789 & \texttt{Erdos118.erdos\_118} & Direct Root Proof & 9,240 & 775 & Merged \\
+37022 & \texttt{Erdos118.erdos\_118.variants.larson} & Direct Root Proof & 9,241 & 775 & Merged \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Cluster Total (3 Direct Root PRs, 3 Merged, 0 Pending)}} & \textbf{27,628} & \textbf{2,175} & \textbf{100\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+
+\bibitem{Darby1999}
+C.~Darby,
+\emph{Negative partition relations for ordinals $\omega^{\omega^\alpha}$},
+Journal of Combinatorial Theory, Series~A \textbf{88} (1999), no.~2, 232--244.
+
+\bibitem{HST2010}
+A.~Hajnal, J.~Stepr\=ans, and S.~Todorcevic,
+\emph{Partition relations for countable ordinals},
+in Handbook of Set Theory, Springer (2010).
+
+\bibitem{Larson1973}
+J.~A.~Larson,
+\emph{A short proof of a partition theorem for the ordinal $\omega^\omega$},
+Annals of Mathematical Logic \textbf{6} (1973), no.~2, 129--145.
+
+\bibitem{Larson2000}
+J.~A.~Larson,
+\emph{An ordinal partition preventing a $5$-clique: $\omega^{\omega^2} \not\to (\omega^{\omega^2}, 5)^2$},
+Journal of Symbolic Logic \textbf{65} (2000), no.~4, 1511--1542.
+
+\bibitem{Schipperus1999}
+R.~Schipperus,
+\emph{Countable Partition Ordinals},
+Ph.D. Thesis, University of Calgary (1999).
+
+\bibitem{Schipperus2010}
+R.~Schipperus,
+\emph{Countable partition ordinals},
+Annals of Pure and Applied Logic \textbf{161} (2010), no.~10, 1195--1215.
+
+\bibitem{Mathlib}
+The mathlib Community,
+\emph{The Lean Mathematical Library (Mathlib4)},
+2020--2026. \url{https://github.com/leanprover-community/mathlib4}.
+
+\bibitem{FormalConjectures}
+Google DeepMind and Contributors,
+\emph{Formal Conjectures Benchmark in Lean~4} (\code{ErdosProblems/118.lean}, \code{591.lean}),
+2025--2026.
+
+\end{thebibliography}
+
+\end{document}

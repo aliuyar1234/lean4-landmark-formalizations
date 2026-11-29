@@ -1,0 +1,70 @@
+{
+  "cluster": "30-erdos-413-barriers",
+  "root_ids": [
+    "Erdos413.erdos_413.parts.ii"
+  ],
+  "pr_count": 1,
+  "merged_count": 1,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": false,
+  "total_lean_lines": 2279,
+  "total_declarations": 170,
+  "catalog": {
+    "Erdos413.erdos_413.parts.ii": {
+      "title": "Erd\u0151s Problem 413 \u2014 ii",
+      "difficulty": 43,
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "ref": "https://www.erdosproblems.com/413",
+      "statement": "Does there exist some $\\epsilon > 0$ such that there are infinitely many\n$\\epsilon$-barriers for $\\omega$? Lau [La26, Theorem 1.3] gives a positive answer.",
+      "lean": "theorem erdos_413.parts.ii :\n    (\u2203 \u03b5 > (0 : \u211d), { n | IsBarrier (fun n => \u03b5 * \u03c9 n) n }.Infinite)",
+      "file": "FormalConjectures/ErdosProblems/413.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 30235,
+      "problem_id": "Erdos413.erdos_413.parts.ii.R1.H1",
+      "root_id": "Erdos413.erdos_413.parts.ii",
+      "cluster": "30-erdos-413-barriers",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/30235",
+      "date": "2026-11-28",
+      "additions": 2279,
+      "files": [
+        {
+          "repo_path": "proofs/Erdos413.erdos_413.parts.ii.R1.H1.lean",
+          "local_rel": "lean/Erdos413.erdos_413.parts.ii.R1.H1.lean",
+          "lines": 2279,
+          "decl_count": 170,
+          "sample_decls": [
+            "count_periodic_mul",
+            "card_filter_range_periodic",
+            "card_filter_range_mul",
+            "card_filter_range_shift",
+            "card_filter_range_prod",
+            "card_residue_error",
+            "ind",
+            "phi",
+            "dens",
+            "mass",
+            "nu",
+            "sift",
+            "ind_union",
+            "block_lhs",
+            "block_rhs",
+            "block_err",
+            "block_step",
+            "prod_main",
+            "sum_prod_phi",
+            "phi_eq_sum"
+          ]
+        }
+      ]
+    }
+  ]
+}

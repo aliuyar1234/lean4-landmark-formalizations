@@ -1,0 +1,180 @@
+{
+  "cluster": "15-hall-tenenbaum-erdos-448",
+  "root_ids": [
+    "Erdos448.erdos_448.variants.erdos_tenenbaum",
+    "Erdos448.erdos_448.variants.hall_tenenbaum_distribution",
+    "Erdos448.erdos_448.variants.hall_tenenbaum_upper_bound"
+  ],
+  "pr_count": 3,
+  "merged_count": 3,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": true,
+  "total_lean_lines": 8573,
+  "total_declarations": 380,
+  "catalog": {
+    "Erdos448.erdos_448.variants.erdos_tenenbaum": {
+      "title": "Erd\u0151s Problem 448 \u2014 erdos tenenbaum",
+      "difficulty": 31,
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "ref": "https://www.erdosproblems.com/448",
+      "statement": "Quantitative form of the (negative) answer to `erdos_448`. Erd\u0151s and Tenenbaum [ErTe81] showed that\nthe upper density of $\\{n : \\tau^+(n) < \\epsilon \\cdot \\tau(n)\\}$ is in fact\n$\\asymp \\epsilon^{1 - o(1)}$, where the $o(1)$ in the exponent tends to $0$ as $\\epsilon \\to 0$.\nEquivalently, $\\log(\\text{upper density}) / \\log \\epsilon \\to 1$ as $\\epsilon \\to 0^+$.",
+      "lean": "theorem erdos_448.variants.erdos_tenenbaum :\n    Tendsto\n      (fun \u03b5 : \u211d =>\n        Real.log ({n : \u2115 | (tauPlus n : \u211d) < \u03b5 * (n.divisors.card : \u211d)}.upperDensity) / Real.log \u03b5)\n      (\ud835\udcdd[>] (0 : \u211d)) (\ud835\udcdd (1 : \u211d))",
+      "file": "FormalConjectures/ErdosProblems/448.lean"
+    },
+    "Erdos448.erdos_448.variants.hall_tenenbaum_distribution": {
+      "title": "Erd\u0151s Problem 448 \u2014 hall tenenbaum distribution",
+      "difficulty": 31,
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "ref": "https://www.erdosproblems.com/448",
+      "statement": "Hall and Tenenbaum [HaTe88] further prove that $\\tau^+(n)/\\tau(n)$ has a distribution function:\nthere is a distribution function `F` (non-decreasing, with $F(-\\infty) = 0$ and $F(+\\infty) = 1$)\nsuch that, for every continuity point $z$ of `F`, the set $\\{n : \\tau^+(n)/\\tau(n) \\le z\\}$ has\ndensity `F z`. Tenenbaum [Te13] proved that `F` is continuous at $z = 1$ and asked to determine\nits discontinuity points, if any.",
+      "lean": "theorem erdos_448.variants.hall_tenenbaum_distribution :\n    \u2203 F : \u211d \u2192 \u211d, Monotone F \u2227 Tendsto F atBot (\ud835\udcdd 0) \u2227 Tendsto F atTop (\ud835\udcdd 1) \u2227\n      \u2200 z : \u211d, ContinuousAt F z \u2192\n        {n : \u2115 | (tauPlus n : \u211d) / (n.divisors.card : \u211d) \u2264 z}.HasDensity (F z)",
+      "file": "FormalConjectures/ErdosProblems/448.lean"
+    },
+    "Erdos448.erdos_448.variants.hall_tenenbaum_upper_bound": {
+      "title": "Erd\u0151s Problem 448 \u2014 hall tenenbaum upper bound",
+      "difficulty": 31,
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "ref": "https://www.erdosproblems.com/448",
+      "statement": "A more precise result of Hall and Tenenbaum [HaTe88, \u00a74.6]: the upper density of\n$\\{n : \\tau^+(n) < \\epsilon \\cdot \\tau(n)\\}$ is $\\ll \\epsilon \\cdot \\log(2/\\epsilon)$ as\n$\\epsilon \\to 0^+$.",
+      "lean": "theorem erdos_448.variants.hall_tenenbaum_upper_bound :\n    (fun \u03b5 : \u211d => ({n : \u2115 | (tauPlus n : \u211d) < \u03b5 * (n.divisors.card : \u211d)}).upperDensity)\n      =O[\ud835\udcdd[>] (0 : \u211d)] (fun \u03b5 : \u211d => \u03b5 * Real.log (2 / \u03b5))",
+      "file": "FormalConjectures/ErdosProblems/448.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 66392,
+      "problem_id": "Erdos448.erdos_448.variants.hall_tenenbaum_upper_bound",
+      "root_id": "Erdos448.erdos_448.variants.hall_tenenbaum_upper_bound",
+      "cluster": "15-hall-tenenbaum-erdos-448",
+      "status": "merged",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/66392",
+      "date": "2026-11-29",
+      "additions": 2348,
+      "files": [
+        {
+          "repo_path": "proofs/Erdos448.erdos_448.variants.hall_tenenbaum_upper_bound.lean",
+          "local_rel": "lean/Erdos448.erdos_448.variants.hall_tenenbaum_upper_bound.lean",
+          "lines": 2348,
+          "decl_count": 102,
+          "sample_decls": [
+            "Powerful",
+            "powerful_split",
+            "upperMono",
+            "bad",
+            "squareBad",
+            "bad_subset",
+            "dilationBound",
+            "density_le_one",
+            "density_nonneg",
+            "of_squarefree",
+            "energy",
+            "energy_bound",
+            "short_prime_mass",
+            "log_mean_le",
+            "squareWeight_harmonic",
+            "weighted_log_sum",
+            "prime_moment",
+            "log_factorial_eq_sum",
+            "div_le_factorization_factorial",
+            "real_div_sub_one_le_nat_div"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 66951,
+      "problem_id": "Erdos448.erdos_448.variants.erdos_tenenbaum.R1.H2",
+      "root_id": "Erdos448.erdos_448.variants.erdos_tenenbaum",
+      "cluster": "15-hall-tenenbaum-erdos-448",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/66951",
+      "date": "2026-11-29",
+      "additions": 2380,
+      "files": [
+        {
+          "repo_path": "proofs/Erdos448.erdos_448.variants.erdos_tenenbaum.R1.H2.lean",
+          "local_rel": "lean/Erdos448.erdos_448.variants.erdos_tenenbaum.R1.H2.lean",
+          "lines": 2380,
+          "decl_count": 102,
+          "sample_decls": [
+            "Powerful",
+            "powerful_split",
+            "upperMono",
+            "bad",
+            "squareBad",
+            "bad_subset",
+            "dilationBound",
+            "density_le_one",
+            "density_nonneg",
+            "of_squarefree",
+            "energy",
+            "energy_bound",
+            "short_prime_mass",
+            "log_mean_le",
+            "squareWeight_harmonic",
+            "weighted_log_sum",
+            "prime_moment",
+            "log_factorial_eq_sum",
+            "div_le_factorization_factorial",
+            "real_div_sub_one_le_nat_div"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 70194,
+      "problem_id": "Erdos448.erdos_448.variants.hall_tenenbaum_distribution",
+      "root_id": "Erdos448.erdos_448.variants.hall_tenenbaum_distribution",
+      "cluster": "15-hall-tenenbaum-erdos-448",
+      "status": "merged",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/70194",
+      "date": "2026-11-29",
+      "additions": 3845,
+      "files": [
+        {
+          "repo_path": "proofs/Erdos448.erdos_448.variants.hall_tenenbaum_distribution.lean",
+          "local_rel": "lean/Erdos448.erdos_448.variants.hall_tenenbaum_distribution.lean",
+          "lines": 3845,
+          "decl_count": 176,
+          "sample_decls": [
+            "bounded_below",
+            "bounded_above",
+            "freq_mono",
+            "freq_cover",
+            "Approximable",
+            "lowerCDF_mono",
+            "level_density",
+            "distribution_of_approximable",
+            "of_ratio_approximable",
+            "periodic_density_exact",
+            "periodic_hasDensity",
+            "of_gcd_approximation",
+            "log_factorial_eq_sum",
+            "div_le_factorization_factorial",
+            "real_div_sub_one_le_nat_div",
+            "log_factorial_le",
+            "log_factorial_ge",
+            "summable_log_div_mul_sub_one",
+            "sum_log_div_le_nat",
+            "sum_log_div_mul_sub_one_le"
+          ]
+        }
+      ]
+    }
+  ]
+}

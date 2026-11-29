@@ -1,0 +1,70 @@
+{
+  "cluster": "22-thomassen-hamilton-cycles",
+  "root_ids": [
+    "opg-edge-disjoint-hamilton-cycles"
+  ],
+  "pr_count": 1,
+  "merged_count": 0,
+  "verified_pending_count": 1,
+  "has_direct_root_proof": true,
+  "total_lean_lines": 5698,
+  "total_declarations": 243,
+  "catalog": {
+    "opg-edge-disjoint-hamilton-cycles": {
+      "title": "Edge-disjoint Hamilton cycles in highly strongly connected tournaments.",
+      "difficulty": 72,
+      "kind": "unformalized",
+      "fields": [
+        "Combinatorics"
+      ],
+      "ref": "https://www.openproblemgarden.org/op/edge_disjoint_hamilton_cycles",
+      "statement": "",
+      "lean": "",
+      "file": ""
+    }
+  },
+  "prs": [
+    {
+      "number": 79344,
+      "problem_id": "opg-edge-disjoint-hamilton-cycles",
+      "root_id": "opg-edge-disjoint-hamilton-cycles",
+      "cluster": "22-thomassen-hamilton-cycles",
+      "status": "verified_pending_merge",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/79344",
+      "date": "2026-11-29",
+      "additions": 5698,
+      "files": [
+        {
+          "repo_path": "proofs/opg-edge-disjoint-hamilton-cycles.lean",
+          "local_rel": "lean/opg-edge-disjoint-hamilton-cycles.lean",
+          "lines": 5698,
+          "decl_count": 243,
+          "sample_decls": [
+            "neighborsOutside",
+            "minimumSemidegree",
+            "transitiveSubset",
+            "minimumOutdegree",
+            "greedyRounds",
+            "greedyDominatingSet",
+            "predominatorExists",
+            "HighlyRanked",
+            "manyHighlyRanked",
+            "Dominator.robust",
+            "fourBlocks",
+            "dominatorExists",
+            "outdominatorExists",
+            "ConnectorCell",
+            "layoutArc",
+            "rowPath",
+            "coverPath",
+            "layouts",
+            "LayoutGood",
+            "layoutsThree"
+          ]
+        }
+      ]
+    }
+  ]
+}

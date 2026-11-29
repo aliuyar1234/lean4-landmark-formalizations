@@ -1,0 +1,3536 @@
+{
+  "cluster": "01-alspach-conjecture",
+  "root_ids": [
+    "AlspachConjecture.alspach_conjecture",
+    "AlspachConjecture.alspach_conjecture.variants.even",
+    "AlspachConjecture.alspach_conjecture.variants.long_cycles"
+  ],
+  "pr_count": 100,
+  "merged_count": 51,
+  "verified_pending_count": 49,
+  "has_direct_root_proof": false,
+  "total_lean_lines": 236310,
+  "total_declarations": 24591,
+  "catalog": {
+    "AlspachConjecture.alspach_conjecture": {
+      "title": "Alspach's conjecture (1981), proved by Bryant, Horsley and Pettersson (2014).",
+      "difficulty": 43,
+      "kind": "known",
+      "fields": [
+        "Combinatorics"
+      ],
+      "ref": "https://en.wikipedia.org/wiki/Alspach%27s_conjecture",
+      "statement": "**Alspach's conjecture (1981), proved by Bryant, Horsley and Pettersson (2014).**\n\nLet $n$ be odd and let $m_1, \\dots, m_t$ be integers with $3 \\le m_i \\le n$ and\n$m_1 + \\dots + m_t = \\binom{n}{2}$. Then the complete graph $K_n$ decomposes into cycles of\nlengths $m_1, \\dots, m_t$. (These conditions are clearly necessary: $K_n$ has all degrees even\nonly for odd $n$, and its edges must be split exactly among the cycles.)",
+      "lean": "theorem alspach_conjecture :\n    \u2200 (n : \u2115), Odd n \u2192 \u2200 m : Multiset \u2115, (\u2200 x \u2208 m, 3 \u2264 x \u2227 x \u2264 n) \u2192 m.sum = n.choose 2 \u2192\n      \u2203 C : Multiset (Cycle (completeGraph (Fin n))),\n        IsCycleDecomposition (completeGraph (Fin n)) C \u2227 lengths C = m",
+      "file": "FormalConjectures/Wikipedia/AlspachConjecture.lean"
+    },
+    "AlspachConjecture.alspach_conjecture.variants.even": {
+      "title": "The even case (Bryant\u2013Horsley\u2013Pettersson 2014).",
+      "difficulty": 32,
+      "kind": "known",
+      "fields": [
+        "Combinatorics"
+      ],
+      "ref": "https://en.wikipedia.org/wiki/Alspach%27s_conjecture",
+      "statement": "**The even case (Bryant\u2013Horsley\u2013Pettersson 2014).**\n\nFor even $n$, the complete graph minus a perfect matching, $K_n - I$, decomposes into cycles of\nlengths $m_1, \\dots, m_t$ whenever $3 \\le m_i \\le n$ and $\\sum m_i = \\binom{n}{2} - n/2$.\nSince Mathlib has no canonical perfect matching of $K_n$, we state this for any perfect\nmatching `I`.\n\n*Reference:* [BHP14].",
+      "lean": "theorem alspach_conjecture.variants.even (n : \u2115) (hn : Even n)\n    (I : (completeGraph (Fin n)).Subgraph) (hI : I.IsPerfectMatching)\n    (m : Multiset \u2115) (hm : \u2200 x \u2208 m, 3 \u2264 x \u2227 x \u2264 n) (hsum : m.sum = n.choose 2 - n / 2) :\n    \u2203 C : Multiset (Cycle (completeGraph (Fin n) \\ I.spanningCoe)),\n      IsCycleDecomposition (completeGraph (Fin n) \\ I.spanningCoe) C \u2227 lengths C = m",
+      "file": "FormalConjectures/Wikipedia/AlspachConjecture.lean"
+    },
+    "AlspachConjecture.alspach_conjecture.variants.long_cycles": {
+      "title": "Alspach's conjecture on cycle decompositions of complete graphs (1981; proved 2014) \u2014 long cycles",
+      "difficulty": 32,
+      "kind": "known",
+      "fields": [
+        "Combinatorics"
+      ],
+      "ref": "https://en.wikipedia.org/wiki/Alspach%27s_conjecture",
+      "statement": "A long-cycle corollary of the Alspach theorem (Bryant\u2013Horsley\u2013Pettersson 2014).\n\nFor odd $n$, the conjecture holds whenever all the prescribed lengths $m_i$ are at least\n$\\lceil(n+4)/2\\rceil$. This follows from [BHP14, Theorem 1].",
+      "lean": "theorem alspach_conjecture.variants.long_cycles (n : \u2115) (hn : Odd n) (m : Multiset \u2115)\n    (hm : \u2200 x \u2208 m, (n + 5) / 2 \u2264 x \u2227 x \u2264 n) (hsum : m.sum = n.choose 2) :\n    \u2203 C : Multiset (Cycle (completeGraph (Fin n))),\n      IsCycleDecomposition (completeGraph (Fin n)) C \u2227 lengths C = m",
+      "file": "FormalConjectures/Wikipedia/AlspachConjecture.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 49165,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H2.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/49165",
+      "date": "2026-11-29",
+      "additions": 50,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.R1.H2.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H2.R1.lean",
+          "lines": 50,
+          "decl_count": 3,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 52798,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/52798",
+      "date": "2026-11-29",
+      "additions": 123,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.R1.H3.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.lean",
+          "lines": 123,
+          "decl_count": 5,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 52804,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H2.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/52804",
+      "date": "2026-11-29",
+      "additions": 55,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.variants.even.R2.H2.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H2.R1.lean",
+          "lines": 55,
+          "decl_count": 3,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 53533,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H2.R1.H1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/53533",
+      "date": "2026-11-29",
+      "additions": 4823,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H2.R1.H1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H2.R1.H1.lean",
+          "lines": 4823,
+          "decl_count": 225,
+          "sample_decls": [
+            "route",
+            "route_split",
+            "route_reverse",
+            "zip_route",
+            "coe_zip_route",
+            "realize_polygon",
+            "read_polygon",
+            "switch_two_arcs",
+            "pins",
+            "Outside",
+            "incidence",
+            "incidence_add",
+            "incidence_cross",
+            "incidence_same",
+            "inner",
+            "ends_inner",
+            "inner_fixed",
+            "inner_incidence",
+            "compatible",
+            "arc_pairs"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 53540,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H2.R1.H2",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/53540",
+      "date": "2026-11-29",
+      "additions": 11862,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H2.R1.H2.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H2.R1.H2.lean",
+          "lines": 11862,
+          "decl_count": 2167,
+          "sample_decls": [
+            "Realizes",
+            "Bounded",
+            "Ancestor",
+            "two_filtered",
+            "peel",
+            "nearMove",
+            "ancestor_or_move",
+            "RankLt",
+            "rank",
+            "spread",
+            "rank_spread",
+            "Move.decreases",
+            "Move.preserves",
+            "GraphTransfers",
+            "h2_of_transfers",
+            "KCycle",
+            "vertices",
+            "overlap_bound",
+            "load",
+            "sum_load"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 54401,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.long_cycles.R2.H1",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.long_cycles",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/54401",
+      "date": "2026-11-29",
+      "additions": 6243,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.variants.long_cycles.R2.H1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.long_cycles.R2.H1.lean",
+          "lines": 6243,
+          "decl_count": 328,
+          "sample_decls": [
+            "route",
+            "route_split",
+            "route_reverse",
+            "zip_route",
+            "coe_zip_route",
+            "realize_polygon",
+            "read_polygon",
+            "switch_two_arcs",
+            "pins",
+            "Outside",
+            "incidence",
+            "incidence_add",
+            "incidence_cross",
+            "incidence_same",
+            "inner",
+            "ends_inner",
+            "inner_fixed",
+            "inner_incidence",
+            "compatible",
+            "arc_pairs"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 54408,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.long_cycles.R2.H2",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.long_cycles",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/54408",
+      "date": "2026-11-29",
+      "additions": 3634,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.variants.long_cycles.R2.H2.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.long_cycles.R2.H2.lean",
+          "lines": 3634,
+          "decl_count": 190,
+          "sample_decls": [
+            "route",
+            "route_split",
+            "route_reverse",
+            "zip_route",
+            "coe_zip_route",
+            "realize_polygon",
+            "read_polygon",
+            "switch_two_arcs",
+            "pins",
+            "Outside",
+            "incidence",
+            "incidence_add",
+            "incidence_cross",
+            "incidence_same",
+            "inner",
+            "ends_inner",
+            "inner_fixed",
+            "inner_incidence",
+            "compatible",
+            "arc_pairs"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 55463,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/55463",
+      "date": "2026-11-29",
+      "additions": 149,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.lean",
+          "lines": 149,
+          "decl_count": 6,
+          "sample_decls": [
+            "exists_perfectMatching_even",
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 57392,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H1.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/57392",
+      "date": "2026-11-29",
+      "additions": 25,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.R1.H3.R1.H1.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H1.R1.lean",
+          "lines": 25,
+          "decl_count": 3,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 57403,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H2.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/57403",
+      "date": "2026-11-29",
+      "additions": 217,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.R1.H3.R1.H2.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H2.R1.lean",
+          "lines": 217,
+          "decl_count": 8,
+          "sample_decls": [
+            "iso_decomposition",
+            "matching_iso",
+            "matchings_complements_iso",
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 57415,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/57415",
+      "date": "2026-11-29",
+      "additions": 39,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.lean",
+          "lines": 39,
+          "decl_count": 3,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 57420,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/57420",
+      "date": "2026-11-29",
+      "additions": 100,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.lean",
+          "lines": 100,
+          "decl_count": 5,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 57622,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H2.R1.H1",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/57622",
+      "date": "2026-11-29",
+      "additions": 4971,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.variants.even.R2.H2.R1.H1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H2.R1.H1.lean",
+          "lines": 4971,
+          "decl_count": 249,
+          "sample_decls": [
+            "Family",
+            "covered",
+            "allEdges",
+            "PerfectEdges",
+            "FullOff",
+            "FullOff.le",
+            "offMatch",
+            "pins",
+            "connected_other_end",
+            "unique_other_end",
+            "route",
+            "route_split",
+            "route_reverse",
+            "zip_route",
+            "coe_zip_route",
+            "realize_polygon",
+            "read_polygon",
+            "switch_two_arcs",
+            "Outside",
+            "incidence"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 57629,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H2.R1.H2",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/57629",
+      "date": "2026-11-29",
+      "additions": 11453,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.variants.even.R2.H2.R1.H2.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H2.R1.H2.lean",
+          "lines": 11453,
+          "decl_count": 2176,
+          "sample_decls": [
+            "Family",
+            "covered",
+            "allEdges",
+            "PerfectEdges",
+            "FullOff",
+            "FullOff.le",
+            "offMatch",
+            "pins",
+            "connected_other_end",
+            "unique_other_end",
+            "route",
+            "route_split",
+            "route_reverse",
+            "zip_route",
+            "coe_zip_route",
+            "realize_polygon",
+            "read_polygon",
+            "switch_two_arcs",
+            "Outside",
+            "incidence"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 62002,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H1.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/62002",
+      "date": "2026-11-29",
+      "additions": 25,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H1.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H1.R1.lean",
+          "lines": 25,
+          "decl_count": 3,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 62103,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H2.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/62103",
+      "date": "2026-11-29",
+      "additions": 217,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H2.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H2.R1.lean",
+          "lines": 217,
+          "decl_count": 8,
+          "sample_decls": [
+            "iso_decomposition",
+            "matching_iso",
+            "matchings_complements_iso",
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 62265,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/62265",
+      "date": "2026-11-29",
+      "additions": 39,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.lean",
+          "lines": 39,
+          "decl_count": 3,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 62401,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/62401",
+      "date": "2026-11-29",
+      "additions": 100,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1.lean",
+          "lines": 100,
+          "decl_count": 5,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 63738,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H1.R1.H2",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/63738",
+      "date": "2026-11-29",
+      "additions": 7315,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H1.R1.H2.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H1.R1.H2.lean",
+          "lines": 7315,
+          "decl_count": 495,
+          "sample_decls": [
+            "K",
+            "matchSubgraph",
+            "matchSubgraph_perfect",
+            "chain",
+            "trail",
+            "arcs",
+            "trail_length",
+            "trail_support",
+            "trail_edges",
+            "Code",
+            "good",
+            "cyc",
+            "cyc_length",
+            "cyc_edges",
+            "key",
+            "key_iff",
+            "bitmap",
+            "read_bitmap",
+            "pack",
+            "packed"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 63751,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H2.R1.H1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/63751",
+      "date": "2026-11-29",
+      "additions": 4823,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H2.R1.H1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H2.R1.H1.lean",
+          "lines": 4823,
+          "decl_count": 225,
+          "sample_decls": [
+            "route",
+            "route_split",
+            "route_reverse",
+            "zip_route",
+            "coe_zip_route",
+            "realize_polygon",
+            "read_polygon",
+            "switch_two_arcs",
+            "pins",
+            "Outside",
+            "incidence",
+            "incidence_add",
+            "incidence_cross",
+            "incidence_same",
+            "inner",
+            "ends_inner",
+            "inner_fixed",
+            "inner_incidence",
+            "compatible",
+            "arc_pairs"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 63759,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H2.R1.H2",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/63759",
+      "date": "2026-11-29",
+      "additions": 11862,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H2.R1.H2.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H2.R1.H2.lean",
+          "lines": 11862,
+          "decl_count": 2167,
+          "sample_decls": [
+            "Realizes",
+            "Bounded",
+            "Ancestor",
+            "two_filtered",
+            "peel",
+            "nearMove",
+            "ancestor_or_move",
+            "RankLt",
+            "rank",
+            "spread",
+            "rank_spread",
+            "Move.decreases",
+            "Move.preserves",
+            "GraphTransfers",
+            "h2_of_transfers",
+            "KCycle",
+            "vertices",
+            "overlap_bound",
+            "load",
+            "sum_load"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 63781,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H2.R1.H3",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/63781",
+      "date": "2026-11-29",
+      "additions": 4971,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H2.R1.H3.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H2.R1.H3.lean",
+          "lines": 4971,
+          "decl_count": 249,
+          "sample_decls": [
+            "Family",
+            "covered",
+            "allEdges",
+            "PerfectEdges",
+            "FullOff",
+            "FullOff.le",
+            "offMatch",
+            "pins",
+            "connected_other_end",
+            "unique_other_end",
+            "route",
+            "route_split",
+            "route_reverse",
+            "zip_route",
+            "coe_zip_route",
+            "realize_polygon",
+            "read_polygon",
+            "switch_two_arcs",
+            "Outside",
+            "incidence"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 63799,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H2.R1.H4",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/63799",
+      "date": "2026-11-29",
+      "additions": 11453,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H2.R1.H4.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H2.R1.H4.lean",
+          "lines": 11453,
+          "decl_count": 2176,
+          "sample_decls": [
+            "Family",
+            "covered",
+            "allEdges",
+            "PerfectEdges",
+            "FullOff",
+            "FullOff.le",
+            "offMatch",
+            "pins",
+            "connected_other_end",
+            "unique_other_end",
+            "route",
+            "route_split",
+            "route_reverse",
+            "zip_route",
+            "coe_zip_route",
+            "realize_polygon",
+            "read_polygon",
+            "switch_two_arcs",
+            "Outside",
+            "incidence"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 63805,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/63805",
+      "date": "2026-11-29",
+      "additions": 66,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.lean",
+          "lines": 66,
+          "decl_count": 5,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 63816,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/63816",
+      "date": "2026-11-29",
+      "additions": 57,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.lean",
+          "lines": 57,
+          "decl_count": 5,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 63826,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/63826",
+      "date": "2026-11-29",
+      "additions": 5523,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H1.lean",
+          "lines": 5523,
+          "decl_count": 342,
+          "sample_decls": [
+            "edgeBudget",
+            "Realizes",
+            "AlspachHolds",
+            "middleSum",
+            "sum_by_length",
+            "middleSum_le",
+            "tangent",
+            "odd_budget",
+            "even_budget",
+            "middle_bounds",
+            "zero_odd_threshold",
+            "zero_even_threshold",
+            "Smallish",
+            "one_odd_threshold",
+            "one_even_threshold",
+            "predecessor_budgets",
+            "split_copies",
+            "prepare_predecessor",
+            "zero_bounds",
+            "odd_predecessor_3"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 63838,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/63838",
+      "date": "2026-11-29",
+      "additions": 55,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1.lean",
+          "lines": 55,
+          "decl_count": 3,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 63852,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H3",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/63852",
+      "date": "2026-11-29",
+      "additions": 6793,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H3.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H3.lean",
+          "lines": 6793,
+          "decl_count": 403,
+          "sample_decls": [
+            "route",
+            "route_split",
+            "route_reverse",
+            "zip_route",
+            "coe_zip_route",
+            "realize_polygon",
+            "read_polygon",
+            "switch_two_arcs",
+            "pins",
+            "Outside",
+            "incidence",
+            "incidence_add",
+            "incidence_cross",
+            "incidence_same",
+            "inner",
+            "ends_inner",
+            "inner_fixed",
+            "inner_incidence",
+            "compatible",
+            "arc_pairs"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 63862,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H4.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/63862",
+      "date": "2026-11-29",
+      "additions": 42,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H4.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H4.R1.lean",
+          "lines": 42,
+          "decl_count": 3,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 69609,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H1.R1.H2",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/69609",
+      "date": "2026-11-29",
+      "additions": 7315,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H1.R1.H2.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H1.R1.H2.lean",
+          "lines": 7315,
+          "decl_count": 495,
+          "sample_decls": [
+            "K",
+            "matchSubgraph",
+            "matchSubgraph_perfect",
+            "chain",
+            "trail",
+            "arcs",
+            "trail_length",
+            "trail_support",
+            "trail_edges",
+            "Code",
+            "good",
+            "cyc",
+            "cyc_length",
+            "cyc_edges",
+            "key",
+            "key_iff",
+            "bitmap",
+            "read_bitmap",
+            "pack",
+            "packed"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 69738,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H2.R1.H1",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/69738",
+      "date": "2026-11-29",
+      "additions": 4823,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H2.R1.H1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H2.R1.H1.lean",
+          "lines": 4823,
+          "decl_count": 225,
+          "sample_decls": [
+            "route",
+            "route_split",
+            "route_reverse",
+            "zip_route",
+            "coe_zip_route",
+            "realize_polygon",
+            "read_polygon",
+            "switch_two_arcs",
+            "pins",
+            "Outside",
+            "incidence",
+            "incidence_add",
+            "incidence_cross",
+            "incidence_same",
+            "inner",
+            "ends_inner",
+            "inner_fixed",
+            "inner_incidence",
+            "compatible",
+            "arc_pairs"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 69749,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H2.R1.H2",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/69749",
+      "date": "2026-11-29",
+      "additions": 11867,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H2.R1.H2.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H2.R1.H2.lean",
+          "lines": 11867,
+          "decl_count": 2168,
+          "sample_decls": [
+            "Realizes",
+            "Bounded",
+            "Ancestor",
+            "OddTarget",
+            "two_filtered",
+            "peel",
+            "nearMove",
+            "ancestor_or_move",
+            "RankLt",
+            "rank",
+            "spread",
+            "rank_spread",
+            "Move.decreases",
+            "Move.preserves",
+            "GraphTransfers",
+            "h2_of_transfers",
+            "KCycle",
+            "vertices",
+            "overlap_bound",
+            "load"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 69755,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H2.R1.H3",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/69755",
+      "date": "2026-11-29",
+      "additions": 4971,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H2.R1.H3.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H2.R1.H3.lean",
+          "lines": 4971,
+          "decl_count": 249,
+          "sample_decls": [
+            "Family",
+            "covered",
+            "allEdges",
+            "PerfectEdges",
+            "FullOff",
+            "FullOff.le",
+            "offMatch",
+            "pins",
+            "connected_other_end",
+            "unique_other_end",
+            "route",
+            "route_split",
+            "route_reverse",
+            "zip_route",
+            "coe_zip_route",
+            "realize_polygon",
+            "read_polygon",
+            "switch_two_arcs",
+            "Outside",
+            "incidence"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 69762,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H2.R1.H4",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/69762",
+      "date": "2026-11-29",
+      "additions": 11453,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H2.R1.H4.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H2.R1.H4.lean",
+          "lines": 11453,
+          "decl_count": 2176,
+          "sample_decls": [
+            "Family",
+            "covered",
+            "allEdges",
+            "PerfectEdges",
+            "FullOff",
+            "FullOff.le",
+            "offMatch",
+            "pins",
+            "connected_other_end",
+            "unique_other_end",
+            "route",
+            "route_split",
+            "route_reverse",
+            "zip_route",
+            "coe_zip_route",
+            "realize_polygon",
+            "read_polygon",
+            "switch_two_arcs",
+            "Outside",
+            "incidence"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 69773,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H1.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/69773",
+      "date": "2026-11-29",
+      "additions": 66,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H1.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H1.R1.lean",
+          "lines": 66,
+          "decl_count": 5,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 69778,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H2.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/69778",
+      "date": "2026-11-29",
+      "additions": 57,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H2.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H2.R1.lean",
+          "lines": 57,
+          "decl_count": 5,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 70073,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1.H1",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/70073",
+      "date": "2026-11-29",
+      "additions": 5523,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1.H1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1.H1.lean",
+          "lines": 5523,
+          "decl_count": 342,
+          "sample_decls": [
+            "edgeBudget",
+            "Realizes",
+            "AlspachHolds",
+            "middleSum",
+            "sum_by_length",
+            "middleSum_le",
+            "tangent",
+            "odd_budget",
+            "even_budget",
+            "middle_bounds",
+            "zero_odd_threshold",
+            "zero_even_threshold",
+            "Smallish",
+            "one_odd_threshold",
+            "one_even_threshold",
+            "predecessor_budgets",
+            "split_copies",
+            "prepare_predecessor",
+            "zero_bounds",
+            "odd_predecessor_3"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 70080,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1.H2.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/70080",
+      "date": "2026-11-29",
+      "additions": 55,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1.H2.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1.H2.R1.lean",
+          "lines": 55,
+          "decl_count": 3,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 70091,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1.H3",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/70091",
+      "date": "2026-11-29",
+      "additions": 6793,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1.H3.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1.H3.lean",
+          "lines": 6793,
+          "decl_count": 403,
+          "sample_decls": [
+            "route",
+            "route_split",
+            "route_reverse",
+            "zip_route",
+            "coe_zip_route",
+            "realize_polygon",
+            "read_polygon",
+            "switch_two_arcs",
+            "pins",
+            "Outside",
+            "incidence",
+            "incidence_add",
+            "incidence_cross",
+            "incidence_same",
+            "inner",
+            "ends_inner",
+            "inner_fixed",
+            "inner_incidence",
+            "compatible",
+            "arc_pairs"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 70095,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1.H4.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/70095",
+      "date": "2026-11-29",
+      "additions": 42,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1.H4.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1.H4.R1.lean",
+          "lines": 42,
+          "decl_count": 3,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 71918,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H1.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/71918",
+      "date": "2026-11-29",
+      "additions": 65,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H1.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H1.R1.lean",
+          "lines": 65,
+          "decl_count": 5,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 71929,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H2.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/71929",
+      "date": "2026-11-29",
+      "additions": 58,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H2.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H2.R1.lean",
+          "lines": 58,
+          "decl_count": 5,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 71940,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H3.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/71940",
+      "date": "2026-11-29",
+      "additions": 59,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H3.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H3.R1.lean",
+          "lines": 59,
+          "decl_count": 5,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 71953,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H4.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/71953",
+      "date": "2026-11-29",
+      "additions": 47,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H4.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H4.R1.lean",
+          "lines": 47,
+          "decl_count": 4,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 71974,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H2.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/71974",
+      "date": "2026-11-29",
+      "additions": 68,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H2.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H2.R1.lean",
+          "lines": 68,
+          "decl_count": 5,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 71985,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H3.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/71985",
+      "date": "2026-11-29",
+      "additions": 50,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H3.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H3.R1.lean",
+          "lines": 50,
+          "decl_count": 5,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 71995,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H4.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/71995",
+      "date": "2026-11-29",
+      "additions": 62,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H4.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H4.R1.lean",
+          "lines": 62,
+          "decl_count": 5,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 72003,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1.H1.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/72003",
+      "date": "2026-11-29",
+      "additions": 76,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1.H1.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1.H1.R1.lean",
+          "lines": 76,
+          "decl_count": 4,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 72012,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1.H2.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/72012",
+      "date": "2026-11-29",
+      "additions": 76,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1.H2.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1.H2.R1.lean",
+          "lines": 76,
+          "decl_count": 4,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 72025,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H4.R1.H1.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/72025",
+      "date": "2026-11-29",
+      "additions": 80,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H4.R1.H1.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H4.R1.H1.R1.lean",
+          "lines": 80,
+          "decl_count": 5,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 72036,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H4.R1.H2",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/72036",
+      "date": "2026-11-29",
+      "additions": 2017,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H4.R1.H2.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H4.R1.H2.lean",
+          "lines": 2017,
+          "decl_count": 115,
+          "sample_decls": [
+            "liftCycle",
+            "lengths_lift",
+            "change_decomposition_instances",
+            "decomposition_iff_coverage",
+            "coverage_cons",
+            "coverage_add",
+            "coverage_lift",
+            "coverage_indexed",
+            "lengths_indexed",
+            "transport_decomposition",
+            "insert_vertex",
+            "extract_cycle",
+            "coverage_after_removal",
+            "cyclicVertex",
+            "cyclic_succ",
+            "cyclic_edges",
+            "hamilton_orientation",
+            "ordered_polygon",
+            "ordered_edge",
+            "walkTo"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 83355,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H1.R1.H1.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/83355",
+      "date": "2026-11-29",
+      "additions": 65,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H1.R1.H1.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H1.R1.H1.R1.lean",
+          "lines": 65,
+          "decl_count": 5,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 83364,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H1.R1.H2.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/83364",
+      "date": "2026-11-29",
+      "additions": 58,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H1.R1.H2.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H1.R1.H2.R1.lean",
+          "lines": 58,
+          "decl_count": 5,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 83367,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H1.R1.H3.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/83367",
+      "date": "2026-11-29",
+      "additions": 59,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H1.R1.H3.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H1.R1.H3.R1.lean",
+          "lines": 59,
+          "decl_count": 5,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 83376,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H1.R1.H4.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/83376",
+      "date": "2026-11-29",
+      "additions": 47,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H1.R1.H4.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H1.R1.H4.R1.lean",
+          "lines": 47,
+          "decl_count": 4,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 83385,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H2.R1.H1",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/83385",
+      "date": "2026-11-29",
+      "additions": 238,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H2.R1.H1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H2.R1.H1.lean",
+          "lines": 238,
+          "decl_count": 16,
+          "sample_decls": [
+            "Circulant",
+            "Realizes",
+            "liftCycle",
+            "count_lift",
+            "count_edges",
+            "join",
+            "join_complement",
+            "relabelCycle",
+            "relabel_edges",
+            "relabel",
+            "pairMatching",
+            "pairMatching_perfect",
+            "matching_coordinates",
+            "realizes_of_perfect_matching",
+            "change_decomposition_instances",
+            "OMA.solution"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 83387,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H2.R1.H2.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/83387",
+      "date": "2026-11-29",
+      "additions": 68,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H2.R1.H2.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H2.R1.H2.R1.lean",
+          "lines": 68,
+          "decl_count": 5,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 83397,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H2.R1.H3.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/83397",
+      "date": "2026-11-29",
+      "additions": 50,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H2.R1.H3.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H2.R1.H3.R1.lean",
+          "lines": 50,
+          "decl_count": 5,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 83407,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H2.R1.H4.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/83407",
+      "date": "2026-11-29",
+      "additions": 62,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H2.R1.H4.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H3.R1.H2.R1.H4.R1.lean",
+          "lines": 62,
+          "decl_count": 5,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 84054,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1.H2.R1.H1.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/84054",
+      "date": "2026-11-29",
+      "additions": 76,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1.H2.R1.H1.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1.H2.R1.H1.R1.lean",
+          "lines": 76,
+          "decl_count": 4,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 84062,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1.H2.R1.H2.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/84062",
+      "date": "2026-11-29",
+      "additions": 76,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1.H2.R1.H2.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1.H2.R1.H2.R1.lean",
+          "lines": 76,
+          "decl_count": 4,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 84068,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1.H4.R1.H1.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/84068",
+      "date": "2026-11-29",
+      "additions": 80,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1.H4.R1.H1.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1.H4.R1.H1.R1.lean",
+          "lines": 80,
+          "decl_count": 5,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 84071,
+      "problem_id": "AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1.H4.R1.H2",
+      "root_id": "AlspachConjecture.alspach_conjecture.variants.even",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/84071",
+      "date": "2026-11-29",
+      "additions": 2017,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1.H4.R1.H2.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.variants.even.R2.H3.R2.H4.R1.H4.R1.H2.lean",
+          "lines": 2017,
+          "decl_count": 115,
+          "sample_decls": [
+            "liftCycle",
+            "lengths_lift",
+            "change_decomposition_instances",
+            "decomposition_iff_coverage",
+            "coverage_cons",
+            "coverage_add",
+            "coverage_lift",
+            "coverage_indexed",
+            "lengths_indexed",
+            "transport_decomposition",
+            "insert_vertex",
+            "extract_cycle",
+            "coverage_after_removal",
+            "cyclicVertex",
+            "cyclic_succ",
+            "cyclic_edges",
+            "hamilton_orientation",
+            "ordered_polygon",
+            "ordered_edge",
+            "walkTo"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87404,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H1.R1.H1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87404",
+      "date": "2026-11-29",
+      "additions": 2097,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H1.R1.H1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H1.R1.H1.lean",
+          "lines": 2097,
+          "decl_count": 118,
+          "sample_decls": [
+            "Circulant",
+            "Realizes",
+            "liftCycle",
+            "count_lift",
+            "count_edges",
+            "join",
+            "join_complement",
+            "rep",
+            "parts",
+            "middle",
+            "Ancestor",
+            "normal_form",
+            "middle_sum_lt",
+            "choose_two_odd",
+            "residual_width",
+            "select_blocks",
+            "smallList",
+            "bulk",
+            "count_split",
+            "reassemble"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87407,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H1.R1.H2",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87407",
+      "date": "2026-11-29",
+      "additions": 2910,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H1.R1.H2.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H1.R1.H2.lean",
+          "lines": 2910,
+          "decl_count": 115,
+          "sample_decls": [
+            "Circulant",
+            "Realizes",
+            "liftCycle",
+            "count_lift",
+            "count_edges",
+            "join",
+            "join_complement",
+            "Short",
+            "stepEdge",
+            "step_unique",
+            "circulant_edge_iff",
+            "shift",
+            "shiftCycle",
+            "step_shift",
+            "develop",
+            "closed_quintuple",
+            "signed_quintuple",
+            "relabelCycle",
+            "relabel_edges",
+            "relabel"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87412,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H1.R1.H3",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87412",
+      "date": "2026-11-29",
+      "additions": 2274,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H1.R1.H3.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H1.R1.H3.lean",
+          "lines": 2274,
+          "decl_count": 136,
+          "sample_decls": [
+            "Circulant",
+            "Realizes",
+            "liftCycle",
+            "count_lift",
+            "count_edges",
+            "join",
+            "join_complement",
+            "rep",
+            "parts",
+            "middle",
+            "Ancestor",
+            "normal_form",
+            "middle_sum_lt",
+            "choose_two_odd",
+            "residual_width",
+            "select_blocks",
+            "smallList",
+            "bulk",
+            "count_split",
+            "reassemble"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87414,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H1.R1.H4",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87414",
+      "date": "2026-11-29",
+      "additions": 1294,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H1.R1.H4.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H1.R1.H4.lean",
+          "lines": 1294,
+          "decl_count": 74,
+          "sample_decls": [
+            "Circulant",
+            "Realizes",
+            "liftCycle",
+            "count_lift",
+            "count_edges",
+            "join",
+            "join_complement",
+            "relabelCycle",
+            "relabel_edges",
+            "relabel",
+            "Short",
+            "stepEdge",
+            "step_unique",
+            "circulant_edge_iff",
+            "shift",
+            "shiftCycle",
+            "step_shift",
+            "develop",
+            "cycle_graph_ham",
+            "coprime_injective"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87419,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87419",
+      "date": "2026-11-29",
+      "additions": 3132,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.lean",
+          "lines": 3132,
+          "decl_count": 179,
+          "sample_decls": [
+            "Circulant",
+            "Realizes",
+            "liftCycle",
+            "count_lift",
+            "count_edges",
+            "join",
+            "join_complement",
+            "Short",
+            "stepEdge",
+            "step_unique",
+            "circulant_edge_iff",
+            "shift",
+            "shiftCycle",
+            "step_shift",
+            "develop",
+            "relabelCycle",
+            "relabel_edges",
+            "relabel",
+            "cycle_graph_ham",
+            "coprime_injective"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87424,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H2.R1.H2",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87424",
+      "date": "2026-11-29",
+      "additions": 3007,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H2.R1.H2.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H2.R1.H2.lean",
+          "lines": 3007,
+          "decl_count": 175,
+          "sample_decls": [
+            "Circulant",
+            "Realizes",
+            "liftCycle",
+            "count_lift",
+            "count_edges",
+            "join",
+            "join_complement",
+            "Short",
+            "stepEdge",
+            "step_unique",
+            "circulant_edge_iff",
+            "shift",
+            "shiftCycle",
+            "step_shift",
+            "develop",
+            "relabelCycle",
+            "relabel_edges",
+            "relabel",
+            "cycle_graph_ham",
+            "coprime_injective"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87426,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H2.R1.H3",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87426",
+      "date": "2026-11-29",
+      "additions": 3367,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H2.R1.H3.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H2.R1.H3.lean",
+          "lines": 3367,
+          "decl_count": 345,
+          "sample_decls": [
+            "Circulant",
+            "Realizes",
+            "liftCycle",
+            "count_lift",
+            "count_edges",
+            "join",
+            "join_complement",
+            "Short",
+            "stepEdge",
+            "step_unique",
+            "circulant_edge_iff",
+            "shift",
+            "shiftCycle",
+            "step_shift",
+            "develop",
+            "relabelCycle",
+            "relabel_edges",
+            "relabel",
+            "cycle_graph_ham",
+            "coprime_injective"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87429,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H2.R1.H4",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87429",
+      "date": "2026-11-29",
+      "additions": 3293,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H2.R1.H4.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H2.R1.H4.lean",
+          "lines": 3293,
+          "decl_count": 313,
+          "sample_decls": [
+            "Circulant",
+            "Realizes",
+            "liftCycle",
+            "count_lift",
+            "count_edges",
+            "join",
+            "join_complement",
+            "Short",
+            "stepEdge",
+            "step_unique",
+            "circulant_edge_iff",
+            "shift",
+            "shiftCycle",
+            "step_shift",
+            "develop",
+            "relabelCycle",
+            "relabel_edges",
+            "relabel",
+            "cycle_graph_ham",
+            "coprime_injective"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87654,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H3.R1.H1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87654",
+      "date": "2026-11-29",
+      "additions": 2507,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H3.R1.H1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H3.R1.H1.lean",
+          "lines": 2507,
+          "decl_count": 186,
+          "sample_decls": [
+            "Circulant",
+            "Realizes",
+            "liftCycle",
+            "count_lift",
+            "count_edges",
+            "join",
+            "join_complement",
+            "Short",
+            "stepEdge",
+            "step_unique",
+            "circulant_edge_iff",
+            "shift",
+            "shiftCycle",
+            "step_shift",
+            "develop",
+            "relabelCycle",
+            "relabel_edges",
+            "relabel",
+            "realizes_map",
+            "follow"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87658,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H3.R1.H2",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87658",
+      "date": "2026-11-29",
+      "additions": 2454,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H3.R1.H2.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H3.R1.H2.lean",
+          "lines": 2454,
+          "decl_count": 184,
+          "sample_decls": [
+            "Circulant",
+            "Realizes",
+            "liftCycle",
+            "count_lift",
+            "count_edges",
+            "join",
+            "join_complement",
+            "Short",
+            "stepEdge",
+            "step_unique",
+            "circulant_edge_iff",
+            "shift",
+            "shiftCycle",
+            "step_shift",
+            "develop",
+            "relabelCycle",
+            "relabel_edges",
+            "relabel",
+            "realizes_map",
+            "follow"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87661,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H3.R1.H3",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87661",
+      "date": "2026-11-29",
+      "additions": 3139,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H3.R1.H3.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H3.R1.H3.lean",
+          "lines": 3139,
+          "decl_count": 223,
+          "sample_decls": [
+            "Circulant",
+            "Realizes",
+            "liftCycle",
+            "count_lift",
+            "count_edges",
+            "join",
+            "join_complement",
+            "Short",
+            "stepEdge",
+            "step_unique",
+            "circulant_edge_iff",
+            "shift",
+            "shiftCycle",
+            "step_shift",
+            "develop",
+            "relabelCycle",
+            "relabel_edges",
+            "relabel",
+            "realizes_map",
+            "follow"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87666,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H3.R1.H4",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87666",
+      "date": "2026-11-29",
+      "additions": 3340,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H3.R1.H4.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H3.R1.H4.lean",
+          "lines": 3340,
+          "decl_count": 252,
+          "sample_decls": [
+            "Circulant",
+            "Realizes",
+            "liftCycle",
+            "count_lift",
+            "count_edges",
+            "join",
+            "join_complement",
+            "Short",
+            "stepEdge",
+            "step_unique",
+            "circulant_edge_iff",
+            "shift",
+            "shiftCycle",
+            "step_shift",
+            "develop",
+            "relabelCycle",
+            "relabel_edges",
+            "relabel",
+            "realizes_map",
+            "follow"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87673,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H4.R1.H1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87673",
+      "date": "2026-11-29",
+      "additions": 2704,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H4.R1.H1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H4.R1.H1.lean",
+          "lines": 2704,
+          "decl_count": 189,
+          "sample_decls": [
+            "Circulant",
+            "Realizes",
+            "liftCycle",
+            "count_lift",
+            "count_edges",
+            "join",
+            "join_complement",
+            "Short",
+            "stepEdge",
+            "step_unique",
+            "circulant_edge_iff",
+            "shift",
+            "shiftCycle",
+            "step_shift",
+            "develop",
+            "relabelCycle",
+            "relabel_edges",
+            "relabel",
+            "realizes_map",
+            "follow"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87674,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H4.R1.H2",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87674",
+      "date": "2026-11-29",
+      "additions": 2882,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H4.R1.H2.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H4.R1.H2.lean",
+          "lines": 2882,
+          "decl_count": 190,
+          "sample_decls": [
+            "Circulant",
+            "Realizes",
+            "liftCycle",
+            "count_lift",
+            "count_edges",
+            "join",
+            "join_complement",
+            "Short",
+            "stepEdge",
+            "step_unique",
+            "circulant_edge_iff",
+            "shift",
+            "shiftCycle",
+            "step_shift",
+            "develop",
+            "relabelCycle",
+            "relabel_edges",
+            "relabel",
+            "realizes_map",
+            "follow"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87675,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H4.R1.H3",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87675",
+      "date": "2026-11-29",
+      "additions": 3084,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H4.R1.H3.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H1.R1.H4.R1.H3.lean",
+          "lines": 3084,
+          "decl_count": 213,
+          "sample_decls": [
+            "Circulant",
+            "Realizes",
+            "liftCycle",
+            "count_lift",
+            "count_edges",
+            "join",
+            "join_complement",
+            "Short",
+            "stepEdge",
+            "step_unique",
+            "circulant_edge_iff",
+            "shift",
+            "shiftCycle",
+            "step_shift",
+            "develop",
+            "relabelCycle",
+            "relabel_edges",
+            "relabel",
+            "realizes_map",
+            "follow"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87679,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H2.R1.H1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87679",
+      "date": "2026-11-29",
+      "additions": 1502,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H2.R1.H1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H2.R1.H1.lean",
+          "lines": 1502,
+          "decl_count": 80,
+          "sample_decls": [
+            "rep",
+            "parts",
+            "middle",
+            "Ancestor",
+            "normal_form",
+            "middle_sum_lt",
+            "choose_two_odd",
+            "residual_width",
+            "select_blocks",
+            "smallList",
+            "bulk",
+            "count_split",
+            "reassemble",
+            "middle_zero",
+            "msLemma",
+            "even_edge_budget",
+            "residual_width_even",
+            "msLemma_even",
+            "Circulant",
+            "Realizes"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87684,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H2.R1.H2",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87684",
+      "date": "2026-11-29",
+      "additions": 1985,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H2.R1.H2.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H2.R1.H2.lean",
+          "lines": 1985,
+          "decl_count": 116,
+          "sample_decls": [
+            "rep",
+            "parts",
+            "middle",
+            "Ancestor",
+            "normal_form",
+            "middle_sum_lt",
+            "choose_two_odd",
+            "residual_width",
+            "select_blocks",
+            "smallList",
+            "bulk",
+            "count_split",
+            "reassemble",
+            "middle_zero",
+            "msLemma",
+            "even_edge_budget",
+            "residual_width_even",
+            "msLemma_even",
+            "Circulant",
+            "Realizes"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87690,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H2.R1.H3",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87690",
+      "date": "2026-11-29",
+      "additions": 2027,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H2.R1.H3.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H2.R1.H3.lean",
+          "lines": 2027,
+          "decl_count": 131,
+          "sample_decls": [
+            "Circulant",
+            "Realizes",
+            "liftCycle",
+            "count_lift",
+            "count_edges",
+            "join",
+            "rep",
+            "parts",
+            "jumps",
+            "MatchedRealizes",
+            "ExtendsCirculant",
+            "route",
+            "route_split",
+            "route_reverse",
+            "zip_route",
+            "coe_zip_route",
+            "realize_polygon",
+            "read_polygon",
+            "switch_two_arcs",
+            "pins"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87694,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H2.R1.H4",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87694",
+      "date": "2026-11-29",
+      "additions": 1020,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H2.R1.H4.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H2.R1.H4.lean",
+          "lines": 1020,
+          "decl_count": 64,
+          "sample_decls": [
+            "Circulant",
+            "Realizes",
+            "liftCycle",
+            "count_lift",
+            "count_edges",
+            "join",
+            "join_complement",
+            "rep",
+            "parts",
+            "middle",
+            "Ancestor",
+            "normal_form",
+            "middle_sum_lt",
+            "choose_two_odd",
+            "residual_width",
+            "select_blocks",
+            "smallList",
+            "bulk",
+            "count_split",
+            "reassemble"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87699,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H3.R1.H1.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87699",
+      "date": "2026-11-29",
+      "additions": 41,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H3.R1.H1.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H3.R1.H1.R1.lean",
+          "lines": 41,
+          "decl_count": 4,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87703,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H3.R1.H2",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87703",
+      "date": "2026-11-29",
+      "additions": 2178,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H3.R1.H2.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H3.R1.H2.lean",
+          "lines": 2178,
+          "decl_count": 172,
+          "sample_decls": [
+            "Circulant",
+            "Realizes",
+            "liftCycle",
+            "count_lift",
+            "count_edges",
+            "join",
+            "join_complement",
+            "Short",
+            "stepEdge",
+            "step_unique",
+            "circulant_edge_iff",
+            "shift",
+            "shiftCycle",
+            "step_shift",
+            "develop",
+            "relabelCycle",
+            "relabel_edges",
+            "relabel",
+            "realizes_map",
+            "follow"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87710,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H3.R1.H3.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87710",
+      "date": "2026-11-29",
+      "additions": 41,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H3.R1.H3.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H3.R1.H3.R1.lean",
+          "lines": 41,
+          "decl_count": 4,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87713,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H3.R1.H4.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87713",
+      "date": "2026-11-29",
+      "additions": 32,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H3.R1.H4.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H3.R1.H4.R1.lean",
+          "lines": 32,
+          "decl_count": 3,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87715,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87715",
+      "date": "2026-11-29",
+      "additions": 1624,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.lean",
+          "lines": 1624,
+          "decl_count": 101,
+          "sample_decls": [
+            "Circulant",
+            "Realizes",
+            "liftCycle",
+            "count_lift",
+            "count_edges",
+            "join",
+            "Short",
+            "stepEdge",
+            "step_unique",
+            "circulant_edge_iff",
+            "relabelCycle",
+            "relabel_edges",
+            "relabel",
+            "cycle_graph_ham",
+            "coprime_injective",
+            "single_ham",
+            "join_jumps",
+            "coprime_hams",
+            "complement_interval",
+            "ConsecutivePairs"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87721,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H4.R1.H2.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87721",
+      "date": "2026-11-29",
+      "additions": 56,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H4.R1.H2.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H4.R1.H2.R1.lean",
+          "lines": 56,
+          "decl_count": 5,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87728,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87728",
+      "date": "2026-11-29",
+      "additions": 58,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1.lean",
+          "lines": 58,
+          "decl_count": 5,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87733,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H4.R1.H4.R1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87733",
+      "date": "2026-11-29",
+      "additions": 46,
+      "files": [
+        {
+          "repo_path": "reductions/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H4.R1.H4.R1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H4.R1.H4.R1.lean",
+          "lines": 46,
+          "decl_count": 4,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87736,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1.H1.R1.H1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87736",
+      "date": "2026-11-29",
+      "additions": 1000,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1.H1.R1.H1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1.H1.R1.H1.lean",
+          "lines": 1000,
+          "decl_count": 109,
+          "sample_decls": [
+            "liftCycle",
+            "lengths_lift",
+            "change_decomposition_instances",
+            "decomposition_iff_coverage",
+            "coverage_cons",
+            "coverage_add",
+            "coverage_lift",
+            "coverage_indexed",
+            "lengths_indexed",
+            "transport_decomposition",
+            "walkTo",
+            "readCycle",
+            "family",
+            "Covers",
+            "decompose",
+            "edgeBudget",
+            "Realizes",
+            "AlspachHolds",
+            "middleSum",
+            "sum_by_length"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87739,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1.H1.R1.H2",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87739",
+      "date": "2026-11-29",
+      "additions": 1706,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1.H1.R1.H2.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1.H1.R1.H2.lean",
+          "lines": 1706,
+          "decl_count": 221,
+          "sample_decls": [
+            "liftCycle",
+            "lengths_lift",
+            "change_decomposition_instances",
+            "decomposition_iff_coverage",
+            "coverage_cons",
+            "coverage_add",
+            "coverage_lift",
+            "coverage_indexed",
+            "lengths_indexed",
+            "transport_decomposition",
+            "walkTo",
+            "readCycle",
+            "family",
+            "Covers",
+            "decompose",
+            "edgeBudget",
+            "Realizes",
+            "AlspachHolds",
+            "middleSum",
+            "sum_by_length"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87740,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1.H1.R1.H3",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87740",
+      "date": "2026-11-29",
+      "additions": 2620,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1.H1.R1.H3.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1.H1.R1.H3.lean",
+          "lines": 2620,
+          "decl_count": 355,
+          "sample_decls": [
+            "liftCycle",
+            "lengths_lift",
+            "change_decomposition_instances",
+            "decomposition_iff_coverage",
+            "coverage_cons",
+            "coverage_add",
+            "coverage_lift",
+            "coverage_indexed",
+            "lengths_indexed",
+            "transport_decomposition",
+            "walkTo",
+            "readCycle",
+            "family",
+            "Covers",
+            "decompose",
+            "edgeBudget",
+            "Realizes",
+            "AlspachHolds",
+            "middleSum",
+            "sum_by_length"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87742,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1.H2.R1.H1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87742",
+      "date": "2026-11-29",
+      "additions": 2584,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1.H2.R1.H1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1.H2.R1.H1.lean",
+          "lines": 2584,
+          "decl_count": 332,
+          "sample_decls": [
+            "liftCycle",
+            "lengths_lift",
+            "change_decomposition_instances",
+            "decomposition_iff_coverage",
+            "coverage_cons",
+            "coverage_add",
+            "coverage_lift",
+            "coverage_indexed",
+            "lengths_indexed",
+            "transport_decomposition",
+            "walkTo",
+            "readCycle",
+            "family",
+            "Covers",
+            "decompose",
+            "edgeBudget",
+            "Realizes",
+            "AlspachHolds",
+            "middleSum",
+            "sum_by_length"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87747,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1.H2.R1.H2",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87747",
+      "date": "2026-11-29",
+      "additions": 2746,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1.H2.R1.H2.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1.H2.R1.H2.lean",
+          "lines": 2746,
+          "decl_count": 338,
+          "sample_decls": [
+            "liftCycle",
+            "lengths_lift",
+            "change_decomposition_instances",
+            "decomposition_iff_coverage",
+            "coverage_cons",
+            "coverage_add",
+            "coverage_lift",
+            "coverage_indexed",
+            "lengths_indexed",
+            "transport_decomposition",
+            "walkTo",
+            "readCycle",
+            "family",
+            "Covers",
+            "decompose",
+            "edgeBudget",
+            "Realizes",
+            "AlspachHolds",
+            "middleSum",
+            "sum_by_length"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87752,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1.H2.R1.H3",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87752",
+      "date": "2026-11-29",
+      "additions": 4686,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1.H2.R1.H3.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H2.R1.H2.R1.H3.lean",
+          "lines": 4686,
+          "decl_count": 576,
+          "sample_decls": [
+            "liftCycle",
+            "lengths_lift",
+            "change_decomposition_instances",
+            "decomposition_iff_coverage",
+            "coverage_cons",
+            "coverage_add",
+            "coverage_lift",
+            "coverage_indexed",
+            "lengths_indexed",
+            "transport_decomposition",
+            "walkTo",
+            "readCycle",
+            "family",
+            "Covers",
+            "decompose",
+            "edgeBudget",
+            "Realizes",
+            "AlspachHolds",
+            "middleSum",
+            "sum_by_length"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87757,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H4.R1.H1.R1.H1",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87757",
+      "date": "2026-11-29",
+      "additions": 2890,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H4.R1.H1.R1.H1.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H4.R1.H1.R1.H1.lean",
+          "lines": 2890,
+          "decl_count": 182,
+          "sample_decls": [
+            "route",
+            "route_split",
+            "route_reverse",
+            "zip_route",
+            "coe_zip_route",
+            "realize_polygon",
+            "read_polygon",
+            "switch_two_arcs",
+            "pins",
+            "Outside",
+            "incidence",
+            "incidence_add",
+            "incidence_cross",
+            "incidence_same",
+            "inner",
+            "ends_inner",
+            "inner_fixed",
+            "inner_incidence",
+            "compatible",
+            "arc_pairs"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87761,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H4.R1.H1.R1.H2",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87761",
+      "date": "2026-11-29",
+      "additions": 1716,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H4.R1.H1.R1.H2.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H4.R1.H1.R1.H2.lean",
+          "lines": 1716,
+          "decl_count": 122,
+          "sample_decls": [
+            "route",
+            "route_split",
+            "route_reverse",
+            "zip_route",
+            "coe_zip_route",
+            "realize_polygon",
+            "read_polygon",
+            "switch_two_arcs",
+            "pins",
+            "Outside",
+            "incidence",
+            "incidence_add",
+            "incidence_cross",
+            "incidence_same",
+            "inner",
+            "ends_inner",
+            "inner_fixed",
+            "inner_incidence",
+            "compatible",
+            "arc_pairs"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87763,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H4.R1.H1.R1.H3",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87763",
+      "date": "2026-11-29",
+      "additions": 3764,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H4.R1.H1.R1.H3.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H4.R1.H1.R1.H3.lean",
+          "lines": 3764,
+          "decl_count": 378,
+          "sample_decls": [
+            "route",
+            "route_split",
+            "route_reverse",
+            "zip_route",
+            "coe_zip_route",
+            "realize_polygon",
+            "read_polygon",
+            "switch_two_arcs",
+            "pins",
+            "Outside",
+            "incidence",
+            "incidence_add",
+            "incidence_cross",
+            "incidence_same",
+            "inner",
+            "ends_inner",
+            "inner_fixed",
+            "inner_incidence",
+            "compatible",
+            "arc_pairs"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 87767,
+      "problem_id": "AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H4.R1.H1.R1.H4",
+      "root_id": "AlspachConjecture.alspach_conjecture",
+      "cluster": "01-alspach-conjecture",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/87767",
+      "date": "2026-11-29",
+      "additions": 4900,
+      "files": [
+        {
+          "repo_path": "proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H4.R1.H1.R1.H4.lean",
+          "local_rel": "lean/AlspachConjecture.alspach_conjecture.R1.H3.R1.H4.R1.H4.R1.H1.R1.H4.lean",
+          "lines": 4900,
+          "decl_count": 520,
+          "sample_decls": [
+            "route",
+            "route_split",
+            "route_reverse",
+            "zip_route",
+            "coe_zip_route",
+            "realize_polygon",
+            "read_polygon",
+            "switch_two_arcs",
+            "pins",
+            "Outside",
+            "incidence",
+            "incidence_add",
+            "incidence_cross",
+            "incidence_same",
+            "inner",
+            "ends_inner",
+            "inner_fixed",
+            "inner_incidence",
+            "compatible",
+            "arc_pairs"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "cluster": "21-adamczewski-faverjon-mahler",
+  "root_ids": [
+    "Bugeaud32.adamczewski_faverjon"
+  ],
+  "pr_count": 1,
+  "merged_count": 0,
+  "verified_pending_count": 1,
+  "has_direct_root_proof": false,
+  "total_lean_lines": 5832,
+  "total_declarations": 236,
+  "catalog": {
+    "Bugeaud32.adamczewski_faverjon": {
+      "title": "Adamczewski\u2013Faverjon",
+      "difficulty": 43,
+      "kind": "known",
+      "fields": [
+        "Computer Science",
+        "Number Theory"
+      ],
+      "ref": "https://arxiv.org/abs/2012.08283",
+      "statement": "**Adamczewski\u2013Faverjon** [AF20, Conjecture A.3], proved there from Part (i) of Theorem 1.1.\nLet $b_1, \\dots, b_r$ be multiplicatively independent positive integers, and for every $i$ let\n$\\xi_i$ be a real number that is automatic in base $b_i$. Then $\\xi_1, \\dots, \\xi_r$ are\nalgebraically independent over $\\mathbb{Q}$, unless one of them is rational.\n\nTwo points of fidelity. The hypothesis is the *joint* multiplicative independence of\n$b_1, \\dots, b_r$ that [AF20] defines on p. 3 (no nonzero integer tuple $(n_i)$ has\n$\\prod_i b_i^{n_i} = 1$), not the weaker pairwise condition; it is what the proof feeds to\nPart (i) of Theorem 1.1, via the multiplicative independence of $1/b_1, \\dots, 1/b_r$.\nAutomaticity is the broad notion that the proof of Conjecture A.3 uses: the base-$b_i$ digits\nof $\\xi_i$ are $k$-automatic for some $k \\ge 2$, which need not be $b_i$.",
+      "lean": "theorem adamczewski_faverjon {r : \u2115} (b : Fin r \u2192 \u2115) (hb : \u2200 i, 2 \u2264 b i)\n    (hind : Nat.MultiplicativelyIndependentFamily b)\n    (\u03be : Fin r \u2192 \u211d) (hauto : \u2200 i, IsBroadlyAutomaticInBase (b i) (\u03be i))\n    (hirr : \u2200 i, Irrational (\u03be i)) :\n    AlgebraicIndependent \u211a \u03be",
+      "file": "FormalConjectures/Books/BugeaudDistributionModuloOne/Problem10_32.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 84925,
+      "problem_id": "Bugeaud32.adamczewski_faverjon.R1.H1",
+      "root_id": "Bugeaud32.adamczewski_faverjon",
+      "cluster": "21-adamczewski-faverjon-mahler",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/84925",
+      "date": "2026-11-29",
+      "additions": 5832,
+      "files": [
+        {
+          "repo_path": "proofs/Bugeaud32.adamczewski_faverjon.R1.H1.lean",
+          "local_rel": "lean/Bugeaud32.adamczewski_faverjon.R1.H1.lean",
+          "lines": 5832,
+          "decl_count": 236,
+          "sample_decls": [
+            "commonDepth",
+            "ScalarEquation",
+            "scalarEquation_of_system",
+            "series_real",
+            "series_expansion",
+            "analytic_series",
+            "complex_step",
+            "descendConstraints",
+            "algebraic_combination",
+            "value_of_orbit_basis",
+            "RationalPointDichotomy",
+            "h1_of_dichotomy",
+            "Tail",
+            "orbit",
+            "orbit_injective",
+            "avoid_polynomial",
+            "avoid_denom",
+            "basisRows",
+            "transitionUnit",
+            "eval_substPow"
+          ]
+        }
+      ]
+    }
+  ]
+}

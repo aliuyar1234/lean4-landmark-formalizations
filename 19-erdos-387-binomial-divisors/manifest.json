@@ -1,0 +1,70 @@
+{
+  "cluster": "19-erdos-387-binomial-divisors",
+  "root_ids": [
+    "Erdos387.erdos_387"
+  ],
+  "pr_count": 1,
+  "merged_count": 0,
+  "verified_pending_count": 1,
+  "has_direct_root_proof": false,
+  "total_lean_lines": 7410,
+  "total_declarations": 816,
+  "catalog": {
+    "Erdos387.erdos_387": {
+      "title": "Erd\u0151s Problem 387",
+      "difficulty": 45,
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "ref": "https://www.erdosproblems.com/387",
+      "statement": "Is there an absolute constant $c > 0$ such that, for all $1 \\leq k < n$, the binomial coefficient\n$\\binom{n}{k}$ has a divisor in $(cn, n]$?\n\nBui, Naprienko, Pratt, and Zaharescu [BNPZ26] answered this negatively.",
+      "lean": "theorem erdos_387 : \u00ac \u2203 c : \u211d, 0 < c \u2227 \u2200 n k : \u2115, 1 \u2264 k \u2192 k < n \u2192\n    \u2203 d : \u2115, (d : \u211d) \u2208 Set.Ioc (c * n) n \u2227 d \u2223 n.choose k",
+      "file": "FormalConjectures/ErdosProblems/387.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 75559,
+      "problem_id": "Erdos387.erdos_387.R1.H2",
+      "root_id": "Erdos387.erdos_387",
+      "cluster": "19-erdos-387-binomial-divisors",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/75559",
+      "date": "2026-11-29",
+      "additions": 7410,
+      "files": [
+        {
+          "repo_path": "proofs/Erdos387.erdos_387.R1.H2.lean",
+          "local_rel": "lean/Erdos387.erdos_387.R1.H2.lean",
+          "lines": 7410,
+          "decl_count": 816,
+          "sample_decls": [
+            "N9",
+            "L9",
+            "R9",
+            "F9",
+            "P9",
+            "vH",
+            "vn",
+            "vl",
+            "vm",
+            "sA",
+            "vt",
+            "jI",
+            "uj",
+            "ab",
+            "bx",
+            "gB",
+            "eN",
+            "kw",
+            "gH",
+            "ku"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "cluster": "10-erdos-643-hypergraph-turan",
+  "root_ids": [
+    "Erdos643.erdos_643.variants.exact_t_ge_four"
+  ],
+  "pr_count": 1,
+  "merged_count": 1,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": true,
+  "total_lean_lines": 10911,
+  "total_declarations": 418,
+  "catalog": {
+    "Erdos643.erdos_643.variants.exact_t_ge_four": {
+      "title": "Erd\u0151s Problem 643 \u2014 exact t ge four",
+      "difficulty": 32,
+      "kind": "known",
+      "fields": [
+        "Combinatorics"
+      ],
+      "ref": "https://www.erdosproblems.com/643",
+      "statement": "Huang, Ma, and Yang [HMY26, Theorem 1.2] determine the maximum size of an avoiding family\nfor each fixed $t\\geq4$ and all sufficiently large $n$:\n$$\\binom{n-1}{t-1}+\\left\\lfloor\\frac{n-1}{t}\\right\\rfloor.$$\nThe forcing threshold is one larger.",
+      "lean": "theorem erdos_643.variants.exact_t_ge_four :\n    \u2200 t : \u2115, 4 \u2264 t \u2192 \u2200\u1da0 n : \u2115 in atTop,\n      Hypergraph.extremalNumber n t (fun H \u21a6 \u00ac H.HasRepeatedDisjointUnion) =\n        (n - 1).choose (t - 1) + (n - 1) / t",
+      "file": "FormalConjectures/ErdosProblems/643.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 37257,
+      "problem_id": "Erdos643.erdos_643.variants.exact_t_ge_four",
+      "root_id": "Erdos643.erdos_643.variants.exact_t_ge_four",
+      "cluster": "10-erdos-643-hypergraph-turan",
+      "status": "merged",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/37257",
+      "date": "2026-11-28",
+      "additions": 10911,
+      "files": [
+        {
+          "repo_path": "proofs/Erdos643.erdos_643.variants.exact_t_ge_four.lean",
+          "local_rel": "lean/Erdos643.erdos_643.variants.exact_t_ge_four.lean",
+          "lines": 10911,
+          "decl_count": 418,
+          "sample_decls": [
+            "star_union_matching_free",
+            "starPlusBlocksLower",
+            "correction_le_deficit",
+            "degree_le_star",
+            "edge_bound",
+            "H1",
+            "H2",
+            "H3",
+            "main",
+            "power_le_binomial_multiple",
+            "stability_scales",
+            "outside_neighbors_card_le_one",
+            "exceptional_card_le",
+            "degree_le_star",
+            "H1",
+            "H2",
+            "H3",
+            "stability_of_star_size",
+            "card_supersets_le",
+            "card_le_cover"
+          ]
+        }
+      ]
+    }
+  ]
+}

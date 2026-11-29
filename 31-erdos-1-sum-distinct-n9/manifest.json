@@ -1,0 +1,71 @@
+{
+  "cluster": "31-erdos-1-sum-distinct-n9",
+  "root_ids": [
+    "Erdos1.erdos_1.variants.least_N_9"
+  ],
+  "pr_count": 1,
+  "merged_count": 1,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": false,
+  "total_lean_lines": 1625,
+  "total_declarations": 176,
+  "catalog": {
+    "Erdos1.erdos_1.variants.least_N_9": {
+      "title": "Erd\u0151s Problem 1 \u2014 least N 9",
+      "difficulty": 48,
+      "kind": "known",
+      "fields": [
+        "Combinatorics",
+        "Number Theory"
+      ],
+      "ref": "https://www.erdosproblems.com/1",
+      "statement": "The minimal value of $N$ such that there exists a sum-distinct set with nine\nelements is $161$.\n\nhttps://oeis.org/A276661",
+      "lean": "theorem erdos_1.variants.least_N_9 :\n    IsLeast { N | \u2203 A, IsSumDistinctSet A N \u2227 A.card = 9 } 161",
+      "file": "FormalConjectures/ErdosProblems/1.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 28501,
+      "problem_id": "Erdos1.erdos_1.variants.least_N_9.R1.H2.R1",
+      "root_id": "Erdos1.erdos_1.variants.least_N_9",
+      "cluster": "31-erdos-1-sum-distinct-n9",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/28501",
+      "date": "2026-11-28",
+      "additions": 1625,
+      "files": [
+        {
+          "repo_path": "reductions/Erdos1.erdos_1.variants.least_N_9.R1.H2.R1.lean",
+          "local_rel": "lean/Erdos1.erdos_1.variants.least_N_9.R1.H2.R1.lean",
+          "lines": 1625,
+          "decl_count": 176,
+          "sample_decls": [
+            "square_deviations",
+            "strictMono_nat_gap",
+            "centered_square_bound",
+            "distinct_nine_square_sum",
+            "subset_sum_total",
+            "rank",
+            "rank_insert",
+            "rank_mono",
+            "rank_le",
+            "sums",
+            "rank_count",
+            "window",
+            "exists_rank",
+            "row",
+            "expand",
+            "every",
+            "every_spec",
+            "rowCheck",
+            "rowsChecked",
+            "step_table"
+          ]
+        }
+      ]
+    }
+  ]
+}

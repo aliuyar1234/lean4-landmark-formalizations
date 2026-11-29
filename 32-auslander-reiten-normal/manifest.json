@@ -1,0 +1,71 @@
+{
+  "cluster": "32-auslander-reiten-normal",
+  "root_ids": [
+    "AuslanderReiten.auslander_reiten.variants.normal"
+  ],
+  "pr_count": 1,
+  "merged_count": 1,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": true,
+  "total_lean_lines": 1065,
+  "total_declarations": 46,
+  "catalog": {
+    "AuslanderReiten.auslander_reiten.variants.normal": {
+      "title": "The Auslander-Reiten conjecture \u2014 normal",
+      "difficulty": 32,
+      "kind": "known",
+      "fields": [
+        "Category Theory",
+        "Commutative Algebra"
+      ],
+      "ref": "https://www.ams.org/journals/proc/1975-052-01/S0002-9939-1975-0389977-6/S0002-9939-1975-0389977-6.pdf",
+      "statement": "The conjecture holds for normal rings [Ki23, Corollary 1.2]. Stated here for normal domains,\nsince Mathlib does not currently have a standalone class for normal rings, which are the rings\nwhose localizations at all primes are normal domains.",
+      "lean": "theorem auslander_reiten.variants.normal [IsDomain R] [IsIntegrallyClosed R]\n    (hMR : \u2200 i > 0, Subsingleton (Abelian.Ext (ModuleCat.of R M) (ModuleCat.of R R) i))\n    (hMM : \u2200 i > 0, Subsingleton (Abelian.Ext (ModuleCat.of R M) (ModuleCat.of R M) i)) :\n    Module.Projective R M",
+      "file": "FormalConjectures/Paper/AuslanderReiten.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 31006,
+      "problem_id": "AuslanderReiten.auslander_reiten.variants.normal",
+      "root_id": "AuslanderReiten.auslander_reiten.variants.normal",
+      "cluster": "32-auslander-reiten-normal",
+      "status": "merged",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/31006",
+      "date": "2026-11-28",
+      "additions": 1065,
+      "files": [
+        {
+          "repo_path": "proofs/AuslanderReiten.auslander_reiten.variants.normal.lean",
+          "local_rel": "lean/AuslanderReiten.auslander_reiten.variants.normal.lean",
+          "lines": 1065,
+          "decl_count": 46,
+          "sample_decls": [
+            "extends_of_ext_one",
+            "ext_one_of_extends",
+            "shift_down",
+            "shift_up",
+            "localize_extension",
+            "localized_ext",
+            "extends_to_free_kernel",
+            "free_of_ext_pid",
+            "ext_finite_free",
+            "syzygy_self_ext",
+            "principal_of_colon",
+            "regular_pair",
+            "Punctured",
+            "diagonal_injective",
+            "localized_kernel_retract",
+            "ext_into_local_product",
+            "HomObj",
+            "hom_short_exact",
+            "shift_coeff",
+            "StalkProd"
+          ]
+        }
+      ]
+    }
+  ]
+}

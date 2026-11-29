@@ -1,0 +1,71 @@
+{
+  "cluster": "12-erdos-114-lemniscate-length",
+  "root_ids": [
+    "Erdos114.erdos_114.variants.large_n"
+  ],
+  "pr_count": 1,
+  "merged_count": 0,
+  "verified_pending_count": 1,
+  "has_direct_root_proof": false,
+  "total_lean_lines": 10249,
+  "total_declarations": 315,
+  "catalog": {
+    "Erdos114.erdos_114.variants.large_n": {
+      "title": "Erd\u0151s Problem 114 \u2014 large n",
+      "difficulty": 37,
+      "kind": "known",
+      "fields": [
+        "Complex Analysis",
+        "Measure & Integration"
+      ],
+      "ref": "https://www.erdosproblems.com/114",
+      "statement": "Tao [Ta25] proved that $z^n - 1$ maximises the length of the lemniscate for all sufficiently\nlarge $n$.",
+      "lean": "theorem erdos_114.variants.large_n : \u2200\u1da0 n in atTop, \u2200 p : \u2102[X], p.Monic \u2192 p.natDegree = n \u2192\n    lemniscateLength p \u2264 lemniscateLength (X ^ n - 1)",
+      "file": "FormalConjectures/ErdosProblems/114.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 77986,
+      "problem_id": "Erdos114.erdos_114.variants.large_n.R1.H2",
+      "root_id": "Erdos114.erdos_114.variants.large_n",
+      "cluster": "12-erdos-114-lemniscate-length",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/77986",
+      "date": "2026-11-29",
+      "additions": 10249,
+      "files": [
+        {
+          "repo_path": "proofs/Erdos114.erdos_114.variants.large_n.R1.H2.lean",
+          "local_rel": "lean/Erdos114.erdos_114.variants.large_n.R1.H2.lean",
+          "lines": 10249,
+          "decl_count": 315,
+          "sample_decls": [
+            "CP",
+            "ENN",
+            "hausdorffMeasure_one_finite_eq_zero",
+            "hausdorffMeasure_one_image_le_of_norm_le",
+            "hausdorffMeasure_one_image_Icc_eq_integral",
+            "critVals",
+            "arcSet",
+            "rootMultiplicityEqOneOfDerivNeZero",
+            "regularFiberChart",
+            "expMulIInjonIoo",
+            "finitePreimageEval",
+            "existsRegularbranchball",
+            "critValsFinite",
+            "badAnglesFinite",
+            "ofRealMultisetSumOfNonneg",
+            "arcAeLevel",
+            "model_fiber_sum",
+            "sum_norm_nonneg",
+            "sum_norm_mono",
+            "massNonneg"
+          ]
+        }
+      ]
+    }
+  ]
+}

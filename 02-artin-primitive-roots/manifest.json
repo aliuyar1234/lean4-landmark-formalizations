@@ -1,0 +1,306 @@
+{
+  "cluster": "02-artin-primitive-roots",
+  "root_ids": [
+    "ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.parts.ii",
+    "ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_modeq_one",
+    "ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_not_modeq_one"
+  ],
+  "pr_count": 6,
+  "merged_count": 6,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": false,
+  "total_lean_lines": 63163,
+  "total_declarations": 2985,
+  "catalog": {
+    "ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.parts.ii": {
+      "title": "Artin's Conjecture on Primitive Roots \u2014 ii",
+      "difficulty": 43,
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "ref": "https://en.wikipedia.org/wiki/Artin%27s_conjecture_on_primitive_roots",
+      "statement": "**Artin's Conjecture on Primitive Roots**, second half, conditional on the Riemann hypothesis\nfor the Dedekind zeta functions of the fields $\\mathbb{Q}(\\zeta_k, a^{1/k})$, $k$ squarefree\n[Ho67].",
+      "lean": "theorem conditional_artin_primitive_roots.parts.ii\n    (a a_0 b : \u2124) (ha : a = a_0 * b ^ 2)\n    (ha' : \u2200 n m, m \u2260 1 \u2192 a \u2260 n ^ m) (ha_0 : Squarefree a_0)\n    (ha_0' : \u00aca_0 \u2261 1 [ZMOD 4])\n    (h : HooleyHypothesis a) :\n    (S a).HasDensity ArtinConstant {p | p.Prime}",
+      "file": "FormalConjectures/Wikipedia/ArtinPrimitiveRootsConjecture.lean"
+    },
+    "ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_modeq_one": {
+      "title": "Artin's Conjecture on Primitive Roots \u2014 part ii power squarefreePart modeq one",
+      "difficulty": 32,
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "ref": "https://en.wikipedia.org/wiki/Artin%27s_conjecture_on_primitive_roots",
+      "statement": "**Artin's Conjecture on Primitive Roots**, second half, power version, conditional on the\nRiemann hypothesis for the Dedekind zeta functions of the fields $\\mathbb{Q}(\\zeta_k, a^{1/k})$,\n$k$ squarefree [Ho67].",
+      "lean": "theorem conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_modeq_one\n    (a m b : \u2115) (ha : a = b ^ m) (hb : \u2200 u v, 1 < u \u2192 b \u2260 v ^ u) (hm\u2081 : 1 < m)\n    (hm\u2082 : Odd m) (hb' : b.squarefreePart \u2261 1 [MOD 4])\n    (h : HooleyHypothesis a) :\n    (S a).HasDensity\n      (ArtinConstant * powCorrectionFactor m * entanglementFactor b m)\n      {p | p.Prime}",
+      "file": "FormalConjectures/Wikipedia/ArtinPrimitiveRootsConjecture.lean"
+    },
+    "ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_not_modeq_one": {
+      "title": "Artin's Conjecture on Primitive Roots \u2014 part ii power squarefreePart not modeq one",
+      "difficulty": 32,
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "ref": "https://en.wikipedia.org/wiki/Artin%27s_conjecture_on_primitive_roots",
+      "statement": "**Artin's Conjecture on Primitive Roots**, second half, power version, conditional on the\nRiemann hypothesis for the Dedekind zeta functions of the fields $\\mathbb{Q}(\\zeta_k, a^{1/k})$,\n$k$ squarefree [Ho67].",
+      "lean": "theorem conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_not_modeq_one\n    (a m b : \u2115) (ha : a = b ^ m) (hb : \u2200 u v, 1 < u \u2192 b \u2260 v ^ u) (hm\u2081 : 1 < m)\n    (hm\u2082 : Odd m) (hb' : \u00ac b.squarefreePart \u2261 1 [MOD 4])\n    (h : HooleyHypothesis a) :\n    (S a).HasDensity (ArtinConstant * powCorrectionFactor m) {p | p.Prime}",
+      "file": "FormalConjectures/Wikipedia/ArtinPrimitiveRootsConjecture.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 50510,
+      "problem_id": "ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.parts.ii.R1.H1",
+      "root_id": "ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.parts.ii",
+      "cluster": "02-artin-primitive-roots",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/50510",
+      "date": "2026-11-29",
+      "additions": 8454,
+      "files": [
+        {
+          "repo_path": "proofs/ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.parts.ii.R1.H1.lean",
+          "local_rel": "lean/ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.parts.ii.R1.H1.lean",
+          "lines": 8454,
+          "decl_count": 386,
+          "sample_decls": [
+            "eval_int",
+            "half_in_order",
+            "constant_four",
+            "denominator",
+            "square_mod_four",
+            "KField",
+            "poly_ne_zero",
+            "mem_rootSet_iff",
+            "card_rootSet",
+            "exists_root",
+            "exists_isPrimitiveRoot",
+            "finrank_adjoin_zeta",
+            "div_mem_adjoin_zeta",
+            "adjoin_root_eq_top",
+            "isIntegral_root",
+            "kummerDegree_eq_totient_mul",
+            "natDegree_minpoly_le",
+            "pow_natDegree_minpoly_mem",
+            "natDegree_minpoly_dvd",
+            "exists_int_pow_of_rat_pow"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 53444,
+      "problem_id": "ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.parts.ii.R1.H2",
+      "root_id": "ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.parts.ii",
+      "cluster": "02-artin-primitive-roots",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/53444",
+      "date": "2026-11-29",
+      "additions": 12354,
+      "files": [
+        {
+          "repo_path": "proofs/ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.parts.ii.R1.H2.lean",
+          "local_rel": "lean/ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.parts.ii.R1.H2.lean",
+          "lines": 12354,
+          "decl_count": 595,
+          "sample_decls": [
+            "unitFundamentalParamSet",
+            "measurableSet_unitFundamentalParamSet",
+            "mem_unitFundamentalParamSet_iff",
+            "unitFloor",
+            "unitCoordinateShift",
+            "fundamentalUnitForShift",
+            "expMapBasis_add_unitCoordinateShift",
+            "unitFundamentalTranslate",
+            "measurableSet_unitFundamentalTranslate",
+            "mem_unitFundamentalTranslate_iff",
+            "pairwise_disjoint_unitFundamentalTranslate",
+            "iUnion_unitFundamentalTranslate",
+            "unitFundamentalTranslate_eq_image",
+            "setIntegral_unitFundamentalTranslate",
+            "integral_eq_tsum_setIntegral_unitFundamentalTranslate",
+            "integral_eq_tsum_setIntegral_add_unitCoordinateShift",
+            "setIntegral_expMapBasis_image",
+            "integrableOn_expMapBasis_image_iff",
+            "torusQuotientMap",
+            "isOpenQuotientMap_torusQuotientMap"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 68715,
+      "problem_id": "ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_not_modeq_one.R1.H2",
+      "root_id": "ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_not_modeq_one",
+      "cluster": "02-artin-primitive-roots",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/68715",
+      "date": "2026-11-29",
+      "additions": 12306,
+      "files": [
+        {
+          "repo_path": "proofs/ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_not_modeq_one.R1.H2.lean",
+          "local_rel": "lean/ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_not_modeq_one.R1.H2.lean",
+          "lines": 12306,
+          "decl_count": 592,
+          "sample_decls": [
+            "unitFundamentalParamSet",
+            "measurableSet_unitFundamentalParamSet",
+            "mem_unitFundamentalParamSet_iff",
+            "unitFloor",
+            "unitCoordinateShift",
+            "fundamentalUnitForShift",
+            "expMapBasis_add_unitCoordinateShift",
+            "unitFundamentalTranslate",
+            "measurableSet_unitFundamentalTranslate",
+            "mem_unitFundamentalTranslate_iff",
+            "pairwise_disjoint_unitFundamentalTranslate",
+            "iUnion_unitFundamentalTranslate",
+            "unitFundamentalTranslate_eq_image",
+            "setIntegral_unitFundamentalTranslate",
+            "integral_eq_tsum_setIntegral_unitFundamentalTranslate",
+            "integral_eq_tsum_setIntegral_add_unitCoordinateShift",
+            "setIntegral_expMapBasis_image",
+            "integrableOn_expMapBasis_image_iff",
+            "torusQuotientMap",
+            "isOpenQuotientMap_torusQuotientMap"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 69106,
+      "problem_id": "ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_modeq_one.R1.H2",
+      "root_id": "ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_modeq_one",
+      "cluster": "02-artin-primitive-roots",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/69106",
+      "date": "2026-11-29",
+      "additions": 12306,
+      "files": [
+        {
+          "repo_path": "proofs/ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_modeq_one.R1.H2.lean",
+          "local_rel": "lean/ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_modeq_one.R1.H2.lean",
+          "lines": 12306,
+          "decl_count": 592,
+          "sample_decls": [
+            "unitFundamentalParamSet",
+            "measurableSet_unitFundamentalParamSet",
+            "mem_unitFundamentalParamSet_iff",
+            "unitFloor",
+            "unitCoordinateShift",
+            "fundamentalUnitForShift",
+            "expMapBasis_add_unitCoordinateShift",
+            "unitFundamentalTranslate",
+            "measurableSet_unitFundamentalTranslate",
+            "mem_unitFundamentalTranslate_iff",
+            "pairwise_disjoint_unitFundamentalTranslate",
+            "iUnion_unitFundamentalTranslate",
+            "unitFundamentalTranslate_eq_image",
+            "setIntegral_unitFundamentalTranslate",
+            "integral_eq_tsum_setIntegral_unitFundamentalTranslate",
+            "integral_eq_tsum_setIntegral_add_unitCoordinateShift",
+            "setIntegral_expMapBasis_image",
+            "integrableOn_expMapBasis_image_iff",
+            "torusQuotientMap",
+            "isOpenQuotientMap_torusQuotientMap"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 69717,
+      "problem_id": "ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_not_modeq_one.R1.H1",
+      "root_id": "ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_not_modeq_one",
+      "cluster": "02-artin-primitive-roots",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/69717",
+      "date": "2026-11-29",
+      "additions": 8792,
+      "files": [
+        {
+          "repo_path": "proofs/ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_not_modeq_one.R1.H1.lean",
+          "local_rel": "lean/ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_not_modeq_one.R1.H1.lean",
+          "lines": 8792,
+          "decl_count": 408,
+          "sample_decls": [
+            "KField",
+            "poly_ne_zero",
+            "mem_rootSet_iff",
+            "card_rootSet",
+            "exists_root",
+            "exists_isPrimitiveRoot",
+            "finrank_adjoin_zeta",
+            "div_mem_adjoin_zeta",
+            "adjoin_root_eq_top",
+            "isIntegral_root",
+            "kummerDegree_eq_totient_mul",
+            "natDegree_minpoly_le",
+            "pow_natDegree_minpoly_mem",
+            "natDegree_minpoly_dvd",
+            "exists_int_pow_of_rat_pow",
+            "exists_int_pow_of_isAbelianGalois",
+            "le_natAbs_of_pow_eq",
+            "exists_structure",
+            "exists_int_pow_of_mem_adjoin_zeta",
+            "exists_int_pow_of_prime_dvd"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 69994,
+      "problem_id": "ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_modeq_one.R1.H1",
+      "root_id": "ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_modeq_one",
+      "cluster": "02-artin-primitive-roots",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/69994",
+      "date": "2026-11-29",
+      "additions": 8951,
+      "files": [
+        {
+          "repo_path": "proofs/ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_modeq_one.R1.H1.lean",
+          "local_rel": "lean/ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_modeq_one.R1.H1.lean",
+          "lines": 8951,
+          "decl_count": 412,
+          "sample_decls": [
+            "KField",
+            "poly_ne_zero",
+            "mem_rootSet_iff",
+            "card_rootSet",
+            "exists_root",
+            "exists_isPrimitiveRoot",
+            "finrank_adjoin_zeta",
+            "div_mem_adjoin_zeta",
+            "adjoin_root_eq_top",
+            "isIntegral_root",
+            "kummerDegree_eq_totient_mul",
+            "natDegree_minpoly_le",
+            "pow_natDegree_minpoly_mem",
+            "natDegree_minpoly_dvd",
+            "exists_int_pow_of_rat_pow",
+            "exists_int_pow_of_isAbelianGalois",
+            "le_natAbs_of_pow_eq",
+            "exists_structure",
+            "exists_int_pow_of_mem_adjoin_zeta",
+            "exists_int_pow_of_prime_dvd"
+          ]
+        }
+      ]
+    }
+  ]
+}

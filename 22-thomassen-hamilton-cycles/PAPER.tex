@@ -1,0 +1,216 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{alltt}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage{hyperref}
+
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{slate}{HTML}{4A5568}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  citecolor=navy,
+  urlcolor=navy,
+  pdftitle={Machine-Checked Formalization in Lean 4: Thomassen's Conjecture on Edge-Disjoint Hamilton Cycles in Tournaments},
+  pdfauthor={Ali Uyar}
+}
+
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{remark}[theorem]{Remark}
+
+\newenvironment{leancode}{%
+  \par\medskip\noindent
+  \begingroup
+  \footnotesize\ttfamily
+  \begin{list}{}{\leftmargin=1.2em \rightmargin=0pt \topsep=0pt \parsep=0pt}%
+  \item\relax
+  \begin{alltt}%
+}{%
+  \end{alltt}%
+  \end{list}%
+  \endgroup\medskip
+}
+
+\newcommand{\decl}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+
+\title{\textbf{\color{navy}Machine-Checked Formalization in Lean 4:\\
+Thomassen's Conjecture on Edge-Disjoint Hamilton Cycles in Highly Connected Tournaments}\\[0.4em]
+\large Formalization Companion Paper for Cluster 22 (\nolinkurl{22-thomassen-hamilton-cycles})}
+
+\author{Ali Uyar\\[0.25em]
+\small Vienna, Austria \textperiodcentered\ \href{https://aliuyar.dev}{aliuyar.dev} \textperiodcentered\ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a complete, end-to-end machine-checked Lean~4 formalization of Thomassen's 1982 conjecture on edge-disjoint Hamilton cycles in highly strongly connected tournaments: for every integer $k \ge 2$, there exists a connectivity threshold $f(k)$ such that every strongly $f(k)$-connected finite tournament contains $k$ pairwise edge-disjoint directed Hamilton cycles. Originally conjectured by Carsten Thomassen (\emph{Proc. London Math. Soc.}, 1982), first resolved by K\"uhn, Lapinskas, Osthus, and Patel (\emph{Proc. London Math. Soc.}, 2014) via regularity and absorption, and subsequently proved elementarily with an optimal-order quadratic bound by Alexey Pokrovskiy (\emph{Int. Math. Res. Not.}, 2017), the conjecture stood for over three decades as a flagship open problem in structural digraph theory. Ali Uyar's contribution (PR~\#79344, \texttt{verified\_pending\_merge}, \decl{has_direct_root_proof}: \texttt{true}, 5{,}698 lines of Lean~4, 243 declarations, zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms \texttt{[propext, Classical.choice, Quot.sound]}) directly proves the root theorem \decl{OMA.S_opg_edge_disjoint_hamilton_cycles.main} from the Open Problem Garden benchmark. Following Pokrovskiy's linker-based architecture, the formalization builds a self-contained directed set-to-set Menger theorem (\decl{Thomassen.DirectedMenger}), constructs disjoint families of predominators, $4 \times 8$ block-grid dominators, $9 \times q$ connectors, scaffolds, and $t$-linkers (\decl{Thomassen.Linkers.linkerExistence}), proves protected linker Hamiltonicity (\decl{protectedHamiltonicity}), formalizes R\'edei's path theorem and greedy pair coloring, and closes the cycle-packing induction via a verified recursive repair-plan and path-surgery engine (\decl{Thomassen.Repair.Instructions.execute}, \decl{consumeLinker}, \decl{spanningReroutingProof}).
+\end{abstract}
+
+\section{Mathematical Background \& Formalized Statement}
+
+\subsection{Historical Context and Attribution}
+
+A \emph{tournament} $T = (V, E)$ is an orientation of a complete graph: a loopless directed graph in which every unordered pair of distinct vertices $\{u,v\}$ is joined by exactly one directed arc ($u \to v$ or $v \to u$). A classical theorem of R\'edei (1934) states that every finite tournament has a directed Hamilton path, while Camion's theorem (1959) characterizes Hamiltonicity cleanly: a finite tournament on at least three vertices contains a directed Hamilton cycle if and only if it is strongly connected (strongly $1$-connected).
+
+In his influential 1982 paper \emph{Edge-Disjoint Hamiltonian Paths and Cycles in Tournaments}~\cite{Thomassen1982}, Carsten Thomassen asked how strong vertex-connectivity must be to guarantee multiple arc-disjoint Hamilton cycles, proposing the following conjecture (cataloged in the Open Problem Garden~\cite{OPG}):
+
+\begin{quote}
+\emph{Thomassen's Conjecture (1982):} There exists a function $f : \N \to \N$ such that every strongly $f(k)$-connected finite tournament contains $k$ pairwise edge-disjoint directed Hamilton cycles.
+\end{quote}
+
+For more than thirty years the problem remained open even for $k = 2$ (until Thomassen himself later showed $f(2)$ exists, with refinements by K\"uhn--Osthus and others). In 2014, Daniela K\"uhn, John Lapinskas, Deryk Osthus, and Viresh Patel~\cite{KLOP2014} settled Thomassen's conjecture in full generality using Szemer\'edi's regularity lemma for digraphs and the absorbing method, proving $f(k) = O(k^2 (\log k)^2)$. Shortly thereafter, Alexey Pokrovskiy~\cite{Pokrovskiy2017} (\emph{Int. Math. Res. Not.}, 2017) discovered a purely structural, elementary proof achieving the optimal-order quadratic bound $f(k) = O(k^2)$ by replacing regularity with explicit finite gadgets called \emph{dominators}, \emph{connectors}, and \emph{linkers}, combined with Menger's theorem and local path rerouting.
+
+\subsection{Exact Formalized Statement and Scope}
+
+\begin{remark}[Direct Root Formalization and Scope]
+In the cluster manifest (\decl{has_direct_root_proof}: \texttt{true}), Ali Uyar's artifact (PR~\#79344, \texttt{status: verified\_pending\_merge}) is a complete, direct Lean~4 proof of the unsplit root statement \decl{OMA.S_opg_edge_disjoint_hamilton_cycles.main} for Open Problem Garden problem \decl{opg-edge-disjoint-hamilton-cycles} (difficulty rating~72, the highest difficulty rating among the eight clusters in this batch). All mathematical ideas follow Pokrovskiy's linker-based proof~\cite{Pokrovskiy2017} of Thomassen's 1982 conjecture~\cite{Thomassen1982}; Ali Uyar's contribution is the end-to-end machine-checked formalization in Lean~4.
+\end{remark}
+
+\begin{theorem}[Formalized Root Theorem: \decl{OMA.solution}]\label{thm:main}
+For every $k \ge 2$, there exists $f \in \N$ such that for every finite type $V$ with decidable equality and every tournament relation $T : V \to V \to \mathrm{Prop}$ (loopless, $\forall v, \neg T\;v\;v$, and complete antisymmetric, $\forall u \neq v, T\;u\;v \leftrightarrow \neg T\;v\;u$) that is strongly $f$-connected (\decl{IsStronglyConnectedOfOrder T f}), there exist $k$ bijections $H_0, \dots, H_{k-1} : \mathrm{Fin}\;|V| \simeq V$ such that each $H_i$ traces a directed Hamilton cycle in $T$ ($T(H_i(m), H_i(\mathrm{finRotate}\;m))$ for all $m$) and no two cycles share a directed arc.
+\end{theorem}
+
+The root proof is closed cleanly at lines~5697--5698:
+\begin{leancode}
+theorem OMA.solution : type_of% @OMA.S_opg_edge_disjoint_hamilton_cycles.main :=
+  Thomassen.conditionalSolution Thomassen.Linkers.spanningReroutingProof
+\end{leancode}
+
+\section{Formalization Architecture \& Proof Engineering}
+
+The formalization (\decl{opg-edge-disjoint-hamilton-cycles.lean}, 5{,}698 lines, 243 declarations) is an exemplary feat of structural graph-theory proof engineering in Lean~4. Rather than attempting to formalize digraph regularity and absorption, it adopts Pokrovskiy's gadget-and-rerouting paradigm and makes every combinatorial invariant explicitly typed as a Lean~4 \texttt{structure} or \texttt{inductive} family. Table~\ref{tab:arch} maps the six architectural layers of the proof.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}r>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Namespace / Layer} & \textbf{Lines} & \textbf{Key Declarations} & \textbf{Mathematical Role} \\
+\midrule
+Dominators \& Connectors (\decl{Thomassen.Linkers}) & 4--1353 & \decl{transitiveSubset}, \decl{greedyDominatingSet}, \decl{Dominator}, \decl{Connector}, \decl{dominatorPathPartition}, \decl{connectorExists} & Greedy domination, predominators, $4\times 8$ block-grid dominators with 5-path covers, $9\times q$ flexible connectors \\
+Directed Menger (\decl{Thomassen.DirectedMenger}) & 1356--1575 & \decl{Route}, \decl{Cut}, \decl{paths_of_cut_bound}, \decl{paths_avoiding}, \decl{paths_of_connectivity} & Self-contained directed vertex-disjoint set-to-set Menger theorem allowing cuts to intersect terminals \\
+Linker Construction \& Hamiltonicity (\decl{Thomassen.Linkers}) & 1578--3003 & \decl{Prelinker}, \decl{Scaffold}, \decl{linkerExistence}, \decl{linkerHamiltonicity}, \decl{Linker.owned} & Simultaneous Ramsey interface extraction, $k$ disjoint $t$-linkers, spanning endpoint paths, reserved arc degree bounds \\
+Cycle-Packing Driver (\decl{R1}, \decl{Coloring}, \decl{Path}) & 3006--3430 & \decl{H1}, \decl{H2}, \decl{H3}, \decl{cover}, \decl{main}, \decl{SpanningRerouting}, \decl{conditionalSolution} & Iterative removal of $k$ cycles using greedy missing-pair coloring (\decl{H2}) and R\'edei paths (\decl{H3}) \\
+Repair Plans \& Path Surgery (\decl{Thomassen.Repair}) & 3432--4896 & \decl{Spot}, \decl{Plan}, \decl{planRerouting}, \decl{Schedule}, \decl{allocateThroughPaths}, \decl{patchSpot}, \decl{Instructions.execute} & Binary-tree recursive repair planner (cost $3(2^n-1)$), channel allocation, atomic path-slot surgery \\
+Spanning Rerouting Assembly (\decl{Thomassen.Linkers}) & 4898--5698 & \decl{executeForward}, \decl{routeInterior}, \decl{consumeLinker}, \decl{assembleCycle}, \decl{spanningReroutingProof}, \decl{OMA.solution} & Consuming 16-linkers across 80 through-path channels to splice all external paths into one Hamilton cycle \\
+\bottomrule
+\end{tabularx}
+\caption{Architectural decomposition of \nolinkurl{opg-edge-disjoint-hamilton-cycles.lean}.}
+\label{tab:arch}
+\end{table}
+
+\subsection{Dominators, Connectors, Directed Menger, and Linker Gadgets}
+
+\paragraph{Greedy domination and block-grid dominators.}
+Starting from minimum semidegree bounds derived from strong connectivity (\decl{minimumSemidegree}, line~27) and Erd\H{o}s--Szekeres-style transitive subtournaments (\decl{transitiveSubset}, line~40: every $2^s$-vertex tournament has a transitive $s$-tournament), \decl{greedyRounds} (line~121) and \decl{greedyDominatingSet} (line~151) formalize Pokrovskiy's uncovered-set decay by iteratively extracting minimum-outdegree vertices. Selecting among highly ranked vertices (\decl{HighlyRanked}, line~307) yields \decl{Predominator} (line~177) and then four-block \decl{Dominator} structures (\decl{dominatorExists}, \decl{outdominatorExists}, lines~399--478). Each dominator consists of four disjoint transitive blocks $A, B, C, D$ arranged so that almost every outside vertex (outside a bounded exceptional set $X$) has ample arcs into $A$ (for an indominator) or out of $D$ (for an outdominator). Crucially, \decl{dominatorPathPartition} (line~1218) and \decl{Dominator.grid} (line~1254) label the 32 vertices of a trimmed $4 \times 8$ dominator as \decl{BlockVertex} ($\mathrm{Fin}\;4 \times \mathrm{Fin}\;8$) and verify a concrete combinatorial five-path cover \decl{blockCover} that allows one path to begin at \emph{any} prescribed vertex of the dominator!
+
+\paragraph{Connectors and directed Menger routing.}
+A \decl{Connector} (line~493) is a small switching gadget built on a $9 \times q$ vertex grid ($q \in \{3,4\}$, \decl{ConnectorCell}, \decl{connectorFromRows}, line~553) that admits both a five-path cover and a four-path cover sharing matching source/sink terminals---allowing the proof to absorb or adjust path parity on demand. Constructing a \decl{Linker} requires routing many vertex-disjoint directed paths between indominator tips and outdominator tips while avoiding reserved vertices. Because Mathlib lacked a ready-to-use directed set-to-set Menger theorem with endpoint-intersecting cuts, lines~1356--1575 implement \decl{Thomassen.DirectedMenger} from scratch via inductive augmenting routes (\decl{Route}, \decl{Cut}, \decl{paths_of_cut_bound}, \decl{paths_avoiding}, \decl{paths_of_connectivity}, line~1566), yielding \decl{routeTerminals} (line~1583).
+
+\paragraph{Ramsey scaffolding and $t$-linkers.}
+Combining families of \decl{Prelinker} pairs (\decl{prelinkerFamily}, \decl{prelinkerClaim}) with multi-role Ramsey extraction (\decl{homogeneousPairs}, \decl{halfMatrix}, \decl{linkerRamsey}, \decl{singleLinkerPattern}, \decl{separateHalves}, \decl{scaffoldExists}, lines~904--2073) produces a \decl{Linker T t X} (line~1337): $t$ indominators, $t$ outdominators, $t$ connectors, and $5t$ internal through-paths with pairwise uniform cross-block domination comparisons. Theorem \decl{linkerExistence} (line~2335) constructs $k$ vertex-disjoint $t$-linkers in any sufficiently strongly connected tournament. Theorem \decl{linkerHamiltonicity} (line~2726) proves that a $t$-linker can be traversed by a single spanning directed path between \emph{any} vertex of \emph{any} indominator and \emph{any} vertex of \emph{any} outdominator; moreover, \decl{protectedHamiltonicity} (line~3778) guarantees this traversal uses exclusively the linker's reserved arc set \decl{Linker.owned} (whose per-vertex degree is tightly bounded by \decl{Linker.owned_degree}, line~2945, and \decl{Linker.ports_card} $\le 114t$).
+
+\subsection{Cycle-Packing Reduction, Repair Plans, and Atomic Path Surgery}
+
+To extract $k$ edge-disjoint Hamilton cycles iteratively without losing global structure, namespace \decl{OMA.R_opg_edge_disjoint_hamilton_cycles_R1} (lines~3006--3192) reserves $k$ pairwise disjoint private linker arc sets $E_0, \dots, E_{k-1}$ disjoint from a dense tournament backbone $B$ (every vertex misses at most $d$ incident pairs in $B$). At round $i \in \mathrm{Fin}\;k$, after deleting the arcs of the first $i$ Hamilton cycles from $B$, the remaining backbone $D$ misses at most $d + 2i \le d + 2k$ pairs per vertex. Two clean auxiliary modules cover all vertices outside the round-$i$ linker family by at most $r + 1 = d + 2k + 1$ vertex-disjoint directed paths in $D$:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \decl{ThomassenColoring} (lines~3328--3358) proves \decl{H2}: greedy $(r+1)$-coloring of the undirected graph of missing pairs partitions $V$ into $r+1$ semicomplete color classes.
+  \item \decl{ThomassenPath} (lines~3366--3420) proves \decl{H3}: R\'edei's theorem yields a directed Hamilton path spanning each semicomplete class (\decl{cover}, line~3074).
+\end{itemize}
+
+The decisive step is \decl{SpanningRerouting} (line~3203): given $r+1$ external paths outside a family of $r+1$ disjoint $16$-linkers $L_0, \dots, L_r$, splice the $i$-th external path's endpoint $\mathrm{last}(i)$ to $\mathrm{first}(\mathrm{cycleNext}(i))$ through linker $L_i$ while absorbing every vertex of every linker into one unified Hamilton cycle! A subtle obstruction arises when $\mathrm{last}(i)$ or $\mathrm{first}(\mathrm{cycleNext}(i))$ falls inside a linker's uncovered exceptional set $X$, so it cannot directly enter or exit a dominator.
+
+To manage these cascading reroutings cleanly in Lean~4 without tangled imperative index mutations, lines~3512--5695 introduce a two-phase \emph{plan-then-execute} architecture in \decl{Thomassen.Repair}:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{Declarative repair planning:} A \decl{Spot P} (line~3517) records a triple $(\mathrm{left}, \mathrm{center}, \mathrm{right})$ of consecutive vertices on an existing path. The inductive datatype \decl{Plan} (line~3540) builds a bounded-depth binary repair tree of size at most $\mathrm{cost}(n) = 3(2^n - 1)$: whenever an endpoint fails domination, \decl{chooseReroutingVertex} (line~3437) steals an in- or out-neighbor from an existing path, creating a local gap $(\mathrm{left} \to \mathrm{right})$ that is recursively repaired by another unit of the $16$-linker (\decl{planRerouting}, \decl{linkerRepairPlan}, \decl{scheduleEitherDirection}, lines~3679--4329). Because a $16$-linker supplies $5 \times 16 = 80$ through-paths, \decl{allocateThroughPaths} (line~4125) assigns $5$ fresh through-paths to each repair duty without collision.
+  \item \emph{Transactional slot execution:} \decl{Instructions} (line~4652) packages all scheduled repairs together with a slot invariant \decl{GoodSlot} preserving endpoints and directed chains. Theorem \decl{Instructions.execute} (line~4809) applies all \decl{patchSpot} surgeries sequentially while tracking an exact bijection on every vertex bin (\decl{Bin}, \decl{Holds}, \decl{Single}). Theorem \decl{consumeLinker} (line~5279) discharges one $16$-linker $L_i$ per inductive step inside \decl{spanningReroutingProof} (line~5563) over the typed slot sum \decl{Slots} ($\mathrm{Fin}(r+1) \oplus \mathrm{Fin}(r+1) \oplus (\mathrm{Fin}(r+1) \times \mathrm{Fin}\;80)$: external paths, bridge slots, and $80$ linker channels). After consuming all $r+1$ linkers, all $80(r+1)$ channel slots are empty and \decl{assembleCycle} (line~5474) concatenates the alternating external and bridge segments into a spanning Hamilton cycle, completing \decl{OMA.solution}.
+\end{enumerate}
+
+\section{Verification Audit \& Artifact Ledger}
+
+Cluster~22 is a complete, direct root formalization verified against the Lean~4 kernel with zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and zero custom axioms. Table~\ref{tab:audit} summarizes the exact verification ledger from \texttt{manifest.json}.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}p{4.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Audit Field} & \textbf{Verified Value} \\
+\midrule
+Cluster Identifier & \nolinkurl{22-thomassen-hamilton-cycles} \\
+Root Problem ID & \decl{opg-edge-disjoint-hamilton-cycles} \\
+Direct Root Proof? & \texttt{true} (complete direct proof of \decl{OMA.S_opg_edge_disjoint_hamilton_cycles.main}) \\
+Benchmark Difficulty & 72 (Open Problem Garden) \\
+Pull Request & \href{https://github.com/lefttosolve2/open-math-agents/pull/79344}{\texttt{PR \#79344}} (\textbf{verified\_pending\_merge}, 2026-11-29) \\
+Lean Source File & \decl{lean/opg-edge-disjoint-hamilton-cycles.lean} \\
+Total Lean~4 Lines & 5{,}698 \\
+Total Declarations (Manifest) & 243 \\
+\texttt{sorry} / \texttt{admit} Count & 0 / 0 \\
+\texttt{native\_decide} / Custom \texttt{axiom} & 0 / 0 \\
+Kernel Axioms Used & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\bottomrule
+\end{tabularx}
+\caption{Verification audit and artifact ledger for Cluster 22.}
+\label{tab:audit}
+\end{table}
+
+\section{References}
+
+\begin{thebibliography}{9}
+
+\bibitem{Thomassen1982}
+C.~Thomassen,
+Edge-disjoint Hamiltonian paths and cycles in tournaments,
+\emph{Proceedings of the London Mathematical Society} (3) \textbf{45} (1982), no.~1, 151--168.
+
+\bibitem{KLOP2014}
+D.~K\"uhn, J.~Lapinskas, D.~Osthus, and V.~Patel,
+Proof of a conjecture of Thomassen on Hamilton cycles in highly connected tournaments,
+\emph{Proceedings of the London Mathematical Society} (3) \textbf{109} (2014), no.~3, 733--762.
+
+\bibitem{Pokrovskiy2017}
+A.~Pokrovskiy,
+Edge disjoint Hamiltonian cycles in highly connected tournaments,
+\emph{International Mathematics Research Notices (IMRN)} \textbf{2017} (2017), no.~2, 429--467, arXiv:1503.00527.
+
+\bibitem{Camion1959}
+P.~Camion,
+Chemins et circuits hamiltoniens des graphes complets,
+\emph{Comptes Rendus de l'Acad\'emie des Sciences Paris} \textbf{249} (1959), 2151--2152.
+
+\bibitem{OPG}
+Open Problem Garden,
+Edge-disjoint Hamilton cycles in highly strongly connected tournaments,
+\url{https://www.openproblemgarden.org/op/edge_disjoint_hamilton_cycles}.
+
+\bibitem{Lean4}
+L.~de Moura and S.~Ullrich,
+The Lean~4 theorem prover and programming language,
+in \emph{CADE-28}, Lecture Notes in Computer Science \textbf{12699}, Springer, 2021, pp.~625--635.
+
+\bibitem{Mathlib}
+The mathlib Community,
+The Lean Mathematical Library,
+\emph{Proceedings of CPP 2020}, ACM, 2020, pp.~367--381.
+
+\end{thebibliography}
+
+\end{document}

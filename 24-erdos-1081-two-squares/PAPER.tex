@@ -1,0 +1,228 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{alltt}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage{hyperref}
+
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{slate}{HTML}{4A5568}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  citecolor=navy,
+  urlcolor=navy,
+  pdftitle={Machine-Checked Formalization in Lean 4: Odoni's Disproof of the Squarefull-Sums Asymptotic (Erdos Problem 1081)},
+  pdfauthor={Ali Uyar}
+}
+
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{remark}[theorem]{Remark}
+
+\newenvironment{leancode}{%
+  \par\medskip\noindent
+  \begingroup
+  \footnotesize\ttfamily
+  \begin{list}{}{\leftmargin=1.2em \rightmargin=0pt \topsep=0pt \parsep=0pt}%
+  \item\relax
+  \begin{alltt}%
+}{%
+  \end{alltt}%
+  \end{list}%
+  \endgroup\medskip
+}
+
+\newcommand{\decl}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+
+\title{\textbf{\color{navy}Machine-Checked Formalization in Lean 4:\\
+Odoni's Disproof of the Squarefull-Sums Asymptotic (Erd\H{o}s Problem 1081)}\\[0.4em]
+\large Formalization Companion Paper for Cluster 24 (\nolinkurl{24-erdos-1081-two-squares})}
+
+\author{Ali Uyar\\[0.25em]
+\small Vienna, Austria \textperiodcentered\ \href{https://aliuyar.dev}{aliuyar.dev} \textperiodcentered\ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a complete, merged machine-checked Lean~4 formalization of R.~W.~K.~Odoni's 1981 disproof of Erd\H{o}s Problem~1081 concerning sums of two squarefull (powerful) numbers. Recall that a positive integer $m$ is \emph{squarefull} if $p \mid m \implies p^2 \mid m$ for every prime $p$, and let $A(x)$ count integers $n \le x$ expressible as the sum of two squarefull numbers. Prompted by Landau's classical asymptotic $B(x) \sim C x / \sqrt{\log x}$ for sums of two squares, Erd\H{o}s asked whether $A(x) \sim c x / \sqrt{\log x}$ for some constant $c > 0$; Odoni (\emph{Acta Arithmetica}, 1981) proved that no such asymptotic holds, because the normalized counting ratio $A(x) / (x / \sqrt{\log x})$ is unbounded. Ali Uyar's contribution (PR~\#51326, \texttt{merged}, \decl{has_direct_root_proof}: \texttt{true}, 4{,}678 lines of Lean~4, 205 declarations, zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms \texttt{[propext, Classical.choice, Quot.sound]}) directly proves the root theorem \decl{Erdos1081.erdos_1081} in \texttt{FormalConjectures}. The formalization develops the algebraic and analytic number theory of binary norm forms $x^2 + q^3 y^2$ over imaginary quadratic orders $\Z[\sqrt{-q}]$ for primes $q \equiv 5 \pmod 8$ (\decl{GoodPrime}): constructing the conductor-$q$ ring class group (\decl{ConductorClass}), establishing genus theory and conjugate-flipping representability, proving uniform lattice-disk ideal counts (\decl{conductor_class_count}), building ring-class Hecke $L$-series with Abel continuation and $3$--$4$--$1$ nonvanishing at $s=1$ (\decl{hecke_nonvanishing}), deriving divergent reciprocal split-prime sums in every symmetric class (\decl{class_reciprocals_unbounded}), and contradicting the putative $c x / \sqrt{\log x}$ Dirichlet-series bound via \decl{arbitrarily_large_prime_weight} and \decl{solution_of_represented_lower}.
+\end{abstract}
+
+\section{Mathematical Background \& Formalized Statement}
+
+\subsection{Historical Context and Attribution}
+
+A positive integer $m$ is called \emph{squarefull} (or \emph{powerful}, formalized in Mathlib as \decl{Nat.Powerful}) if every prime divisor $p$ of $m$ satisfies $p^2 \mid m$; equivalently, $m = a^2 b^3$ for positive integers $a, b$. By a classical theorem of Edmund Landau (1908), the number of integers $n \le x$ representable as a sum of two squares $x_1^2 + x_2^2$ satisfies the sharp asymptotic $C x / \sqrt{\log x}$ as $x \to \infty$. Since squarefull numbers are only a constant factor denser than squares ($\sum_{m \le x,\, m \text{ squarefull}} 1 \sim \frac{\zeta(3/2)}{\zeta(3)} \sqrt{x}$), Paul Erd\H{o}s~\cite{Erdos1976,Erdos1081Web} asked in Problem~1081 whether the counting function
+\[
+A(x) = \#\bigl\{ n \le x \;\big|\; n = m_1 + m_2 \text{ with } m_1, m_2 > 0 \text{ squarefull} \bigr\}
+\]
+similarly satisfies $A(x) \sim c \, x / \sqrt{\log x}$ for some absolute constant $c > 0$.
+
+In 1981, R.~W.~K.~Odoni~\cite{Odoni1981} (\emph{Acta Arithmetica}, Vol.~39) disproved this conjecture, showing that $A(x) / (x / \sqrt{\log x}) \to \infty$ as $x \to \infty$. Odoni's key insight is that sums of two squarefull numbers contain \emph{infinitely many} distinct quadratic-norm families
+\[
+n = x^2 + q^3 y^2, \qquad x, y \in \Z \setminus \{0\},
+\]
+indexed by primes $q \equiv 5 \pmod 8$, since $x^2$ and $q^3 y^2$ are both automatically squarefull. For each such prime $q$, the squarefree integers $n$ represented by $x^2 + q^3 y^2$ correspond to norms of integral ideals in the principal class of the non-maximal order $\mathcal{O}_{K,q} = \Z + q \Z[\sqrt{-q}] \subset \Q(\sqrt{-q})$ of conductor $q$. Ring-class $L$-function theory shows that each prime $q$ contributes at least $\gg q^{-1/4} / \sqrt{s-1}$ to the Dirichlet series $\sum_{n \text{ rep.}} n^{-s}$ as $s \to 1^+$, while the pairwise overlap between two distinct primes $q \neq r$ has negligible density $o((s-1)^{-1/2})$ because their splitting conditions in $\Q(\sqrt{-q})$ and $\Q(\sqrt{-r})$ are independent. Since $\sum_{q \equiv 5 \pmod 8} q^{-1/4} = \infty$, summing over finitely many primes $q$ forces $\sqrt{s-1} \sum_{n \text{ rep.}} n^{-s}$ to exceed any constant, contradicting $A(x) \sim c x / \sqrt{\log x}$.
+
+\subsection{Exact Formalized Statement and Scope}
+
+\begin{remark}[Direct Root Formalization and Scope]
+In the cluster manifest (\decl{has_direct_root_proof}: \texttt{true}), Ali Uyar's merged contribution (PR~\#51326, \texttt{status: merged}) is a complete, direct Lean~4 proof of the root theorem \decl{Erdos1081.erdos_1081} in \decl{FormalConjectures/ErdosProblems/1081.lean}. All mathematical structure follows Odoni's 1981 refutation~\cite{Odoni1981} using conductor class groups and ring-class Hecke $L$-series; Ali Uyar's contribution is the end-to-end machine-checked Lean~4 formalization.
+\end{remark}
+
+\begin{theorem}[Formalized Root Theorem: \decl{OMA.solution} / \decl{Erdos1081.erdos_1081}]\label{thm:main}
+The merged Lean~4 artifact proves:
+\begin{leancode}
+theorem erdos_1081 :
+    \(\neg\) \(\exists\) c > (0 : \(\R\)),
+      (fun x : \(\R\) \(\mapsto\) (A x : \(\R\))) ~[atTop] fun x \(\mapsto\) c * x / Real.sqrt (Real.log x)
+\end{leancode}
+\end{theorem}
+
+The root proof terminates in two lines at lines~4677--4678:
+\begin{leancode}
+theorem OMA.solution : type_of% @Erdos1081.erdos_1081 :=
+  OMA.solution_of_represented_lower OMA.represented_lower
+\end{leancode}
+
+\section{Formalization Architecture \& Proof Engineering}
+
+The formalization (\decl{Erdos1081.erdos_1081.lean}, 4{,}678 lines, 205 declarations) builds a substantial slice of algebraic and analytic number theory---quadratic ring class groups, genus theory, lattice-point counting in plane disks, and nonvanishing of ring-class Hecke $L$-series at $s = 1$---directly on top of Mathlib's Dirichlet $L$-series infrastructure (\decl{Mathlib.NumberTheory.LSeries.PrimesInAP}, \decl{SumCoeff}, \decl{Gamma.Basic}). Table~\ref{tab:arch} maps the six stages of the proof.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}r>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Proof Stage} & \textbf{Lines} & \textbf{Key Declarations} & \textbf{Mathematical Role} \\
+\midrule
+Dirichlet Normalization \& Family Overlap & 19--364, 526--761, 932--1083 & \decl{squarefull_of_norm}, \decl{GoodPrime}, \decl{arbitrarily_large_prime_weight}, \decl{normalized_series_bound}, \decl{split_mass_upper}, \decl{solution_of_represented_lower} & Mellin bound under putative asymptotic, divergent $\sum q^{-1/4}$, negligible pairwise overlap via quadratic Dirichlet characters mod $4q$ \\
+Imaginary Quadratic Orders \& Conductor Group & 411--458, 793--930, 1084--1781 & \decl{ImaginaryField}, \decl{orderEquiv}, \decl{residueSlope}, \decl{ConductorClass}, \decl{conductorCommGroup}, \decl{conductor_square_criterion} & Ring of integers $\Z[\sqrt{-q}]$ ($q \equiv 1 \pmod 4$), slope criterion for $x^2 + q^3 y^2$, finite ring class group of conductor $q$ \\
+Genus Theory \& Conjugate Choice & 575--616, 1783--2270 & \decl{conjugateIdeal}, \decl{ordinary_two_torsion_bound}, \decl{conductorToOrdinary_surjective}, \decl{choose_conjugates}, \decl{represented_of_many_classes} & $2$-torsion structure of $\mathrm{Cl}(\mathcal{O}_K)$, surjectivity to ordinary class group, flipping conjugate primes to hit the principal conductor class \\
+Euler-Product Lower Bound Reduction & 365--409, 762--791, 2272--2868 & \decl{few_marked_bound}, \decl{positive_sign_weight}, \decl{eventual_represented_fraction}, \decl{dedekind_euler_comparison}, \decl{represented_lower_of_class_reciprocals} & Shows almost all squarefree split-prime weight lands in represented numbers once every symmetric class has divergent reciprocal prime sum \\
+Lattice Counting in Conductor Classes & 2870--3517 & \decl{conductorCountingEquiv}, \decl{conductorLattice}, \decl{lattice_disk_count_error}, \decl{conductor_lattice_sieve}, \decl{conductor_class_count} & Geometry-of-numbers disk count with $O(\sqrt{T})$ error giving identical main ideal density in every conductor class \\
+Hecke $L$-Series \& Nonvanishing at $s=1$ & 3519--4678 & \decl{abelContinuation}, \decl{classWeighted_continuation}, \decl{conductorEulerProduct}, \decl{hecke_three_four_one}, \decl{hecke_nonvanishing}, \decl{class_reciprocals_unbounded}, \decl{represented_lower} & Analytic continuation past $s=1$, $3$--$4$--$1$ inequality, unique real character factoring, divergent split-prime sums per class \\
+\bottomrule
+\end{tabularx}
+\caption{Architectural decomposition of \nolinkurl{Erdos1081.erdos_1081.lean}.}
+\label{tab:arch}
+\end{table}
+
+\subsection{Dirichlet-Series Contradiction and Overlap Control}
+
+Assume for contradiction that $A(x) \sim c x / \sqrt{\log x}$ for some $c > 0$. By partial summation / Mellin-transform comparison against the Gamma integral (\decl{series_integral}, \decl{kernel_integral}, \decl{normalized_series_bound}, line~209), the Dirichlet series of indicator weights of squarefull sums satisfies $\sqrt{s-1} \sum_{n=1}^\infty \mathbf{1}_{\mathrm{rep}}(n) n^{-s} \le M$ for all $s \in (1, 2]$.
+
+Defining \decl{GoodPrime} ($p$ prime with $p \equiv 5 \pmod 8$, line~58), \decl{arbitrarily_large_prime_weight} (line~60) uses Mathlib's primes-in-arithmetic-progressions theorem to produce a finite set $Q$ of good primes with $\sum_{q \in Q} q^{-1/4} > 20(M+1)$. For each $q \in Q$, let \decl{representedSplits q} (line~934) consist of all positive squarefree integers $n$ divisible only by primes $p \in \mathrm{splitPrimes}(q)$ (odd primes $p \neq q$ with $\bigl(\frac{-q}{p}\bigr) = 1$) that are sums of two squarefull numbers. Using the nonprincipal quadratic Dirichlet character \decl{splitCharacter q} of modulus $4q$ (line~1042) and its Euler product, \decl{split_mass_upper} (line~1052) bounds $\sqrt{s-1}\,\mathrm{mass}(\mathrm{squarefreeSupport}(\mathrm{splitPrimes}\;q), s) \le K_q$, while for any two distinct good primes $q \neq r$, \decl{split_difference_large} (line~727) and \decl{negligible_shared_support} (line~656) prove that the shared intersection $T_q \cap T_r$ has $\sqrt{s-1}\,\mathrm{mass}(T_q \cap T_r, s) \to 0$ as $s \to 1^+$. Consequently, \decl{solution_of_family} (line~340) and \decl{solution_of_represented_lower} (line~1077) reduce \decl{Erdos1081.erdos_1081} to establishing the single uniform lower bound (\decl{represented_lower}, line~4671):
+\[
+\forall q \text{ good}, \quad \forall^{f} s \in \mathcal{N}_{>}(1), \qquad \frac{q^{-1/4}}{20} \le \sqrt{s - 1} \cdot \mathrm{mass}(\mathrm{representedSplits}\;q, s).
+\]
+
+\subsection{Conductor Class Groups, Genus Theory, and Conjugate Selection}
+
+For any prime $q \equiv 5 \pmod 8$, we have $q \equiv 1 \pmod 4$, so the maximal order of $K_q = \Q(\sqrt{-q})$ (\decl{ImaginaryField q}) is explicitly $\Z[\sqrt{-q}]$ (\decl{integral_coordinates}, \decl{orderEquiv}, line~902). For an element $z = x + y \sqrt{-q} \in \Z[\sqrt{-q}]$ with $q \nmid N(z)$, its \decl{residueSlope} $y / x \in \Z/q\Z$ (line~433) is multiplicative in the sense that it vanishes modulo $q$ precisely when $q \mid y$, in which case $N(z) = x^2 + q y^2 = x^2 + q^3 (y/q)^2$ is a sum of two positive squarefull numbers (\decl{squarefull_of_norm}, line~36; \decl{norm_squarefull_of_slope_zero}, line~450)!
+
+To track when a squarefree product of split primes $n = p_1 \cdots p_r$ admits an integral ideal of norm $n$ generated by an element of slope $0 \pmod q$, lines~1430--1781 construct the \textbf{conductor-$q$ ring class group} \decl{ConductorClass q} from first principles as the quotient of the submonoid \decl{coprimeIdeals q} (ideals coprime to $2q$) by the principal submonoid \decl{conductorPrincipals q} (ideals generated by elements $x + q y \sqrt{-q}$). Key structural theorems proved in Lean~4 include:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{Finiteness and exact sequence:} The natural projection \decl{conductorToOrdinary} onto the ordinary class group $\mathrm{Cl}(\mathcal{O}_{K_q})$ is surjective (\decl{conductorToOrdinary_surjective}, line~2121), and \decl{conductorKernelSlope_injective} (line~1646) embeds its kernel into $(\Z/q\Z, +)$, proving $|\ker| \mid q$ (\decl{conductor_kernel_card_dvd}, line~1656) and finiteness of \decl{ConductorClass q} (\decl{conductor_finite}, line~1661).
+  \item \emph{Genus theory and squares:} Analyzing Galois conjugation \decl{conjugateIdeal} and the unique ramified primes above $2$ and $q$ (\decl{ramified_q_principal}, \decl{primeAboveTwo_sq}, \decl{ordinary_two_torsion_bound}, line~2052) shows that the $2$-torsion of $\mathrm{Cl}(\mathcal{O}_{K_q})$ has order at most $2$, while \decl{genus_witness} (line~1363) and \decl{conductorGenus_range} (line~1700) identify the image of the squaring map in \decl{ConductorClass q} precisely with the kernel of the single genus character (\decl{conductor_square_criterion}, line~1757).
+  \item \emph{Conjugate-flipping representability:} Because each split prime $p$ factors as $(p) = \mathfrak{p}\overline{\mathfrak{p}}$ with $[\overline{\mathfrak{p}}] = [\mathfrak{p}]^{-1}$ in \decl{ConductorClass q}, replacing $\mathfrak{p}$ by $\overline{\mathfrak{p}}$ multiplies the ideal class by $[\mathfrak{p}]^{-2}$ (an arbitrary square!). Lemma \decl{choose_conjugates} (line~245) and \decl{represented_of_many_classes} (line~2228) prove that if a squarefree product $n$ of split primes has positive genus sign and contains at least $|G|$ prime factors from every symmetric class $\{b, b^{-1}\}$, some choice of conjugate ideals has trivial conductor class and hence yields $n = x^2 + q^3 y^2$.
+\end{itemize}
+
+\subsection{Geometry of Numbers and Ring-Class Hecke \texorpdfstring{$L$}{L}-Series Nonvanishing}
+
+Through Euler-product truncation (\decl{few_marked_bound}, \decl{positive_sign_weight}, \decl{eventual_represented_fraction}, \decl{dedekind_euler_comparison}, lines~368--2868), proving \decl{represented_lower} reduces to showing that every symmetric conductor class $\{b, b^{-1}\}$ contains infinitely many split primes with divergent reciprocal sum (\decl{classReciprocalsUnbounded}, line~2389). Because Mathlib does not yet contain general Hecke $L$-functions for non-maximal orders, lines~2870--4675 build the complete analytic proof directly:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{Uniform lattice disk counting:} Identifying ideals of norm $\le T$ in a fixed conductor class with lattice points in $\C$ via \decl{conductorCountingEquiv} (line~2917) and \decl{complexLattice_full} (line~3151), a fundamental-domain sandwich (\decl{lattice_disk_sandwich}, \decl{lattice_disk_count_error}, line~3179) coupled with an inclusion-exclusion sieve removing ideals non-coprime to $2q$ (\decl{conductor_lattice_sieve}, line~3401) establishes \decl{conductor_class_count} (line~3455): every conductor class $C \in \mathrm{ConductorClass}\;q$ has the \emph{exact same} asymptotic density $\mathrm{conductorDensity}\;q > 0$ with $O(\sqrt{T})$ error!
+  \item \emph{Abel continuation and Euler products:} For any nontrivial character $\chi : \mathrm{ConductorClass}\;q \to \C^\times$, the class-independent main terms cancel completely (\decl{zero_sum_class_bound}, line~3608), so partial summation via \decl{abelContinuation} (line~3660) analytically continues the ring-class Hecke $L$-series $L(s, \chi)$ (\decl{heckeSeries}, line~3909) holomorphically to $\mathrm{Re}(s) > 1/2$ (\decl{classWeighted_continuation}, line~3711). Meanwhile, the principal character $\chi = 1$ has a simple pole at $s = 1$ (\decl{classSeries_residue}, line~3589).
+  \item \emph{Nonvanishing at $s = 1$:} For every non-real character $\chi$ ($\chi^2 \neq 1$), the Euler product \decl{heckeEulerProduct} (line~3912) and the classical $3 + 4\cos\theta + \cos(2\theta) \ge 0$ inequality (\decl{hecke_three_four_one}, line~4020) force $L(1, \chi) \neq 0$ (\decl{hecke_nonreal_nonvanishing}, line~4113). For real nontrivial characters, \decl{conductor_unique_quadratic} (line~3845) shows there is a \emph{unique} quadratic character $\chi_{\mathrm{gen}}$ (the genus character), whose $L$-series coincides with a product of two real Dirichlet $L$-functions and therefore is strictly nonzero at $s = 1$ via Mathlib's Dirichlet nonvanishing theorem, establishing \decl{hecke_nonvanishing} (line~4250) for all $\chi \neq 1$.
+  \item \emph{Divergent split-prime sums:} Expanding $\log L(s, \chi)$ (\decl{log_hecke_prime_error}, line~4293) bounds the prime-ideal sum for every $\chi \neq 1$ (\decl{hecke_prime_bounded}, line~4344) while the principal pole drives $\chi = 1$ to $+\infty$ (\decl{principal_prime_unbounded}, line~4374). Character orthogonality (\decl{real_character_orthogonality}, \decl{large_symmetric_prime_ideals}, line~4421) and transferring from prime ideals to split rational primes (\decl{conductor_prime_transfer}, line~4556) conclude \decl{class_reciprocals_unbounded} (line~4611), \decl{represented_lower} (line~4671), and \decl{OMA.solution} (line~4677).
+\end{enumerate}
+
+\section{Verification Audit \& Artifact Ledger}
+
+Cluster~24 is a complete, merged direct root formalization verified against the Lean~4 kernel with zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and zero custom axioms. Table~\ref{tab:audit} summarizes the exact verification ledger from \texttt{manifest.json}.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}p{4.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Audit Field} & \textbf{Verified Value} \\
+\midrule
+Cluster Identifier & \nolinkurl{24-erdos-1081-two-squares} \\
+Root Problem ID & \decl{Erdos1081.erdos_1081} \\
+Direct Root Proof? & \texttt{true} (complete direct proof of \decl{Erdos1081.erdos_1081}) \\
+Pull Request & \href{https://github.com/lefttosolve2/open-math-agents/pull/51326}{\texttt{PR \#51326}} (\textbf{merged}, 2026-11-29) \\
+Lean Source File & \decl{lean/Erdos1081.erdos_1081.lean} \\
+Total Lean~4 Lines & 4{,}678 \\
+Total Declarations (Manifest) & 205 \\
+\texttt{sorry} / \texttt{admit} Count & 0 / 0 \\
+\texttt{native\_decide} / Custom \texttt{axiom} & 0 / 0 \\
+Kernel Axioms Used & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\bottomrule
+\end{tabularx}
+\caption{Verification audit and artifact ledger for Cluster 24.}
+\label{tab:audit}
+\end{table}
+
+\section{References}
+
+\begin{thebibliography}{9}
+
+\bibitem{Odoni1981}
+R.~W.~K. Odoni,
+A problem of Erd\H{o}s on sums of two squarefull numbers,
+\emph{Acta Arithmetica} \textbf{39} (1981), no.~2, 145--162.
+
+\bibitem{Erdos1976}
+P.~Erd\H{o}s,
+Problems and results on consecutive integers,
+\emph{Publicationes Mathematicae Debrecen} \textbf{23} (1976), 271--282.
+
+\bibitem{Erdos1081Web}
+T.~F. Bloom,
+Erd\H{o}s Problem \#1081,
+\url{https://www.erdosproblems.com/1081}.
+
+\bibitem{Landau1908}
+E.~Landau,
+\"Uber die Einteilung der positiven ganzen Zahlen in vier Klassen nach der Mindestzahl der zu ihrer additiven Zusammensetzung erforderlichen Quadrate,
+\emph{Archiv der Mathematik und Physik} \textbf{13} (1908), 305--312.
+
+\bibitem{Cox1989}
+D.~A. Cox,
+\emph{Primes of the Form $x^2 + n y^2$: Fermat, Class Field Theory, and Complex Multiplication},
+Wiley, New York, 1989.
+
+\bibitem{Lean4}
+L.~de Moura and S.~Ullrich,
+The Lean~4 theorem prover and programming language,
+in \emph{CADE-28}, Lecture Notes in Computer Science \textbf{12699}, Springer, 2021, pp.~625--635.
+
+\bibitem{Mathlib}
+The mathlib Community,
+The Lean Mathematical Library,
+\emph{Proceedings of CPP 2020}, ACM, 2020, pp.~367--381.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,227 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{alltt}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage{hyperref}
+
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{slate}{HTML}{4A5568}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  citecolor=navy,
+  urlcolor=navy,
+  pdftitle={Machine-Checked Formalization in Lean 4: Quantitative Sieve and Exponential-Sum Subproblem for Erdos Problem 387},
+  pdfauthor={Ali Uyar}
+}
+
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{remark}[theorem]{Remark}
+
+\newenvironment{leancode}{%
+  \par\medskip\noindent
+  \begingroup
+  \footnotesize\ttfamily
+  \begin{list}{}{\leftmargin=1.2em \rightmargin=0pt \topsep=0pt \parsep=0pt}%
+  \item\relax
+  \begin{alltt}%
+}{%
+  \end{alltt}%
+  \end{list}%
+  \endgroup\medskip
+}
+
+\newcommand{\decl}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+
+\title{\textbf{\color{navy}Machine-Checked Formalization in Lean 4:\\
+Sieve, Weil--Kloosterman, and Bilinear Estimates for Erd\H{o}s Problem 387}\\[0.4em]
+\large Formalization Companion Paper for Cluster 19 (\nolinkurl{19-erdos-387-binomial-divisors})}
+
+\author{Ali Uyar\\[0.25em]
+\small Vienna, Austria \textperiodcentered\ \href{https://aliuyar.dev}{aliuyar.dev} \textperiodcentered\ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a machine-checked Lean~4 formalization of the analytic sieve and exponential-sum engine underlying the disproof of Erd\H{o}s Problem~387 on divisors of binomial coefficients. Originally posed by Erd\H{o}s and Graham (1976), Problem~387 asked whether an absolute constant $c > 0$ exists such that every binomial coefficient $\binom{n}{k}$ ($1 \le k < n$) possesses a divisor $d \in (cn, n]$. In 2026, Bui, Naprienko, Pratt, and Zaharescu (arXiv:2605.21221) answered this question negatively by combining covering-system residue classes with beta-sieve bounds, Weil--Kloosterman exponential sums, and bilinear reciprocal-energy estimates. Within the \texttt{open-math-agents} reduction framework for root problem \decl{Erdos387.erdos_387}, Ali Uyar's contribution (PR~\#75559, \texttt{verified\_pending\_merge}, 7{,}410 lines of Lean~4, 816 declarations, zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms \texttt{[propext, Classical.choice, Quot.sound]}) proves the core quantitative analytic subproblem \decl{Erdos387.erdos_387.R1.H2}. Building on explicitly credited Apache-2.0 Lean~4 library components (including Rosser--Iwaniec beta-sieve machinery, Stepanov-method rational Weil bounds, squarefree Kloosterman estimates, interval Fourier bounds, and Mertens estimates), the formalization orchestrates a four-regime exclusion covering large, medium, split-factor, comparable-prime, and separated-prime divisor allocations on a sifted squarefree sample set $S \subseteq (X, 2X]$, closing the argument via a unified two-mode Fourier budget (\decl{two_mode_budgets}) and \decl{h2_of_medium_separated}.
+\end{abstract}
+
+\section{Mathematical Background \& Formalized Statement}
+
+\subsection{Historical Context and Attribution}
+
+In 1976, Paul Erd\H{o}s and Ronald Graham~\cite{ErdosGraham1980,Erdos387Web} asked whether there exists an absolute constant $c > 0$ such that for every integer pair $1 \le k < n$, the binomial coefficient $\binom{n}{k}$ has a divisor $d$ lying in the interval $(cn, n]$. The question probes the multiplicative structure of consecutive-integer products $n(n-1)\cdots(n-k+1)/k!$: when $k$ is moderately large relative to $n$, divisors near $n$ are plentiful, whereas for fixed large $k$ and carefully chosen $n \to \infty$, the prime factors of $n-j$ ($0 \le j < k$) can be forced into sparse arithmetic progressions that prevent subset products from landing inside $(n/B, n]$.
+
+After five decades, Hung M.~Bui, Slava Naprienko, Kyle Pratt, and Alexandru Zaharescu~\cite{BNPZ2026} (arXiv:2605.21221, 2026) resolved Erd\H{o}s Problem~387 in the negative, showing that no universal constant $c > 0$ exists (while simultaneously proving that a positive answer does hold once $k$ is sufficiently large as a function of $n$). Their refutation proceeds in two stages: first constructing a finite-modulus congruence class $\gamma$ distributing the prime powers of $k!$ cleanly across $n, n-1, \dots, n-k+1$ via factors $g_i \ge B$ with $\prod_{i=0}^{k-1} g_i = k!$ and eliminating small primes $p \le k$ from $\binom{n}{k}$; and second applying a sieve and exponential-sum counting argument to prove that among $Z$-rough, squarefree values of $\binom{n}{k}$ in $(X, 2X]$ along a refined progression, fewer than all candidates admit a divisor allocation $u_0, \dots, u_{k-1}$ with $u_i \mid (n-i)/g_i$ and $\prod_i u_i \in (n/B, n]$.
+
+\subsection{Exact Formalized Statement and Scope}
+
+The catalog root target in \decl{FormalConjectures/ErdosProblems/387.lean} is:
+\begin{leancode}
+theorem erdos_387 : \(\neg\) \(\exists\) c : \(\R\), 0 < c \(\wedge\)
+    \(\forall\) n k : \(\N\), 1 \(\le\) k \(\to\) k < n \(\to\)
+    \(\exists\) d : \(\N\), (d : \(\R\)) \(\in\) Set.Ioc (c * n) n \(\wedge\) d \(\mid\) n.choose k
+\end{leancode}
+
+\begin{remark}[Honest Attribution and Formalization Scope]
+In the cluster manifest (\decl{has_direct_root_proof}: \texttt{false}), Ali Uyar's artifact (PR~\#75559, \texttt{status: verified\_pending\_merge}) is a machine-checked Lean~4 proof of the analytic sieve and exponential-sum subproblem \decl{OMA.R_Erdos387_erdos_387_R1.H2}. The upstream reduction template \decl{OMAReductions.R_Erdos387_erdos_387_R1} pairs \decl{H2} with the finite covering-system / congruence-class construction (\decl{H1}) to obtain the full refutation of \decl{Erdos387.erdos_387}. In addition, the Lean file explicitly acknowledges (lines~3--12, Apache-2.0) several reusable analytic number theory primitives adapted from prior Lean~4 developments by Louie Zhang, Boris Alexeev (with Codex and GPT-5.6 Sol, \texttt{plby/lean-proofs}), Pantelis Papageorgiou, \texttt{frenzymath/FormalPantheon}, and Sebastian Bachmaier, which are integrated and extended here to prove the progression and quantitative sieve conclusion \decl{OMA.solution}.
+\end{remark}
+
+\begin{theorem}[Formalized Result: \decl{OMA.solution} / \decl{R1.H2}]\label{thm:main}
+For every integer $B \ge 3$, there exists a threshold $K(B)$ such that for every $k \ge K(B)$, every residue $\gamma$, and every factor allocation $g : \mathrm{Fin}\;k \to \N$ satisfying $g_i \ge B$, $\prod_{i=0}^{k-1} g_i = k!$, and the congruence property that every $n > k$ with $n \equiv \gamma \pmod{\mathrm{xz}(k)}$ satisfies $g_i \mid n-i$ and $p \nmid \binom{n}{k}$ for all primes $p \le k$ (where $\mathrm{xz}(k) = \prod_{p \le k} p^{\lfloor \log_p k \rfloor + 1}$), there exist a scale $t \ge \max(2B, k)$, a nonempty finite sample set $S \subseteq (X, 2X]$ with $X = t^{600 k^{100}}$ consisting of integers $n \equiv \gamma \pmod{\mathrm{xz}(k)}$ having squarefree $Z$-rough binomial coefficients, and four exceptional subsets $E_0, E_1, E_2, E_3 \subseteq S$ satisfying $4|E_j| < |S|$ for each $j \in \mathrm{Fin}\;4$ that cover every $n \in S$ admitting a divisor allocation $u : \mathrm{Fin}\;k \to \N$ (\decl{windowAllocation B k n g u}: $u_i \mid (n-i)/g_i$ and $n < B \prod_i u_i \le B n$) across all large, medium, split-factor, comparable-prime, and separated-prime regimes.
+\end{theorem}
+
+\section{Formalization Architecture \& Proof Engineering}
+
+The Lean~4 source (\decl{Erdos387.erdos_387.R1.H2.lean}, 7{,}410 lines, 816 declarations) is a comprehensive analytic number theory engine built from self-contained algebraic, harmonic-analytic, and sieve components. Because the file compresses many auxiliary mathlib imports via targeted \texttt{open ... renaming} directives at lines~13--58 to keep elaboration fast and avoid name collisions across adapted modules, understanding its structure is best achieved through its seven mathematical layers, summarized in Table~\ref{tab:arch}.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}r>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Namespace / Layer} & \textbf{Lines} & \textbf{Key Declarations} & \textbf{Mathematical Role} \\
+\midrule
+Beta Sieve \& Mertens (\decl{S9}, \decl{OMA_M3}) & 77--984 & \decl{Ck}, \decl{H_le}, \decl{uW}, \decl{uI}, \decl{refinedDensity} & Rosser--Iwaniec upper/lower beta-sieve recursion, Mertens product lower bound, dense $Z$-rough squarefree sample $S$ \\
+Rational Weil Bound (\decl{InverseRational}, \decl{ad}, \decl{aJ}, \decl{Y9.Weil}) & 986--2305 & \decl{ag}, \decl{mP}, \decl{tR}, \decl{gq}, \decl{tN} & Stepanov polynomial method over $\F_{p^{2m}}$, Artin--Schreier $L$-polynomials, Weil bound for rational sums and Kloosterman sums \\
+Interval Fourier \& CRT Kloosterman (\decl{Y9}, \decl{Q5}, \decl{Kloosterman}) & 2307--2820 & \decl{av}, \decl{vy}, \decl{tz}, \decl{sum_product}, \decl{xQ} & P\'olya--Vinogradov interval completion, multiplicative CRT factorization of squarefree Kloosterman sums \\
+Rough Harmonic \& Reciprocal Energy (\decl{W7}, \decl{RoughHarmonic}, \decl{Q6}, \decl{V9}) & 2822--3670 & \decl{bY}, \decl{lN}, \decl{dR}, \decl{aO}, \decl{bG}, \decl{yC}, \decl{yE} & Comparable-prime pair sum $\le C/k^3$, rough-integer harmonic sums, $2\ell$-th moment reciprocal energy, large-factor bound \\
+Type~I/II Stopping \& Split Allocations & 3671--5769 & \decl{stopped_bilinear_sum}, \decl{split_populated_box}, \decl{split_quarter_refined}, \decl{h2_of_medium_separated} & Buchstab-style stopping tree decomposition, bilinear split-factor bound $< |S|/4$, reduction to medium and separated counts \\
+Medium \& Separated Fourier Rows & 5770--7223 & \decl{medium_stopped_typeI}, \decl{separated_rough_interval}, \decl{medium_weighted_saving}, \decl{separated_weighted_saving} & Partial summation on rough prefixes, squarefree conductor decomposition, uniform $1/(tD)$ and separated prefix savings \\
+Two-Mode Budget \& Assembly & 7224--7410 & \decl{modeWindow}, \decl{two_mode_budgets}, \decl{OMA.solution} & Unified Fourier low-mode budget covering both \decl{sep = false} (medium) and \decl{sep = true} (separated) regimes \\
+\bottomrule
+\end{tabularx}
+\caption{Architectural decomposition of \nolinkurl{Erdos387.erdos_387.R1.H2.lean}.}
+\label{tab:arch}
+\end{table}
+
+\subsection{Beta Sieve, Mertens Product, and the Sifted Squarefree Sample}
+
+The foundation in namespaces \decl{S9} (lines~77--773), \decl{OMA_M3} (lines~774--842), and \decl{Erdos387H2} (lines~843--984, 3095--3111) constructs a dense set $S$ of integers in $(X, 2X]$ lying in a shifted progression $n \equiv b \pmod Q$ (with $\mathrm{xz}(k) \mid Q$) such that $\binom{n}{k}$ is both squarefree and $Z$-rough, where $Z = \lceil X^{3^{-k}} \rceil$. In \decl{OMA_M3}, the monotonic Lyapunov function \decl{Hm} establishes an explicit Mertens upper bound \decl{sR} on $\sum_{p \le x} -\log(1 - 1/p)$, yielding the explicit lower bound
+\[
+\prod_{p \in P} \left(1 - \frac{k}{p}\right) \ge \frac{\mathrm{aZ}(k)}{(\log X)^k}
+\]
+(\decl{Erdos387H2.uW}, line~846). Combined with the recursive beta-sieve weights \decl{S9.ab} and \decl{S9.bx} with parameter $\beta = 400 k^2$, \decl{Erdos387H2.uI} and \decl{Erdos387H2.xI} produce a triple $(Q, w, b)$ satisfying \decl{refinedDensity} (line~3582): for all sufficiently large $X$, $|S| > (X/Q) \cdot (v/8)$ where $v = \prod_{p \in P}(1 - k/p)$, while integers with non-squarefree $\binom{n}{k}$ contribute $o(X/(\log X)^k)$ (\decl{mG}, line~3097).
+
+\subsection{Stepanov-Method Rational Weil and Squarefree Kloosterman Bounds}
+
+A highlight of the Lean file is a completely self-contained formalization of Weil's square-root cancellation bound for exponential sums of rational functions with simple poles over prime fields $\F_p$ (lines~986--2305), culminating in the Kloosterman bound:
+\[
+\left\| \sum_{x \in \F_p^\times} e_p(ax + bx^{-1}) \right\| \le 3\sqrt{p} + 1 \qquad (p > 2,\; a,b \in \F_p^\times)
+\]
+(\decl{Erdos387.Kloosterman.tN}, line~2293) and general partial-fraction bounds (\decl{Erdos387.aJ.gq}, line~2233; \decl{Erdos387.InverseRational.tF}, line~2939).
+
+Rather than importing \'etale cohomology, the proof formalizes the elementary Stepanov--Bombieri polynomial method directly over finite fields \decl{FiniteField.Extension (ZMod p) p (2*m)}:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item In \decl{Erdos387.ad} (lines~1041--1715), a multiplicative character \decl{ac} on $\F_p[X]$ yields an $L$-polynomial \decl{ak} of degree $< 2|\mathrm{supp}(a)|$ whose formal logarithmic derivative matches the finite-field trace exponential sums over $\F_{p^n}$ via power-series Euler products (\decl{mP}, line~1636).
+  \item In \decl{Erdos387.aJ} and \decl{Y9.W5} (lines~1719--2235), Frobenius-expanded polynomials (\decl{af}, \decl{ai}, \decl{bn}) and Hasse derivatives (\decl{Y9.W5.tg}, line~2113) construct an auxiliary polynomial vanishing to high order at points where the trace takes a prescribed value, bounding fiber cardinalities (\decl{lC}, line~2136) and showing all reciprocal roots of \decl{ak} have modulus $\le \sqrt{p}$ (\decl{Y9.Weil.tJ}, \decl{ad.tK}, \decl{aJ.nH}).
+  \item Changing variables via the M\"obius involution $t \mapsto t(t+1)^{-1}$ (\decl{Kloosterman.bj}, line~2237) reduces the Kloosterman sum to a two-pole partial-fraction sum, yielding \decl{tN}. Using Chinese Remainder Theorem splitting (\decl{Q5}, \decl{Kloosterman.sum_product}, line~2496) and P\'olya--Vinogradov interval completion (\decl{Y9.av}, \decl{Y9.vy}, line~2424), \decl{Kloosterman.xQ} (line~3083) derives incomplete squarefree Kloosterman bounds over composite moduli $M q$.
+\end{itemize}
+
+\subsection{The Four-Regime Exclusion and Unified Two-Mode Fourier Budget}
+
+Setting scales $T = t^{600}$, $V = t^{600 k^{96}}$, $W = t^{300 k^{99}}$, $U = t^{202 k^{100}}$, $L = t^{303 k^{100}}$, and $X = t^{600 k^{100}}$, \decl{h2_of_medium_separated} (line~5705) partitions every hypothetical divisor allocation \decl{windowAllocation B k n g u} into four bad sets, each shown to occupy strictly less than $|S|/4$:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{Large factors ($u_i > L$):} Controlled in \decl{yE} (line~3627) to have cardinality $< |S|/16$, via the rough-integer harmonic sum bound \decl{RoughHarmonic.ys} (line~3136) and beta-sieve upper bound \decl{aP} (line~3318).
+  \item \emph{Split factors ($u_i = r s$ with $r, s > T$ and all $u_j \le U$):} Controlled in \decl{split_quarter_refined} (line~5653) to $< |S|/4$ by decomposing the Fourier rows into dyadic boxes (\decl{split_populated_box}, line~5431; \decl{split_mode_partition}, line~5576) and bounding bilinear sums via the $2\ell$-th moment reciprocal-energy inequality in \decl{Erdos387.Q6} and \decl{Erdos387.V9} (\decl{Q6.aO}, \decl{V9.bG}, \decl{V9.iQ}, lines~3293--5302).
+  \item \emph{Comparable large primes ($W < q_j < q_i < V q_j$):} Controlled in \decl{yC} (line~3585) to $< |S|/8$ using the dyadic double-prime reciprocal sum estimate $\mathrm{bY}(W, V, U) \le C/k^3$ (\decl{W7.mg}, line~2873; \decl{Erdos387H2.lN}, line~2948).
+  \item \emph{Medium ($U < u_i \le L$) and Separated-Prime ($q_i \in (W, U]$, $V q_l \le q_i$) allocations:} Defined jointly in \decl{mediumSeparatedCounts} (line~5698). Both regimes are reduced via \decl{medium_sixteenth_of_modes} (line~4503) and \decl{separated_quarter_of_modes} (line~5946) to bounding the Fourier low-mode sum \decl{Kloosterman.allocationLowModes} over the labelled complementary-factor windows \decl{modeWindow sep} (line~7233). Using the exact Buchstab-type stopping identity \decl{stopped_bilinear_sum} (line~4181) and \decl{stopped_reciprocal_interval} (line~6033), the proof splits each rough column sum into incomplete Type~I sums and crossing sums: in the medium regime (\texttt{sep = false}), \decl{medium_stopped_typeI}, \decl{medium_crossing_sum}, \decl{medium_rough_interval}, and \decl{medium_weighted_saving} (lines~4529--7044) extract a uniform $1/(t D)$ saving; in the separated regime (\texttt{sep = true}), \decl{separated_conductor}, \decl{separated_progression_prefix}, \decl{separated_stopped_estimates}, \decl{separated_typeII_product_rough}, \decl{separated_rough_interval}, and \decl{separated_weighted_saving} (lines~4247--6772) leverage the separated large prime $q_i$ via rational Weil/van der Corput differencing. Finally, \decl{two_mode_budgets} (line~7238) and \decl{OMA.solution} (line~7333) sum over frequencies, sieve residues, and occupied complementary rows (\decl{labelled_outer_budget}, \decl{sum_labelled_populated}) to conclude both bounds simultaneously.
+\end{enumerate}
+
+\section{Verification Audit \& Artifact Ledger}
+
+Cluster~19 has been independently verified by the Lean~4 kernel with zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and zero custom axioms. Table~\ref{tab:audit} summarizes the verified artifact ledger from \texttt{manifest.json}.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}p{4.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Audit Field} & \textbf{Verified Value} \\
+\midrule
+Cluster Identifier & \nolinkurl{19-erdos-387-binomial-divisors} \\
+Root Problem ID & \decl{Erdos387.erdos_387} \\
+Formalized Subproblem ID & \decl{Erdos387.erdos_387.R1.H2} \\
+Direct Root Proof? & \texttt{false} (discharges analytic sieve/Fourier subproblem \decl{R1.H2}) \\
+Pull Request & \href{https://github.com/lefttosolve2/open-math-agents/pull/75559}{\texttt{PR \#75559}} (\textbf{verified\_pending\_merge}, 2026-11-29) \\
+Lean Source File & \decl{lean/Erdos387.erdos_387.R1.H2.lean} \\
+Total Lean~4 Lines & 7{,}410 \\
+Total Declarations (Manifest) & 816 \\
+\texttt{sorry} / \texttt{admit} Count & 0 / 0 \\
+\texttt{native\_decide} / Custom \texttt{axiom} & 0 / 0 \\
+Kernel Axioms Used & \texttt{[propext, Classical.choice, Quot.sound]} \\
+Upstream Lean~4 Provenance & Apache-2.0 modules adapted from Louie Zhang (beta sieve), Boris Alexeev et al.\ (\texttt{plby/lean-proofs}, rev.~\texttt{8822f7d}, via Pantelis Papageorgiou), \texttt{frenzymath/FormalPantheon} (\texttt{ffbb65c}), and Sebastian Bachmaier (PR~1431) \\
+\bottomrule
+\end{tabularx}
+\caption{Verification audit and artifact ledger for Cluster 19.}
+\label{tab:audit}
+\end{table}
+
+\section{References}
+
+\begin{thebibliography}{9}
+
+\bibitem{ErdosGraham1980}
+P.~Erd\H{o}s and R.~L. Graham,
+\emph{Old and New Problems and Results in Combinatorial Number Theory},
+Monographies de L'Enseignement Math\'ematique \textbf{28}, Universit\'e de Gen\`eve, 1980.
+
+\bibitem{Erdos387Web}
+T.~F. Bloom,
+Erd\H{o}s Problem \#387,
+\url{https://www.erdosproblems.com/387}.
+
+\bibitem{BNPZ2026}
+H.~M. Bui, S.~Naprienko, K.~Pratt, and A.~Zaharescu,
+Binomial coefficients with divisors avoiding an interval,
+arXiv:2605.21221 (2026).
+
+\bibitem{Weil1948}
+A.~Weil,
+On some exponential sums,
+\emph{Proceedings of the National Academy of Sciences} \textbf{34} (1948), no.~5, 204--207.
+
+\bibitem{Bombieri1966}
+E.~Bombieri,
+On exponential sums in finite fields,
+\emph{American Journal of Mathematics} \textbf{88} (1966), no.~1, 71--105.
+
+\bibitem{FriedlanderIwaniec2010}
+J.~Friedlander and H.~Iwaniec,
+\emph{Opera de Cribro},
+AMS Colloquium Publications \textbf{57}, American Mathematical Society, 2010.
+
+\bibitem{Lean4}
+L.~de Moura and S.~Ullrich,
+The Lean~4 theorem prover and programming language,
+in \emph{CADE-28}, Lecture Notes in Computer Science \textbf{12699}, Springer, 2021, pp.~625--635.
+
+\bibitem{Mathlib}
+The mathlib Community,
+The Lean Mathematical Library,
+\emph{Proceedings of CPP 2020}, ACM, 2020, pp.~367--381.
+
+\end{thebibliography}
+
+\end{document}

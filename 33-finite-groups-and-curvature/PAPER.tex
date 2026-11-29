@@ -1,0 +1,195 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,hyperref,xcolor,microtype}
+\let\oldus\_
+\renewcommand{\_}{\oldus\allowbreak}
+\emergencystretch=2.5em
+
+\definecolor{navy}{RGB}{24,54,94}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  citecolor=navy,
+  urlcolor=navy,
+  pdftitle={Machine-Checked Formalizations in Finite Group Theory and Combinatorial Curvature in Lean 4},
+  pdfauthor={Ali Uyar}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\title{\vspace{-1.2em}\textbf{\Large Machine-Checked Formalizations in Finite Group Theory and Combinatorial Curvature in Lean 4}\\[0.4em]
+\large Formalization Companion Paper --- Cluster 33 (\texttt{33-finite-groups-and-curvature})}
+
+\author{Ali Uyar\\
+\small Vienna, Austria \textperiodcentered{} \href{https://aliuyar.dev}{aliuyar.dev} \textperiodcentered{} \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+
+\date{November 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.8em}
+
+\begin{center}
+\fbox{\parbox{0.96\textwidth}{\raggedright\small
+\textbf{Root Targets (3):} The $S_3$-Conjecture for Solvable Groups (\texttt{ConjugacyClassSizes}), Erd\H{o}s Problem 1162 / Pyber's Conjecture (\texttt{Erdos1162}), and Largest Positively Curved Planar Graph (\texttt{opg-...positive-curvature})\\
+\textbf{Formalization Scope:} Multi-theorem modular suite (3 PRs: \#27708 \& \#28622 \textit{merged}, \#82386 \textit{verified pending merge})\\
+\textbf{Artifact Footprint:} 1,461 Lean 4 lines across 3 files, 66 declarations, zero \texttt{sorry}, zero \texttt{native\_decide}\\
+\textbf{Axiom Footprint:} Standard Lean 4 axioms only (\texttt{[propext, Classical.choice, Quot.sound]})
+}}
+\end{center}
+
+\begin{abstract}
+This companion paper documents Cluster~33 (\texttt{33-finite-groups-and-curvature}), a compact 1,461-line Lean~4 formalization suite spanning three landmark results across finite group theory and discrete combinatorial geometry: (1) a merged 1,103-line arithmetic-and-2-group reduction (PR~\#27708) for the solvable $S_3$-conjecture on finite groups with pairwise distinct conjugacy class sizes (Zhang~\cite{Zhang1994}, Kn\"{o}rr--Lempken--Thielcke~\cite{KLT1995}, Zhou--Gorshkov~\cite{ZG26}); (2) a merged 295-line partition-indexed nilpotent covering theorem (PR~\#28622) inside the Roney-Dougal--Tracey~\cite{RoTr25} proof of Pyber's conjecture / Erd\H{o}s Problem~1162 on enumerating subgroups of $S_n$; and (3) a verified 63-line top-level Gauss--Bonnet, discharging, and heart-triangle doubling reduction (PR~\#82386, verified pending merge) for Ghidelli's theorem~\cite{Ghidelli2017} establishing $n = 208$ as the exact maximum order of a planar graph with everywhere positive combinatorial curvature. Each file compiles with zero \texttt{sorry}, zero \texttt{native\_decide}, and standard Lean~4 axioms only.
+\end{abstract}
+
+\section{Mathematical Background \& Formalized Statements}
+
+Cluster~33 groups three distinct structural formalizations (3 root problem IDs, 3 PRs, \texttt{has\_direct\_root\_proof = false}) united by finite symmetry, group actions, and discrete counting arguments.
+
+\subsection{Problem 1: The $S_3$-Conjecture for Solvable Groups}
+
+A finite group $G$ is called an \emph{ah-group}---encoded in Lean by the predicate \texttt{HasDistinct\-ConjClassSizes G}---if no two distinct conjugacy classes of $G$ have the same cardinality. The symmetric group $S_3$ (class sizes $1, 2, 3$) is the unique known nontrivial finite example, and the \emph{$S_3$-conjecture} posits that no other exists. For \emph{solvable} groups, Zhang~\cite{Zhang1994} and Kn\"{o}rr, Lempken, and Thielcke~\cite{KLT1995} proved independently that every nontrivial finite solvable ah-group is isomorphic to $S_3$; recent work by Zhou and Gorshkov~\cite{ZG26} streamlines the $\{2,3,5\}$-order classification.
+
+In \texttt{FormalConjectures/Paper/ConjugacyClassSizes.lean}, the root theorem is:
+\begin{quote}\small
+\texttt{theorem conjClassSizes\_iff\_sym\_three\_solvable (G : Type) [Group G] [Fintype G]}\\
+\texttt{\quad [Group.IsSolvable G] [Nontrivial G] (h : HasDistinctConjClassSizes G) :}\\
+\texttt{\quad Nonempty (G $\simeq*$ Equiv.Perm (Fin 3))}
+\end{quote}
+PR~\#27708 (\texttt{merged}, \texttt{is\_reduction = true}) proves \texttt{R1.H2.R1}: settling all $\{2,3\}$-groups (\texttt{two\_three\_order}: $|G| = 6$) and ruling out $\{2,5\}$-groups (\texttt{no\_two\_five}), and reducing every $\{2,3,5\}$-group with distinct class sizes to four explicit small-centralizer hypotheses \texttt{H1}--\texttt{H4}.
+
+\subsection{Problem 2: Erd\H{o}s Problem 1162 / Pyber's Conjecture on Subgroups of $S_n$}
+
+Let $f(n)$ denote the number of subgroups of the symmetric group $S_n$. Settling Pyber's 1993 conjecture (Erd\H{o}s Problem~1162), Roney-Dougal and Tracey~\cite{RoTr25} proved the exact logarithmic asymptotic
+\begin{equation}\label{eq:pyber}
+  \log_2 f(n) \;=\; \Bigl(\frac{1}{16} + o(1)\Bigr)\, n^2 \qquad (n \to \infty).
+\end{equation}
+In \texttt{FormalConjectures/ErdosProblems/1162.lean}, this is formalized as:
+\begin{quote}\small
+\texttt{theorem erdos\_1162.variants.roney\_dougal\_tracey :}\\
+\texttt{\quad (fun n : $\mathbb{N}$ $\mapsto$ Real.logb 2 (f n : $\mathbb{R}$)) $\sim$[atTop] fun n : $\mathbb{N}$ $\mapsto$ (n : $\mathbb{R}$)\^{}2 / 16}
+\end{quote}
+Controlling the nilpotent radical / Sylow layer requires bounding the number of conjugacy classes of maximal nilpotent permutation groups in $S_n$. PR~\#28622 (\texttt{merged}) proves the modular leaf \texttt{R1.H2.R2.H1.R1.H1}:
+
+\begin{theorem}[Partition-Indexed Nilpotent Covering of $S_n$, \texttt{OMA.solution} in PR~\#28622]\label{thm:ncover}
+For every $n \in \mathbb{N}$, there exists a family of nilpotent subgroups \texttt{cover a $\le$ Perm (Fin n)} indexed by integer partitions $a \in \mathrm{Nat.Partition}\, n$ such that every finite nilpotent subgroup $S \le S_n$ is conjugate in $S_n$ to a subgroup of \texttt{cover a} for some partition $a$ of $n$.
+\end{theorem}
+
+\subsection{Problem 3: Largest Positively Curved Planar Graph}
+
+DeVos and Mohar~\cite{DeVosMohar2007} asked whether the class of simple connected planar graphs with everywhere positive combinatorial curvature (excluding prisms, antiprisms, and vertices of degree $< 3$, denoted \texttt{IsPCC G}) is finite, and what its largest possible vertex count is. Nicholson and Sneddon~\cite{NicholsonSneddon2011} constructed explicit 208-vertex examples, and Luca Ghidelli~\cite{Ghidelli2017} proved that $208$ is the exact sharp maximum.
+
+PR~\#82386 (\texttt{verified\_pending\_merge}, \texttt{is\_reduction = true}) formalizes the top-level structural reduction \texttt{opg-what-is-the-largest-graph-of-positive-curvature.R2}, proving that the exact maximum $208$ follows from four modular hypotheses: a 208-vertex witness (\texttt{H1}), discrete Gauss--Bonnet for spherical dart maps (\texttt{H2}), Ghidelli's shifted curvature discharging bound excluding $n \ge 210$ (\texttt{H3}), and Ghidelli's Lemma~17.4 heart-triangle doubling surgery excluding $n = 209$ (\texttt{H4}).
+
+\section{Formalization Architecture \& Proof Engineering}
+
+\subsection{Module 1: Class-Equation Budgets and 2-Group Centralizers (PR~\#27708, 1,103 Lines)}
+
+The file \texttt{ConjugacyClassSizes.conjClassSizes\_iff\_sym\_three\_solvable.R1.H2.R1.lean} (1,103 lines, 42 declarations) combines elementary number theory of divisor sums with finite $p$-group structure:
+\begin{itemize}
+  \item \textbf{Class-equation denominator budgets:} Since class sizes are distinct divisors of $|G|$ with $|x^G|\cdot |C_G(x)| = |G|$ (\texttt{class\_mul\_cent}, \texttt{size\_sum}, \texttt{sizes\_sub}), any set $D$ of forbidden centralizer orders forces $|G| + \sum_{k\in D} |G|/k \le \sigma(|G|)$ (\texttt{missing}, \texttt{budget}, \texttt{denominator\_budget}). Scaling by $360$ eliminates divisibility case splits in \texttt{weight\_budget}: whenever $\sum_{w\in W} w \ge 990$ for $W \subseteq \{w \mid w \mid 360\}$, since $4\,\sigma(2^a 3^b 5^c) < 15\cdot 2^a 3^b 5^c$ (\texttt{sigma235}), some $x \in G$ must have $w\,|C_G(x)| = 360$.
+  \item \textbf{Exclusion of $\{2,5\}$-groups and classification of $\{2,3\}$-groups:} \texttt{cent\_ne\_prime} rules out centralizers of prime order $p$ whenever $p^2 \mid |G|$, and \texttt{sigma\_two\_primes} immediately eliminates $\{2,5\}$-groups (\texttt{no\_two\_five}). For $\{2,3\}$-groups, \texttt{prime\_cent\_disjoint}, \texttt{sigma23\_fixed}, and \texttt{two\_three} narrow $|G| \neq 6$ to $a \ge 4$, $b \ge 2$ with a centralizer of order $4$.
+  \item \textbf{Induction on 2-groups with small centralizers:} Passing to central quotients of order $2$ (\texttt{quotient\_cent\_le}, \texttt{involution\_of\_center}, \texttt{order\_four\_of\_eight}, \texttt{lift\_large\_order}) proves \texttt{large\_order\_two\_group}: a $2$-group of order $2^{n+3}$ containing an element with $|C_P(x)| \le 4$ possesses an element of order $2^{n+2}$. Coupled with \texttt{order\_totient\_dvd} ($|x|\,\phi(|x|) \mid |G|$, since distinct generators of $\langle x\rangle$ must be conjugate in $G$ when class sizes are distinct), this forces $2^{2n+3} \mid |G|$, contradicting $v_2(|G|) = n+3$ for $n \ge 1$ (\texttt{no\_cent\_four}) and immediately proving \texttt{two\_three\_order} ($|G| = 6$).
+  \item \textbf{Reduction of $\{2,3,5\}$-groups:} Using \texttt{order\_multiple\_four\_of\_five} and \texttt{order\_totient\_dvd} to obtain $8 \mid |G|$ ($a \ge 3$), \texttt{small\_centers} forces a centralizer in $\{3,4,5,6,8,9\}$ or simultaneous centralizers of orders $10$ and $15$. The lemmas \texttt{prime\_budget}, \texttt{no\_cent\_three}, \texttt{four\_or\_six\_of\_cent\_five}, and \texttt{generator\_of\_small\_squarefree\_center} eliminate $|C_G(x)| = 3$, upgrade $|C_G(x)| = 5$ to $4$ or $6$, and prove that centralizers of squarefree orders $k \in \{6,10,15\}$ are self-centralizing cyclic groups, completing \texttt{main : H1 $\to$ H2 $\to$ H3 $\to$ H4 $\to$ R1.H2}.
+\end{itemize}
+
+\subsection{Module 2: Partition-Indexed Nilpotent Covering of $S_n$ (PR~\#28622, 295 Lines)}
+
+The file \texttt{Erdos1162.erdos\_1162.variants.roney\_dougal\_tracey.R1.H2.R2.H1.R1.H1.lean} (295 lines, 19 declarations in \texttt{namespace NCover}) gives a crisp, purely structural proof of Theorem~\ref{thm:ncover}:
+\begin{itemize}
+  \item \textbf{Sylow projection and prime-power axes:} Every finite nilpotent group decomposes as the direct product of its Sylow subgroups (\texttt{Sylow.directProductOfNormal}). \texttt{projection} projects $G$ surjectively onto a chosen Sylow $p$-subgroup with kernel of order coprime to $p$, and \texttt{coordSize} verifies that any subgroup $H \le G$ projects to index $p^{v_p([G:H])}$.
+  \item \textbf{Grid model for transitive coset actions:} For any orbit size $m$, define \texttt{Axis m p := Fin (p\^{}m.factorization p)}, \texttt{Grid m := $\forall$ p : m.primeFactors, Axis m p}, and \texttt{Actors m := $\forall$ p : m.primeFactors, selected m p} (choosing one Sylow $p$-subgroup of \texttt{Perm (Axis m p)} per prime factor $p \mid m$). By Sylow's conjugacy theorem (\texttt{fitAxis}) and coordinate-wise assembly (\texttt{oneAxis}), \texttt{fitCosets} constructs a bijection $G/H \simeq \texttt{Grid } [G:H]$ intertwining the left-translation action of $G$ with \texttt{actGrid : Actors m $\to*$ Perm (Grid m)}.
+  \item \textbf{Orbit-partition assembly:} Decomposing $\mathrm{Fin}\, n$ into the orbits of any nilpotent $S \le S_n$ produces a partition $a \in \mathrm{Nat.Partition}\, n$ (\texttt{Block a}, \texttt{Model a}, \texttt{BlockActors a}, \texttt{matchIndices}, \texttt{fitCosetsOfSize}). \texttt{modelAction} conjugates $S$ into the image of \texttt{blockAct a}, and \texttt{cover a} transports this image onto $\mathrm{Fin}\, n$ (nilpotent by \texttt{nilActors} and \texttt{nilCover}), closing \texttt{OMA.solution}.
+\end{itemize}
+
+\subsection{Module 3: Gauss--Bonnet and Surgery Reduction (PR~\#82386, 63 Lines)}
+
+The file \texttt{opg-what-is-the-largest-graph-of-positive-curvature.R2.lean} (63 lines, 5 declarations) formalizes the clean global logic of Ghidelli's proof~\cite{Ghidelli2017}:
+\begin{itemize}
+  \item Given \texttt{H2} (discrete Gauss--Bonnet: $\sum_{v \in \mathrm{Fin}\, n} \kappa_r(v) = 2$ for the dart permutation $r$ of a spherical map) and \texttt{H3} (every \texttt{IsPCC} map admits a nonempty set \texttt{ordinary} of vertices such that $\kappa_r(v) = 1/105$ outside \texttt{ordinary} and $\sum_{v \in \mathrm{ordinary}} (\kappa_r(v) - 2/209) \ge 0$), \texttt{main} splits $\sum_v (\kappa_r(v) - 1/105)$ across \texttt{ordinary} and its complement:
+  \[
+    2 - \frac{n}{105} \;=\; \sum_{v \in \mathrm{Fin}\,n} \Bigl(\kappa_r(v) - \frac{1}{105}\Bigr)
+    \;=\; \sum_{v \in \mathrm{ordinary}} \Bigl(\kappa_r(v) - \frac{1}{105}\Bigr)
+    \;>\; \sum_{v \in \mathrm{ordinary}} \Bigl(\kappa_r(v) - \frac{2}{209}\Bigr) \;\ge\; 0,
+  \]
+  immediately yielding $n < 210$ via \texttt{linarith}.
+  \item Combined with the 208-vertex witness \texttt{H1}, any counterexample to $n \le 208$ must have $n = 209$. Applying Ghidelli's Lemma~17.4 doubling surgery \texttt{H4} to a 209-vertex \texttt{IsPCC} graph yields an \texttt{IsPCC} graph on $m \ge 210$ vertices, contradicting $m < 210$ and proving the exact maximum $208$.
+\end{itemize}
+
+\section{Verification Audit \& Artifact Ledger}
+
+Table~\ref{tab:ledger33} records the exact verification ledger for all three PRs in Cluster~33 from \texttt{manifest.json}.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xlccrr@{}}
+\toprule
+PR & Target Problem ID & Role & Status & Date & Lines & Decls \\
+\midrule
+\href{https://github.com/lefttosolve2/open-math-agents/pull/27708}{\#27708} & \texttt{...conjClassSizes\_iff\_sym\_three\_solvable.\allowbreak R1.H2.R1} & Reduction & Merged & 2026-11-28 & 1,103 & 42 \\
+\href{https://github.com/lefttosolve2/open-math-agents/pull/28622}{\#28622} & \texttt{...roney\_dougal\_tracey.\allowbreak R1.H2.R2.H1.R1.H1} & Leaf proof & Merged & 2026-11-28 & 295 & 19 \\
+\href{https://github.com/lefttosolve2/open-math-agents/pull/82386}{\#82386} & \texttt{opg-...positive-curvature.R2} & Reduction & Verified & 2026-11-29 & 63 & 5 \\
+\midrule
+\textbf{Total} & \textbf{3 root theorems / 3 PRs} & \textbf{Modular suite} & \textbf{2 M / 1 V} & --- & \textbf{1,461} & \textbf{66} \\
+\bottomrule
+\end{tabularx}
+\caption{Artifact ledger for Cluster~33 (\texttt{33-finite-groups-and-curvature}). Here \textit{Verified} denotes kernel-verified pending upstream merge.}
+\label{tab:ledger33}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Soundness audit:} Across all three Lean files (1,461 lines, 66 declarations), there are \textbf{0} occurrences of \texttt{sorry}, \texttt{native\_decide}, or custom axioms. All proofs check cleanly against standard Lean~4 axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+  \item \textbf{Attribution and scope:} Original mathematical credits belong to Zhang~\cite{Zhang1994}, Kn\"{o}rr--Lempken--Thielcke~\cite{KLT1995}, and Zhou--Gorshkov~\cite{ZG26} (solvable $S_3$-conjecture); Roney-Dougal and Tracey~\cite{RoTr25} (Pyber's conjecture / Erd\H{o}s~1162); and DeVos--Mohar~\cite{DeVosMohar2007}, Nicholson--Sneddon~\cite{NicholsonSneddon2011}, and Ghidelli~\cite{Ghidelli2017} (largest positively curved planar graph). Ali Uyar's three PRs in Cluster~33 deliver verified modular reductions and structural leaves within these proof trees (two merged, one verified pending merge).
+\end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{Zhang1994}
+J.~Zhang,
+\emph{Finite groups with many conjugate elements},
+J.\ Algebra \textbf{170} (1994), no.~2, 608--624.
+
+\bibitem{KLT1995}
+R.~Kn\"{o}rr, W.~Lempken, and B.~Thielcke,
+\emph{The $S_3$-conjecture for solvable groups},
+Israel J.\ Math.\ \textbf{91} (1995), no.~1--3, 61--76.
+
+\bibitem{ZG26}
+Zhou and Gorshkov,
+\emph{On finite groups with distinct conjugacy class sizes},
+arXiv:2606.22244 (2026).
+
+\bibitem{RoTr25}
+C.~M.~Roney-Dougal and G.~Tracey,
+\emph{Subgroups of symmetric groups: enumeration and asymptotic properties},
+arXiv:2503.05416 (2025); see also \url{https://www.erdosproblems.com/1162}.
+
+\bibitem{DeVosMohar2007}
+M.~DeVos and B.~Mohar,
+\emph{An analogue of the Descartes--Euler formula for infinite graphs and Higuchi's conjecture},
+Trans.\ Amer.\ Math.\ Soc.\ \textbf{359} (2007), no.~7, 3287--3300.
+
+\bibitem{NicholsonSneddon2011}
+R.~Nicholson and J.~Sneddon,
+\emph{New graphs with thinly spread positive combinatorial curvature},
+New Zealand J.\ Math.\ \textbf{41} (2011), 39--43.
+
+\bibitem{Ghidelli2017}
+L.~Ghidelli,
+\emph{On the largest planar graphs with everywhere positive combinatorial curvature},
+arXiv:1708.08502 (2017).
+
+\end{thebibliography}
+
+\end{document}

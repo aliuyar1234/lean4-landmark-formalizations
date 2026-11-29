@@ -1,0 +1,189 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\OO}{\mathcal{O}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{Machine-Checked Formalization of Fixed-Pattern Prime Splitting Densities and the Prime Ideal Theorem Component of Erd\H{o}s Problem 980 in Lean 4}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a machine-checked Lean~4 formalization of the central algebraic and analytic number theory component (\code{R1.H1}) in the reduction of P.~D.~T.~A.~Elliott's 1967 theorem resolving Erd\H{o}s Problem~980 on the average size of the least $k$-th power nonresidue $n_k(p)$ modulo primes $p \equiv 1 \pmod k$. Erd\H{o}s (1965) asked whether $\sum_{p < x,\, p \equiv 1 \pmod k} n_k(p) \sim c_k\, x / \log x$ for some constant $c_k > 0$, which Elliott proved by combining exact prime-splitting densities for each fixed prime value of $n_k(p)$ with a tail estimate for large nonresidues. To report scope with full honesty, this merged artifact does \emph{not} close the top-level root theorem directly (\code{has_direct_root_proof = false}); instead, it provides a complete, zero-\code{sorry} proof of the major modular hypothesis \code{Erdos980.erdos_980.R1.H1} (merged as Open Math Agents PR~\#45676), establishing the exact asymptotic prime density for every fixed nonresidue pattern via a full proof of the complete-splitting prime density $1/[\Q(\text{split}(f)):\Q]$ for arbitrary monic integer polynomials $f \in \Z[X]$. Spanning 7{,}893 lines and 366 cataloged declarations with zero \code{sorry}, zero \code{native_decide}, and only the standard Lean~4 kernel axioms \code{[propext, Classical.choice, Quot.sound]}, the artifact builds a self-contained Lean~4 proof of Dedekind zeta continuation, lattice-point ideal counting, Euler products, and the Prime Ideal Theorem via Wiener--Ikehara.
+\end{abstract}
+
+\section{Mathematical Background and Formalized Scope}
+
+\subsection{Least $k$-th Power Nonresidues and Elliott's Theorem}
+Fix an integer $k \ge 2$. For any prime $p \equiv 1 \pmod k$, the multiplicative group $(\Z/p\Z)^\times$ contains elements that are not $k$-th powers; let $n_k(p)$ denote the smallest positive integer that is a $k$-th power nonresidue modulo~$p$. Notice that $n_k(p)$ is always a prime $q_i$ (the $i$-th prime in increasing order, indexed from $q_0 = 2$), characterized by the exact residue pattern:
+\[
+n_k(p) = q_i \iff p \equiv 1 \pmod k,\quad q_0, \dots, q_{i-1} \text{ are } k\text{-th powers mod } p,\quad \text{and } q_i \text{ is not}.
+\]
+In 1965, Erd\H{o}s \cite{Erdos1965} (Problem~980) asked whether the sum of $n_k(p)$ over primes $p < x$ (with $p \equiv 1 \pmod k$) satisfies an asymptotic law $\sim c_k\, x/\log x$ for a positive constant $c_k > 0$. Two years later, P.~D.~T.~A.~Elliott \cite{Elliott1967} proved this affirmatively:
+
+\begin{theorem}[Elliott {\cite{Elliott1967}}]
+For every integer $k \ge 2$, there exists a constant $c_k > 0$ such that
+\[
+\sum_{\substack{p < x \\ p \equiv 1 \pmod k}} n_k(p) \sim c_k \frac{x}{\log x} \qquad (x \to \infty).
+\]
+\end{theorem}
+
+The value of $c_k$ is given by the convergent series $c_k = \sum_{i=0}^{\infty} q_i \cdot \delta_{k, i}$, where $\delta_{k, i}$ is the natural prime density (relative to $x/\log x$) of primes with $n_k(p) = q_i$. Crucially, the upward event ``$p \equiv 1 \pmod k$ and $q_0, \dots, q_{i-1}$ are all $k$-th powers mod~$p$'' holds (for $p \nmid k$) if and only if the monic integral polynomial
+\[
+P_{k, i}(X) := \Phi_k(X) \prod_{j=0}^{i-1} (X^k - q_j) \in \Z[X]
+\]
+splits completely modulo~$p$. By the Frobenius / Chebotarev density theorem (specifically the Prime Ideal Theorem applied to the splitting field $K_{k, i}$ of $P_{k, i}$ over $\Q$), this upward set has prime density $1/[K_{k, i} : \Q]$, and therefore the exact pattern $n_k(p) = q_i$ has density $\delta_{k, i} = 1/[K_{k, i} : \Q] - 1/[K_{k, i+1} : \Q]$ (with $\delta_{k, 0} > 0$, ensuring $c_k > 0$).
+
+\subsection{Root Target vs.\ Formalized Modular Component (R1.H1)}
+In \code{FormalConjectures/ErdosProblems/980.lean}, the top-level theorem is stated as:
+\begin{leancode}
+theorem erdos_980 (k : $\N$) (hk : 2 $\le$ k) :
+    $\exists$ c > (0 : $\R$), residueSum k ~[atTop] fun x $\mapsto$ c * x / Real.log x
+\end{leancode}
+In the Open Math Agents decomposition \code{R_Erdos980_erdos_980_R1}, Elliott's theorem splits into (i)~\code{R1.H1}, establishing the exact prime densities $\delta_{k, i}$ for every fixed residue pattern (with $\delta_{k, 0} > 0$), and (ii)~the remaining large-$n_k(p)$ tail truncation hypothesis. Our merged artifact \code{Erdos980.erdos_980.R1.H1.lean} proves \code{R1.H1} completely:
+\begin{leancode}
+theorem OMA.solution : OMA.R_Erdos980_erdos_980_R1.H1 :=
+  Elliott.erdos980_of_polynomialSplittingDensity Elliott.polynomialSplittingDensity_proved
+\end{leancode}
+As honestly recorded in \code{manifest.json}, \code{has_direct_root_proof = false} for Cluster~17: PR~\#45676 is merged and discharges the full algebraic/analytic density engine \code{R1.H1} with zero \code{sorry}, while leaving the outer tail-summation reduction outside this artifact's scope.
+
+\section{Formalization Architecture and Proof Engineering}
+
+The 7{,}893-line formalization is structured into four major layers spanning namespaces \code{CS}/\code{W1}/\code{W21} (Tauberian analysis), \code{Elliott} (pattern polynomials and splitting-field density), \code{DedekindResidue} (geometry of numbers for ideal classes), and \code{Chebotarev} (Euler products and Prime Ideal Theorem), summarized in Table~\ref{tab:arch-17}.
+
+\begin{table}[ht]
+\centering
+\caption{Four-layer architecture in \code{Erdos980.erdos_980.R1.H1.lean}.}
+\label{tab:arch-17}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{5.5cm} >{\raggedright\arraybackslash}p{5.9cm} @{}}
+\toprule
+Layer & Key Lean Declarations & Mathematical Role \\
+\midrule
+1. Wiener--Ikehara Tauberian Engine & \code{CS}, \code{W1}, \code{W21}, \code{limiting_fourier_lim2}, \code{wiener_ikehara_smooth_sub}, \code{WI_sum_le} & Smooth Sobolev/Fourier Tauberian theorem converting pole-at-$1$ Dirichlet series into $\sum_{n \le x} a_n \sim A x$ \\
+2. Pattern Polynomials & \code{patternPoly}, \code{upward}, \code{splits_mod_prime_iff}, \code{degree_strict}, \code{erdos980_of_polynomialSplittingDensity} & Reduces \code{R1.H1} to complete-splitting density $1/[\Q(\text{split}(f)):\Q]$ for monic $f \in \Z[X]$ \\
+3. Dedekind Zeta Continuation & \code{dedekind_summable}, \code{continuation_of_summatory_bound}, \code{contDiff_faceMapZero}, \code{exists_card_residue_fibre_sub_mul_rpow_le_explicit} & Ideal-class lattice-point counting yields $O(x^{1-1/n})$ error and analytic continuation of $\zeta_K(s) - \rho_K/(s-1)$ \\
+4. Prime Ideal Theorem \& Splitting & \code{idealMangoldt}, \code{euler_inv_norm_le_two}, \code{prime_density_of_coefficients}, \code{splits_mod_iff_absNorm}, \code{polynomialSplittingDensity_proved} & Euler product + nonvanishing on $\operatorname{Re}(s)=1$ give the Prime Ideal Theorem and complete-splitting density \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Layer 1: Smooth-Cutoff Wiener--Ikehara Tauberian Theorem}
+Lines 1--2{,}620 implement a self-contained Lean~4.33.1 proof of the Wiener--Ikehara Tauberian theorem. Compactly supported $C^n$ test functions (\code{CS}, \code{trunc}) and Sobolev spaces (\code{W1}, \code{W21}) supply explicit Fourier decay bounds (\code{decay_bounds_cor}), summation by parts (\code{summation_by_parts'}), Chebyshev-type linear growth bounds (\code{bound_sum_log}), and limiting Fourier convergence (\code{limiting_fourier_lim2}, \code{wiener_ikehara_smooth_sub}, \code{WI_sum_le}). Given a nonnegative arithmetic sequence $f : \N \to \R$ whose Dirichlet series has a continuous extension after subtracting $A/(s-1)$ on $\operatorname{Re}(s) \ge 1$, the engine concludes $\sum_{n \le x} f(n) \sim A x$.
+
+\subsection{Layer 2: Pattern Polynomials and Reduction to Complete Splitting}
+Inside namespace \code{Elliott}, the formalization defines the exact pattern polynomial \code{patternPoly R k i} and its upward residue predicate \code{upward k i p}:
+\begin{leancode}
+def patternPoly (R : Type*) [CommRing R] (k i : $\N$) : R[X] :=
+  cyclotomic k R * $\prod$ j $\in$ Finset.range i, (X ^ k - C (Nat.nth Nat.Prime j : R))
+
+def polynomialSplittingDensity : Prop := $\forall$ f : $\Z$[X], f.Monic $\to$
+  Tendsto (fun x : $\R$ $\mapsto$ primeCount (fun p $\mapsto$ (f.map (Int.castRingHom (ZMod p))).Splits) x *
+    (Real.log x / x)) atTop ($\mathcal{N}$ (1 / (splittingDegree (f.map (Int.castRingHom $\Q$)) : $\R$)))
+\end{leancode}
+Theorem \code{splits_mod_prime_iff} proves that for every prime $p \nmid k$, \code{patternPoly (ZMod p) k i} splits completely if and only if \code{upward k i p} holds. Theorem \code{degree_zero} identifies $\mathrm{fieldDegree}(k, 0) = \varphi(k)$, while \code{dvd_degree_of_root_two} and \code{degree_strict} prove $\mathrm{fieldDegree}(k, 0) < \mathrm{fieldDegree}(k, 1)$ (ensuring $\delta_{k, 0} > 0$). Subtracting consecutive upward counts (\code{count_difference}) proves \code{erdos980_of_polynomialSplittingDensity}.
+
+\subsection{Layer 3: Geometry of Numbers and Analytic Continuation of $\zeta_K(s)$}
+To prove \code{polynomialSplittingDensity} for any number field $K = \mathrm{Split}_\Q(f)$, lines 2{,}800--6{,}600 prove the analytic continuation of $\zeta_K(s) - \rho_K/(s-1)$ to the half-plane $\operatorname{Re}(s) > 1 - 1/[K:\Q]$:
+\begin{itemize}
+  \item \textbf{Ideal-norm Dirichlet series (\code{dedekind_summable}, \code{continuation_of_summatory_bound}):} Starting from Mathlib's ideal counting limit \code{Ideal.tendsto_norm_le_div_atTop}$_0$, \code{continuation_of_summatory_bound} shows that any power-saving error bound $|\sum_{k \le x} a_k - \rho x| \le C x^{1-r}$ ($r > 0$) yields holomorphic continuation of $\sum a_n n^{-s} - \rho/(s-1)$ to $\operatorname{Re}(s) > 1 - r$.
+  \item \textbf{Explicit lattice-point counting in fundamental domains (\code{DedekindResidue}):} To upgrade Mathlib's $o(x)$ asymptotic to an explicit $O(x^{1-1/n})$ error term, the file parameterizes the boundary of the logarithmic fundamental domain via $C^1$ charts (\code{contDiff_faceMapZero}, \code{ncard_index_image_chart_le}, \code{isBounded_image_smul_add}), principalizes fractional ideals (\code{card_principalize}), and establishes \code{exists_card_cell_sub_mul_rpow_le} and \code{exists_card_residue_fibre_sub_mul_rpow_le_explicit} directly in Lean~4.
+\end{itemize}
+
+\subsection{Layer 4: Euler Product, Prime Ideal Theorem, and Splitting Density}
+Lines 6{,}600--7{,}893 close the proof of \code{polynomialSplittingDensity_proved}:
+\begin{itemize}
+  \item \textbf{Prime-ideal Euler product and nonvanishing (\code{weight_prod_primePow}, \code{euler_inv_norm_le_two}, \code{idealMangoldt}):} Defining the ideal von Mangoldt function
+  \[
+  \mathrm{idealMangoldt}_K(n) := \sum_{\substack{\mathfrak{P} \subset \OO_K \text{ prime},\, m \ge 1 \\ \mathrm{N}(\mathfrak{P})^m = n}} \log \mathrm{N}(\mathfrak{P}),
+  \]
+  the formalization establishes the prime-ideal Euler product for $\zeta_K(s)$, proves nonvanishing on $\operatorname{Re}(s) = 1$ via the classical $3 + 4\cos\theta + \cos 2\theta \ge 0$ argument, and applies the Wiener--Ikehara engine to $-\zeta_K'(s)/\zeta_K(s)$ to obtain the Prime Ideal Theorem $\sum_{n \le x} \mathrm{idealMangoldt}_K(n) \sim x$ (\code{count_of_theta}, \code{prime_density_of_coefficients}).
+  \item \textbf{Algebraic bridge to complete splitting (\code{rootOrder_denominator}, \code{splits_integers}, \code{splits_mod_iff_surjective}, \code{splits_mod_iff_absNorm}, \code{idealMangoldt_prime_of_splitting}):} Let $K$ be the splitting field of $f$ over $\Q$. Lemma \code{rootOrder_denominator} finds an integer denominator $D \neq 0$ clearing the index of the subring generated by roots of $f$ inside $\OO_K$. For every prime $p > \max(|D|, |\operatorname{discr}(K)|)$, $p$ is unramified in $K$ (\code{Ideal.ramificationIdx_eq_one}), and \code{splits_mod_iff_absNorm} proves that $f \bmod p$ splits completely if and only if every prime $\mathfrak{P} \mid p$ in $\OO_K$ has $\mathrm{absNorm}(\mathfrak{P}) = p$ (inertia degree~$1$). Hence \code{idealMangoldt_prime_of_splitting} shows $\mathrm{idealMangoldt}_K(p) = [K:\Q] \log p$ on splitting primes and $0$ otherwise, so \code{prime_density_of_coefficients} delivers the exact prime density $1/[K:\Q]$ (\code{polynomialSplittingDensity_proved}), closing \code{OMA.solution}.
+\end{itemize}
+
+\begin{remark}[Upstream Provenance]
+As detailed in the header of \code{Erdos980.erdos_980.R1.H1.lean}, the Wiener--Ikehara Sobolev/Fourier Tauberian machinery is adapted under Apache-2.0 from Alex Kontorovich, Terence Tao, and the \code{PrimeNumberTheoremAnd} contributors (commit \code{55270df807}), via the Lean~4.33.1 Open Math Agents port credited to \code{@marcusbuffett} (\code{Erdos980.erdos_980.variants.erdos_two.R1.H1.lean}, based on the merged Erd\H{o}s~981 port).
+\end{remark}
+
+\section{Verification Audit and Artifact Ledger}
+
+Table~\ref{tab:ledger-17} records the exact verification status and modular scope for Cluster~17.
+
+\begin{table}[ht]
+\centering
+\caption{Verification audit and artifact ledger for Cluster~17 (\code{17-erdos-980-elliott-nonresidues}).}
+\label{tab:ledger-17}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{6.5cm} rrl@{}}
+\toprule
+PR & Target Problem ID & Lean Lines & Decls & Status \\
+\midrule
+\href{https://github.com/lefttosolve2/open-math-agents/pull/45676}{\#45676} & \code{Erdos980.erdos_980.R1.H1} & 7{,}893 & 366 & Merged (Modular H1) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Soundness, Scope, and Axiom Audit.}
+Automated inspection of \code{lean/Erdos980.erdos_980.R1.H1.lean} and \code{manifest.json} confirms:
+\begin{itemize}
+  \item \textbf{Modular component scope:} \code{has_direct_root_proof = false}. The merged artifact proves the fixed-pattern prime-splitting density hypothesis \code{OMA.R_Erdos980_erdos_980_R1.H1} (including the full Prime Ideal Theorem and Dedekind zeta continuation for arbitrary number fields), rather than the full top-level root theorem \code{Erdos980.erdos_980} directly.
+  \item \textbf{Zero gaps or unsafe shortcuts:} 0 occurrences of \code{sorry}, 0 occurrences of \code{admit}, 0 occurrences of \code{native_decide}, and 0 custom \code{axiom} declarations.
+  \item \textbf{Standard logical foundation:} Verified strictly within the standard Lean~4 + \code{Mathlib} kernel axioms \code{[propext, Classical.choice, Quot.sound]}.
+  \item \textbf{Repository status:} Merged in PR~\#45676 (2026-11-29) and archived in \code{17-erdos-980-elliott-nonresidues}.
+\end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{Elliott1967}
+P.~D.~T.~A.~Elliott, \emph{A problem of Erd\H{o}s concerning power residue sums}, Acta Arith.\ \textbf{13} (1967/68), 131--149.
+
+\bibitem{Erdos1965}
+P.~Erd\H{o}s, \emph{Some recent advances and current problems in number theory}, in Lectures on Modern Mathematics, vol.~III, Wiley, 1965, pp.~196--244.
+
+\bibitem{PNTAnd}
+A.~Kontorovich, T.~Tao, et al., \emph{PrimeNumberTheoremAnd: Lean 4 formalization of the Prime Number Theorem and analytic number theory}, \url{https://github.com/AlexKontorovich/PrimeNumberTheoremAnd}.
+
+\bibitem{Erdos980}
+T.~F.~Bloom (ed.), \emph{Erd\H{o}s Problem \#980}, \url{https://www.erdosproblems.com/980}.
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in CADE-28, LNCS 12699, Springer, 2021, pp.~625--635.
+
+\bibitem{Mathlib}
+The mathlib Community, \emph{The Lean mathematical library}, in CPP 2020, ACM, 2020, pp.~367--381.
+
+\end{thebibliography}
+
+\end{document}

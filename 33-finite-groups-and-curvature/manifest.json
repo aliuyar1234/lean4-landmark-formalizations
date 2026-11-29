@@ -1,0 +1,165 @@
+{
+  "cluster": "33-finite-groups-and-curvature",
+  "root_ids": [
+    "ConjugacyClassSizes.conjClassSizes_iff_sym_three_solvable",
+    "Erdos1162.erdos_1162.variants.roney_dougal_tracey",
+    "opg-what-is-the-largest-graph-of-positive-curvature"
+  ],
+  "pr_count": 3,
+  "merged_count": 2,
+  "verified_pending_count": 1,
+  "has_direct_root_proof": false,
+  "total_lean_lines": 1461,
+  "total_declarations": 66,
+  "catalog": {
+    "ConjugacyClassSizes.conjClassSizes_iff_sym_three_solvable": {
+      "title": "The $S_3$-conjecture (conjugacy classes of distinct sizes)",
+      "difficulty": 43,
+      "kind": "known",
+      "fields": [
+        "Group Theory"
+      ],
+      "ref": "https://arxiv.org/abs/2606.22244",
+      "statement": "The $S_3$-conjecture holds for solvable groups: every nontrivial *solvable* finite ah-group is\nisomorphic to $S_3$. This was proved independently by Zhang (1994) and by\nKn\u00f6rr\u2013Lempken\u2013Thielcke (1995).",
+      "lean": "theorem conjClassSizes_iff_sym_three_solvable\n    (G : Type) [Group G] [Fintype G] [Group.IsSolvable G] [Nontrivial G]\n    (h : HasDistinctConjClassSizes (G := G)) :\n    Nonempty (G \u2243* Equiv.Perm (Fin 3))",
+      "file": "FormalConjectures/Paper/ConjugacyClassSizes.lean"
+    },
+    "Erdos1162.erdos_1162.variants.roney_dougal_tracey": {
+      "title": "Erd\u0151s Problem 1162 \u2014 roney dougal tracey",
+      "difficulty": 31,
+      "kind": "known",
+      "fields": [
+        "Combinatorics",
+        "Group Theory"
+      ],
+      "ref": "https://www.erdosproblems.com/1162",
+      "statement": "Roney-Dougal and Tracey [RoTr25] have proved that\n$$\\log f(n)=\\left(\\frac{1}{16}+o(1)\\right)n^2.$$\nHere $\\log$ is the logarithm to base $2$, as in [RoTr25].",
+      "lean": "theorem erdos_1162.variants.roney_dougal_tracey :\n    (fun n : \u2115 \u21a6 Real.logb 2 (f n : \u211d)) ~[atTop] fun n : \u2115 \u21a6 (n : \u211d) ^ 2 / 16",
+      "file": "FormalConjectures/ErdosProblems/1162.lean"
+    },
+    "opg-what-is-the-largest-graph-of-positive-curvature": {
+      "title": "What is the largest graph of positive curvature?",
+      "difficulty": 66,
+      "kind": "unformalized",
+      "fields": [
+        "Combinatorics"
+      ],
+      "ref": "https://www.openproblemgarden.org/op/what_is_the_largest_graph_of_positive_curvature",
+      "statement": "",
+      "lean": "",
+      "file": ""
+    }
+  },
+  "prs": [
+    {
+      "number": 27708,
+      "problem_id": "ConjugacyClassSizes.conjClassSizes_iff_sym_three_solvable.R1.H2.R1",
+      "root_id": "ConjugacyClassSizes.conjClassSizes_iff_sym_three_solvable",
+      "cluster": "33-finite-groups-and-curvature",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/27708",
+      "date": "2026-11-28",
+      "additions": 1103,
+      "files": [
+        {
+          "repo_path": "reductions/ConjugacyClassSizes.conjClassSizes_iff_sym_three_solvable.R1.H2.R1.lean",
+          "local_rel": "lean/ConjugacyClassSizes.conjClassSizes_iff_sym_three_solvable.R1.H2.R1.lean",
+          "lines": 1103,
+          "decl_count": 42,
+          "sample_decls": [
+            "class_mul_cent",
+            "cent_one",
+            "self_le_cent",
+            "cent_ne_one",
+            "order_prime_of_cent",
+            "cent_ne_prime",
+            "sizes_mem",
+            "size_sum",
+            "sizes_sub",
+            "missing",
+            "budget",
+            "sigma_pow",
+            "order_factor",
+            "denominator_budget",
+            "sigma_two_primes",
+            "pow_two_dvd",
+            "no_two_five",
+            "order_multiple_four_of_five",
+            "same_cent",
+            "prime_cent_disjoint"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 28622,
+      "problem_id": "Erdos1162.erdos_1162.variants.roney_dougal_tracey.R1.H2.R2.H1.R1.H1",
+      "root_id": "Erdos1162.erdos_1162.variants.roney_dougal_tracey",
+      "cluster": "33-finite-groups-and-curvature",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/28622",
+      "date": "2026-11-28",
+      "additions": 295,
+      "files": [
+        {
+          "repo_path": "proofs/Erdos1162.erdos_1162.variants.roney_dougal_tracey.R1.H2.R2.H1.R1.H1.lean",
+          "local_rel": "lean/Erdos1162.erdos_1162.variants.roney_dougal_tracey.R1.H2.R2.H1.R1.H1.lean",
+          "lines": 295,
+          "decl_count": 19,
+          "sample_decls": [
+            "projection",
+            "coordSize",
+            "Axis",
+            "Grid",
+            "Actors",
+            "nilActors",
+            "actGrid",
+            "fitAxis",
+            "oneAxis",
+            "fitCosets",
+            "Block",
+            "degree",
+            "Model",
+            "BlockActors",
+            "matchIndices",
+            "fitCosetsOfSize",
+            "modelAction",
+            "nilCover",
+            "OMA.solution"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 82386,
+      "problem_id": "opg-what-is-the-largest-graph-of-positive-curvature.R2",
+      "root_id": "opg-what-is-the-largest-graph-of-positive-curvature",
+      "cluster": "33-finite-groups-and-curvature",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/82386",
+      "date": "2026-11-29",
+      "additions": 63,
+      "files": [
+        {
+          "repo_path": "reductions/opg-what-is-the-largest-graph-of-positive-curvature.R2.lean",
+          "local_rel": "lean/opg-what-is-the-largest-graph-of-positive-curvature.R2.lean",
+          "lines": 63,
+          "decl_count": 5,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "main"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,288 @@
+{
+  "cluster": "03-dean-conjecture",
+  "root_ids": [
+    "Arxiv.2605.02731.dean_conjecture.variants.six_le"
+  ],
+  "pr_count": 7,
+  "merged_count": 7,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": false,
+  "total_lean_lines": 31636,
+  "total_declarations": 1004,
+  "catalog": {
+    "Arxiv.2605.02731.dean_conjecture.variants.six_le": {
+      "title": "Dean's conjecture on cycles of length divisible by `k` \u2014 six le",
+      "difficulty": 31,
+      "kind": "known",
+      "fields": [
+        "Combinatorics"
+      ],
+      "ref": "https://arxiv.org/abs/2605.02731",
+      "statement": "The cases $k \\geq 6$, proved by Luo, Ma and Zhao [LuMaZh26]. With [ChSa94] and [DeLeSa93] this\nleaves `dean_conjecture.variants.five` as the only open case.",
+      "lean": "theorem dean_conjecture.variants.six_le {V : Type} [Fintype V] [DecidableEq V] {k : \u2115}\n    (hk : 6 \u2264 k) (G : SimpleGraph V) [DecidableRel G.Adj] (hG : k \u2264 G.minDegree) :\n    \u2203 m \u2208 G.cycleLengths, k \u2223 m",
+      "file": "FormalConjectures/Arxiv/2605.02731/DeanCycles.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 28236,
+      "problem_id": "Arxiv.2605.02731.dean_conjecture.variants.six_le.R1.H1.R1.H1",
+      "root_id": "Arxiv.2605.02731.dean_conjecture.variants.six_le",
+      "cluster": "03-dean-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/28236",
+      "date": "2026-11-28",
+      "additions": 5688,
+      "files": [
+        {
+          "repo_path": "proofs/Arxiv.2605.02731.dean_conjecture.variants.six_le.R1.H1.R1.H1.lean",
+          "local_rel": "lean/Arxiv.2605.02731.dean_conjecture.variants.six_le.R1.H1.R1.H1.lean",
+          "lines": 5688,
+          "decl_count": 104,
+          "sample_decls": [
+            "cut",
+            "entry",
+            "row_sum",
+            "score",
+            "score_split",
+            "max_cut",
+            "parity",
+            "HasMod3Cycle",
+            "HasMod3Cycle.mono",
+            "HasMod3Cycle.of_embedding",
+            "addEdge",
+            "le_addEdge",
+            "addEdge_adj_self",
+            "delEdge",
+            "delEdge_le",
+            "addEdge_delEdge_eq",
+            "degree_delEdge_eq",
+            "edgeFinset_delEdge_lt",
+            "IsTwoConn",
+            "IsTwoConn.mono"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 39208,
+      "problem_id": "Arxiv.2605.02731.dean_conjecture.variants.six_le.R1.H2.R1",
+      "root_id": "Arxiv.2605.02731.dean_conjecture.variants.six_le",
+      "cluster": "03-dean-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/39208",
+      "date": "2026-11-28",
+      "additions": 38,
+      "files": [
+        {
+          "repo_path": "reductions/Arxiv.2605.02731.dean_conjecture.variants.six_le.R1.H2.R1.lean",
+          "local_rel": "lean/Arxiv.2605.02731.dean_conjecture.variants.six_le.R1.H2.R1.lean",
+          "lines": 38,
+          "decl_count": 3,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 39458,
+      "problem_id": "Arxiv.2605.02731.dean_conjecture.variants.six_le.R1.H1.R1.H2.R1",
+      "root_id": "Arxiv.2605.02731.dean_conjecture.variants.six_le",
+      "cluster": "03-dean-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/39458",
+      "date": "2026-11-28",
+      "additions": 38,
+      "files": [
+        {
+          "repo_path": "reductions/Arxiv.2605.02731.dean_conjecture.variants.six_le.R1.H1.R1.H2.R1.lean",
+          "local_rel": "lean/Arxiv.2605.02731.dean_conjecture.variants.six_le.R1.H1.R1.H2.R1.lean",
+          "lines": 38,
+          "decl_count": 3,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 43067,
+      "problem_id": "Arxiv.2605.02731.dean_conjecture.variants.six_le.R1.H2.R1.H1",
+      "root_id": "Arxiv.2605.02731.dean_conjecture.variants.six_le",
+      "cluster": "03-dean-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/43067",
+      "date": "2026-11-28",
+      "additions": 6467,
+      "files": [
+        {
+          "repo_path": "proofs/Arxiv.2605.02731.dean_conjecture.variants.six_le.R1.H2.R1.H1.lean",
+          "local_rel": "lean/Arxiv.2605.02731.dean_conjecture.variants.six_le.R1.H2.R1.H1.lean",
+          "lines": 6467,
+          "decl_count": 200,
+          "sample_decls": [
+            "IsTwoConn",
+            "induce_adj_val",
+            "liftWalk",
+            "support_liftWalk_subset",
+            "pushWalk",
+            "reachable_induce_iff",
+            "connected_induce_of_base",
+            "first_exit",
+            "mem_compIn_iff",
+            "self_mem_compIn",
+            "compIn_subset",
+            "compIn_no_edge_out",
+            "walk_in_U_stays_in_compIn",
+            "connected_induce_compIn",
+            "comp_disjoint_of_out",
+            "cut_side_connected",
+            "cut_side_proper",
+            "seed_side",
+            "branchWitness",
+            "branch_side"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 43070,
+      "problem_id": "Arxiv.2605.02731.dean_conjecture.variants.six_le.R1.H2.R1.H2",
+      "root_id": "Arxiv.2605.02731.dean_conjecture.variants.six_le",
+      "cluster": "03-dean-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/43070",
+      "date": "2026-11-28",
+      "additions": 8219,
+      "files": [
+        {
+          "repo_path": "proofs/Arxiv.2605.02731.dean_conjecture.variants.six_le.R1.H2.R1.H2.lean",
+          "local_rel": "lean/Arxiv.2605.02731.dean_conjecture.variants.six_le.R1.H2.R1.H2.lean",
+          "lines": 8219,
+          "decl_count": 298,
+          "sample_decls": [
+            "PathIn",
+            "JoinAt",
+            "edge_path",
+            "join_paths",
+            "Polygon.ends",
+            "split_index",
+            "Polygon.paths",
+            "edgeIn",
+            "prepend",
+            "clique_chain",
+            "CliqueCore.paths",
+            "BicliqueCore.odd_paths",
+            "BicliqueCore.even_paths",
+            "Run",
+            "Admissible",
+            "next_multiple",
+            "divisible_of_consecutive",
+            "divisible_of_odd_step_two",
+            "divisible_of_odd_admissible",
+            "add_same_step"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 44418,
+      "problem_id": "Arxiv.2605.02731.dean_conjecture.variants.six_le.R1.H1.R1.H2.R1.H1",
+      "root_id": "Arxiv.2605.02731.dean_conjecture.variants.six_le",
+      "cluster": "03-dean-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/44418",
+      "date": "2026-11-28",
+      "additions": 6467,
+      "files": [
+        {
+          "repo_path": "proofs/Arxiv.2605.02731.dean_conjecture.variants.six_le.R1.H1.R1.H2.R1.H1.lean",
+          "local_rel": "lean/Arxiv.2605.02731.dean_conjecture.variants.six_le.R1.H1.R1.H2.R1.H1.lean",
+          "lines": 6467,
+          "decl_count": 200,
+          "sample_decls": [
+            "IsTwoConn",
+            "induce_adj_val",
+            "liftWalk",
+            "support_liftWalk_subset",
+            "pushWalk",
+            "reachable_induce_iff",
+            "connected_induce_of_base",
+            "first_exit",
+            "mem_compIn_iff",
+            "self_mem_compIn",
+            "compIn_subset",
+            "compIn_no_edge_out",
+            "walk_in_U_stays_in_compIn",
+            "connected_induce_compIn",
+            "comp_disjoint_of_out",
+            "cut_side_connected",
+            "cut_side_proper",
+            "seed_side",
+            "branchWitness",
+            "branch_side"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 44425,
+      "problem_id": "Arxiv.2605.02731.dean_conjecture.variants.six_le.R1.H1.R1.H2.R1.H2",
+      "root_id": "Arxiv.2605.02731.dean_conjecture.variants.six_le",
+      "cluster": "03-dean-conjecture",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/44425",
+      "date": "2026-11-28",
+      "additions": 4719,
+      "files": [
+        {
+          "repo_path": "proofs/Arxiv.2605.02731.dean_conjecture.variants.six_le.R1.H1.R1.H2.R1.H2.lean",
+          "local_rel": "lean/Arxiv.2605.02731.dean_conjecture.variants.six_le.R1.H1.R1.H2.R1.H2.lean",
+          "lines": 4719,
+          "decl_count": 196,
+          "sample_decls": [
+            "PathIn",
+            "JoinAt",
+            "edge_path",
+            "join_paths",
+            "Polygon.ends",
+            "split_index",
+            "Polygon.paths",
+            "vertexSet",
+            "PathIn.enlarge",
+            "PathIn.rev",
+            "interval_path",
+            "cyclic_arc",
+            "BoundaryOrder.arcs",
+            "PairRange",
+            "PairPaths",
+            "extend_one",
+            "inside_shift",
+            "grow_pairs",
+            "rotate_pairs",
+            "EarPolygon.pair_paths"
+          ]
+        }
+      ]
+    }
+  ]
+}

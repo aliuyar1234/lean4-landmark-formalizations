@@ -1,0 +1,70 @@
+{
+  "cluster": "20-erdos-933-mahler-smooth",
+  "root_ids": [
+    "Erdos933.erdos_933.variants.mahler"
+  ],
+  "pr_count": 1,
+  "merged_count": 1,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": false,
+  "total_lean_lines": 6405,
+  "total_declarations": 295,
+  "catalog": {
+    "Erdos933.erdos_933.variants.mahler": {
+      "title": "Erd\u0151s Problem 933 \u2014 mahler",
+      "difficulty": 32,
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "ref": "https://www.erdosproblems.com/933",
+      "statement": "Mahler proved (a more general result that implies in particular) that $2^k3^l<n^{1+o(1)}$.",
+      "lean": "theorem erdos_933.variants.mahler :\n    \u2203 c : \u2115 \u2192 \u211d, (c =o[atTop] (1 : \u2115 \u2192 \u211d)) \u2227\n      \u2200\u1da0 n in atTop, ((2 ^ k n * 3 ^ l n : \u2115) : \u211d) < (n : \u211d) ^ (1 + c n)",
+      "file": "FormalConjectures/ErdosProblems/933.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 30299,
+      "problem_id": "Erdos933.erdos_933.variants.mahler.R1.H1.R1.H1",
+      "root_id": "Erdos933.erdos_933.variants.mahler",
+      "cluster": "20-erdos-933-mahler-smooth",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/30299",
+      "date": "2026-11-28",
+      "additions": 6405,
+      "files": [
+        {
+          "repo_path": "proofs/Erdos933.erdos_933.variants.mahler.R1.H1.R1.H1.lean",
+          "local_rel": "lean/Erdos933.erdos_933.variants.mahler.R1.H1.R1.H1.lean",
+          "lines": 6405,
+          "decl_count": 295,
+          "sample_decls": [
+            "RothMultiIndex",
+            "RothBox",
+            "RothCoeff",
+            "RothMvIndex",
+            "rothMvHasse_monomial",
+            "rothMvHasse_zero",
+            "rothMvHasse_zero_index",
+            "rothMvHasse_coeff",
+            "rothMvHasse_eval_zero",
+            "roth_choose_comp",
+            "rothMvHasse_comp",
+            "rothMvHasse_add",
+            "rothMvHasse_smul",
+            "rothMvHasse_map",
+            "rothMvHasse_finset_sum",
+            "rothTranslate_C",
+            "rothTranslate_finSuccEquiv",
+            "rothTranslate_coeff_cons",
+            "rothMvHasse_finSucc_coeff",
+            "rothTranslate_eval_coeff"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "cluster": "28-sic-povm-dimension-68",
+  "root_ids": [
+    "OpenQuantumProblem23.hasSICPOVM_68"
+  ],
+  "pr_count": 1,
+  "merged_count": 1,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": false,
+  "total_lean_lines": 2883,
+  "total_declarations": 209,
+  "catalog": {
+    "OpenQuantumProblem23.hasSICPOVM_68": {
+      "title": "Open Quantum Problem 23: SIC-POVMs \u2014 hasSICPOVM 68",
+      "difficulty": 58,
+      "kind": "open",
+      "fields": [
+        "Linear Algebra",
+        "Operator Theory",
+        "Quantum Theory"
+      ],
+      "ref": "https://oqp.iqoqi.oeaw.ac.at/sic-povms-and-zauners-conjecture",
+      "statement": "Benchmark open subproblem: existence of a SIC-POVM in dimension $68$.",
+      "lean": "theorem hasSICPOVM_68 : HasSICPOVM 68",
+      "file": "FormalConjectures/OpenQuantumProblems/23.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 27595,
+      "problem_id": "OpenQuantumProblem23.hasSICPOVM_68.R1.H1.R1.H2",
+      "root_id": "OpenQuantumProblem23.hasSICPOVM_68",
+      "cluster": "28-sic-povm-dimension-68",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/27595",
+      "date": "2026-11-28",
+      "additions": 2883,
+      "files": [
+        {
+          "repo_path": "proofs/OpenQuantumProblem23.hasSICPOVM_68.R1.H1.R1.H2.lean",
+          "local_rel": "lean/OpenQuantumProblem23.hasSICPOVM_68.R1.H1.R1.H2.lean",
+          "lines": 2883,
+          "decl_count": 209,
+          "sample_decls": [
+            "omega",
+            "omega_pow_d_of_ne_zero",
+            "omega_zpow_dvd",
+            "omega_exp",
+            "omega_ne_one_of_not_dvd",
+            "omega_ne_zero",
+            "Index",
+            "Values",
+            "valueAt",
+            "epsilon",
+            "sqrtEpsilon",
+            "denominator",
+            "convolutionScalar",
+            "e",
+            "quadraticForm",
+            "gaussianLift",
+            "gaussian",
+            "pairing",
+            "convolution",
+            "e_eq_omega_zpow"
+          ]
+        }
+      ]
+    }
+  ]
+}

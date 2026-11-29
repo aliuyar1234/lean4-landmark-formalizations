@@ -1,0 +1,71 @@
+{
+  "cluster": "09-erdos-787-beker",
+  "root_ids": [
+    "Erdos787.erdos_787.variants.beker"
+  ],
+  "pr_count": 1,
+  "merged_count": 1,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": true,
+  "total_lean_lines": 11626,
+  "total_declarations": 420,
+  "catalog": {
+    "Erdos787.erdos_787.variants.beker": {
+      "title": "Erd\u0151s Problem 787 \u2014 beker",
+      "difficulty": 32,
+      "kind": "known",
+      "fields": [
+        "Combinatorics",
+        "Number Theory"
+      ],
+      "ref": "https://www.erdosproblems.com/787",
+      "statement": "Beker [Be25] has proved\n$$(\\log n)^{1+\\tfrac{1}{68}+o(1)} \\ll g(n).$$\n\nHere this means that $g(n) \\geq (\\log n)^{1+c}$ for every $c < 1/68$ and all large $n$\n[Be25, Theorem 1.2].",
+      "lean": "theorem erdos_787.variants.beker :\n    \u2200 c : \u211d, 0 < c \u2192 c < 1 / 68 \u2192 \u2200\u1da0 n : \u2115 in atTop, Real.log n ^ (1 + c) \u2264 (g \u211d n : \u211d)",
+      "file": "FormalConjectures/ErdosProblems/787.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 67851,
+      "problem_id": "Erdos787.erdos_787.variants.beker",
+      "root_id": "Erdos787.erdos_787.variants.beker",
+      "cluster": "09-erdos-787-beker",
+      "status": "merged",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/67851",
+      "date": "2026-11-29",
+      "additions": 11626,
+      "files": [
+        {
+          "repo_path": "proofs/Erdos787.erdos_787.variants.beker.lean",
+          "local_rel": "lean/Erdos787.erdos_787.variants.beker.lean",
+          "lines": 11626,
+          "decl_count": 420,
+          "sample_decls": [
+            "integer_model",
+            "pullback_sumfree",
+            "le_g_of_pos_int",
+            "exists_top_slice",
+            "sanders_peel_step",
+            "Extraction",
+            "beker_of_extraction",
+            "IsFreiman6Iso",
+            "ruzsa_modeling_6",
+            "HasConfiguration",
+            "extract_from_model",
+            "pluennecke_add_bound",
+            "cyclic_counterexample",
+            "DisjointDilate",
+            "PrimeConfigurationBound",
+            "extraction_of_cyclic_bound",
+            "CyclicDensityEstimate",
+            "prime_bound_of_density_estimate",
+            "beker_of_density_and_dilate",
+            "IsSumming"
+          ]
+        }
+      ]
+    }
+  ]
+}

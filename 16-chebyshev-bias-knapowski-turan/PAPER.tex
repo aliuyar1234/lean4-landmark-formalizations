@@ -1,0 +1,188 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{Machine-Checked Formalization of Kaczorowski's Conditional Refutation of the Knapowski--Tur\'an Chebyshev Bias Conjecture in Lean 4}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a complete, machine-checked Lean~4 formalization of Jerzy Kaczorowski's 1995 conditional refutation of the Knapowski--Tur\'an natural-density conjecture for Chebyshev's prime number race modulo~4. Let $\pi(n; 4, a)$ count the primes $p \le n$ congruent to $a \pmod 4$. Although Chebyshev observed in 1853 that primes congruent to $3 \pmod 4$ persistently outnumber those congruent to $1 \pmod 4$, Littlewood (1914) proved that the difference $\pi(n; 4, 3) - \pi(n; 4, 1)$ changes sign infinitely often, and Knapowski and Tur\'an (1962) conjectured that the lead set $\{n \in \N : \pi(n; 4, 3) > \pi(n; 4, 1)\}$ nevertheless has natural density $1$. Assuming the Generalized Riemann Hypothesis (GRH) for the primitive Dirichlet $L$-function $L(s, \chi_4)$, Kaczorowski proved that this set does \emph{not} have natural density~$1$. Our formalization directly proves \code{ChebyshevBias.knapowski_turan_natural_density_false} from \code{FormalConjectures} in 8{,}519 lines and 262 cataloged declarations (merged as Open Math Agents PR~\#49486), with zero \code{sorry}, zero \code{native_decide}, and only the standard Lean~4 kernel axioms \code{[propext, Classical.choice, Quot.sound]}. Along the way, the formalization builds a self-contained analytic number theory stack in Lean~4, including rectangular Cauchy residue integration, an annulus-blocked canonical product for $\xi(s, \chi_4)$ yielding parameterized critical-line zero counts, Fej\'er-smoothed explicit formulas, and a logarithmic second-moment bound for the prime race.
+\end{abstract}
+
+\section{Mathematical Background and Formalized Statement}
+
+\subsection{Chebyshev's Bias and the Knapowski--Tur\'an Conjecture}
+In an 1853 letter to Fuss, Pafnuty Chebyshev remarked that there appear to be consistently more primes of the form $4k+3$ than of the form $4k+1$ up to any given threshold $x$, a phenomenon now known as \emph{Chebyshev's bias}. In 1914, J.~E.~Littlewood proved that $\pi(x; 4, 3) - \pi(x; 4, 1)$ changes sign infinitely often (with the first crossover occurring at $x = 26{,}861$, discovered by Leech in 1957).
+
+In 1962, Knapowski and Tur\'an \cite{KnapowskiTuran1962} conjectured that the crossovers are so sparse that the set
+\[
+\mathcal{C}_4 := \{ n \in \N : \pi(n; 4, 3) > \pi(n; 4, 1) \}
+\]
+still possesses natural asymptotic density $1$. Under the Generalized Riemann Hypothesis for $L(s, \chi_4)$ (where $\chi_4$ is the non-principal character modulo~$4$), Rubinstein and Sarnak \cite{RubinsteinSarnak1994} established under additional linear-independence assumptions that $\mathcal{C}_4$ has logarithmic density $\approx 0.9959$ and no natural density at all. Without any linear-independence hypothesis on the zeros, Jerzy Kaczorowski \cite{Kaczorowski1995} proved directly from GRH for $L(s, \chi_4)$ alone that Knapowski and Tur\'an's natural-density conjecture is false. (Notably, Ford, Konyagin, and Lamzouri \cite{FKL2012} later showed that hypothetical off-critical zeros of $L(s, \chi_4)$ could in principle force the natural density to be $0$ or $1$, underscoring the necessity of GRH.)
+
+\begin{theorem}[Kaczorowski {\cite{Kaczorowski1995}}]
+Assume the Generalized Riemann Hypothesis for the Dirichlet $L$-function $L(s, \chi_4)$: every zero $s \in \C$ of $L(s, \chi_4)$ in the critical strip $0 < \operatorname{Re}(s) < 1$ satisfies $\operatorname{Re}(s) = \frac{1}{2}$. Then the set $\{n \in \N : \pi(n; 4, 3) > \pi(n; 4, 1)\}$ does not have natural density~$1$.
+\end{theorem}
+
+\subsection{Formalized Target Statement}
+In \code{FormalConjectures/Wikipedia/ChebyshevBias.lean}, the theorem is stated using \code{Mathlib}'s \code{DirichletCharacter.LFunction} and the quadratic character \code{ZMod.}$\chi_4$:
+\begin{leancode}
+theorem knapowski_turan_natural_density_false
+    (hGRH : $\forall$ s : $\C$, 0 < s.re $\to$ s.re < 1 $\to$
+      DirichletCharacter.LFunction (ZMod.$\chi_4$.ringHomComp (Int.castRingHom $\C$)) s = 0 $\to$
+      s.re = 1 / 2) :
+    $\neg$ chebyshevModFourLeadSet.HasDensity 1
+\end{leancode}
+Our formalization proves this exact root statement directly via:
+\begin{leancode}
+open OMA.ChebyshevZeroCount in
+theorem OMA.solution : type_of% @ChebyshevBias.knapowski_turan_natural_density_false := by
+  intro hG
+  obtain $\langle$C, hC$\rangle$ := race_profile_minorant hG
+  exact density_contradiction_of_moment_and_minorant logarithmic_second_moment hG C hC
+\end{leancode}
+
+\section{Formalization Architecture and Proof Engineering}
+
+The 8{,}519-line file \code{ChebyshevBias.knapowski_turan_natural_density_false.lean} builds a self-contained analytic number theory architecture across five tightly coupled layers (Table~\ref{tab:arch-16}).
+
+\begin{table}[ht]
+\centering
+\caption{Five-layer analytic architecture in \code{ChebyshevBias.knapowski_turan_natural_density_false.lean}.}
+\label{tab:arch-16}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{5.5cm} >{\raggedright\arraybackslash}p{5.9cm} @{}}
+\toprule
+Layer & Key Lean Declarations & Mathematical Role \\
+\midrule
+1. Rectangular Contour Calculus & \code{RectangleBorder}, \code{ContinuousOn.rectangleBorderIntegrable}, \code{ResidueTheoremInRectangle} & Self-contained Cauchy integral and residue theorem on axis-aligned complex rectangles \\
+2. Density Contradiction Engine & \code{normalizedRace}, \code{smoothedRace}, \code{discrete_pos_part_tendsto_zero}, \code{density_contradiction_of_moment_and_minorant} & Shows density~$1$ plus logarithmic second moment forces the positive Ces\`aro mean of the smoothed race to vanish \\
+3. Canonical Product \& Zero Count & \code{xi4}, \code{critical_line_zero_count_param} (Steps~5a--5i) & Annulus-blocked canonical product for $\xi_4$ forces arbitrarily dense critical-line zero count $> M T$ \\
+4. Spectral Trough \& Explicit Formula & \code{profile}, \code{spectral_deep_trough}, \code{logDeriv_L4_local_approx}, \code{triangle_laplace}, \code{smoothedPsi_approx_profile} & Proves Fej\'er-smoothed $\psi(e^y, \chi_4)$ tracks the zero-sum trigonometric profile, which achieves arbitrarily deep troughs \\
+5. Abel Transfer \& Second Moment & \code{signedPrime_abel}, \code{race_psi_bounded_difference}, \code{race_profile_minorant}, \code{logarithmic_second_moment} & Transfers both the explicit-formula minorant and Plancherel second moment from $\psi$ to $\pi(x;4,1)-\pi(x;4,3)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Layer 1: Rectangular Residue Calculus}
+Because contour shifting for the smoothed explicit formula requires integrating meromorphic logarithmic derivatives $-(L'/L)(s, \chi_4) \cdot \widehat{K}_M(s)$ around vertical strips, the opening ~1{,}000 lines (namespaces \code{Rectangle}, \code{Zeta23}, \code{Analytic}) establish a complete rectangular contour-integration library culminating in \code{ResidueTheoremInRectangle}: for any rectangle with $p$ in its interior, the normalized boundary integral of $c/(s - p)$ equals $c$, proved via \code{RectanglePullToNhdOfPole} and \code{RectangleIntegral.translate'}.
+
+\subsection{Layer 2: Fej\'er-Smoothed Density Contradiction}
+In logarithmic variable $y = \log x$, the normalized prime race and its triangle-kernel (Fej\'er) convolution are defined by
+\begin{align*}
+\mathrm{normalizedRace}(y) &:= \frac{y}{e^{y/2}}\Bigl(\pi(\lfloor e^y \rfloor; 4, 1) - \pi(\lfloor e^y \rfloor; 4, 3)\Bigr), \\
+\mathrm{smoothedRace}_M(y) &:= \int_{-M}^{M} \frac{1 - |u|/M}{M}\,\mathrm{normalizedRace}(y - u)\,du.
+\end{align*}
+Notice the sign convention: $\mathrm{normalizedRace}(y) > 0$ corresponds to $1 \bmod 4$ leading $3 \bmod 4$. Suppose for contradiction that \code{chebyshevModFourLeadSet} has natural density~$1$, meaning $\{n : \pi(n; 4, 1) \ge \pi(n; 4, 3)\}$ has natural density~$0$. Combined with the logarithmic second-moment bound \code{H1} (\code{logarithmic_second_moment}),
+\[
+\sum_{j=2}^{N} \frac{1}{j} \left(\frac{\log j}{\sqrt{j}} \bigl(\pi(j; 4, 1) - \pi(j; 4, 3)\bigr)\right)^2 \le B \log N,
+\]
+Cauchy--Schwarz (\code{discrete_pos_part_tendsto_zero}, \code{fubini_smoothed_pos_bound}) proves that the Ces\`aro mean of $\max(\mathrm{normalizedRace}(y), 0)$ tends to $0$. Yet any finite trigonometric polynomial with a strictly positive value at some point $y_0$ recurs with positive density by Kronecker/Dirichlet almost-periodicity (\code{contradiction_of_recurrent_lower_bound}). Thus \code{density_contradiction_of_moment_and_minorant} reduces the refutation to: (a)~showing the spectral profile \code{profile M y} reaches arbitrarily large negative (and by symmetry positive) values (\code{spectral_deep_trough}), (b)~establishing the minorant $\mathrm{profile}_M(y) - C \le \mathrm{smoothedRace}_M(y)$ (\code{race_profile_minorant}), and (c)~proving \code{logarithmic_second_moment}.
+
+\subsection{Layer 3: Canonical Product for $\xi_4$ and Parameterized Zero Counting}
+A centerpiece of the formalization is \code{critical_line_zero_count_param} (lines 4{,}400--5{,}650), which proves from GRH alone that for every $M > 0$, there exists $T \ge 2$ such that the sum of multiplicities of critical-line zeros $1/2 + i\gamma$ of $L(s, \chi_4)$ with $1 \le \gamma \le T/2$ strictly exceeds $M \cdot T$. Rather than quoting an external von Mangoldt zero-counting formula, the file proves this from scratch in nine cleanly delineated steps (Steps~5a--5i) on the completed $L$-function \code{xi4} (defined as \code{DirichletCharacter.completedLFunction} evaluated at $\chi_4$):
+\begin{enumerate}
+  \item \emph{Step~5a:} Using the functional equation and the Gamma-factor relation \code{xi4_eq_L4_mul_gamma}$\R$, all zeros of $\xi_4$ lie on $\operatorname{Re}(s) = 1/2$ with $\operatorname{Im}(s) \neq 0$.
+  \item \emph{Steps~5b--5c:} Assuming for contradiction that the zero count never exceeds $32T$ (or $M T$) on $[1, T/2]$, the reciprocal-square zero tail $\sum_{k \ge K_0} w_k / k^2 \le 5 C_0 / K_0$ converges uniformly.
+  \item \emph{Steps~5d--5e:} Constructs an annulus-blocked canonical Weierstrass product $P(s)$ and proves exact analytic-order matching $\mathrm{analyticOrderAt}\, P\, z = \mathrm{analyticOrderAt}\, \xi_4\, z$ for all $z \in \C$.
+  \item \emph{Steps~5f--5h:} Forms the nowhere-zero entire quotient $Q = \xi_4 / P$, extracts an entire logarithm $h$ with $\exp h = Q$ via radial primitives (\code{antiderivEntire_hasDerivAt}), and applies a pigeonhole circle-radius bound $\operatorname{Re} h(1/2 + R e^{i\theta}) \le C_{\mathrm{tot}} R \log R$ to show all derivatives $\mathrm{iteratedDeriv}\, n\, h\, (1/2) = 0$ for $n \ge 2$, forcing $h$ to be linear!
+  \item \emph{Step~5i:} A linear $h$ implies at most exponential growth of $\|P(4m+1)\|$ and $\|\xi_4(4m+1)\|$, contradicting the super-exponential $(2m)!$ factorial lower bound coming from the Gamma factor of $\xi_4(4m+1)$.
+\end{enumerate}
+
+\subsection{Layers 4 and 5: Spectral Deep Trough, Explicit Formula, and Second Moment}
+\begin{itemize}
+  \item \textbf{Spectral deep trough (\code{profile}, \code{sinc_sq_bound}, \code{spectral_deep_trough}):} Using \code{critical_line_zero_count_param} at threshold $64(|K| + B + 4)$ with frequency scale $h = 1/T$, \code{spectral_deep_trough} aligns the Fej\'er-weighted trigonometric series \code{profile M y} (whose weights involve $\mathrm{sinc}^2(M\gamma/2)$) to achieve $\mathrm{profile}_M(y) \le -K$ for any prescribed $K \in \R$.
+  \item \textbf{Smoothed explicit formula (\code{logDeriv_L4_local_approx}, \code{triangle_laplace}, \code{norm_Khat_decay}, \code{smoothedPsi_approx_profile}):} Using local Borel--Carath\'eodory / disk logarithmic-derivative approximations (\code{hasDerivAt_radial_primitive_ball}, \code{logDeriv_L4_local_approx}) and explicit decay of the triangle kernel's Laplace transform (\code{triangle_laplace}, \code{norm_Khat_decay}, \code{norm_Khat_vertical}), shifting the contour via \code{ResidueTheoremInRectangle} proves that \code{smoothedPsi M y - profile M y} decays exponentially to $0$ as $y \to \infty$ (\code{smoothedPsi_approx_profile}).
+  \item \textbf{Transfer to $\pi(x; 4, a)$ and Plancherel second moment (\code{signedPrime_abel}, \code{race_psi_bounded_difference}, \code{race_profile_minorant}, \code{normalizedRace_second_moment}, \code{logarithmic_second_moment}):} Partial summation (\code{signedPrime_abel}) shows that \code{normalizedRace y} and \code{normalizedPsi y} differ by a bounded function (\code{race_psi_bounded_difference}), immediately transferring \code{smoothedPsi_approx_profile} into \code{race_profile_minorant}. Finally, a Plancherel/Parseval analysis of the zero sum gives \code{normalizedRace_second_moment} on continuous logarithmic intervals, and discretizing across adjacent cells $[ \log j, \log(j+1) ]$ (\code{discrete_race_sq_cell}) establishes \code{logarithmic_second_moment}, completing \code{OMA.solution}.
+\end{itemize}
+
+\begin{remark}[Upstream Provenance]
+As documented in the file header of \code{ChebyshevBias.knapowski_turan_natural_density_false.lean}, the formalization integrates several Apache-2.0 Open Math Agents building blocks: the density reduction adapted from \code{@tkaiman} (PR~\#22748), character lemmas and zero-multiplicity / Littlewood components adapted from \code{@mattdorman} (PRs~\#11424, \#11425, \#11748), local disk factorization and holomorphic logarithm adapted from \code{@nil-commits}' \code{Arithmetica4} via \code{@marcusbuffett} (PR~\#5370), and the rectangular residue theorem adapted from the \code{Zeta23} port of \code{PrimeNumberTheoremAnd}.
+\end{remark}
+
+\section{Verification Audit and Artifact Ledger}
+
+Table~\ref{tab:ledger-16} summarizes the verification audit for Cluster~16.
+
+\begin{table}[ht]
+\centering
+\caption{Verification audit and artifact ledger for Cluster~16 (\code{16-chebyshev-bias-knapowski-turan}).}
+\label{tab:ledger-16}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{6.5cm} rrl@{}}
+\toprule
+PR & Target Problem ID & Lean Lines & Decls & Status \\
+\midrule
+\href{https://github.com/lefttosolve2/open-math-agents/pull/49486}{\#49486} & \code{ChebyshevBias.knapowski_turan_natural_density_false} & 8{,}519 & 262 & Merged (Direct Root) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Soundness and Axiom Audit.}
+Static auditing and Lean~4 kernel verification of \code{lean/ChebyshevBias.knapowski_turan_natural_density_false.lean} confirm:
+\begin{itemize}
+  \item \textbf{Direct root proof:} \code{has_direct_root_proof = true}; \code{OMA.solution} proves the exact type of \code{ChebyshevBias.knapowski_turan_natural_density_false}.
+  \item \textbf{Zero gaps or unsafe shortcuts:} 0 occurrences of \code{sorry}, 0 occurrences of \code{admit}, 0 occurrences of \code{native_decide}, and 0 custom \code{axiom} declarations.
+  \item \textbf{Standard logical foundation:} Verified strictly within the standard Lean~4 + \code{Mathlib} kernel axioms \code{[propext, Classical.choice, Quot.sound]}.
+  \item \textbf{Repository status:} Merged in PR~\#49486 (2026-11-29) and archived in \code{16-chebyshev-bias-knapowski-turan}.
+\end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{Kaczorowski1995}
+J.~Kaczorowski, \emph{On the distribution of primes (mod 4)}, Analysis \textbf{15} (1995), 159--171.
+
+\bibitem{KnapowskiTuran1962}
+S.~Knapowski and P.~Tur\'an, \emph{Comparative prime-number theory I}, Acta Math.\ Acad.\ Sci.\ Hungar.\ \textbf{13} (1962), 299--314.
+
+\bibitem{RubinsteinSarnak1994}
+M.~Rubinstein and P.~Sarnak, \emph{Chebyshev's bias}, Experiment.\ Math.\ \textbf{3} (1994), no.~3, 173--197.
+
+\bibitem{FKL2012}
+K.~Ford, S.~Konyagin, and Y.~Lamzouri, \emph{The prime number race and zeros of $L$-functions off the critical line}, Duke Math.\ J.\ \textbf{161} (2012), 1847--1890, arXiv:1204.6715.
+
+\bibitem{PNTAnd}
+A.~Kontorovich, T.~Tao, et al., \emph{PrimeNumberTheoremAnd: Lean 4 formalization of analytic number theory}, \url{https://github.com/AlexKontorovich/PrimeNumberTheoremAnd}.
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in CADE-28, LNCS 12699, Springer, 2021, pp.~625--635.
+
+\bibitem{Mathlib}
+The mathlib Community, \emph{The Lean mathematical library}, in CPP 2020, ACM, 2020, pp.~367--381.
+
+\end{thebibliography}
+
+\end{document}

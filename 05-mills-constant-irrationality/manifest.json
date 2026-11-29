@@ -1,0 +1,112 @@
+{
+  "cluster": "05-mills-constant-irrationality",
+  "root_ids": [
+    "Mills.irrational"
+  ],
+  "pr_count": 2,
+  "merged_count": 2,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": false,
+  "total_lean_lines": 19823,
+  "total_declarations": 734,
+  "catalog": {
+    "Mills.irrational": {
+      "title": "Mills' constant is irrational",
+      "difficulty": 42,
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "ref": "https://en.wikipedia.org/wiki/Mills%27_constant",
+      "statement": "**Mills' constant is irrational** (Saito, 2024).",
+      "lean": "theorem irrational {A} (hA : IsMinMills A) :\n    Irrational A",
+      "file": "FormalConjectures/Wikipedia/Mills.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 29763,
+      "problem_id": "Mills.irrational.R1.H1",
+      "root_id": "Mills.irrational",
+      "cluster": "05-mills-constant-irrationality",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/29763",
+      "date": "2026-11-28",
+      "additions": 13245,
+      "files": [
+        {
+          "repo_path": "proofs/Mills.irrational.R1.H1.lean",
+          "local_rel": "lean/Mills.irrational.R1.H1.lean",
+          "lines": 13245,
+          "decl_count": 443,
+          "sample_decls": [
+            "sig",
+            "tc",
+            "J",
+            "Nf",
+            "aia",
+            "ac1",
+            "aq7",
+            "am3",
+            "x5",
+            "ac9",
+            "abb",
+            "v3",
+            "afx",
+            "ali",
+            "afy",
+            "ajj",
+            "afz",
+            "aiv",
+            "zi",
+            "phi"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 29891,
+      "problem_id": "Mills.irrational.R1.H2",
+      "root_id": "Mills.irrational",
+      "cluster": "05-mills-constant-irrationality",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/29891",
+      "date": "2026-11-28",
+      "additions": 6578,
+      "files": [
+        {
+          "repo_path": "proofs/Mills.irrational.R1.H2.lean",
+          "local_rel": "lean/Mills.irrational.R1.H2.lean",
+          "lines": 6578,
+          "decl_count": 291,
+          "sample_decls": [
+            "RothMultiIndex",
+            "RothBox",
+            "RothCoeff",
+            "RothMvIndex",
+            "rothMvHasse_monomial",
+            "rothMvHasse_zero",
+            "rothMvHasse_zero_index",
+            "rothMvHasse_coeff",
+            "rothMvHasse_eval_zero",
+            "roth_choose_comp",
+            "rothMvHasse_comp",
+            "rothMvHasse_add",
+            "rothMvHasse_smul",
+            "rothMvHasse_map",
+            "rothMvHasse_finset_sum",
+            "rothTranslate_C",
+            "rothTranslate_finSuccEquiv",
+            "rothTranslate_coeff_cons",
+            "rothMvHasse_finSucc_coeff",
+            "rothTranslate_eval_coeff"
+          ]
+        }
+      ]
+    }
+  ]
+}

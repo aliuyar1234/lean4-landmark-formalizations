@@ -1,0 +1,216 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\definecolor{codebg}{RGB}{247,248,250}
+\definecolor{codeframe}{RGB}{220,224,230}
+\definecolor{leanblue}{RGB}{22,74,138}
+
+\urlstyle{tt}
+\newcommand{\code}[1]{{\small\nolinkurl{#1}}}
+\setlength{\emergencystretch}{2em}
+
+\lstdefinelanguage{Lean4}{
+  morekeywords={theorem,lemma,def,abbrev,structure,inductive,namespace,end,open,import,by,let,have,exact,intro,apply,refine,where,Prop,Type,fun,if,then,else},
+  sensitive=true,
+  morecomment=[l]{--},
+  morecomment=[n]{/-}{-/},
+  morestring=[b]"
+}
+\lstset{
+  language=Lean4,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{leanblue}\bfseries,
+  commentstyle=\color{black!55}\itshape,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  xleftmargin=0.5em,
+  xrightmargin=0.5em,
+  aboveskip=0.7em,
+  belowskip=0.7em,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  mathescape=true
+}
+
+\title{\vspace{-1.2em}\textbf{Direct Machine-Checked Formalization of the Guth--Katz Distinct Distances Theorem in Lean~4 (Erd\H{o}s Problems~89, 95, and~100)}\\[0.35em]
+\large Formalization Companion Paper}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In 1946, Paul Erd\H{o}s asked for the minimum number of distinct distances determined by $n$ points in the Euclidean plane $\mathbb{R}^2$. Sixty-five years later, Larry Guth and Nets Hawk Katz (\emph{Annals of Mathematics}, 2015) nearly resolved the conjecture by proving the $\Omega(n / \log n)$ lower bound via the stronger distance-energy bound $\sum_i f(u_i)^2 \ll n^3 \log n$, combining the Elekes--Sharir rigid-motion framework with polynomial partitioning in $\mathbb{R}^3$. We present \textbf{three complete, direct, merged Lean~4 root proofs} totaling \textbf{15,461 lines} and \textbf{788 declarations} proving all three Guth--Katz targets in \code{FormalConjectures}: Erd\H{o}s Problem~89 ($\Omega(n/\log n)$ distinct distances), Erd\H{o}s Problem~95 ($O(n^3 \log n)$ distance energy), and Erd\H{o}s Problem~100 ($\Omega(n/\log n)$ diameter for separated-distance sets). Every file is self-contained from first principles: it formalizes the Elekes--Sharir line geometry, proves an elementary complex-slice surface line cap at imaginary height $z = i$ bounding lines of the Elekes--Sharir family on any degree-$d$ real surface by $2d|A|$ (bypassing classical ruled-surface and flecnode algebraic geometry), proves the polynomial ham-sandwich theorem, 2D and 3D polynomial partitioning, the Szemer\'edi--Trotter theorem, and the Borsuk--Ulam theorem via Kuhn triangulations and Tucker's lemma. All three files compile with zero \code{sorry}, zero \code{native_decide}, zero custom axioms, and standard Lean~4 kernel axioms \code{[propext, Classical.choice, Quot.sound]}.
+\end{abstract}
+
+\section{Mathematical Background and Formalized Statements}
+
+In 1946, Paul Erd\H{o}s~\cite{Erdos1946} posed one of the most influential problems in discrete geometry: given $n$ points $P \subset \mathbb{R}^2$, how few distinct Euclidean distances $|\Delta(P)| = |\{\|p - q\| : p, q \in P,\; p \neq q\}|$ can they determine? Observing that the $\sqrt{n} \times \sqrt{n}$ integer lattice achieves $O(n / \sqrt{\log n})$ distinct distances by Landau's theorem on sums of two squares, Erd\H{o}s conjectured $|\Delta(P)| = \Omega(n / \sqrt{\log n})$ (Erd\H{o}s Problem~89).
+
+Following incremental exponent improvements over six decades and the geometric reformulation of Elekes and Sharir~\cite{ElekesSharir2011} mapping equal-distance quadruples in $\mathbb{R}^2$ to pairwise line intersections in $\mathbb{R}^3$, Larry Guth and Nets Hawk Katz~\cite{GuthKatz2015} revolutionized incidence geometry by introducing the \emph{polynomial partitioning method}. They proved the $O(n^3 \log n)$ distance-energy bound (Erd\H{o}s Problem~95):
+\[
+  \sum_{u \in \Delta(P)} f(u)^2 \;\ll\; n^3 \log n,
+\]
+where $f(u)$ counts unordered pairs at distance $u$. By Cauchy--Schwarz, this immediately implies $|\Delta(P)| = \Omega(n / \log n)$ (Erd\H{o}s Problem~89), matching Erd\H{o}s's conjecture up to a factor of $\sqrt{\log n}$. Furthermore, whenever all distinct pairwise distances of $A \subset \mathbb{R}^2$ are separated by at least $1$, elementary one-dimensional interval packing implies $\mathrm{diam}(A) \ge |\Delta(A)| - 1 = \Omega(n / \log n)$ (Erd\H{o}s Problem~100).
+
+\subsection{Formal Target Statements}
+
+In \code{FormalConjectures/ErdosProblems/89.lean}, \code{95.lean}, and \code{100.lean}, all three Guth--Katz theorems are stated directly over Mathlib's Euclidean plane $\mathbb{R}^2$:
+
+\begin{lstlisting}
+theorem erdos_89.variants.n_dvd_log_n :
+    (fun (n : $\mathbb{N}$) => n / (n : $\mathbb{R}$).log) =O[atTop]
+      (fun n => (minimalDistinctDistances $\mathbb{R}^2$ n : $\mathbb{R}$))
+
+theorem erdos_95.variants.guth_katz : $\exists$ C : $\mathbb{R}$, 0 < C $\wedge$ $\forall$ P : Finset $\mathbb{R}^2$, 2 $\le$ P.card $\to$
+    $\sum$ u $\in$ distanceSet P, (distanceMultiplicity P u : $\mathbb{R}$) ^ 2 $\le$
+      C * (P.card : $\mathbb{R}$) ^ 3 * Real.log P.card
+
+theorem erdos_100.variants.guth_katz :
+    $\exists$ C > (0 : $\mathbb{R}$), $\forall^f$ n in atTop, $\forall$ A : Finset $\mathbb{R}^2$,
+      A.card = n $\to$ DistancesSeparated A $\to$ diam (A : Set $\mathbb{R}^2$) $\ge$ C * n / log n
+\end{lstlisting}
+
+\subsection{Scope and Attribution of This Formalization Suite}
+
+This cluster consists of \textbf{three complete, merged Direct Root Proofs} (\code{has_direct_root_proof = true}, \textbf{3 merged PRs}, 0 pending) totaling 15,461 Lean~4 lines and 788 manifest declarations. Each PR proves \code{OMA.solution : type_of\% @<target>} directly against the unmodified \code{FormalConjectures} root theorem.
+
+\paragraph{Attribution.}
+The mathematical results are credited to Erd\H{o}s (1946)~\cite{Erdos1946}, Szemer\'edi--Trotter (1983)~\cite{SzemerediTrotter1983}, Elekes--Sharir (2011)~\cite{ElekesSharir2011}, and Guth--Katz (\emph{Annals of Mathematics}, 2015)~\cite{GuthKatz2015}. As explicitly recorded in the Lean~4 source headers, the Elekes--Sharir coordinate setup and Cauchy--Schwarz reduction are inspired by \code{@marcusbuffett}'s Open Math Agents Erd\H{o}s~89 reduction, and the combinatorial Borsuk--Ulam library (\code{GridSimplex}, \code{CubeLabel}, \code{CubeSphere}, \code{borsukUlam_cube}, \code{borsukUlam_pi}) is adapted for Lean~4.33.1 under Apache-2.0 from Mario Ullrich's \code{Lean-ContMeasurements}~\cite{UllrichBorsuk}. Ali Uyar engineered and proved the Elekes--Sharir incidence geometry, the complex-slice surface line cap ($z = i$), polynomial ham-sandwich and 2D/3D polynomial partitioning, the self-contained Szemer\'edi--Trotter proof, the Erd\H{o}s~95 energy specialization, the Erd\H{o}s~100 diameter packing reduction, and the complete end-to-end root integration.
+
+\section{Formalization Architecture and Proof Engineering}
+
+Each of the three self-contained ~5,100-line files implements a four-stage deduction chain that requires \emph{no external incidence axioms, no external topological axioms, and no algebraic-geometry ruled-surface imports}.
+
+\subsection{Stage I: Elekes--Sharir Line Geometry and Energy Reduction}
+
+For a finite point set $A \subset \mathbb{R}^2$, we map each ordered pair $(a, b) \in A \times A$ to an affine line \code{esLine a b : ESLine} in $\mathbb{R}^3$ parametrized by rotation-angle height $t$ and doubled rotation-center coordinates $(2 c_x, 2 c_y)$ (\code{ESLine.atHeight}, \code{ESLine.coords}):
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \code{esLine_injective} verifies that distinct pairs produce distinct lines; \code{exists_meeting_height} proves that any two nontranslated equal-length segments determine intersecting Elekes--Sharir lines at the cotangent half-angle height $t$; \code{halfturn_count} and \code{equal_displacement_count} handle the degenerate half-turn and pure-translation quadruples separately in $O(|A|^3)$.
+  \item \code{plane_line_cap} proves that any fixed affine plane contains at most one line from each source $a \in A$ (hence at most $|A|$ lines).
+  \item Layering $k$-rich points (\code{RichPointBound}, \code{multiplicity_layers}, \code{energy_of_rich}), \code{four_mul_sum_mult_sq_le} (in PR~\#40784) and \code{solution_of_incidence} convert a dyadic rich-point bound of the form
+    \[
+      |P_k| \;\le\; C \Big(\frac{|A|^3}{k^2} + \frac{|A|^2}{k}\Big) \qquad (2 \le k \le |A|)
+    \]
+    directly into the $O(|A|^3 \log |A|)$ distance-energy bound of Erd\H{o}s~95 and, by finite Cauchy--Schwarz (\code{H1}, \code{H2}), into the $\Omega(n/\log n)$ distinct-distance lower bound of Erd\H{o}s~89.
+  \item In PR~\#39250 (Erd\H{o}s~100), \code{OMA.Erdos100H2.card_le_of_separated} and \code{OMA.Diameter.packing} prove that any finite subset of $[0, \mathrm{diam}(A)]$ with pairwise separation $\ge 1$ has cardinality at most $\lfloor \mathrm{diam}(A) \rfloor + 1$, closing \code{OMA.diameter_of_distinct_distances} directly from \code{OMA.distinct_distances}.
+\end{itemize}
+
+\subsection{Stage II: Bypassing Ruled-Surface Geometry via Complex Height Slicing ($z = i$)}
+
+A major formalization bottleneck in the original Guth--Katz paper~\cite{GuthKatz2015} is controlling lines that lie entirely inside the zero set $Z(P)$ of the partitioning polynomial $P \in \mathbb{R}[x,y,z]$: for general line configurations in $\mathbb{R}^3$, this requires the Salmon--Cayley theorem on flecnode polynomials and a delicate classification of doubly ruled quadrics (planes and reguli).
+
+For the concrete Elekes--Sharir line family, however, our formalization exploits a striking complex-algebraic shortcut (related to the complexified rigid-motion perspective of Guth's streamlined expositions): at the \emph{imaginary height} $z = i \in \mathbb{C}$, the parametrization \code{complexCoords (esLine a b) i} decouples into pure complex coordinates of $a$ and $b$ (\code{leftCoord}, \code{rightCoord}). Removing factors of $(z - i)$ by induction on \code{P.totalDegree} (\code{surface_cap_complex}, \code{degenerate_slice}) yields the elementary, unconditional theorem \code{OMA.surface_line_cap}:
+
+\begin{lstlisting}
+/-- A real surface of degree d contains at most 2d|A| lines from the full
+Elekes-Sharir family. Remove factors of z-i before using the complex slice. -/
+theorem surface_line_cap (P : MvPolynomial (Fin 3) $\mathbb{R}$) (hp : P $\neq$ 0) (A : Finset Point) :
+    ((A $\times^s$ A).filter (fun q $\mapsto$ $\forall$ t : $\mathbb{R}$, eval ((esLine q.1 q.2).coords t) P = 0)).card $\le$
+      P.totalDegree * (2 * A.card)
+\end{lstlisting}
+
+Together with \code{quadric_line_cap} (bounding lines on any proper affine quadric by $4|A|$), \code{surface_line_cap} applies uniformly to \emph{every} nonzero partitioning polynomial $P$ at every depth of the 3D induction (\code{induction_rich}), eliminating ruled-surface algebraic geometry entirely while preserving the exact $O(|A|^3/k^2 + |A|^2/k)$ rich-point estimate!
+
+\subsection{Stage III: Polynomial Partitioning in $\mathbb{R}^2$ and $\mathbb{R}^3$ and Szemer\'edi--Trotter}
+
+Assuming only an odd-map zero principle \code{OddZero m} (Borsuk--Ulam for continuous odd maps on $\mathbb{R}^{m+1}$), the formalization builds the full polynomial partitioning engine in arbitrary dimension $r \in \{2, 3\}$:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Polynomial ham-sandwich (\code{polynomial_bisection_of_odd_zero}, \code{polynomial_ham_sandwich}):}
+    Using continuous majority functionals (\code{majority}) on monomial bases with coordinate degrees $\le d$, proves that any $m < (d+1)^r$ finite point sets $S_1, \dots, S_m \subset \mathbb{R}^r$ are simultaneously bisected by a nonzero polynomial $P$ of total degree at most $r d$.
+  \item \textbf{Cell decomposition and wall crossings (\code{SignPartition}, \code{polynomial_partition_of_odd_zero}):}
+    Iterated bisection yields \code{partition_of_degree_budget}: for degree budget $D$, there are between $(D/60)^3$ and $D^3$ open sign regions, each holding at most $|S|/(D/60)^3$ rich points. By the univariate root bound (\code{line_wall_alternative}), any affine line not contained in $Z(P)$ enters at most $D+1$ sign cells (\code{line_region_count}, \code{total_line_region_count}), driving \code{cellular_incidence_bound}.
+  \item \textbf{Self-contained Szemer\'edi--Trotter theorem (\code{SzemerediTrotter}, \code{szemeredi_trotter_of_borsuk_ulam}):}
+    To control rich points lying \emph{on} the partitioning wall $Z(P)$ via generic projection (\code{projectXY}, \code{PlanarIncidenceBound}), the file proves the classical 2D Szemer\'edi--Trotter rich-point bound directly using 2D polynomial partitioning and the elementary K\H{o}v\'ari--S\'os--Tur\'an pair bound (\code{incidence_pair_bound}, \code{planar_rich_bound}).
+  \item \textbf{Closing the 3D induction (\code{solution_of_borsuk_ulam_and_planar_incidence}, \code{solution_of_borsuk_ulam}):}
+    Combines 3D polynomial partitioning, \code{surface_line_cap}, and \code{szemeredi_trotter_of_borsuk_ulam} to derive each Erd\H{o}s root theorem purely from $\forall m,\ \mathrm{OddZero}(m)$.
+\end{enumerate}
+
+\subsection{Stage IV: End-to-End Combinatorial Proof of Borsuk--Ulam}
+
+The final ~3,150 lines of each file discharge \code{OMA.odd_zero} ($\forall m,\ \mathrm{OddZero}(m)$) without any algebraic-topology imports, following Mario Ullrich's Apache-2.0 combinatorial proof via Kuhn triangulations and Tucker's lemma~\cite{UllrichBorsuk}:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Kuhn triangulation of $[-N, N]^n$ (\code{GridSimplex}):} Defines grid simplices (\code{grid}, \code{IsSimplex}, \code{IsBoundary}, \code{signs}, \code{directions}, \code{step}, \code{raise}) and proves the door-parity / path-following invariants (\code{happySet}, \code{IsDoor.happy_right}, \code{downDeg_eq_two_of_card_labels_eq}, \code{upDeg_eq_zero_of_card_labels_eq}) establishing Tucker's combinatorial lemma.
+  \item \textbf{Cube and sphere Borsuk--Ulam (\code{CubeLabel}, \code{CubeSphere}):} Defines the antipodal sup-norm coordinate labeling (\code{maxCoords}, \code{maxIdx}, \code{label}, \code{label_neg}), passes to the mesh limit via compactness to prove \code{borsukUlam_cube}, and transfers to the unit sphere via radial lifting/projection (\code{CubeSphere.lift}, \code{CubeSphere.proj}, \code{borsukUlam_pi}), closing \code{OMA.odd_zero} and \code{OMA.solution}.
+\end{itemize}
+
+\section{Verification Audit and Artifact Ledger}
+
+Programmatic inspection and Lean~4 kernel verification across all three direct root proofs in \code{07-guth-katz-distinct-distances/lean/} confirm:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Totals:} 3 direct root PRs (all 3 \code{merged}, 0 pending), 15,461 Lean~4 lines, 788 manifest declarations.
+  \item \textbf{Soundness audit:} 0 \code{sorry}, 0 \code{admit}, 0 \code{native_decide}, 0 custom \code{axiom} declarations, 0 \code{unsafe}/\code{implemented_by}.
+  \item \textbf{Axioms:} Strictly the standard Lean~4 kernel axioms \code{[propext, Classical.choice, Quot.sound]}.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete Artifact Ledger for \texttt{07-guth-katz-distinct-distances} (all 3 merged direct root PRs).}
+\label{tab:guthkatz-ledger}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rllrrl@{}}
+\toprule
+PR \# & Root Theorem ID & Target Statement & Lines & Decls & Status \\
+\midrule
+39219 & \texttt{Erdos89.erdos\_89.variants.n\_dvd\_log\_n} & $|\Delta(P)| \gg n / \log n$ & 5,124 & 261 & Merged \\
+39250 & \texttt{Erdos100.erdos\_100.variants.guth\_katz} & Separated $\mathrm{diam}(A) \gg n / \log n$ & 5,253 & 269 & Merged \\
+40784 & \texttt{Erdos95.erdos\_95.variants.guth\_katz} & $\sum f(u_i)^2 \ll n^3 \log n$ & 5,084 & 258 & Merged \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Cluster Total (3 Direct Root PRs, 3 Merged, 0 Pending)}} & \textbf{15,461} & \textbf{788} & \textbf{100\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+
+\bibitem{ElekesSharir2011}
+G.~Elekes and M.~Sharir,
+\emph{Incidences in three dimensions and distinct distances in the plane},
+Combinatorics, Probability and Computing \textbf{20} (2011), no.~4, 571--608.
+
+\bibitem{Erdos1946}
+P.~Erd\H{o}s,
+\emph{On sets of distances of $n$ points},
+American Mathematical Monthly \textbf{53} (1946), no.~5, 248--250.
+
+\bibitem{GuthKatz2015}
+L.~Guth and N.~H.~Katz,
+\emph{On the Erd\H{o}s distinct distances problem in the plane},
+Annals of Mathematics \textbf{181} (2015), no.~1, 155--190 (arXiv:1011.4105).
+
+\bibitem{SzemerediTrotter1983}
+E.~Szemer\'edi and W.~T.~Trotter, Jr.,
+\emph{Extremal problems in discrete geometry},
+Combinatorica \textbf{3} (1983), no.~3--4, 381--392.
+
+\bibitem{UllrichBorsuk}
+M.~Ullrich,
+\emph{Lean-ContMeasurements: Combinatorial Borsuk--Ulam and Tucker's Lemma in Lean~4},
+Apache-2.0. \url{https://github.com/mario-ullrich/Lean-ContMeasurements}.
+
+\bibitem{Mathlib}
+The mathlib Community,
+\emph{The Lean Mathematical Library (Mathlib4)},
+2020--2026. \url{https://github.com/leanprover-community/mathlib4}.
+
+\bibitem{FormalConjectures}
+Google DeepMind and Contributors,
+\emph{Formal Conjectures Benchmark in Lean~4} (\code{ErdosProblems/89.lean}, \code{95.lean}, \code{100.lean}),
+2025--2026.
+
+\end{thebibliography}
+
+\end{document}

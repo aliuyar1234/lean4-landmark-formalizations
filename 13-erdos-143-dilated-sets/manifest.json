@@ -1,0 +1,70 @@
+{
+  "cluster": "13-erdos-143-dilated-sets",
+  "root_ids": [
+    "Erdos143.erdos_143.parts.i"
+  ],
+  "pr_count": 1,
+  "merged_count": 1,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": true,
+  "total_lean_lines": 9989,
+  "total_declarations": 489,
+  "catalog": {
+    "Erdos143.erdos_143.parts.i": {
+      "title": "Erd\u0151s Problem 143 \u2014 i",
+      "difficulty": 59,
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "ref": "https://www.erdosproblems.com/143",
+      "statement": "Does this imply that\n$$\n\\liminf \\frac{|A \\cap [1,x]|}{x} = 0?\n$$\n\nThe answer is yes: Koukoulopoulos, Lamzouri and Lichtman proved that every such $A$ satisfies\n$\\sum_{x \\in A,\\, x < n} \\frac{1}{x} = o(\\log n)$\n([arXiv:2502.09539](https://arxiv.org/abs/2502.09539), Theorem 1), and this implies\n$\\liminf \\frac{|A \\cap [1,x]|}{x} = 0$ by partial summation.",
+      "lean": "theorem erdos_143.parts.i : \u2200 (A : Set \u211d), WellSeparatedSet A \u2192\n    liminf (fun x => (A \u2229 (Set.Icc 1 x)).ncard / x) atTop = 0",
+      "file": "FormalConjectures/ErdosProblems/143.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 44232,
+      "problem_id": "Erdos143.erdos_143.parts.i",
+      "root_id": "Erdos143.erdos_143.parts.i",
+      "cluster": "13-erdos-143-dilated-sets",
+      "status": "merged",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/44232",
+      "date": "2026-11-28",
+      "additions": 9989,
+      "files": [
+        {
+          "repo_path": "proofs/Erdos143.erdos_143.parts.i.lean",
+          "local_rel": "lean/Erdos143.erdos_143.parts.i.lean",
+          "lines": 9989,
+          "decl_count": 489,
+          "sample_decls": [
+            "weight",
+            "avg",
+            "bounded",
+            "bounded_const",
+            "bounded_add",
+            "bounded_mul",
+            "bounded_sum",
+            "weight_nonneg",
+            "weight_mul",
+            "weight_summable",
+            "weighted_summable",
+            "avg_mono",
+            "avg_add",
+            "avg_const_mul",
+            "avg_sum",
+            "divIndicator",
+            "bounded_div",
+            "avg_dilate",
+            "omegaP",
+            "mass"
+          ]
+        }
+      ]
+    }
+  ]
+}

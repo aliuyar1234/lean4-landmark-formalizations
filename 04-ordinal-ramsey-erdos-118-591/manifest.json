@@ -1,0 +1,180 @@
+{
+  "cluster": "04-ordinal-ramsey-erdos-118-591",
+  "root_ids": [
+    "Erdos118.erdos_118",
+    "Erdos118.erdos_118.variants.larson",
+    "Erdos591.erdos_591"
+  ],
+  "pr_count": 3,
+  "merged_count": 3,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": true,
+  "total_lean_lines": 27628,
+  "total_declarations": 2175,
+  "catalog": {
+    "Erdos118.erdos_118": {
+      "title": "Erd\u0151s Problem 118",
+      "difficulty": 43,
+      "kind": "known",
+      "fields": [
+        "Logic & Foundations"
+      ],
+      "ref": "https://www.erdosproblems.com/118",
+      "statement": "**Erd\u0151s Problem 118** (problem of Erd\u0151s and Hajnal). Let $\\alpha$ be such that\n$\\alpha \\to (\\alpha, 3)^2$. For every $n \\ge 3$, must $\\alpha \\to (\\alpha, n)^2$?\n\nThe original question is asked for cardinals, ordinals, and order types; we state the\nordinal version, which is the standard reading: ordinals $\\alpha$ with\n$\\alpha \\to (\\alpha, 3)^2$ are called *partition ordinals*.\n\nThe answer is **no**, shown independently by Schipperus [Sc99, Sc10] and Darby [Da99].\nLarson [La00] gave the concrete counterexample $\\alpha = \\omega^{\\omega^2}$, for which\n$\\alpha \\to (\\alpha, 3)^2$ holds yet $\\alpha \\not\\to (\\alpha, 5)^2$. See Chapter 2.9 of\n[HST10] for further background.",
+      "lean": "theorem erdos_118 :\n    \u00ac \u2200 \u03b1 : Ordinal.{0}, OrdinalRamsey \u03b1 \u03b1 3 \u2192\n      \u2200 n : \u2115, 3 \u2264 n \u2192 OrdinalRamsey \u03b1 \u03b1 n",
+      "file": "FormalConjectures/ErdosProblems/118.lean"
+    },
+    "Erdos118.erdos_118.variants.larson": {
+      "title": "Larson (2000).",
+      "difficulty": 31,
+      "kind": "known",
+      "fields": [
+        "Logic & Foundations"
+      ],
+      "ref": "https://www.erdosproblems.com/118",
+      "statement": "**Larson (2000).** The ordinal $\\alpha = \\omega^{\\omega^2}$ is a partition ordinal,\n$\\omega^{\\omega^2} \\to (\\omega^{\\omega^2}, 3)^2$, yet\n$\\omega^{\\omega^2} \\not\\to (\\omega^{\\omega^2}, 5)^2$ [La00], so the answer to the\nErd\u0151s\u2013Hajnal question is negative already at $n = 5$.",
+      "lean": "theorem larson : OrdinalRamsey (\u03c9 ^ \u03c9 ^ (2 : Ordinal)) (\u03c9 ^ \u03c9 ^ (2 : Ordinal)) 3 \u2227\n    \u00ac OrdinalRamsey (\u03c9 ^ \u03c9 ^ (2 : Ordinal)) (\u03c9 ^ \u03c9 ^ (2 : Ordinal)) 5",
+      "file": "FormalConjectures/ErdosProblems/118.lean"
+    },
+    "Erdos591.erdos_591": {
+      "title": "Erd\u0151s Problem 591",
+      "difficulty": 57,
+      "kind": "known",
+      "fields": [
+        "Logic & Foundations"
+      ],
+      "ref": "https://www.erdosproblems.com/591",
+      "statement": "Let $\u03b1$ be the infinite ordinal $\\omega^{\\omega^2}$. Is it true that any red/blue colouring of the\nedges of $K_\u03b1$ there is either a red $K_\u03b1$ or a blue $K_3$?\n\nThis is true and was proved independently by Schipperus [Sc10] and Darby.",
+      "lean": "theorem erdos_591 : OrdinalCardinalRamsey (\u03c9 ^ \u03c9 ^ 2) (\u03c9 ^ \u03c9 ^ 2) 3",
+      "file": "FormalConjectures/ErdosProblems/591.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 35820,
+      "problem_id": "Erdos591.erdos_591",
+      "root_id": "Erdos591.erdos_591",
+      "cluster": "04-ordinal-ramsey-erdos-118-591",
+      "status": "merged",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/35820",
+      "date": "2026-11-28",
+      "additions": 9147,
+      "files": [
+        {
+          "repo_path": "proofs/Erdos591.erdos_591.lean",
+          "local_rel": "lean/Erdos591.erdos_591.lean",
+          "lines": 9147,
+          "decl_count": 625,
+          "sample_decls": [
+            "value",
+            "child",
+            "position",
+            "allowed",
+            "allowed_mem",
+            "thin",
+            "outcome",
+            "realize",
+            "dichotomy",
+            "score",
+            "valueFiniteUnion",
+            "finiteDichotomy",
+            "reindex",
+            "outcome_reindex",
+            "finiteDichotomyWithin",
+            "lexProductType",
+            "fit",
+            "monoBound",
+            "vertexPartition",
+            "avoidOne"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 36789,
+      "problem_id": "Erdos118.erdos_118",
+      "root_id": "Erdos118.erdos_118",
+      "cluster": "04-ordinal-ramsey-erdos-118-591",
+      "status": "merged",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/36789",
+      "date": "2026-11-28",
+      "additions": 9240,
+      "files": [
+        {
+          "repo_path": "proofs/Erdos118.erdos_118.lean",
+          "local_rel": "lean/Erdos118.erdos_118.lean",
+          "lines": 9240,
+          "decl_count": 775,
+          "sample_decls": [
+            "imageClique",
+            "ramseyTransport",
+            "ramseyLift",
+            "liftSequenceSup",
+            "liftNatPower",
+            "liftOmegaPower",
+            "iteratedOmega",
+            "liftLarsonOrdinal",
+            "concreteRamseyLift",
+            "power",
+            "sumTo",
+            "children",
+            "sumTo_split",
+            "sumTo_mono",
+            "mass",
+            "blockBound",
+            "cut_le",
+            "cut_mono",
+            "cut_lt",
+            "rankBound"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 37022,
+      "problem_id": "Erdos118.erdos_118.variants.larson",
+      "root_id": "Erdos118.erdos_118.variants.larson",
+      "cluster": "04-ordinal-ramsey-erdos-118-591",
+      "status": "merged",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/37022",
+      "date": "2026-11-28",
+      "additions": 9241,
+      "files": [
+        {
+          "repo_path": "proofs/Erdos118.erdos_118.variants.larson.lean",
+          "local_rel": "lean/Erdos118.erdos_118.variants.larson.lean",
+          "lines": 9241,
+          "decl_count": 775,
+          "sample_decls": [
+            "imageClique",
+            "ramseyTransport",
+            "ramseyLift",
+            "liftSequenceSup",
+            "liftNatPower",
+            "liftOmegaPower",
+            "iteratedOmega",
+            "liftLarsonOrdinal",
+            "concreteRamseyLift",
+            "power",
+            "sumTo",
+            "children",
+            "sumTo_split",
+            "sumTo_mono",
+            "mass",
+            "blockBound",
+            "cut_le",
+            "cut_mono",
+            "cut_lt",
+            "rankBound"
+          ]
+        }
+      ]
+    }
+  ]
+}

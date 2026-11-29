@@ -1,0 +1,71 @@
+{
+  "cluster": "18-maxwell-conjecture-three-charges",
+  "root_ids": [
+    "Arxiv.2607.27197.maxwell_conjecture.variants.three_charges"
+  ],
+  "pr_count": 1,
+  "merged_count": 1,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": false,
+  "total_lean_lines": 7662,
+  "total_declarations": 450,
+  "catalog": {
+    "Arxiv.2607.27197.maxwell_conjecture.variants.three_charges": {
+      "title": "The Maxwell conjecture \u2014 three charges",
+      "difficulty": 47,
+      "kind": "open",
+      "fields": [
+        "Optics",
+        "Potential Theory"
+      ],
+      "ref": "https://arxiv.org/abs/2607.27197",
+      "statement": "Maxwell's conjecture for three point charges of arbitrary strengths: if all critical points of\nthe potential of three point charges are non-degenerate, then there are at most $(3-1)^2 = 4$ of\nthem. This remains open.\n\n*Reference:* [arXiv:2607.27197](https://arxiv.org/abs/2607.27197)",
+      "lean": "theorem maxwell_conjecture.variants.three_charges :\n    \u2200 (q : Fin 3 \u2192 \u211d) (a : Fin 3 \u2192 EuclideanSpace \u211d (Fin 3)), Function.Injective a \u2192\n      (\u2200 j, q j \u2260 0) \u2192\n      (\u2200 x \u2208 equilibria q a, HasNondegenerateHessianAt (potential q a) x) \u2192\n      (equilibria q a).encard \u2264 4",
+      "file": "FormalConjectures/Arxiv/2607.27197/MaxwellConjecture.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 36161,
+      "problem_id": "Arxiv.2607.27197.maxwell_conjecture.variants.three_charges.R1.H1",
+      "root_id": "Arxiv.2607.27197.maxwell_conjecture.variants.three_charges",
+      "cluster": "18-maxwell-conjecture-three-charges",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/36161",
+      "date": "2026-11-28",
+      "additions": 7662,
+      "files": [
+        {
+          "repo_path": "proofs/Arxiv.2607.27197.maxwell_conjecture.variants.three_charges.R1.H1.lean",
+          "local_rel": "lean/Arxiv.2607.27197.maxwell_conjecture.variants.three_charges.R1.H1.lean",
+          "lines": 7662,
+          "decl_count": 450,
+          "sample_decls": [
+            "E",
+            "neutral_dipole_ne_zero",
+            "dipole_norm_sq",
+            "equilibria_discrete",
+            "norm_sub_derivative",
+            "coulomb_hasGradient",
+            "potential_gradient",
+            "mem_equilibria_iff",
+            "continuous_sum_at",
+            "eventually_not_equilibrium_at_site",
+            "equilibria_closed",
+            "radial_identity",
+            "neutral_farField",
+            "dipoleField_zero",
+            "farField_nonzero",
+            "rescale_force",
+            "equilibria_finite",
+            "lift_lifts",
+            "angleChange_of_lift",
+            "square_angleChange"
+          ]
+        }
+      ]
+    }
+  ]
+}

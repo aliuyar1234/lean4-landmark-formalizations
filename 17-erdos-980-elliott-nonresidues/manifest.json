@@ -1,0 +1,70 @@
+{
+  "cluster": "17-erdos-980-elliott-nonresidues",
+  "root_ids": [
+    "Erdos980.erdos_980"
+  ],
+  "pr_count": 1,
+  "merged_count": 1,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": false,
+  "total_lean_lines": 7893,
+  "total_declarations": 366,
+  "catalog": {
+    "Erdos980.erdos_980": {
+      "title": "Erd\u0151s Problem 980",
+      "difficulty": 43,
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "ref": "https://www.erdosproblems.com/980",
+      "statement": "Let $k\\geq 2$ and $n_k(p)$ denote the least $k$th power nonresidue of $p$. Is it true that\n$$\\sum_{p<x} n_k(p)\\sim c_k \\frac{x}{\\log x}$$\nfor some constant $c_k>0$?\n\nErd\u0151s [Er65b] asked this; it is true, and was proved by Elliott [El67b]. As in [El67b], the sum\nis over the primes $p \\equiv 1 \\pmod k$ (for each of which a $k$th power nonresidue exists).",
+      "lean": "theorem erdos_980 (k : \u2115) (hk : 2 \u2264 k) :\n    \u2203 c > (0 : \u211d), residueSum k ~[atTop] fun x \u21a6 c * x / Real.log x",
+      "file": "FormalConjectures/ErdosProblems/980.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 45676,
+      "problem_id": "Erdos980.erdos_980.R1.H1",
+      "root_id": "Erdos980.erdos_980",
+      "cluster": "17-erdos-980-elliott-nonresidues",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/45676",
+      "date": "2026-11-29",
+      "additions": 7893,
+      "files": [
+        {
+          "repo_path": "proofs/Erdos980.erdos_980.R1.H1.lean",
+          "local_rel": "lean/Erdos980.erdos_980.R1.H1.lean",
+          "lines": 7893,
+          "decl_count": 366,
+          "sample_decls": [
+            "support_id",
+            "support_id'",
+            "_root_.Filter.Eventually.natCast",
+            "IsBigO.natCast",
+            "Real.tendsto_pow_log_div_pow_atTop",
+            "CS.ext",
+            "W21",
+            "contDiff_ofReal",
+            "tendsto_funscale",
+            "neg",
+            "smul",
+            "continuous",
+            "hasDerivAt",
+            "deriv_smul",
+            "deriv_scale",
+            "deriv_scale'",
+            "hasDerivAt_scale",
+            "tendsto_scale",
+            "bounded",
+            "nonneg"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "cluster": "11-erdos-88-ksss-ramsey",
+  "root_ids": [
+    "Erdos88.erdos_88.variants.kwan_sah_sauermann_sawhney"
+  ],
+  "pr_count": 1,
+  "merged_count": 1,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": true,
+  "total_lean_lines": 10386,
+  "total_declarations": 340,
+  "catalog": {
+    "Erdos88.erdos_88.variants.kwan_sah_sauermann_sawhney": {
+      "title": "Erd\u0151s Problem 88 \u2014 kwan sah sauermann sawhney",
+      "difficulty": 44,
+      "kind": "known",
+      "fields": [
+        "Combinatorics"
+      ],
+      "ref": "https://www.erdosproblems.com/88",
+      "statement": "Kwan, Sah, Sauermann, and Sawhney [KSSS22, Theorem 1.1] proved the following stronger statement.\nFix $C > 0$ and $\\eta > 0$, and let $G$ be a graph on $n$ vertices with no independent set or\nclique of size $\\geq C \\log_2 n$, where $n$ is sufficiently large with respect to $C$ and $\\eta$.\nThen for every integer $0 \\leq m \\leq (1 - \\eta) e(G)$ there is an induced subgraph of $G$ with\nexactly $m$ edges.",
+      "lean": "theorem erdos_88.variants.kwan_sah_sauermann_sawhney :\n    \u2200 C > (0 : \u211d), \u2200 \u03b7 > (0 : \u211d), \u2200\u1da0 n : \u2115 in atTop, \u2200 G : SimpleGraph (Fin n),\n      (G.cliqueNum : \u211d) < C * Real.logb 2 n \u2192 (G.indepNum : \u211d) < C * Real.logb 2 n \u2192\n        \u2200 m : \u2115, (m : \u211d) \u2264 (1 - \u03b7) * G.edgeSet.ncard \u2192\n          \u2203 S : Finset (Fin n), (G.induce (S : Set (Fin n))).edgeSet.ncard = m",
+      "file": "FormalConjectures/ErdosProblems/88.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 56342,
+      "problem_id": "Erdos88.erdos_88.variants.kwan_sah_sauermann_sawhney",
+      "root_id": "Erdos88.erdos_88.variants.kwan_sah_sauermann_sawhney",
+      "cluster": "11-erdos-88-ksss-ramsey",
+      "status": "merged",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/56342",
+      "date": "2026-11-29",
+      "additions": 10386,
+      "files": [
+        {
+          "repo_path": "proofs/Erdos88.erdos_88.variants.kwan_sah_sauermann_sawhney.lean",
+          "local_rel": "lean/Erdos88.erdos_88.variants.kwan_sah_sauermann_sawhney.lean",
+          "lines": 10386,
+          "decl_count": 340,
+          "sample_decls": [
+            "RamseyGraph",
+            "Realizes",
+            "iso_edges",
+            "realizes_up",
+            "clique_mono",
+            "indep_mono",
+            "k6",
+            "crossing",
+            "SmallCounts",
+            "k9",
+            "k10",
+            "Conclusion",
+            "k11",
+            "k14",
+            "k15",
+            "k16",
+            "k17",
+            "k18",
+            "k19",
+            "k20"
+          ]
+        }
+      ]
+    }
+  ]
+}

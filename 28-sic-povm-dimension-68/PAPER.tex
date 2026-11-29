@@ -1,0 +1,190 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,hyperref,xcolor,microtype}
+\let\oldus\_
+\renewcommand{\_}{\oldus\allowbreak}
+\emergencystretch=2.5em
+
+\definecolor{navy}{RGB}{24,54,94}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  citecolor=navy,
+  urlcolor=navy,
+  pdftitle={Machine-Checked Formalization of Finite Quantum Dilogarithm Reflection and Twisted Convolution Identities for Dimension-68 SIC-POVMs in Lean 4},
+  pdfauthor={Ali Uyar}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\title{\vspace{-1.2em}\textbf{\Large Machine-Checked Formalization of Finite Quantum Dilogarithm Reflection and Twisted Convolution Identities for Dimension-68 SIC-POVMs in Lean 4}\\[0.4em]
+\large Formalization Companion Paper --- Cluster 28 (\texttt{28-sic-povm-dimension-68})}
+
+\author{Ali Uyar\\
+\small Vienna, Austria \textperiodcentered{} \href{https://aliuyar.dev}{aliuyar.dev} \textperiodcentered{} \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+
+\date{November 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.8em}
+
+\begin{center}
+\fbox{\parbox{0.96\textwidth}{\raggedright\small
+\textbf{Root Target:} \texttt{OpenQuantumProblem23.hasSICPOVM\_68} (Open Quantum Problem 23 / Zauner's Conjecture in $d = 68$)\\
+\textbf{Formalization Scope:} Merged algebraic-analytic reduction leaf (\texttt{...hasSICPOVM\_68.R1.H1.R1.H2}, PR~\#27595, \textit{merged})\\
+\textbf{Artifact Footprint:} 2,883 Lean 4 lines, 209 declarations, zero \texttt{sorry}, zero \texttt{native\_decide}\\
+\textbf{Axiom Footprint:} Standard Lean 4 axioms only (\texttt{[propext, Classical.choice, Quot.sound]})
+}}
+\end{center}
+
+\begin{abstract}
+Symmetric Informationally Complete Positive Operator-Valued Measures (SIC-POVMs) are collections of $d^2$ equiangular unit vectors in $\mathbb{C}^d$ satisfying $|\langle \psi_i, \psi_j \rangle|^2 = (d+1)^{-1}$ for all $i \neq j$. Zauner's conjecture (Open Quantum Problem~23) asserts that a Weyl--Heisenberg covariant SIC-POVM exists in every finite dimension $d \ge 1$, with $d = 68$ serving as a benchmark open test case. In a major recent development linking Hilbert's 12th problem to quantum information theory, Radchenko and Wheeler~\cite{RW26} introduced finite quantum dilogarithms over metric abelian groups and showed how their pentagon relation implies the quadratic reflection and twisted convolution identities governing Stark-unit / ghost-SIC fiducial overlaps. This companion paper documents a merged, 2,883-line Lean~4 formalization (\texttt{OpenQuantumProblem23.hasSICPOVM\_68.R1.H1.R1.H2}, PR~\#27595, adapted from Yaoling Yang's \texttt{SICLean} under Apache-2.0) that proves the complete abstract finite-quantum-dilogarithm theorem for all metric abelian groups of order $> 4$, constructs the concrete Smith-coordinate group $G(M) = \mathbb{Z}/M\mathbb{Z} \times \mathbb{Z}/(M(M-3))\mathbb{Z}$ for all $M \ge 4$, and specializes at $M = 68$ ($|G(68)| = 300{,}560$, $\varepsilon_{68} = (67 + \sqrt{4485})/2$) to deduce the exact reflection and twisted convolution identities on $(\mathbb{Z}/68\mathbb{Z})^2$. We emphasize clearly that the full existence conjecture \texttt{HasSICPOVM 68} remains open; this artifact machine-checks the key finite-harmonic-analysis bridge in its reduction tree.
+\end{abstract}
+
+\section{Mathematical Background \& Formalized Statement}
+
+\subsection{Zauner's Conjecture, Stark Units, and Finite Quantum Dilogarithms}
+
+A SIC-POVM in $\mathbb{C}^d$ is a maximal set of $d^2$ complex equiangular lines, equivalently rank-one orthogonal projectors $\Pi_1,\dots,\Pi_{d^2}$ satisfying $\mathrm{Tr}(\Pi_i \Pi_j) = (d\delta_{ij}+1)/(d+1)$. Zauner's conjecture~\cite{Zauner1999,RBSC2004}---cataloged as Open Quantum Problem~23---predicts that such configurations exist in every dimension $d \ge 1$ as orbits under the discrete Weyl--Heisenberg group, with fiducial overlaps generating abelian extensions of the real quadratic field $\mathbb{Q}(\sqrt{(d+1)(d-3)})$~\cite{AFMY2017,AFK2025}.
+
+To explain the algebraic relations satisfied by these overlaps, Appleby, Flammia, and Kopp~\cite{AFK2025} proposed a family of quadratic identities for Stark units and ghost SICs. Radchenko and Wheeler~\cite{RW26} established a structural theory of \emph{finite quantum dilogarithms}: functions $E : A \to \mathbb{C}$ on a finite abelian group $A$ equipped with a nondegenerate quadratic Gaussian $q : A \to \mathbb{C}$ solving the finite pentagon equation
+\begin{equation}\label{eq:pentagon}
+  \frac{1}{\sqrt{|A|}} \sum_{z \in A} E(x - z)\,q(x - z)\,E(z)\,q(z)\,\langle z, y \rangle_q^{-1}
+  \;=\; C\,\delta_{y,0} + \text{convolution term},
+\end{equation}
+or equivalently its exact normalized form \texttt{Pentagon q E C} from~\cite[(31)]{RW26}. When $A = G(M) = \mathbb{Z}/M\mathbb{Z} \times \mathbb{Z}/(M(M-3))\mathbb{Z}$ carries the unit automorphism $\varepsilon$ of trace $M-1$ and determinant $1$, restricting an $\varepsilon$-invariant finite quantum dilogarithm $E$ to the $M$-torsion subgroup $H \cong (\mathbb{Z}/M\mathbb{Z})^2$ yields exact reflection and twisted convolution equations with scalar $\sqrt{M-3}$.
+
+\subsection{Exact Scope of PR~\#27595}
+
+In \texttt{FormalConjectures/OpenQuantumProblems/23.lean}, the open root benchmark is \texttt{theorem hasSICPOVM\_68 : HasSICPOVM 68}. The reduction tree splits this open problem into constructing an invariant finite quantum dilogarithm / Stark-unit input and deriving the $(\mathbb{Z}/68\mathbb{Z})^2$ overlap identities needed for fiducial projection. PR~\#27595 (\texttt{merged}, \texttt{has\_direct\_root\_proof = false}) proves the second, algebraic-harmonic-analytic subproblem \texttt{R1.H1.R1.H2}:
+
+\begin{theorem}[Dimension-68 Reflection and Twisted Convolution, \texttt{OMA.solution}]\label{thm:sic68}
+Let $G(68) = \mathbb{Z}/68\mathbb{Z} \times \mathbb{Z}/4420\mathbb{Z}$ (of order $68^2 \cdot 65 = 300{,}560$) carry its canonical metric Gaussian $q_{68}$, unit automorphism $\varepsilon_{68}$, and torsion embedding $\iota : (\mathbb{Z}/68\mathbb{Z})^2 \hookrightarrow G(68)$. Suppose $E : G(68) \to \mathbb{C}$ satisfies:
+\begin{enumerate}
+  \item the finite pentagon equation \texttt{IsFiniteQuantumDilogarithm (gaussian 68) E} with normalization $\sqrt{|G(68)|} = \sqrt{300{,}560}$;
+  \item invariance under the unit automorphism: $E(\varepsilon_{68}(g)) = E(g)$ for all $g \in G(68)$;
+  \item the origin normalization $E(0) = (\sqrt{\epsilon_{68}})^3$, where $\epsilon_{68} = (67 + \sqrt{4485})/2$.
+\end{enumerate}
+Then the restriction $F := E \circ \iota : (\mathbb{Z}/68\mathbb{Z})^2 \to \mathbb{C}$ satisfies:
+\begin{align}
+  F(i,j)\,F(-i,-j) &\;=\; \mathrm{stdAddChar}(i^2 - ij + j^2)^{-1} \qquad \forall\,(i,j) \neq (0,0), \label{eq:refl}\\
+  \frac{1}{68}\sum_{i,j \in \mathbb{Z}/68\mathbb{Z}} F(i,j)\,F(r-i,s-j)\,&\mathrm{stdAddChar}(i^2-ij+j^2)\,\mathrm{stdAddChar}(-ir + j(r-s)) \notag\\
+  &\;=\; \sqrt{65}\,F(r,s) + 68\,\delta_{(r,s),(0,0)} \qquad \forall\,(r,s) \in (\mathbb{Z}/68\mathbb{Z})^2. \label{eq:conv}
+\end{align}
+\end{theorem}
+
+Crucially, Theorem~\ref{thm:sic68} is proved in full generality for \emph{every} integer $M \ge 4$ inside \texttt{SICLean.L2b} (\texttt{restrict\_reflection}, \texttt{restrict\_convolution}) and then specialized to $M = 68$ in the final 65 lines.
+
+\section{Formalization Architecture \& Proof Engineering}
+
+The file \texttt{lean/OpenQuantumProblem23.hasSICPOVM\_68.R1.H1.R1.H2.lean} (2,883 lines, 209 declarations) is adapted from Yaoling Yang's \texttt{SICLean} (\texttt{WHBasic}, \texttt{L2a}, \texttt{L2b}, Apache-2.0) and integrated directly against the \texttt{OMAReductions} interface. Its proof architecture divides cleanly into four modular layers.
+
+\subsection{Layer 1: Cyclotomic Roots and Subgroup Interface (\texttt{SICLean}, \texttt{SICLean.L2a})}
+
+Lines 17--154 define primitive roots of unity \texttt{omega d := Complex.exp (2 * $\pi$ * I / d)} and prove exact divisibility characterizations (\texttt{omega\_pow\_d\_of\_ne\_zero}, \texttt{omega\_zpow\_dvd}, \texttt{omega\_exp}, \texttt{omega\_ne\_one\_of\_not\_dvd}, \texttt{omega\_ne\_zero}). In \texttt{SICLean.L2a}, the subgroup index set \texttt{Index M := ZMod M $\times$ ZMod M} is equipped with:
+\begin{itemize}
+  \item the attracting quadratic unit \texttt{epsilon M := ((M - 1) + $\sqrt{(M-1)^2 - 4}$)/2}, its square root \texttt{sqrtEpsilon M}, and the twisted convolution scalar \texttt{convolutionScalar M := $\sqrt{M - 3}$};
+  \item the integer-lifted phase \texttt{e M n}, quadratic form \texttt{quadraticForm i j := i\^{}2 - i*j + j\^{}2}, restricted Gaussian \texttt{gaussian M}, restricted pairing \texttt{pairing M}, and target convolution sum \texttt{convolution M F r s}.
+\end{itemize}
+
+\subsection{Layer 2: Abstract Finite Quantum Dilogarithm Theory on Metric Abelian Groups}
+
+Lines 156--1367 prove the complete abstract structure theorem~\cite[Theorem~5]{RW26} for any finite abelian group $A$ with $|A| > 4$ and any metric Gaussian $q : A \to \mathbb{C}$ satisfying \texttt{IsMetricGaussian q} (nonvanishing, evenness $q(-x) = q(x)$, bicharacter polarization \texttt{metricPairing q x y := q(x+y)/(q x * q y)}, and nondegeneracy). Notably, no ambient root-of-unity or Gauss-sum assumptions are required:
+\begin{itemize}
+  \item \textbf{Fourier calculus:} Defining \texttt{normalizedSum} (total mass $\sqrt{|A|}$) and \texttt{fourier q f y}, the lemmas \texttt{metric\_zero}, \texttt{metric\_norm} ($\|q(x)\|=1$), \texttt{character\_sum}, \texttt{fourier\_twice} ($\widehat{\widehat{f}}(x) = f(-x)$), \texttt{aux\_fourier\_convolution}, and \texttt{gaussian\_not\_constant\_off\_zero} (requiring $4 < |A|$, formalizing footnote~5 of~\cite{RW26}) build the full harmonic toolkit.
+  \item \textbf{Pentagon transform and nonvanishing:} Applying Fourier transform to the pentagon identity \texttt{Pentagon q E C} (\texttt{pentagonKernel}, \texttt{transformed\_pentagon}) and analyzing the finite translation support proves \texttt{fourier\_everywhere\_ne\_zero} ($\widehat{E}(w) \neq 0$ for all $w \in A$). Fourier inversion then yields the pre-normalization reflection identity \texttt{reflection\_with\_constant} (\cite[(34)]{RW26}), which forces \texttt{fqd\_everywhere\_ne\_zero} ($E(u) \neq 0$ for all $u \in A$).
+  \item \textbf{Proportionality, origin quadratic, and dual pentagon:} Exploiting the phase symmetry \texttt{kernel\_fourier\_symmetry} produces \texttt{fourier\_product\_off\_zero} ($\widehat{E}(u)\widehat{E}(-u) = d\,q(u)$ for $u \neq 0$) and \texttt{aux\_fqd\_relation35}, which imply off-zero proportionality \texttt{fourier\_proportional\_off\_zero} and an affine relation \texttt{gaussian\_times\_E\_affine\_fourier}. Using \texttt{gaussian\_times\_E\_not\_constant\_off\_zero} eliminates the constant shift and establishes the exact global Fourier eigenfunction equation \texttt{fqd\_fourier}:
+  \[
+    \widehat{E}(u) \;=\; \frac{\widehat{E}(0)}{E(0)}\,q(u)\,E(u) \qquad (\forall\, u \in A).
+  \]
+  From this, \texttt{aux\_fqd\_origin\_and\_constant} simultaneously pins down the origin quadratic $E(0)^2 = \sqrt{|A|}\,E(0) + 1$ (\texttt{fqd\_origin\_quadratic}), the pentagon constant $C = -\widehat{E}(0)$ (\texttt{pentagon\_constant\_eq}), the exact reflection identity $E(u)E(-u) = q(u)^{-1}$ for $u \neq 0$ (\texttt{fqd\_reflection}), and the dual pentagon convolution \texttt{fqd\_pentagon36} (\cite[(36)]{RW26}) including the origin $(0,0)$.
+\end{itemize}
+
+\subsection{Layer 3: Concrete Smith-Coordinate Group $G(M)$ and Character Filtering}
+
+Lines 1369--2485 construct the concrete group for every $M \ge 4$ (\texttt{[Fact (4 $\le$ M)]}) with \texttt{cofactor M := M - 3}, \texttt{longModulus M := M * (M - 3)}, and \texttt{G M := ZMod M $\times$ ZMod (longModulus M)} of order $M^2(M-3)$ (\texttt{card\_G}, \texttt{card\_G\_gt\_four}, \texttt{sqrtCard\_G}):
+\begin{itemize}
+  \item \textbf{Unit automorphism and torsion subgroup:} \texttt{epsilonAut M : G M $\simeq+$ G M} implements multiplication by $\varepsilon$ in Smith coordinates $(x,y) \mapsto (x+y,\, (M-3)x + (M-2)y)$ with explicit inverse. The homomorphism \texttt{iota M : Index M $\to+$ G M} is proved injective (\texttt{iota\_injective}) with image equal to the exact $M$-torsion subgroup (\texttt{iota\_range\_eq\_torsion}).
+  \item \textbf{Concrete metric Gaussian and parity bookkeeping:} Because \texttt{longModulus\_even} guarantees $M(M-3)$ is always even, lifting phases to modulus $2M(M-3)$ (\texttt{e\_to\_2n}, \texttt{neg\_one\_eq}, \texttt{exists\_half\_odd}, \texttt{exists\_half\_even}) proves well-definedness (\texttt{gaussianLift\_periodic}), the explicit bicharacter formula (\texttt{concrete\_pairing\_formula}), nondegeneracy (\texttt{concrete\_isMetricGaussian}), $\varepsilon$-invariance (\texttt{epsilonAut\_preserves\_gaussian}), and exact restriction to the $H$-Gaussian (\texttt{gaussian\_iota}: $q_G(\iota(i,j)) = e_M(i^2 - ij + j^2)$).
+  \item \textbf{Cyclic annihilator and witness shift:} Even when the restricted pairing on $H$ is degenerate, \texttt{annihilatorGenerator M := coordinate M 0 (-M)} is fixed by \texttt{epsilonAut} (\texttt{epsilonAut\_fixes\_annihilatorGenerator}) and generates the exact orthogonal complement $H^\perp$ (\texttt{orthogonal\_iota}). For each $h \in H$, \texttt{witnessW M h} satisfies the twisted coboundary equation $\varepsilon(w_h) = w_h + \iota(h)$ (\texttt{witnessW\_epsilon}), and its pairing with $\iota(k)$ matches the twisted kernel phase (\texttt{pairing\_witnessW}). Finally, \texttt{character\_filter} and \texttt{sum\_character\_filter} formalize the exact indicator average over the $M-3$ elements of $H^\perp$.
+\end{itemize}
+
+\subsection{Layer 4: Annihilator Averaging and Dimension-68 Specialization}
+
+Lines 2487--2883 package the inputs into \texttt{FQDInput M E} and derive the twisted convolution identity~\cite[(40)]{RW26}:
+\begin{enumerate}
+  \item \texttt{subgroupConvolution\_eq\_L2a} matches the abstract sum over $H$ with \texttt{L2a.convolution}.
+  \item \texttt{average\_over\_annihilator} and \texttt{average\_extend\_to\_G} insert the character filter for $H^\perp$, rewriting the subgroup convolution as an average \texttt{averagedFullConvolution} over the shifted witnesses \texttt{shiftedW M h j := witnessW M h + j $\cdot$ annihilatorGenerator M} of full convolutions over $G(M)$.
+  \item \texttt{average\_pentagon36} invokes \texttt{fqd\_pentagon36} on each full sum. For $h \neq 0$, \texttt{epsilonAut\_shiftedW} gives $\varepsilon(w_{h,j}) = \iota(h) + w_{h,j}$; combining $\varepsilon$-invariance of both $E$ and $q_G$ with \texttt{fqd\_reflection} collapses every summand to $E(\iota(h))$ (\texttt{equation40\_term}), proving \texttt{subgroupConvolution\_nonzero} ($= \sqrt{M-3}\,E(\iota(h))$).
+  \item At $h = 0$, \texttt{subgroupConvolution\_zero} uses \texttt{fqd\_origin\_quadratic} alone (avoiding off-zero reflection) to evaluate the sum to $\sqrt{M-3}\,E(0) + M$.
+  \item Finally, \texttt{restrict\_reflection} and \texttt{restrict\_convolution} unify both cases, and \texttt{OMA.solution} instantiates $M = 68$ by identifying \texttt{L2a.e 68} with Mathlib's canonical character \texttt{ZMod.stdAddChar} (via \texttt{specialized\_char} and \texttt{specialized\_gaussian}) and certifying via \texttt{norm\_num} that $\sqrt{|G(68)|} = \sqrt{300{,}560}$, $\epsilon_{68} = (67+\sqrt{4485})/2$, and $\sqrt{68-3} = \sqrt{65}$.
+\end{enumerate}
+
+\section{Verification Audit \& Artifact Ledger}
+
+Table~\ref{tab:ledger28} summarizes the artifact metadata from \texttt{manifest.json}.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xcccrr@{}}
+\toprule
+PR & Target Problem ID & Role & Status & Date & Lines & Decls \\
+\midrule
+\href{https://github.com/lefttosolve2/open-math-agents/pull/27595}{\#27595} & \texttt{...hasSICPOVM\_68.R1.H1.R1.H2} & Leaf proof & Merged & 2026-11-28 & 2,883 & 209 \\
+\bottomrule
+\end{tabularx}
+\caption{Artifact ledger for Cluster~28 (\texttt{28-sic-povm-dimension-68}).}
+\label{tab:ledger28}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Soundness audit:} Zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms; kernel-verified under \texttt{[propext, Classical.choice, Quot.sound]} and merged upstream.
+  \item \textbf{Attribution and open-problem status:} Zauner's conjecture in dimension~68 (\texttt{HasSICPOVM 68}) remains an open problem in quantum information theory; this PR does \emph{not} prove the unconditional existence of a dimension-68 SIC-POVM. Rather, it formalizes the finite-quantum-dilogarithm reflection and twisted convolution theorem of Radchenko and Wheeler~\cite{RW26} (building on Yaoling Yang's \texttt{SICLean} formalization under Apache-2.0, commit \texttt{e7457135}) for all $M \ge 4$ and connects it cleanly to the dimension-68 reduction target \texttt{R1.H1.R1.H2}.
+\end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{Zauner1999}
+G.~Zauner,
+\emph{Quantendesigns: Grundz\"{u}ge einer nichtkommutativen Designtheorie},
+PhD thesis, University of Vienna, 1999; English translation in Int.\ J.\ Quantum Inf.\ \textbf{9} (2011), 445--507.
+
+\bibitem{RBSC2004}
+J.~M.~Renes, R.~Blume-Kohout, A.~J.~Scott, and C.~M.~Caves,
+\emph{Symmetric informationally complete quantum measurements},
+J.\ Math.\ Phys.\ \textbf{45} (2004), 2171--2180.
+
+\bibitem{AFMY2017}
+M.~Appleby, S.~Flammia, G.~McConnell, and J.~Yard,
+\emph{SICs and algebraic number theory},
+Found.\ Phys.\ \textbf{47} (2017), 1042--1059.
+
+\bibitem{AFK2025}
+M.~Appleby, S.~T.~Flammia, and G.~S.~Kopp,
+\emph{A constructive approach to Zauner's conjecture via the Stark conjectures},
+arXiv:2501.03970 (2025).
+
+\bibitem{RW26}
+D.~Radchenko and C.~Wheeler,
+\emph{Real quadratic fields and finite quantum dilogarithms I},
+preprint (2026).
+
+\bibitem{SICLean}
+Y.~Yang,
+\emph{SICLean: Lean 4 formalization of Weyl--Heisenberg and finite quantum dilogarithm identities} (\texttt{WHBasic}, \texttt{L2a}, \texttt{L2b}, commit \texttt{e7457135}, Apache-2.0), 2026.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,70 @@
+{
+  "cluster": "24-erdos-1081-two-squares",
+  "root_ids": [
+    "Erdos1081.erdos_1081"
+  ],
+  "pr_count": 1,
+  "merged_count": 1,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": true,
+  "total_lean_lines": 4678,
+  "total_declarations": 205,
+  "catalog": {
+    "Erdos1081.erdos_1081": {
+      "title": "Erd\u0151s Problem 1081",
+      "difficulty": 43,
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "ref": "https://www.erdosproblems.com/1081",
+      "statement": "Let $A(x)$ count the number of $n\\leq x$ which are the sum of two squarefull numbers (a number\n$m$ is squarefull if $p\\mid m$ implies $p^2\\mid m$). Is it true that\n$$A(x) \\sim c \\frac{x}{\\sqrt{\\log x}}$$\nfor some $c>0$?\n\nOdoni [Od81] proved this is false.",
+      "lean": "theorem erdos_1081 :\n    \u00ac \u2203 c > (0 : \u211d),\n      (fun x : \u211d \u21a6 (A x : \u211d)) ~[atTop] fun x \u21a6 c * x / Real.sqrt (Real.log x)",
+      "file": "FormalConjectures/ErdosProblems/1081.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 51326,
+      "problem_id": "Erdos1081.erdos_1081",
+      "root_id": "Erdos1081.erdos_1081",
+      "cluster": "24-erdos-1081-two-squares",
+      "status": "merged",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/51326",
+      "date": "2026-11-29",
+      "additions": 4678,
+      "files": [
+        {
+          "repo_path": "proofs/Erdos1081.erdos_1081.lean",
+          "local_rel": "lean/Erdos1081.erdos_1081.lean",
+          "lines": 4678,
+          "decl_count": 205,
+          "sample_decls": [
+            "powerful_pow",
+            "powerful_mul",
+            "squarefull_of_norm",
+            "GoodPrime",
+            "arbitrarily_large_prime_weight",
+            "coeff_nonneg",
+            "count_eq",
+            "count_le_floor",
+            "count_bound",
+            "series_integral",
+            "kernel_integral",
+            "normalized_series_bound",
+            "choose_conjugates",
+            "termOn_nonneg",
+            "termOn_summable",
+            "family_sum_bound",
+            "Erdos1081Goal",
+            "solution_of_family",
+            "few_marked_bound",
+            "imaginary_norm"
+          ]
+        }
+      ]
+    }
+  ]
+}

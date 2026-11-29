@@ -1,0 +1,71 @@
+{
+  "cluster": "08-shelah-spencer-zero-one-law",
+  "root_ids": [
+    "ShelahSpencerZeroOneLaw.zeroOne_rational"
+  ],
+  "pr_count": 1,
+  "merged_count": 1,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": false,
+  "total_lean_lines": 12282,
+  "total_declarations": 484,
+  "catalog": {
+    "ShelahSpencerZeroOneLaw.zeroOne_rational": {
+      "title": "ShelahSpencerZeroOneLaw",
+      "difficulty": 44,
+      "kind": "known",
+      "fields": [
+        "Combinatorics",
+        "Logic & Foundations"
+      ],
+      "ref": "https://doi.org/10.1090/S0894-0347-1988-0924703-8",
+      "statement": "If $0 < \\alpha < 1$ is rational, then there is a first-order sentence $\\varphi$ in the\nlanguage of graphs whose probability in $G(n, n^{-\\alpha})$ does not converge as\n$n \\to \\infty$.",
+      "lean": "theorem zeroOne_rational\n   (\u03b1 : \u211d) (h\u03b1 : 0 < \u03b1 \u2227 \u03b1 < 1) (hrat : \u00acIrrational \u03b1) :\n   \u2203 \u03c6 : Language.graph.Sentence,\n   \u2200 b : ENNReal,\n   \u00ac Tendsto (fun n =>\n     sparseRandomGraph n \u03b1 h\u03b1.1\n       {G | @Language.Sentence.Realize Language.graph (Fin n) G.structure \u03c6}) atTop (\ud835\udcdd b)",
+      "file": "FormalConjectures/Paper/ShelahSpencerZeroOneLaw.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 63400,
+      "problem_id": "ShelahSpencerZeroOneLaw.zeroOne_rational.R1.H2",
+      "root_id": "ShelahSpencerZeroOneLaw.zeroOne_rational",
+      "cluster": "08-shelah-spencer-zero-one-law",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/63400",
+      "date": "2026-11-29",
+      "additions": 12282,
+      "files": [
+        {
+          "repo_path": "proofs/ShelahSpencerZeroOneLaw.zeroOne_rational.R1.H2.lean",
+          "local_rel": "lean/ShelahSpencerZeroOneLaw.zeroOne_rational.R1.H2.lean",
+          "lines": 12282,
+          "decl_count": 484,
+          "sample_decls": [
+            "step",
+            "roots",
+            "u2",
+            "step_flow",
+            "edges",
+            "selected",
+            "s200",
+            "s52",
+            "u8",
+            "s215",
+            "s51",
+            "edges_all",
+            "s86",
+            "s212",
+            "u14",
+            "s151",
+            "u16",
+            "u17",
+            "s225",
+            "u19"
+          ]
+        }
+      ]
+    }
+  ]
+}

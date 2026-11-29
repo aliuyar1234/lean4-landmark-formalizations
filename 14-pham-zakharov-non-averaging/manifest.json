@@ -1,0 +1,125 @@
+{
+  "cluster": "14-pham-zakharov-non-averaging",
+  "root_ids": [
+    "Erdos131.erdos_131.variants.pham_zakharov",
+    "Erdos186.erdos_186.variants.pham_zakharov"
+  ],
+  "pr_count": 2,
+  "merged_count": 2,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": true,
+  "total_lean_lines": 8738,
+  "total_declarations": 1382,
+  "catalog": {
+    "Erdos131.erdos_131.variants.pham_zakharov": {
+      "title": "Erd\u0151s Problem 131 \u2014 pham zakharov",
+      "difficulty": 31,
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "ref": "https://www.erdosproblems.com/131",
+      "statement": "Every non-dividing set is non-averaging. Pham and Zakharov [PhZa24] proved that a\nnon-averaging subset of $\\{1, \\dots, N\\}$ has size at most $N^{1/4 + o(1)}$, so\n$F(N) \\le N^{1/4 + o(1)}$.",
+      "lean": "theorem erdos_131.variants.pham_zakharov :\n    \u2203 f : \u2115 \u2192 \u211d, Tendsto f atTop (\ud835\udcdd 0) \u2227\n      \u2200\u1da0 N : \u2115 in atTop, (F N : \u211d) \u2264 (N : \u211d) ^ ((1 : \u211d) / 4 + f N)",
+      "file": "FormalConjectures/ErdosProblems/131.lean"
+    },
+    "Erdos186.erdos_186.variants.pham_zakharov": {
+      "title": "Erd\u0151s Problem 186 \u2014 pham zakharov",
+      "difficulty": 31,
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "ref": "https://www.erdosproblems.com/186",
+      "statement": "Pham and Zakharov [PhZa24, Theorem 1] proved that every non-averaging subset of\n$\\{1,\\ldots,N\\}$ has size at most $N^{1/4+o(1)}$.",
+      "lean": "theorem erdos_186.variants.pham_zakharov :\n    \u2200 \u03b5 : \u211d, 0 < \u03b5 \u2192 \u2200\u1da0 N : \u2115 in atTop, (F N : \u211d) \u2264 (N : \u211d) ^ ((1 : \u211d) / 4 + \u03b5)",
+      "file": "FormalConjectures/ErdosProblems/186.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 38560,
+      "problem_id": "Erdos186.erdos_186.variants.pham_zakharov",
+      "root_id": "Erdos186.erdos_186.variants.pham_zakharov",
+      "cluster": "14-pham-zakharov-non-averaging",
+      "status": "merged",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/38560",
+      "date": "2026-11-28",
+      "additions": 4354,
+      "files": [
+        {
+          "repo_path": "proofs/Erdos186.erdos_186.variants.pham_zakharov.lean",
+          "local_rel": "lean/Erdos186.erdos_186.variants.pham_zakharov.lean",
+          "lines": 4354,
+          "decl_count": 691,
+          "sample_decls": [
+            "ZV",
+            "RV",
+            "zR",
+            "zR0",
+            "zRa",
+            "zRs",
+            "zRn",
+            "zRm",
+            "zRu",
+            "zRi",
+            "ZB.tF",
+            "ZB.width",
+            "ZB.vol",
+            "ZB.mTF",
+            "ZB.wP",
+            "ZB.vP",
+            "ZB.cTF",
+            "ZB.symm",
+            "ZB.zMS",
+            "GAP.eval"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 38789,
+      "problem_id": "Erdos131.erdos_131.variants.pham_zakharov",
+      "root_id": "Erdos131.erdos_131.variants.pham_zakharov",
+      "cluster": "14-pham-zakharov-non-averaging",
+      "status": "merged",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/38789",
+      "date": "2026-11-28",
+      "additions": 4384,
+      "files": [
+        {
+          "repo_path": "proofs/Erdos131.erdos_131.variants.pham_zakharov.lean",
+          "local_rel": "lean/Erdos131.erdos_131.variants.pham_zakharov.lean",
+          "lines": 4384,
+          "decl_count": 691,
+          "sample_decls": [
+            "ZV",
+            "RV",
+            "zR",
+            "zR0",
+            "zRa",
+            "zRs",
+            "zRn",
+            "zRm",
+            "zRu",
+            "zRi",
+            "ZB.tF",
+            "ZB.width",
+            "ZB.vol",
+            "ZB.mTF",
+            "ZB.wP",
+            "ZB.vP",
+            "ZB.cTF",
+            "ZB.symm",
+            "ZB.zMS",
+            "GAP.eval"
+          ]
+        }
+      ]
+    }
+  ]
+}

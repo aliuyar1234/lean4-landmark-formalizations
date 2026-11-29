@@ -1,0 +1,70 @@
+{
+  "cluster": "16-chebyshev-bias-knapowski-turan",
+  "root_ids": [
+    "ChebyshevBias.knapowski_turan_natural_density_false"
+  ],
+  "pr_count": 1,
+  "merged_count": 1,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": true,
+  "total_lean_lines": 8519,
+  "total_declarations": 262,
+  "catalog": {
+    "ChebyshevBias.knapowski_turan_natural_density_false": {
+      "title": "Chebyshev's bias \u2014 knapowski turan natural density false",
+      "difficulty": 43,
+      "kind": "known",
+      "fields": [
+        "Number Theory"
+      ],
+      "ref": "https://en.wikipedia.org/wiki/Chebyshev%27s_bias",
+      "statement": "Conditional refutation of the Knapowski\u2013Tur\u00e1n natural-density conjecture (Kaczorowski 1995):\nassuming the Generalized Riemann Hypothesis for $L(s, \\chi_4)$, the set of $n \\in \\mathbb{N}$ with\n$\\pi(n; 4, 3) > \\pi(n; 4, 1)$ does not have natural density $1$. (Ford, Konyagin, and Lamzouri,\n`arXiv:1204.6715`, showed that hypothetical off-critical zeros could make the natural density $0$\nor $1$.)",
+      "lean": "theorem knapowski_turan_natural_density_false\n    (hGRH : \u2200 s : \u2102, 0 < s.re \u2192 s.re < 1 \u2192\n      DirichletCharacter.LFunction (ZMod.\u03c7\u2084.ringHomComp (Int.castRingHom \u2102)) s = 0 \u2192\n      s.re = 1 / 2) :\n    \u00ac chebyshevModFourLeadSet.HasDensity 1",
+      "file": "FormalConjectures/Wikipedia/ChebyshevBias.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 49486,
+      "problem_id": "ChebyshevBias.knapowski_turan_natural_density_false",
+      "root_id": "ChebyshevBias.knapowski_turan_natural_density_false",
+      "cluster": "16-chebyshev-bias-knapowski-turan",
+      "status": "merged",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/49486",
+      "date": "2026-11-29",
+      "additions": 8519,
+      "files": [
+        {
+          "repo_path": "proofs/ChebyshevBias.knapowski_turan_natural_density_false.lean",
+          "local_rel": "lean/ChebyshevBias.knapowski_turan_natural_density_false.lean",
+          "lines": 8519,
+          "decl_count": 262,
+          "sample_decls": [
+            "DifferentiableAt.comp_ofReal",
+            "deriv.comp_ofReal",
+            "Differentiable.comp_ofReal",
+            "symm",
+            "symm_re",
+            "RectangleBorder",
+            "Square",
+            "Square_apply",
+            "segment_reProdIm_segment_eq_convexHull",
+            "rectangle_in_convex",
+            "mem_Rect",
+            "square_neg",
+            "Set.left_not_mem_uIoo",
+            "Set.right_not_mem_uIoo",
+            "Set.ne_left_of_mem_uIoo",
+            "Set.ne_right_of_mem_uIoo",
+            "left_mem_rect",
+            "right_mem_rect",
+            "rect_subset_iff",
+            "RectSubRect"
+          ]
+        }
+      ]
+    }
+  ]
+}

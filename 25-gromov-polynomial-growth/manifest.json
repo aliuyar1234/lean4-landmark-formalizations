@@ -1,0 +1,70 @@
+{
+  "cluster": "25-gromov-polynomial-growth",
+  "root_ids": [
+    "GromovPolynomialGrowth.GromovPolynomialGrowthTheorem"
+  ],
+  "pr_count": 1,
+  "merged_count": 1,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": true,
+  "total_lean_lines": 4565,
+  "total_declarations": 151,
+  "catalog": {
+    "GromovPolynomialGrowth.GromovPolynomialGrowthTheorem": {
+      "title": "Gromov's Polynomial Growth Theorem",
+      "difficulty": 43,
+      "kind": "known",
+      "fields": [
+        "Group Theory"
+      ],
+      "ref": "https://en.wikipedia.org/wiki/Gromov%27s_theorem_on_groups_of_polynomial_growth",
+      "statement": "**Gromov's Polynomial Growth Theorem** : A finitely generated group has\n    polynomial growth if and only if it is virtually nilpotent.",
+      "lean": "theorem GromovPolynomialGrowthTheorem [Group.FG G] :\n    HasPolynomialGrowth G \u2194 Group.IsVirtuallyNilpotent G",
+      "file": "FormalConjectures/Wikipedia/GromovPolynomialGrowth.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 45153,
+      "problem_id": "GromovPolynomialGrowth.GromovPolynomialGrowthTheorem",
+      "root_id": "GromovPolynomialGrowth.GromovPolynomialGrowthTheorem",
+      "cluster": "25-gromov-polynomial-growth",
+      "status": "merged",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/45153",
+      "date": "2026-11-29",
+      "additions": 4565,
+      "files": [
+        {
+          "repo_path": "proofs/GromovPolynomialGrowth.GromovPolynomialGrowthTheorem.lean",
+          "local_rel": "lean/GromovPolynomialGrowth.GromovPolynomialGrowthTheorem.lean",
+          "lines": 4565,
+          "decl_count": 151,
+          "sample_decls": [
+            "exists_radius",
+            "word_bound",
+            "compare_balls",
+            "GrowthAtMost",
+            "exists_growth_degree",
+            "finite_index_ball_cover",
+            "polynomial_of_finite_index",
+            "finite_case",
+            "delta",
+            "mul_delta",
+            "delta_mem_upperCentralSeries",
+            "conj_succ_eq",
+            "conj_pow_word",
+            "pull_letter_front",
+            "wordBall",
+            "one_mem_wordBall",
+            "mem_wordBall_iff",
+            "list_prod_eq_one",
+            "wordBall_poly_upperCentralSeries",
+            "polynomial_of_nilpotent"
+          ]
+        }
+      ]
+    }
+  ]
+}

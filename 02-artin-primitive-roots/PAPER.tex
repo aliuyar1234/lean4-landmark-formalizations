@@ -1,0 +1,221 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\definecolor{codebg}{RGB}{247,248,250}
+\definecolor{codeframe}{RGB}{220,224,230}
+\definecolor{leanblue}{RGB}{22,74,138}
+
+\urlstyle{tt}
+\newcommand{\code}[1]{{\small\nolinkurl{#1}}}
+\setlength{\emergencystretch}{2em}
+
+\lstdefinelanguage{Lean4}{
+  morekeywords={theorem,lemma,def,abbrev,structure,inductive,namespace,end,open,import,by,let,have,exact,intro,apply,refine,where,Prop,Type,fun,if,then,else},
+  sensitive=true,
+  morecomment=[l]{--},
+  morecomment=[n]{/-}{-/},
+  morestring=[b]"
+}
+\lstset{
+  language=Lean4,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{leanblue}\bfseries,
+  commentstyle=\color{black!55}\itshape,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  xleftmargin=0.5em,
+  xrightmargin=0.5em,
+  aboveskip=0.7em,
+  belowskip=0.7em,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  mathescape=true
+}
+
+\title{\vspace{-1.2em}\textbf{Machine-Checked Formalization of Hooley's Conditional Proof of Artin's Primitive Root Conjecture in Lean~4}\\[0.35em]
+\large Formalization Companion Paper}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Artin's conjecture on primitive roots (1927), established conditionally by Christopher Hooley (1967) under the Generalized Riemann Hypothesis (GRH) for the Dedekind zeta functions of the Kummer extensions $\mathbb{Q}(\zeta_k, a^{1/k})$ ($k$ squarefree), predicts the exact natural density of primes $p$ for which a fixed integer $a$ generates $(\mathbb{Z}/p\mathbb{Z})^\times$. We present a machine-checked Lean~4 formalization suite comprising \textbf{6 merged pull requests}, \textbf{63,163 lines} of Lean~4 code, and \textbf{2,985 declarations} closing \emph{both} leaf subproblems (\code{R1.H1} and \code{R1.H2}) across all three conditional density theorems in \code{FormalConjectures}: the non-power case ($a_0 \not\equiv 1 \pmod 4$) and both odd-power cases ($b_{\mathrm{sf}} \not\equiv 1 \pmod 4$ and $b_{\mathrm{sf}} \equiv 1 \pmod 4$, the latter exhibiting cyclotomic--quadratic entanglement). The \code{R1.H1} modules compute exact Kummer field degrees, prove the complete-splitting density of monic integral polynomials via the Wiener--Ikehara Tauberian theorem and prime-ideal Euler products, and apply finite inclusion-exclusion sieving. The \code{R1.H2} modules formalize Hooley's three-range tail estimate by combining Dedekind zeta bounds under GRH with a Selberg $\Lambda^2$ sieve proof of the Brun--Titchmarsh inequality. All six files compile with zero \code{sorry}, zero \code{native_decide}, zero custom axioms, and standard Lean~4 axioms \code{[propext, Classical.choice, Quot.sound]}.
+\end{abstract}
+
+\section{Mathematical Background and Formalized Statements}
+
+In September 1927, Emil Artin conjectured that any integer $a \notin \{-1, 0, 1\}$ that is not a perfect square is a primitive root modulo infinitely many primes $p$, and furthermore that the set $S(a) = \{p \text{ prime} : \mathrm{ord}_p(a) = p - 1\}$ possesses a positive natural density within the primes. Following heuristic corrections for quadratic subfield entanglement discovered computationally by Derrick and Emma Lehmer, Christopher Hooley~\cite{Hooley1967} proved in 1967 that Artin's conjecture with the exact corrected constant holds assuming the Riemann Hypothesis for the Dedekind zeta functions $\zeta_{K_k}(s)$ of the radical-cyclotomic fields $K_k = \mathbb{Q}(\zeta_k, a^{1/k})$ for all squarefree $k \ge 1$.
+
+Write $a = a_0 b^2$ with $a_0$ squarefree, and let $A = \prod_{q \text{ prime}} \big(1 - \frac{1}{q(q-1)}\big) \approx 0.3739558\dots$ denote Artin's constant. When $a$ is not a proper $m$-th power ($m \neq 1$) and $a_0 \not\equiv 1 \pmod 4$, the Kummer extensions $K_q$ are linearly disjoint for distinct primes $q$, yielding natural density $A$. When $a = b^m$ for an odd integer $m > 1$ with $b$ not a proper power, splitting conditions for primes $q \mid m$ collapse to pure cyclotomic conditions, multiplying the density by the power correction factor; if in addition the squarefree part of $b$ satisfies $b_{\mathrm{sf}} \equiv 1 \pmod 4$, the quadratic field $\mathbb{Q}(\sqrt{b_{\mathrm{sf}}})$ lies inside $\mathbb{Q}(\zeta_{|b_{\mathrm{sf}}|})$, introducing an explicit entanglement correction factor.
+
+\subsection{Formal Target Statements}
+
+In \code{FormalConjectures/Wikipedia/ArtinPrimitiveRootsConjecture.lean}, Hooley's conditional density theorem is formalized in three root statements parameterized by \code{HooleyHypothesis a}:
+
+\begin{lstlisting}
+theorem conditional_artin_primitive_roots.parts.ii
+    (a a_0 b : $\mathbb{Z}$) (ha : a = a_0 * b ^ 2)
+    (ha' : $\forall$ n m, m $\neq$ 1 $\to$ a $\neq$ n ^ m) (ha_0 : Squarefree a_0)
+    (ha_0' : $\neg$ a_0 $\equiv$ 1 [ZMOD 4]) (h : HooleyHypothesis a) :
+    (S a).HasDensity ArtinConstant {p | p.Prime}
+
+theorem conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_not_modeq_one
+    (a m b : $\mathbb{N}$) (ha : a = b ^ m) (hb : $\forall$ u v, 1 < u $\to$ b $\neq$ v ^ u) (hm$_1$ : 1 < m)
+    (hm$_2$ : Odd m) (hb' : $\neg$ b.squarefreePart $\equiv$ 1 [MOD 4]) (h : HooleyHypothesis a) :
+    (S a).HasDensity (ArtinConstant * powCorrectionFactor m) {p | p.Prime}
+
+theorem conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_modeq_one
+    (a m b : $\mathbb{N}$) (ha : a = b ^ m) (hb : $\forall$ u v, 1 < u $\to$ b $\neq$ v ^ u) (hm$_1$ : 1 < m)
+    (hm$_2$ : Odd m) (hb' : b.squarefreePart $\equiv$ 1 [MOD 4]) (h : HooleyHypothesis a) :
+    (S a).HasDensity
+      (ArtinConstant * powCorrectionFactor m * entanglementFactor b m) {p | p.Prime}
+\end{lstlisting}
+
+\subsection{Scope and Attribution of This Formalization Suite}
+
+This cluster is a \textbf{Lean~4 Modular Proof Suite} (\code{has_direct_root_proof = false}) consisting of \textbf{6 merged PRs} totaling 63,163 lines and 2,985 declarations. Under the upstream \code{R1} reduction framework in Open Math Agents, each of the three root theorems reduces to two analytical-algebraic leaves:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{\code{R1.H1} (Finite-level Artin density):} For any finite set of primes $P$, the set of primes $p$ for which $a$ is not a $q$-th power residue modulo $p$ (whenever $q \mid p-1$) for all $q \in P$ has exact natural density matching the finite truncated Artin product (including power and entanglement corrections).
+  \item \textbf{\code{R1.H2} (Hooley's conditional tail estimate):} Assuming \code{HooleyHypothesis a}, for every $\varepsilon > 0$ there exists a finite prime cutoff $P$ beyond which the upper density of primes $p \le x$ having some $q \notin P$ with $q \mid p-1$ and $a^{(p-1)/q} \equiv 1 \pmod p$ is strictly less than $\varepsilon$.
+\end{enumerate}
+Ali Uyar proved and merged \emph{every} leaf (\code{R1.H1} and \code{R1.H2}) for all three root theorems.
+
+\paragraph{Upstream Apache-2.0 Attributions.}
+All mathematical results are due to Artin (1927) and Hooley (1967)~\cite{Hooley1967}. As explicitly documented in the source file headers, the Lean~4 formalizations build on open-source Apache-2.0 developments:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item In the \code{R1.H1} proofs (PRs~\#50510, \#69717, \#69994): the Wiener--Ikehara Tauberian theorem is adapted from Kontorovich, Tao, and the \code{PrimeNumberTheoremAnd} project~\cite{PNTAnd} (via \code{@marcusbuffett}'s Lean~4.33.1 port); prime-ideal Euler products, geometry-of-numbers lattice counting, and logarithmic derivatives are adapted from Chris Birkbeck's \code{AINTLIB} Chebotarev/DedekindResidue library~\cite{AINTLIB}; ideal-count summation and boundary nonvanishing draw from Mathlib contributions by Xavier Roblot, Michael Stoll, and David Loeffler~\cite{Mathlib}; Kummer tower descent, finite sieving, and reduction scaffolding adapt earlier Open Math Agents modules by \code{@senamakel}, \code{@amp2600}, \code{@marcusbuffett}, \code{@pyaf}, Steve Digital, and \code{@Ciphore}.
+  \item In the \code{R1.H2} proofs (PRs~\#53444, \#68715, \#69106): Dedekind zeta functional-equation, theta-kernel, and zero-free machinery is adapted under Apache-2.0 from \code{AxiomMath/DedekindZetaZeroFree} (The FLT Project / Imperial College London) and \code{LeanPool/lean-pool}, then integrated with Ali Uyar's Selberg $\Lambda^2$ sieve, Brun--Titchmarsh bound, and Hooley three-range tail analysis.
+\end{itemize}
+
+\section{Formalization Architecture and Proof Engineering}
+
+The six Lean~4 proofs factor cleanly into two large mathematical engines: the \textbf{Finite-Level Splitting Density Engine} (8,454--8,951 lines per file) and the \textbf{Conditional Hooley Tail Engine} (12,306--12,354 lines per file).
+
+\subsection{Engine I: Kummer Degree Computation and Finite-Level Splitting (\texttt{R1.H1})}
+
+Proving \code{R1.H1} requires linking a congruence condition modulo $p$ to complete splitting in a Galois number field $K_k = \mathbb{Q}(\zeta_k, a^{1/k})$ and establishing that primes splitting completely in $K_k$ have natural density $1/[K_k : \mathbb{Q}]$.
+
+\paragraph{1. Exact Kummer Field Degrees (\code{Artin.Dyadic}, \code{Artin.Kummer}).}
+For squarefree $k = \prod_{q \in Q} q$, the field degree $[K_k : \mathbb{Q}]$ is computed algebraically in \code{Artin.Kummer}:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \code{finrank_adjoin_zeta}, \code{adjoin_root_eq_top}, and \code{kummerDegree_eq_totient_mul} construct the radical tower $\mathbb{Q} \subset \mathbb{Q}(\zeta_k) \subset \mathbb{Q}(\zeta_k, a^{1/k})$ and compute $[K_k : \mathbb{Q}]$ from $\varphi(k)$ and the radical descent degree using \code{exists_int_pow_of_isAbelianGalois}.
+  \item In the non-power case (PR~\#50510), \code{Artin.Dyadic.square_mod_four} proves the quadratic obstruction by reducing the minimal polynomial of an odd-order root of unity modulo $2$, ruling out $\sqrt{a_0} \in \mathbb{Q}(\zeta_k)$ when $a_0 \not\equiv 1 \pmod 4$.
+  \item In the odd-power variants (PRs~\#69717 and~\#69994), \code{Artin.PowerSieve.degree_weight} accounts for both the collapse of radical degree at primes dividing $m$ and, when $b_{\mathrm{sf}} \equiv 1 \pmod 4$, the exact halving of $[K_k : \mathbb{Q}]$ via Gauss sums (\code{section GaussSum}) whenever $2 b_{\mathrm{sf}} \mid k$.
+\end{itemize}
+
+\paragraph{2. Complete-Splitting Prime Density via Wiener--Ikehara (\code{Elliott}, \code{PNTX\_*}).}
+Rather than importing an axiomatized Chebotarev density theorem, each \code{R1.H1} file proves the complete-splitting case directly from scratch as \code{Elliott.polynomialSplittingDensity_proved}:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Dedekind zeta analytic continuation and nonvanishing:} Geometry-of-numbers lattice-point counts (\code{normLeOne_frontier_lipschitz_cover}, \code{contDiff_faceMapZero}) yield a power-saving ideal-counting asymptotic, from which \code{dedekind_continuation_of_power_saving} continues $\zeta_K(s)$ meromorphically across $\mathrm{Re}(s) = 1$ with a simple pole at $s=1$. The prime-ideal Euler product (\code{dedekind_eq_exp_primeIdeal_log}) and boundary nonvanishing establish that $-\zeta_K'(s)/\zeta_K(s) - 1/(s-1)$ extends continuously to $\mathrm{Re}(s) \ge 1$.
+  \item \textbf{Wiener--Ikehara Tauberian step:} Sections \code{PNTX_Sobolev}, \code{PNTX_Fourier}, \code{PNTX_Smooth}, and \code{PNTX_Wiener} prove the Tauberian theorem (\code{WI_tendsto_aux'}) and deduce the Chebyshev prime-ideal asymptotic \code{prime_ideal_theta_limit} and prime-counting limit \code{Trunc981.count_of_theta}.
+  \item \textbf{Polynomial splitting bridge:} Through \code{rootOrder}, \code{rootOrder_denominator}, \code{splits_integers}, \code{splits_mod_iff_surjective}, and \code{splits_mod_iff_absNorm}, unramified primes $p$ (avoiding the discriminant and order index) where a monic $f \in \mathbb{Z}[X]$ splits completely correspond bijectively to primes splitting completely into degree-1 prime ideals in the splitting field $K$, yielding natural density $1/[K:\mathbb{Q}]$ via \code{prime_density_of_coefficients}.
+\end{enumerate}
+
+\paragraph{3. Inclusion-Exclusion and Entanglement Sieving (\code{Artin.FiniteLevel}, \code{Artin.PowerSieve}).}
+Combining \code{Artin.FiniteLevel.joint} with \code{polynomialSplittingDensity_proved}, PR~\#50510 closes \code{OMA.solution} via \code{solution_of_engine} and \code{relativeComplementSieve}. For the odd-power variants, PR~\#69717 applies \code{relativeComplementSieve} with weight \code{w m}, whereas PR~\#69994 handles quadratic-cyclotomic entanglement via \code{markedSieve}, \code{markedMoment}, and \code{correction}, recovering the exact factor \code{entanglementFactor b m}.
+
+\subsection{Engine II: Conditional Tail Bound via GRH and Selberg Sieve (\texttt{R1.H2})}
+
+To pass from a finite prime cutoff $P$ to all primes $q \mid p-1$, Hooley~\cite{Hooley1967} partitions the primes $q \notin P$ up to $x$ into three regimes. In PRs~\#53444, \#68715, and~\#69106 (all sharing the unified \code{OMA.HooleyTail} architecture adapted to integer and natural-power bases), the final theorem \code{OMA.HooleyTail.tail_relative} proves that for any $\varepsilon > 0$, eventually in $P$ and $x$, $|\mathrm{badPrimes}(a,P,x)| / \pi(x) < \varepsilon$:
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Small primes $q \in \mathrm{smallQs}(x,P)$ ($q \le x^{1/2}/(\log x)^2$):}
+    Using \code{HooleyHypothesis a} (GRH for $\zeta_{K_q}(s)$), the Dedekind zeta modules (\code{DedekindZetaZeroFree}, \code{Hecke}, \code{Odlyzko}, \code{Theta}, \code{OMA.DedekindReflection}) derive explicit analytic bounds via the radial theta kernel (\code{mixedRadialTheta_hasSumUniformlyOn}, \code{principalIdealZeta_eq_inverseNormPower_mul_partialDedekindZeta}), gamma boundary ratios (\code{gamma_boundary_ratios}), and Cauchy disk majorants (\code{diskMajorant}). Relating ideal norms to Kummer splitting via \code{kummer_prime_coefficient} yields \code{witnessPrimes_bound}, and summing over $q \in \mathrm{smallQs}(x,P)$ gives \code{small_range_sum}:
+    \[
+      \Big(\sum_{q \in \mathrm{smallQs}(x,P)} |\mathrm{witnessPrimes}(a, q, x)|\Big)\log x < \eta x.
+    \]
+  \item \textbf{Middle primes $q \in \mathrm{midQs}(x)$ ($\mathrm{lowerCut}(x) < q \le \mathrm{upperCut}(x)$):}
+    No GRH input is needed here; instead, any bad prime $p$ satisfies $p \equiv 1 \pmod q$. The file proves a self-contained Brun--Titchmarsh upper bound \code{Artin.BrunTitchmarsh.primeCountAP_le}:
+    \[
+      \pi(x; q, 1) \le \frac{20000\,x}{\varphi(q)\,\log(x/q)}
+    \]
+    directly from the Selberg $\Lambda^2$ upper-bound sieve (\code{SelbergSieve.selbergWeights_diagonalisation}). Dyadic summation (\code{sum_inv_primes_dyadic_le}, \code{sum_inv_primes_le}) yields \code{middle_estimate}, bounding the middle-range contribution by $O(x \log\log x / (\log x)^2) = o(\pi(x))$.
+  \item \textbf{Large primes ($q > \mathrm{upperCut}(x)$):}
+    Every prime $p \le x$ with $q \mid p-1$ and $a^{(p-1)/q} \equiv 1 \pmod p$ divides $a^m - 1$ for $m = (p-1)/q < x / \mathrm{upperCut}(x)$. Counting prime factors of $\prod_{m} (a^m - 1)$ bounds the large-prime contribution by $O(x / (\log x)^2) = o(\pi(x))$.
+\end{enumerate}
+Summing the three estimates and translating \code{badPrimes} to Mathlib's \code{Set.partialDensity} via \code{Nat.primesLE_card_eq_primeCounting} concludes \code{OMA.solution} for all three \code{R1.H2} targets.
+
+\section{Verification Audit and Artifact Ledger}
+
+Programmatic and Lean~4 kernel inspection across all six files in \code{02-artin-primitive-roots/lean/} confirms:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Totals:} 6 PRs (all 6 \code{merged}, 0 pending), 63,163 Lean~4 lines, 2,985 manifest declarations.
+  \item \textbf{Soundness audit:} 0 \code{sorry}, 0 \code{admit}, 0 \code{native_decide}, 0 custom \code{axiom} declarations, 0 \code{unsafe}/\code{implemented_by}.
+  \item \textbf{Axioms:} Strictly the standard Lean~4 foundational axioms \code{[propext, Classical.choice, Quot.sound]}.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete Artifact Ledger for \texttt{02-artin-primitive-roots} (all 6 merged PRs).}
+\label{tab:artin-ledger}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rllrrl@{}}
+\toprule
+PR \# & Subproblem ID (prefix \texttt{conditional\_artin\_primitive\_roots.}) & Role & Lines & Decls & Status \\
+\midrule
+50510 & \texttt{parts.ii.R1.H1} & Finite-level density & 8,454 & 386 & Merged \\
+53444 & \texttt{parts.ii.R1.H2} & Hooley GRH tail & 12,354 & 595 & Merged \\
+68715 & \texttt{variants.part\_ii\_power\_squarefreePart\_not\_modeq\_one.R1.H2} & Power GRH tail & 12,306 & 592 & Merged \\
+69106 & \texttt{variants.part\_ii\_power\_squarefreePart\_modeq\_one.R1.H2} & Entangled GRH tail & 12,306 & 592 & Merged \\
+69717 & \texttt{variants.part\_ii\_power\_squarefreePart\_not\_modeq\_one.R1.H1} & Power finite density & 8,792 & 408 & Merged \\
+69994 & \texttt{variants.part\_ii\_power\_squarefreePart\_modeq\_one.R1.H1} & Entangled density & 8,951 & 412 & Merged \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Cluster Total (6 PRs, 6 Merged, 0 Pending)}} & \textbf{63,163} & \textbf{2,985} & \textbf{100\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+
+\bibitem{Hooley1967}
+C.~Hooley,
+\emph{On Artin's conjecture},
+Journal f\"ur die reine und angewandte Mathematik \textbf{225} (1967), 209--220.
+
+\bibitem{Moree2012}
+P.~Moree,
+\emph{Artin's primitive root conjecture---a survey},
+Integers \textbf{12} (2012), no.~6, 1305--1416 (arXiv:math/0412262).
+
+\bibitem{Selberg1947}
+A.~Selberg,
+\emph{On an elementary method in the theory of primes},
+Norske Vid.~Selsk.~Forh., Trondhjem \textbf{19} (1947), no.~18, 64--67.
+
+\bibitem{PNTAnd}
+A.~Kontorovich, T.~Tao, and Contributors,
+\emph{PrimeNumberTheoremAnd: Formalizing the Prime Number Theorem and beyond in Lean~4},
+Apache-2.0. \url{https://github.com/AlexKontorovich/PrimeNumberTheoremAnd}.
+
+\bibitem{AINTLIB}
+C.~Birkbeck and Contributors,
+\emph{AINTLIB: Analytic and Algebraic Number Theory Library in Lean~4} (Chebotarev and DedekindResidue modules),
+Apache-2.0, 2026. \url{https://github.com/CBirkbeck/AINTLIB}.
+
+\bibitem{Mathlib}
+The mathlib Community,
+\emph{The Lean Mathematical Library (Mathlib4)},
+2020--2026. \url{https://github.com/leanprover-community/mathlib4}.
+
+\bibitem{FormalConjectures}
+Google DeepMind and Contributors,
+\emph{Formal Conjectures Benchmark in Lean~4} (\code{ArtinPrimitiveRootsConjecture.lean}),
+2025--2026.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,125 @@
+{
+  "cluster": "06-aharoni-berger-infinite-menger",
+  "root_ids": [
+    "Erdos599.erdos_599",
+    "Erdos599.erdos_599.variants.aharoni_berger"
+  ],
+  "pr_count": 2,
+  "merged_count": 0,
+  "verified_pending_count": 2,
+  "has_direct_root_proof": true,
+  "total_lean_lines": 19512,
+  "total_declarations": 1606,
+  "catalog": {
+    "Erdos599.erdos_599": {
+      "title": "Erd\u0151s Problem 599",
+      "difficulty": 45,
+      "kind": "known",
+      "fields": [
+        "Combinatorics"
+      ],
+      "ref": "https://www.erdosproblems.com/599",
+      "statement": "**Erd\u0151s Problem 599** (the Erd\u0151s\u2013Menger conjecture).\n\nLet $G$ be a (possibly infinite) graph and let $A, B$ be disjoint independent sets of\nvertices. Must there exist a family $P$ of pairwise vertex-disjoint paths from $A$ to $B$,\nand a set $S$ of vertices containing exactly one vertex from each path in $P$, such that\nevery path from $A$ to $B$ contains at least one vertex of $S$?\n\nFor finite $G$ this is equivalent to Menger's theorem. The answer is **yes**, proved by\nAharoni and Berger [AhBe09].",
+      "lean": "theorem erdos_599 :\n    \u2200 (V : Type) (G : SimpleGraph V) (A B : Set V),\n      Disjoint A B \u2192 G.IsIndepSet A \u2192 G.IsIndepSet B \u2192\n      \u2203 (\u03b9 : Type) (a b : \u03b9 \u2192 V) (p : \u2200 i, G.Walk (a i) (b i)) (S : Set V),\n        (\u2200 i, a i \u2208 A) \u2227 (\u2200 i, b i \u2208 B) \u2227 (\u2200 i, (p i).IsPath) \u2227\n        (Pairwise fun i j => Disjoint {v | v \u2208 (p i).support} {v | v \u2208 (p j).support}) \u2227\n        S \u2286 {v | \u2203 i, v \u2208 (p i).support} \u2227\n        (\u2200 i, \u2203! v, v \u2208 S \u2227 v \u2208 (p i).support) \u2227\n        (\u2200 a' \u2208 A, \u2200 b' \u2208 B, \u2200 q : G.Walk a' b', q.IsPath \u2192 \u2203 v \u2208 q.support, v \u2208 S)",
+      "file": "FormalConjectures/ErdosProblems/599.lean"
+    },
+    "Erdos599.erdos_599.variants.aharoni_berger": {
+      "title": "Menger's theorem for infinite graphs",
+      "difficulty": 33,
+      "kind": "known",
+      "fields": [
+        "Combinatorics"
+      ],
+      "ref": "https://www.erdosproblems.com/599",
+      "statement": "**Menger's theorem for infinite graphs** (Aharoni\u2013Berger [AhBe09]).\n\nThe theorem actually proved by Aharoni and Berger holds for arbitrary vertex sets $A$\nand $B$: in any (possibly infinite) graph $G$ there is a family $P$ of pairwise\nvertex-disjoint $A$--$B$ paths together with an $A$--$B$ separator $S$ consisting of the\nchoice of exactly one vertex from each path in $P$. The disjointness and independence\nhypotheses of `erdos_599` are not needed.",
+      "lean": "theorem erdos_599.variants.aharoni_berger :\n    \u2200 (V : Type) (G : SimpleGraph V) (A B : Set V),\n      \u2203 (\u03b9 : Type) (a b : \u03b9 \u2192 V) (p : \u2200 i, G.Walk (a i) (b i)) (S : Set V),\n        (\u2200 i, a i \u2208 A) \u2227 (\u2200 i, b i \u2208 B) \u2227 (\u2200 i, (p i).IsPath) \u2227\n        (Pairwise fun i j => Disjoint {v | v \u2208 (p i).support} {v | v \u2208 (p j).support}) \u2227\n        S \u2286 {v | \u2203 i, v \u2208 (p i).support} \u2227\n        (\u2200 i, \u2203! v, v \u2208 S \u2227 v \u2208 (p i).support) \u2227\n        (\u2200 a' \u2208 A, \u2200 b' \u2208 B, \u2200 q : G.Walk a' b', q.IsPath \u2192 \u2203 v \u2208 q.support, v \u2208 S)",
+      "file": "FormalConjectures/ErdosProblems/599.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 88333,
+      "problem_id": "Erdos599.erdos_599",
+      "root_id": "Erdos599.erdos_599",
+      "cluster": "06-aharoni-berger-infinite-menger",
+      "status": "verified_pending_merge",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/88333",
+      "date": "2026-11-29",
+      "additions": 9755,
+      "files": [
+        {
+          "repo_path": "proofs/Erdos599.erdos_599.lean",
+          "local_rel": "lean/Erdos599.erdos_599.lean",
+          "lines": 9755,
+          "decl_count": 803,
+          "sample_decls": [
+            "UG",
+            "Br",
+            "Bl",
+            "Bo",
+            "SimpleGraph.Walk.ind",
+            "SimpleGraph.ind",
+            "H2",
+            "HS",
+            "CV",
+            "HR",
+            "HT",
+            "BH",
+            "Supports",
+            "Step",
+            "ER",
+            "DI",
+            "assignment",
+            "Trace.unique",
+            "Do",
+            "Jh"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 88555,
+      "problem_id": "Erdos599.erdos_599.variants.aharoni_berger",
+      "root_id": "Erdos599.erdos_599.variants.aharoni_berger",
+      "cluster": "06-aharoni-berger-infinite-menger",
+      "status": "verified_pending_merge",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/88555",
+      "date": "2026-11-29",
+      "additions": 9757,
+      "files": [
+        {
+          "repo_path": "proofs/Erdos599.erdos_599.variants.aharoni_berger.lean",
+          "local_rel": "lean/Erdos599.erdos_599.variants.aharoni_berger.lean",
+          "lines": 9757,
+          "decl_count": 803,
+          "sample_decls": [
+            "UG",
+            "Br",
+            "Bl",
+            "Bo",
+            "SimpleGraph.Walk.ind",
+            "SimpleGraph.ind",
+            "H2",
+            "HS",
+            "CV",
+            "HR",
+            "HT",
+            "BH",
+            "Supports",
+            "Step",
+            "ER",
+            "DI",
+            "assignment",
+            "Trace.unique",
+            "Do",
+            "Jh"
+          ]
+        }
+      ]
+    }
+  ]
+}

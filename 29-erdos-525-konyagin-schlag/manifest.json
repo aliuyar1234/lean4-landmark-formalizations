@@ -1,0 +1,71 @@
+{
+  "cluster": "29-erdos-525-konyagin-schlag",
+  "root_ids": [
+    "Erdos525.erdos_525.variants.konyagin_schlag"
+  ],
+  "pr_count": 1,
+  "merged_count": 1,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": true,
+  "total_lean_lines": 2397,
+  "total_declarations": 1283,
+  "catalog": {
+    "Erdos525.erdos_525.variants.konyagin_schlag": {
+      "title": "Erd\u0151s Problem 525 \u2014 konyagin schlag",
+      "difficulty": 31,
+      "kind": "known",
+      "fields": [
+        "Complex Analysis",
+        "Probability"
+      ],
+      "ref": "https://www.erdosproblems.com/525",
+      "statement": "Konyagin and Schlag [KoSc99] proved that for any $\\epsilon>0$\n$$\\limsup_{n\\to \\infty} \\mathbb{P}(m(f) \\leq \\epsilon n^{-1/2})\\ll \\epsilon.$$",
+      "lean": "theorem erdos_525.variants.konyagin_schlag :\n    \u2203 C : \u211d, \u2200 \u03b5 : \u211d, 0 < \u03b5 \u2192\n      limsup (fun n : \u2115 \u21a6 prob n fun f \u21a6 m f \u2264 \u03b5 / \u221an) atTop \u2264 C * \u03b5",
+      "file": "FormalConjectures/ErdosProblems/525.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 37445,
+      "problem_id": "Erdos525.erdos_525.variants.konyagin_schlag",
+      "root_id": "Erdos525.erdos_525.variants.konyagin_schlag",
+      "cluster": "29-erdos-525-konyagin-schlag",
+      "status": "merged",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/37445",
+      "date": "2026-11-28",
+      "additions": 2397,
+      "files": [
+        {
+          "repo_path": "proofs/Erdos525.erdos_525.variants.konyagin_schlag.lean",
+          "local_rel": "lean/Erdos525.erdos_525.variants.konyagin_schlag.lean",
+          "lines": 2397,
+          "decl_count": 1283,
+          "sample_decls": [
+            "_A",
+            "_B",
+            "_C",
+            "_D",
+            "_F",
+            "_G",
+            "_O",
+            "_P",
+            "_Q",
+            "_S",
+            "_U",
+            "Dw",
+            "xp",
+            "ma",
+            "Dx",
+            "Dy",
+            "Dz",
+            "DC",
+            "fd",
+            "g9"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,398 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+
+% Allow clean line breaks inside monospace identifiers and URLs (single tokens only)
+\def\UrlBreaks{\do\/\do-\do.\do\_}
+\urlstyle{tt}
+\newcommand{\id}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+
+% ==============================================================================
+% Color Palette & Typographic Styling
+% ==============================================================================
+\definecolor{inknavy}{HTML}{14284B}
+\definecolor{accentteal}{HTML}{1E5F74}
+\definecolor{mutedslate}{HTML}{4A5568}
+\definecolor{softtint}{HTML}{F6F8FA}
+\definecolor{rulegray}{HTML}{CBD5E1}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=inknavy,
+  urlcolor=accentteal,
+  citecolor=inknavy,
+  pdftitle={Half a Million Lines of Verified Mathematics: Machine-Checked Lean 4 Formalizations of 47 Landmark Theorems},
+  pdfauthor={Ali Uyar},
+  pdfsubject={Formalized Mathematics, Interactive Theorem Proving, Lean 4},
+  pdfkeywords={Lean 4, Mathlib, Formal Verification, Combinatorics, Number Theory, Geometry, Logic}
+}
+
+\setlength{\parskip}{0.36em}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.16}
+\captionsetup{font=small,labelfont={bf,color=inknavy},textfont={color=mutedslate}}
+
+% Section formatting (never orphan a heading above its following subsection/paragraph)
+\titleformat{\section}
+  {\Needspace{7\baselineskip}\Large\bfseries\color{inknavy}}
+  {\thesection.}{0.55em}{}
+  [\nopagebreak\vspace{-0.35em}\textcolor{rulegray}{\rule{\textwidth}{0.6pt}}\nopagebreak]
+\titlespacing*{\section}{0pt}{1.25em}{0.6em}
+
+\titleformat{\subsection}
+  {\Needspace{4\baselineskip}\large\bfseries\color{accentteal}}
+  {\thesubsection}{0.55em}{}
+\titlespacing*{\subsection}{0pt}{0.95em}{0.35em}
+
+% Running headers and footers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{mutedslate}\textit{Half a Million Lines of Verified Mathematics}}
+\fancyhead[R]{\footnotesize\color{mutedslate}\textit{A.\ Uyar \textperiodcentered\ November 2026}}
+\fancyfoot[C]{\footnotesize\color{mutedslate}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{rulegray}\hrule width\headwidth height\headrulewidth \vskip-\headrulewidth}}
+\renewcommand{\footrulewidth}{0pt}
+
+% Custom visual helpers
+\newcommand{\barfill}[2]{%
+  \textcolor{#1}{\rule{#2}{5.5pt}}%
+}
+\newcommand{\metriccard}[2]{%
+  \begin{minipage}[t]{0.188\textwidth}
+    \centering
+    {\Large\bfseries\color{inknavy}#1}\\[2pt]
+    {\scriptsize\color{mutedslate}\textsc{#2}}
+  \end{minipage}%
+}
+
+\begin{document}
+\thispagestyle{empty}
+
+% ==============================================================================
+% Title Block
+% ==============================================================================
+\begin{center}
+  \textcolor{inknavy}{\rule{\textwidth}{1.8pt}}\\[1.0em]
+  {\footnotesize\color{accentteal}\textsc{Monograph Compendium \textperiodcentered\ Formalized Mathematics Archive}}\\[0.7em]
+  {\LARGE\bfseries\color{inknavy} Half a Million Lines of Verified Mathematics:\\[0.22em]
+  \Large Machine-Checked Lean 4 Formalizations of 47 Landmark Theorems}\\[0.95em]
+  {\large\bfseries Ali Uyar}\\[0.25em]
+  {\small\color{mutedslate}
+    Vienna, Austria \textperiodcentered\
+    \href{https://aliuyar.dev}{\texttt{aliuyar.dev}} \textperiodcentered\
+    \href{https://github.com/aliuyar1234}{\texttt{github.com/aliuyar1234}} \textperiodcentered\
+    \href{https://lefttosolve.com/a/aliuyar1234}{\texttt{lefttosolve.com/a/aliuyar1234}}
+  }\\[0.25em]
+  {\small\color{mutedslate} November 2026}\\[0.85em]
+  \textcolor{rulegray}{\rule{\textwidth}{0.7pt}}
+\end{center}
+
+\vspace{0.25em}
+\noindent\colorbox{softtint}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \vspace{0.42em}
+    \centering
+    \metriccard{47}{Root Theorems}\hfill
+    \metriccard{33}{Field Clusters}\hfill
+    \metriccard{154}{Verified PRs (97/57)}\hfill
+    \metriccard{579,924}{Lean 4 Lines}\hfill
+    \metriccard{0}{Sorry / Axioms}
+    \vspace{0.42em}
+  }%
+}
+
+\vspace{0.45em}
+
+% ==============================================================================
+% Abstract
+% ==============================================================================
+\begin{quote}
+\small
+\textbf{\color{inknavy}Abstract.}
+This compendium documents a unified, kernel-verified archive of \textbf{579,924 lines} of Lean~4 code (\textbf{43,571} top-level declarations) organized into \textbf{33} thematic clusters spanning \textbf{47} landmark root theorem targets and \textbf{154} automated-CI verified pull requests (\textbf{97} merged upstream into \id{lefttosolve2/open-math-agents} and \textbf{57} verified green pending upstream merge). Every file compiles with zero \id{sorry}, zero \id{native_decide}, and no custom axioms, depending strictly on the standard Lean~4 / \textsc{Mathlib} kernel triad \code{[propext, Classical.choice, Quot.sound]}.
+
+The formalized corpus spans classical twentieth-century milestones and contemporary 2020--2026 breakthroughs across combinatorics, graph theory, analytic and transcendental number theory, discrete geometry, geometric group theory, mathematical logic, commutative and real algebra, potential theory, and quantum information. Highlights include a 100-PR, 236,310-line modular formalization of Alspach's conjecture (Bryant--Horsley--Pettersson 2014); a 63,163-line formalization of Hooley's conditional Artin primitive roots theorem (1967); direct kernel proofs of Aharoni--Berger's infinite Menger theorem (\textit{Invent.\ Math.}\ 2009), Gromov's polynomial growth theorem via Kleiner's harmonic-function method, Guth--Katz's distinct distances estimates, Thomassen's edge-disjoint Hamilton cycles in tournaments, Kwan--Sah--Sauermann--Sawhney's induced subgraph theorem, Schipperus--Darby--Larson's ordinal Ramsey theorems, and contemporary 2024--2026 proofs by Saito, Pham--Zakharov, Beker, Tao, Koukoulopoulos--Lamzouri--Lichtman, Luo--Ma--Zhao, Huang--Ma--Yang, and Cambie et al.; together with load-bearing formal subgoals for open benchmarks on Maxwell's three-charge conjecture and dimension-68 SIC-POVMs. All mathematical theorems are credited strictly to their original authors; this monograph presents the verification protocol, mathematical scope, direct-versus-modular proof architecture, complete 33-cluster verification ledger, and permanent reproducibility blueprint.
+\end{quote}
+
+% ==============================================================================
+% Section 1
+% ==============================================================================
+\clearpage
+\section{Introduction and Verification Protocol}
+
+\subsection{Scope and Mathematical Context}
+Over the past decade, interactive theorem proving in Lean~4 and its community library \textsc{Mathlib} has progressed from foundational undergraduate curricula to research-level mathematics. Yet scaling formal verification simultaneously across \emph{breadth} (dozens of distinct mathematical subdisciplines) and \emph{depth} (multi-thousand-line proofs of landmark theorems published as recently as 2025--2026) remains a demanding engineering and mathematical challenge.
+
+This archive brings together \textbf{154} kernel-checked Lean~4 pull requests (\texttt{PR \#27595} through \texttt{PR \#88555}) authored and submitted by Ali Uyar to the Left to Solve platform (\href{https://github.com/lefttosolve2/open-math-agents}{\id{lefttosolve2/open-math-agents}}), grouped into \textbf{33} thematic clusters targeting \textbf{47} distinct root problem identifiers. Of those 47 targets, \textbf{43} are established theorems catalogued as \id{known}, \textbf{2} are active open-problem benchmarks (\id{open}) for which substantial formal subgoals are proved within community reduction trees, and \textbf{2} are Open Problem Garden targets (\id{unformalized} in upstream catalogs and specified via dedicated \id{OMAStatements} modules). The corpus is backed by a machine-readable registry (\id{master_manifest.json}) from which every quantitative figure in this monograph is derived verbatim.
+
+\subsection{The Left to Solve and \texttt{formal-conjectures} Verification Harness}
+A recurring concern in large-scale formalization is \emph{specification drift}: inadvertently weakening a theorem's statement, introducing hidden definitions, or bypassing the proof checker with trusted execution shortcuts. The Left to Solve verification harness eliminates these failure modes by separating problem statements from submitted proofs across pinned upstream repositories:
+
+\begin{enumerate}[leftmargin=1.8em, itemsep=0.18em, topsep=0.25em]
+  \item \textbf{Pinned Target Specifications.} Forty-five of the 47 root theorem statements are imported unchanged from pinned commits of Google DeepMind's \href{https://github.com/google-deepmind/formal-conjectures}{\id{google-deepmind/formal-conjectures}} library (covering \id{ErdosProblems}, \id{Wikipedia}, \id{Paper}, \id{Arxiv}, \id{Books}, and \id{OpenQuantumProblems}). The remaining two Open Problem Garden targets import immutable statement modules from \id{OMAStatements}. Every direct proof exports \code{theorem OMA.solution : type\_of\% @<Target>}, forcing definitional identity with the pinned upstream statement.
+  \item \textbf{Typed Reduction Interfaces.} For proofs structured as multi-PR decomposition trees, a reduction file in \id{reductions/} defines explicit proposition interfaces \code{H1, \dots, Hk : Prop} and proves \code{theorem main : H1 -> \dots -> Hk -> Target}. Each downstream proof in \id{proofs/} imports that immutable reduction module and proves \code{theorem OMA.solution : OMA.R\_<path>.H\_i}. Once every leaf in a reduction tree is verified, composition by Modus Ponens yields a complete kernel-checked proof of the root statement.
+  \item \textbf{Strict Kernel and Linter Audit.} Automated continuous integration enforces: (i)~zero occurrences of \id{sorry}, \id{admit}, or user-declared \id{axiom}; (ii)~zero use of \id{native_decide} (preventing unverified compiler code generation from entering the trusted base); (iii)~strict Lean~4 linter compliance; and (iv)~an automated axiom check confirming that every exported \id{OMA.solution} or \id{main} depends exclusively on the standard Lean~4 axioms
+  \[
+    \texttt{[propext, Classical.choice, Quot.sound]}.
+  \]
+  \item \textbf{Merge and CI Status Accounting.} Across the 154 pull requests documented here, \textbf{97} have been merged into upstream \id{main} and \textbf{57} have passed full Lean~4 kernel CI verification (\id{verified_pending_merge}) and sit in the upstream merge queue. Both categories satisfy identical kernel soundness guarantees and are distinguished explicitly in Section~\ref{sec:ledger}.
+\end{enumerate}
+
+\subsection{Attribution and Open-Source Provenance}
+Two principles of scholarly integrity govern this archive. First, \textbf{every mathematical theorem formalized in this corpus is the intellectual achievement of its original mathematical authors}; formalization certifies and mechanizes existing proofs (or verified reduction subgoals) without claiming mathematical priority. Original citations are named explicitly throughout Section~\ref{sec:highlights}. Second, Lean~4 formalization is a collaborative open-source enterprise: beyond \textsc{Mathlib} and \id{formal-conjectures}, several modular proof files transparently adapt Apache-2.0 licensed infrastructure documented directly in their source headers (for example, Dedekind zeta zero-free and unit-lattice developments from the FLT Project, AxiomMath, and LeanPool in Cluster~02; Roth auxiliary-polynomial infrastructure from Meta's \id{atlas-lean} and Ralf Stephan's \id{Subspace-Theorems} in Clusters~05 and~20; Yaoling Yang's \id{SICLean} in Cluster~28; and upstream Left to Solve community reductions). Full provenance headers are preserved intact in every \id{.lean} file and summarized in the 33 companion cluster reports.
+
+% ==============================================================================
+% Section 2
+% ==============================================================================
+\section{Highlights Across Mathematical Fields}\label{sec:highlights}
+
+The 47 root theorems span 18 multi-label mathematical subject tags in the Left to Solve catalog, led by Number Theory (21 root theorems), Combinatorics (17), Logic \& Foundations (4), Convex \& Discrete Geometry (3), Group Theory (3), and Complex Analysis (2), alongside Measure Theory, Probability, Algebraic Geometry, Field Theory, Commutative Algebra, Category Theory, Potential Theory, Optics, Computer Science, Linear Algebra, Operator Theory, and Quantum Theory. Below we survey the flagship formalizations across four broad domains, stating exact scope (direct root proof versus modular reduction/subgoal) in each case.
+
+\subsection{Combinatorics and Graph Theory}
+
+\paragraph{Alspach's Conjecture (Cluster~01; Bryant--Horsley--Pettersson 2014).}
+Posed by Alspach in 1981 and resolved in full by Bryant, Horsley, and Pettersson (2014), Alspach's conjecture states that for odd $n$, the complete graph $K_n$ decomposes into edge-disjoint cycles of prescribed lengths $m_1, \dots, m_t \in [3, n]$ whenever $\sum m_i = \binom{n}{2}$, while for even $n$ the graph $K_n - I$ (deleting any perfect matching $I$) decomposes whenever $\sum m_i = \binom{n}{2} - n/2$. Cluster~01 is the centerpiece of the entire archive: \textbf{236,310 lines} of Lean~4 and \textbf{24,591 declarations} across \textbf{100 pull requests} (\textbf{51} merged, \textbf{49} verified pending), spanning all three catalogued root variants (\id{alspach_conjecture} with 67 PRs, \id{variants.even} with 31 PRs, and \id{variants.long_cycles} with 2 PRs). Architecturally, the cluster consists of \textbf{46} reduction modules and \textbf{54} subgoal proofs reaching reduction depth~6, mechanizing arc-switching polygon realizations, rank-decreasing graph transfers, bitmapped cycle packing, and matching-complement isomorphisms, with individual leaf proof files reaching 11,867 lines (PR~\#69749).
+
+\paragraph{Aharoni--Berger Infinite Menger Theorem (Cluster~06; Aharoni--Berger, \textit{Invent.\ Math.}\ 2009).}
+Resolving a celebrated 1960s conjecture of Erd\H{o}s (Erd\H{o}s Problem~\#599), Aharoni and Berger proved that in any graph $G$ of arbitrary infinite cardinality and for arbitrary vertex subsets $A, B$, there exists a family $\mathcal{P}$ of pairwise vertex-disjoint $A$--$B$ paths together with an $A$--$B$ separator $S$ picking exactly one vertex from each path in $\mathcal{P}$. Cluster~06 provides \textbf{two direct kernel proofs} (PR~\#88333 for \id{erdos_599} and PR~\#88555 for the full general form \id{variants.aharoni_berger}; \textbf{19,512 lines}, \textbf{1,606 declarations}, verified pending merge), mechanizing transfinite cardinal induction, webs, regular-cardinal ladders, closed unbounded (\textsc{club}) sets, and scheduled blueprint repair directly in Lean~4.
+
+\paragraph{Edge-Disjoint Hamilton Cycles in Tournaments (Cluster~22; Thomassen's Conjecture).}
+Carrying the highest benchmark difficulty rating in the entire archive (\textbf{72}), Cluster~22 provides a \textbf{direct kernel proof} (PR~\#79344, \textbf{5,698 lines}, \textbf{243 declarations}, verified pending merge) of the Open Problem Garden theorem on edge-disjoint Hamilton cycles in sufficiently strongly connected tournaments (Thomassen's conjecture, proved by K\"uhn, Lapinskas, Osthus, and Patel 2014). The Lean development constructs robust greedy dominating sets, transitive subsets, path linkers, and an iterative spanning-rerouting closure (\id{Thomassen.Linkers.spanningReroutingProof}).
+
+\paragraph{Dean's Conjecture for $k \ge 6$ (Cluster~03; Luo--Ma--Zhao 2026).}
+Dean conjectured that every $k$-connected graph contains a cycle of length divisible by $k$; Luo, Ma, and Zhao (\id{arXiv:2605.02731}, 2026) resolved all cases $k \ge 6$, leaving only $k=5$ open. Cluster~03 comprises \textbf{7 merged PRs} (\textbf{31,636 lines}, \textbf{1,004 declarations}; 2 reductions and 5 subgoal proofs) formalizing two-connectivity inductions, path-joining polygons, clique chains, and cut-score parity arguments.
+
+\paragraph{Ramsey Theory, Hypergraph Tur\'an, and Additive Combinatorics.}
+Six further combinatorial clusters deliver direct monolithic proofs alongside targeted modular contributions:
+\begin{itemize}[leftmargin=1.5em, itemsep=0.2em]
+  \item \textbf{Erd\H{o}s \#88 / Kwan--Sah--Sauermann--Sawhney (2022) (Cluster~11):} Direct merged proof (PR~\#56342, \textbf{10,386 lines}, \textbf{340 decls}) showing that every large $n$-vertex Ramsey graph with no clique or independent set of size $C \log_2 n$ realizes every induced edge count $0 \le m \le (1-\eta)e(G)$.
+  \item \textbf{Erd\H{o}s \#643 / Hypergraph Tur\'an Threshold (Cluster~10; Huang--Ma--Yang 2026):} Direct merged proof (PR~\#37257, \textbf{10,911 lines}, \textbf{418 decls}) establishing the exact maximum avoiding family size $\binom{n-1}{t-1} + \lfloor(n-1)/t\rfloor$ for fixed $t \ge 4$ and all large $n$.
+  \item \textbf{Erd\H{o}s \#787 / Sum-Free Subsets in Reals (Cluster~09; Beker 2025):} At \textbf{11,626 lines} (\textbf{420 decls}, PR~\#67851, merged), this is the \emph{largest single direct root proof} in the entire archive, verifying Beker's lower bound $g(n) \ge (\log n)^{1 + 1/68 - o(1)}$ via Freiman-6 Ruzsa modeling and Sanders-style peeling.
+  \item \textbf{Erd\H{o}s \#570 / Cycle-Graph Ramsey Numbers (Cluster~23):} Direct merged proof (PR~\#39105, \textbf{5,083 lines}, \textbf{171 decls}) of $R(C_k, H) \le 2m + \lfloor(k-1)/2\rfloor$ for all $k \ge 3$ and sufficiently large $m$ (combining Erd\H{o}s--Faudree--Rousseau--Schelp 1993, Sidorenko 1991, Goddard--Kleitman 1994, Jayawardene 1999, and Cambie--Freschi--Morawski--Petrova--Pokrovskiy 2026).
+  \item \textbf{Ordinal Ramsey Theory: Erd\H{o}s \#118 and \#591 (Cluster~04; Schipperus 1999/2010, Darby 1999, Larson 2000):} Three direct merged proofs (PRs~\#35820, \#36789, \#37022; \textbf{27,628 lines}, \textbf{2,175 decls}) proving the partition relation $\omega^{\omega^2} \to (\omega^{\omega^2}, 3)^2$ (Erd\H{o}s~\#591, difficulty~57) and Larson's counterexample $\omega^{\omega^2} \not\to (\omega^{\omega^2}, 5)^2$ settling the Erd\H{o}s--Hajnal question negatively (Erd\H{o}s~\#118).
+  \item \textbf{Erd\H{o}s \#1 ($n=9$, Cluster~31) and Erd\H{o}s \#360 (Cluster~26):} A 1,625-line merged reduction (PR~\#28501, 176 decls) toward the minimal threshold $N=161$ for 9-element sum-distinct sets, and a 4,293-line verified-pending subgoal (PR~\#74359, 152 decls) using second-moment character bounds toward Conlon--Fox--Pham's (2021) totient-partition theorem $f(n) \asymp n^{1/3}(n/\varphi(n))(\log n)^{-1/3}(\log\log n)^{-2/3}$.
+\end{itemize}
+
+\subsection{Analytic, Additive, and Transcendental Number Theory}
+
+\paragraph{Conditional Artin's Conjecture on Primitive Roots (Cluster~02; Hooley 1967).}
+Second in scale only to Alspach's conjecture, Cluster~02 totals \textbf{63,163 lines} and \textbf{2,985 declarations} across \textbf{6 merged subgoal PRs} covering all three \id{parts.ii} variants of Hooley's (1967) conditional theorem under the Generalized Riemann Hypothesis for Kummer fields $\mathbb{Q}(\zeta_k, a^{1/k})$ ($k$ squarefree). For each of the three root statements, two paired proofs discharge \id{R1.H1} (finite-level splitting density via Kummer field degrees and inclusion-exclusion, 8,454--8,951 lines each) and \id{R1.H2} (GRH-conditional Dedekind zeta estimates, unit fundamental domains, and Brun--Titchmarsh tail bounds, 12,306--12,354 lines each).
+
+\paragraph{Irrationality of Mills' Constant (Cluster~05; Saito 2024).}
+Mills (1947) proved the existence of a real constant $A$ such that $\lfloor A^{3^n}\rfloor$ is prime for all $n \ge 1$; Saito (2024) established that the least such constant is irrational. Cluster~05 (\textbf{19,823 lines}, \textbf{734 decls}, \textbf{2 merged PRs}) closes both branches of the root reduction: \id{R1.H1} (PR~\#29763, \textbf{13,245 lines}---the single largest file in the archive---deriving exponential rational approximation of powers of the least Mills number from Ingham's 1937 short-interval prime theorem) and \id{R1.H2} (PR~\#29891, \textbf{6,578 lines}, proving Mahler's 1957 theorem on fractional parts of rational powers via Roth--Ridout auxiliary polynomials).
+
+\paragraph{Non-Averaging Sets, Divisor Concentration, and Prime Number Races.}
+\begin{itemize}[leftmargin=1.5em, itemsep=0.2em]
+  \item \textbf{Pham--Zakharov Non-Averaging Bound (Cluster~14; Pham--Zakharov 2024):} Two direct merged proofs (PRs~\#38560 and \#38789; \textbf{8,738 lines}, \textbf{1,382 decls}) establishing the $N^{1/4 + o(1)}$ upper bound for non-averaging and non-dividing subsets of $\{1,\dots,N\}$ (Erd\H{o}s~\#186 and \#131).
+  \item \textbf{Hall--Tenenbaum Divisor Distribution (Cluster~15; Erd\H{o}s--Tenenbaum 1981, Hall--Tenenbaum 1988):} The archive's hybrid cluster (\textbf{8,573 lines}, \textbf{380 decls}, \textbf{3 merged PRs}): two direct root proofs verifying Hall--Tenenbaum's upper density bound $\ll \epsilon \log(2/\epsilon)$ for $\{n : \tau^+(n) < \epsilon \tau(n)\}$ and the existence of a limiting distribution function for $\tau^+(n)/\tau(n)$, paired with a subgoal proof (\id{R1.H2}) for Erd\H{o}s--Tenenbaum's $\epsilon^{1-o(1)}$ scaling.
+  \item \textbf{Chebyshev's Bias / Knapowski--Tur\'an Refutation (Cluster~16; Kaczorowski 1995):} Direct merged proof (PR~\#49486, \textbf{8,519 lines}, \textbf{262 decls}) showing that under GRH for $L(s, \chi_4)$, the set $\{n \in \mathbb{N} : \pi(n; 4, 3) > \pi(n; 4, 1)\}$ does not have natural density~$1$.
+  \item \textbf{Elliott's Mean Value of $k$-th Power Nonresidues (Cluster~17; Elliott 1967):} A 7,893-line merged subgoal proof (PR~\#45676, 366 decls) mechanizing the polynomial splitting-density engine behind $\sum_{p<x,\, p \equiv 1 \pmod k} n_k(p) \sim c_k x/\log x$ (Erd\H{o}s~\#980).
+  \item \textbf{Mahler Smooth Numbers \& Adamczewski--Faverjon Independence (Clusters~20 and~21):} Cluster~20 (PR~\#30299, \textbf{6,405 lines}, \textbf{295 decls}, merged subgoal) formalizes the Roth--Ridout core for Mahler's $2^k 3^l < n^{1+o(1)}$ bound (Erd\H{o}s~\#933); Cluster~21 (PR~\#84925, \textbf{5,832 lines}, \textbf{236 decls}, verified pending subgoal) proves the Mahler-system algebraic independence engine (\id{R1.H1}) for Adamczewski--Faverjon (2020) on automatic numbers in jointly multiplicatively independent bases.
+  \item \textbf{Additional Number Theory \& Analysis Milestones:} Direct merged proofs of \textbf{Erd\H{o}s \#143} (Cluster~13; Koukoulopoulos, Lamzouri, and Lichtman 2025, difficulty~59, \textbf{9,989 lines}, \textbf{489 decls}), \textbf{Erd\H{o}s \#1081} (Cluster~24; Odoni 1981 disproving the two-squarefull asymptotic, \textbf{4,678 lines}, \textbf{205 decls}), and \textbf{Erd\H{o}s \#525} (Cluster~29; Konyagin--Schlag 1999 on small minima of random $\pm 1$ polynomials, \textbf{2,397 lines}, \textbf{1,283 decls}); plus deep subgoal proofs for \textbf{Erd\H{o}s \#114} (Cluster~12; Tao 2025 on maximal lemniscate length of $z^n-1$, \textbf{10,249 lines}, \textbf{315 decls}, verified pending), \textbf{Erd\H{o}s \#387} (Cluster~19; Bui, Naprienko, Pratt, and Zaharescu 2026 on binomial divisors, \textbf{7,410 lines}, \textbf{816 decls}, verified pending), and \textbf{Erd\H{o}s \#413} (Cluster~30; Lau 2026 on $\epsilon$-barriers for $\omega$, \textbf{2,279 lines}, \textbf{170 decls}, merged).
+\end{itemize}
+
+\subsection{Geometry, Group Theory, and Mathematical Physics}
+
+\paragraph{Gromov's Polynomial Growth Theorem (Cluster~25; Gromov 1981 / Kleiner 2010).}
+Cluster~25 delivers a \textbf{direct merged kernel proof} (PR~\#45153, \textbf{4,565 lines}, \textbf{151 declarations}) of Gromov's theorem that a finitely generated group has polynomial growth if and only if it is virtually nilpotent. Following Bruce Kleiner's celebrated elementary proof (2010), the Lean development formalizes Cayley-ball Caccioppoli inequalities, averaging Laplacians, finite-dimensional spaces of Lipschitz harmonic functions via two-scale covering and Gram determinants, real linear representations with infinite image, and mixed-eigenvalue separation to produce a virtual integer quotient that strictly lowers growth degree.
+
+\paragraph{Guth--Katz Distinct Distances (Cluster~07; Guth--Katz 2015).}
+Guth and Katz solved the Erd\H{o}s distinct distances problem up to a $\sqrt{\log n}$ factor via the Elekes--Sharir reduction to line incidences in $\mathbb{R}^3$. Cluster~07 provides \textbf{three direct merged proofs} (PRs~\#39219, \#39250, \#40784; \textbf{15,461 lines}, \textbf{788 decls}) establishing all three catalogued theorems: Erd\H{o}s~\#89 ($\gg n/\log n$ distinct distances), Erd\H{o}s~\#95 ($\sum_i f(u_i)^2 \ll n^3 \log n$ quadruple energy bound), and Erd\H{o}s~\#100 (diameter $\gg n/\log n$).
+
+\paragraph{Auslander--Reiten Conjecture for Normal Domains (Cluster~32; Kimura 2023).}
+Cluster~32 provides a concise \textbf{direct merged proof} (PR~\#31006, \textbf{1,065 lines}, \textbf{46 decls}) of Kimura's (2023) theorem establishing the Auslander--Reiten $\operatorname{Ext}$-vanishing conjecture for normal domains via localization, syzygy shifting, and PID reduction.
+
+\paragraph{Maxwell's Conjecture for Three Charges (Cluster~18; Open Benchmark).}
+Maxwell conjectured that $n$ point charges in $\mathbb{R}^3$ produce at most $(n-1)^2$ isolated equilibrium points; even the case $n=3$ (at most 4 non-degenerate critical points) remains \id{open} in full generality (\id{arXiv:2607.27197}). Cluster~18 (\textbf{7,662 lines}, \textbf{450 decls}, PR~\#36161, merged) proves the major reduction subgoal \id{R1.H1}: for any three \emph{noncollinear} nonzero point charges whose nonsource equilibria are all non-degenerate, there are indeed at most four equilibria, established via a planar index count, a three-cusp caustic normal parametrization, and compactness-based global injectivity on the positive charge sheet.
+
+\paragraph{Finite Groups and Positive Curvature (Cluster~33).}
+Cluster~33 collects \textbf{3 modular PRs} (\textbf{1,461 lines}, \textbf{66 decls}; 2 merged, 1 verified pending): a 1,103-line reduction (\id{R1.H2.R1}) toward the solvable $S_3$-conjecture on distinct conjugacy class sizes (Zhang 1994; Kn\"orr--Lempken--Thielcke 1995), a 295-line subgoal proof toward Roney-Dougal--Tracey's (2025) count of subgroups of $S_n$ (Erd\H{o}s~\#1162, $\log_2 f(n) = (1/16 + o(1))n^2$), and a 63-line 4-hypothesis Gauss--Bonnet/discharging reduction (\id{R2}) for the Open Problem Garden question on the largest positively curved spherical graph (difficulty~66, targeting Ghidelli's 208-vertex bound).
+
+\subsection{Mathematical Logic, Real Algebra, and Quantum Information}
+
+\paragraph{Shelah--Spencer Zero-One Law Failure (Cluster~08; Shelah--Spencer, \textit{J.\ Amer.\ Math.\ Soc.}\ 1988).}
+Shelah and Spencer proved that for rational $0 < \alpha < 1$, the first-order zero-one law fails for Erd\H{o}s--R\'enyi random graphs $G(n, n^{-\alpha})$. Cluster~08 (\textbf{12,282 lines}, \textbf{484 decls}, PR~\#63400, merged) proves the core probabilistic subgoal \id{R1.H2}: constructing an indexed rooted-path gadget tower in $G(n, n^{-\alpha})$ with failure probability bounded by $1/32$, encoding arithmetic via first-order graph formulas.
+
+\paragraph{Pfister's Problem on the Pythagoras Number (Cluster~27; Cassels--Ellison--Pfister 1971).}
+Proving the lower bound $p(\mathbb{R}(X_1, \dots, X_n)) \ge n+2$ for $n \ge 2$ reduces to the Cassels--Ellison--Pfister theorem that the Motzkin polynomial is not a sum of three squares in $\mathbb{R}(X,Y)$. Cluster~27 (\textbf{3,889 lines}, \textbf{163 decls}, PR~\#42928, merged) discharges this exact obstruction (\id{R1.H1}) via Cassels denominator descent, Gram determinants, and an elliptic-curve Green-obstruction argument.
+
+\paragraph{Zauner's SIC-POVM Problem in Dimension 68 (Cluster~28; Open Quantum Problem 23).}
+Existence of a symmetric informationally complete positive operator-valued measure (SIC-POVM) in dimension $d=68$ is a high-difficulty \id{open} benchmark (difficulty~58). Cluster~28 (\textbf{2,883 lines}, \textbf{209 decls}, PR~\#27595, merged) proves the verified algebraic subgoal \id{R1.H1.R1.H2}, deriving the dimension-68 Fourier reflection identity and order-three twisted subgroup convolution over $\mathbb{Z}/68\mathbb{Z} \times \mathbb{Z}/68\mathbb{Z}$ from the pentagon equation.
+
+% ==============================================================================
+% Section 3
+% ==============================================================================
+\section{Modular Reduction Architecture vs.\ Direct Kernel Proofs}\label{sec:architecture}
+
+A defining methodological finding of this half-million-line corpus is the interplay between \emph{direct monolithic proofs} and \emph{modular reduction trees}.
+
+In a \textbf{direct proof}, a single Lean~4 file imports the pinned statement from \id{FormalConjectures} or \id{OMAStatements} and discharges it end-to-end. Direct proofs require zero intermediate coordination and yield immediate standalone certificates; in our corpus, \textbf{15} clusters are purely direct (covering 21 root theorems in 21 PRs, totaling 146,256 lines and 9,979 declarations), and \textbf{1} cluster (\id{15-hall-tenenbaum-erdos-448}) is hybrid (2 direct root proofs plus 1 subgoal proof). Single direct files comfortably reach 9,000--11,626 lines (e.g., Erd\H{o}s~\#787 at 11,626 lines, Erd\H{o}s~\#643 at 10,911 lines, Erd\H{o}s~\#88 at 10,386 lines, Erd\H{o}s~\#143 at 9,989 lines, Aharoni--Berger at 9,757 lines, and Erd\H{o}s~\#118/\#591 at 9,147--9,241 lines).
+
+Beyond $\sim 12{,}000$--$15{,}000$ lines, however, Lean~4 elaboration time, memory footprint, and tactic-state latency make monolithic files fragile. \textbf{Modular reduction trees} resolve this scaling barrier: lightweight reduction files (\id{reductions/*.lean}, averaging just \textbf{117.7 lines} per PR) decompose a goal into typed hypotheses \code{H1, \dots, Hk} and prove \code{H1 -> \dots -> Hk -> Target}, while heavy leaf proofs (\id{proofs/*.lean}, averaging \textbf{5,268.4 lines} per PR) verify each branch independently and in parallel. Seventeen clusters follow this modular paradigm (\textbf{130 PRs}, \textbf{425,095 lines}, \textbf{33,212 declarations}), scaling cleanly to Alspach's 100-PR, 6-level tree (236,310 lines), Hooley's 6-PR conditional Artin tree (63,163 lines), Dean's 7-PR tree (31,636 lines), and Mills' 2-PR closure (19,823 lines).
+
+\begin{table}[htbp]
+\centering
+\caption{Corpus breakdown by pull-request architectural role (exact counts from \id{master_manifest.json}). Cluster architecture totals: 15 direct-only clusters (21 roots, 146,256 lines), 1 hybrid cluster (3 roots, 8,573 lines), and 17 modular clusters (23 roots, 425,095 lines).}
+\label{tab:arch}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{PR Architectural Role} & \textbf{PRs} & \textbf{M / P} & \textbf{Lean Lines} & \textbf{Share} & \textbf{Decls} & \textbf{L / Decl} \\
+\midrule
+Direct Root Proofs (\texttt{proofs/})        &  23 & 20 /  3 & 152,449 & 26.3\% & 10,257 & 14.86 \\
+Subgoal Leaf Proofs (\texttt{proofs/*R*H*})  &  80 & 43 / 37 & 421,473 & 72.7\% & 32,879 & 12.82 \\
+Reduction Modules (\texttt{reductions/})     &  51 & 34 / 17 &   6,002 &  1.0\% &    435 & 13.80 \\
+\midrule
+\textbf{Total (33 Clusters, 47 Roots)} & \textbf{154} & \textbf{97 / 57} & \textbf{579,924} & \textbf{100.0\%} & \textbf{43,571} & \textbf{13.31} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Declaration Density and Corpus Breadth.}
+Across all 154 files, the mean declaration length is \textbf{13.31 lines per declaration}, yet mathematical domains exhibit striking structural variation. Combinatorial case-splitting and finite-data constructions produce dense, fine-grained lemma libraries: Erd\H{o}s~\#525 averages \textbf{1.87} lines/decl (1,283 decls in 2,397 lines), Pham--Zakharov averages \textbf{6.32} lines/decl (1,382 decls in 8,738 lines), Erd\H{o}s~\#387 averages \textbf{9.08} lines/decl, and Alspach's conjecture averages \textbf{9.61} lines/decl (24,591 decls in 236,310 lines). Conversely, analytic, geometric, and measure-theoretic proofs concentrate effort in long tactic calculations: Erd\H{o}s~\#114 (Hausdorff-1 lemniscate integrals) averages \textbf{32.54} lines/decl, Chebyshev's bias (contour integration and $L$-function estimates) averages \textbf{32.52} lines/decl, Dean's conjecture averages \textbf{31.51} lines/decl, Erd\H{o}s~\#88 averages \textbf{30.55} lines/decl, and Gromov's polynomial growth averages \textbf{30.23} lines/decl.
+
+Importantly, while Alspach's conjecture represents 40.7\% of total lines, 56.4\% of declarations, and 64.9\% of PRs, the remaining \textbf{32 clusters} (44 root theorems, 54 PRs) independently account for \textbf{343,614 lines} and \textbf{18,980 declarations} (averaging \textbf{6,363.2 lines per PR} and \textbf{18.10 lines/decl}). Difficulty ratings across the 47 root theorems span \textbf{31} to \textbf{72} (median \textbf{43}, mean \textbf{40.5}), with five targets rated $\ge 57$: \id{opg-edge-disjoint-hamilton-cycles} (72), \id{opg-what-is-the-largest-graph-of-positive-curvature} (66), \id{Erdos143.erdos_143.parts.i} (59), \id{OpenQuantumProblem23.hasSICPOVM_68} (58), and \id{Erdos591.erdos_591} (57).
+
+\begin{table}[htbp]
+\centering
+\caption{Scale distribution of the 33 clusters (Panel~A) and the 154 individual PR files (Panel~B), with proportional line-share bars.}
+\label{tab:scale}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+\textbf{Size Tier} & \textbf{Count} & \textbf{Roots} & \textbf{PRs} & \textbf{Lean Lines} & \textbf{Decls} & \textbf{Line Share} \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{\color{accentteal}Panel A: Distribution Across the 33 Thematic Clusters}} \\[2pt]
+$\ge 20{,}000$ lines        &  4 & 10 & 116 & 358,737 & 30,755 & \barfill{inknavy}{1.15in}\;\scriptsize 61.9\% \\
+$10{,}000$--$19{,}999$ lines &  8 & 11 &  12 & 110,250 &  5,105 & \barfill{accentteal}{0.35in}\;\scriptsize 19.0\% \\
+$5{,}000$--$9{,}999$ lines   & 11 & 14 &  14 &  81,802 &  5,090 & \barfill{accentteal}{0.26in}\;\scriptsize 14.1\% \\
+$1{,}000$--$4{,}999$ lines   & 10 & 12 &  12 &  29,135 &  2,621 & \barfill{mutedslate}{0.09in}\;\scriptsize 5.0\% \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{\color{accentteal}Panel B: Distribution Across the 154 Individual PR Files}} \\[2pt]
+$\ge 10{,}000$ lines        & 15 & --- &  15 & 175,615 & 17,229 & \barfill{inknavy}{0.56in}\;\scriptsize 30.3\% \\
+$5{,}000$--$9{,}999$ lines   & 32 & --- &  32 & 232,213 & 13,004 & \barfill{accentteal}{0.74in}\;\scriptsize 40.0\% \\
+$1{,}000$--$4{,}999$ lines   & 56 & --- &  56 & 168,289 & 13,086 & \barfill{accentteal}{0.54in}\;\scriptsize 29.0\% \\
+$< 1{,}000$ lines (reductions) & 51 & --- & 51 & 3,807 & 252 & \barfill{mutedslate}{0.02in}\;\scriptsize 0.7\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==============================================================================
+% Section 4
+% ==============================================================================
+\section{Complete Verification Ledger}\label{sec:ledger}
+
+Table~\ref{tab:ledger} records every one of the 33 clusters and 47 root theorem identifiers in exact correspondence with \id{master_manifest.json}. Each cluster path hyperlinks directly to its directory in the permanent GitHub archive (\href{https://github.com/aliuyar1234/lean4-landmark-formalizations}{\id{github.com/aliuyar1234/lean4-landmark-formalizations}}). Column \textbf{M} denotes proof architecture: \textbf{D} = direct root proof(s), \textbf{M} = modular reduction/subgoal formalization, and \textbf{H} = hybrid (both direct root proofs and modular subgoals). Column \textbf{PRs (M/P)} lists total verified PRs followed by merged (\textbf{M}) and CI-verified pending merge (\textbf{P}) counts. Superscripts mark non-\id{known} catalog classes: $\dagger$ indicates an \id{open} problem benchmark (verified formal subgoal within a reduction tree), and $\ddagger$ indicates an Open Problem Garden target (\id{unformalized} upstream, specified via \id{OMAStatements}).
+
+\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.20}
+\scriptsize
+\begin{longtable}{@{}r >{\raggedright\arraybackslash}p{1.62in} >{\raggedright\arraybackslash}p{2.30in} c r r r@{}}
+\caption{Complete verification ledger of all 33 clusters, 47 root theorem IDs, 154 kernel-verified pull requests, 579,924 Lean~4 lines, and 43,571 declarations. Every file compiles with 0~\texttt{sorry}, 0~\texttt{native\_decide}, and standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.}\label{tab:ledger}\\
+\toprule
+\textbf{\#} & \textbf{Cluster / GitHub Path} & \textbf{Root Theorem ID(s)} & \textbf{M} & \textbf{PRs (M/P)} & \textbf{Lines} & \textbf{Decls} \\
+\midrule
+\endfirsthead
+\multicolumn{7}{@{}l}{\footnotesize\color{mutedslate}\textit{Table~\ref{tab:ledger} continued from previous page}} \\
+\toprule
+\textbf{\#} & \textbf{Cluster / GitHub Path} & \textbf{Root Theorem ID(s)} & \textbf{M} & \textbf{PRs (M/P)} & \textbf{Lines} & \textbf{Decls} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{7}{r@{}}{\footnotesize\color{mutedslate}\textit{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+01 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/01-alspach-conjecture}{\texttt{01-\allowbreak{}alspach-\allowbreak{}conjecture}} & \texttt{AlspachConjecture.\allowbreak{}alspach\_\allowbreak{}conjecture} \newline \texttt{AlspachConjecture.\allowbreak{}alspach\_\allowbreak{}conjecture.\allowbreak{}variants.\allowbreak{}even} \newline \texttt{AlspachConjecture.\allowbreak{}alspach\_\allowbreak{}conjecture.\allowbreak{}variants.\allowbreak{}long\_\allowbreak{}cycles} & M & 100 (51/49) & 236,310 & 24,591 \\
+02 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/02-artin-primitive-roots}{\texttt{02-\allowbreak{}artin-\allowbreak{}primitive-\allowbreak{}roots}} & \texttt{ArtinPrimitiveRootsConjecture.\allowbreak{}conditional\_\allowbreak{}artin\_\allowbreak{}primitive\_\allowbreak{}roots.\allowbreak{}parts.\allowbreak{}ii} \newline \texttt{ArtinPrimitiveRootsConjecture.\allowbreak{}conditional\_\allowbreak{}artin\_\allowbreak{}primitive\_\allowbreak{}roots.\allowbreak{}variants.\allowbreak{}part\_\allowbreak{}ii\_\allowbreak{}power\_\allowbreak{}squarefreePart\_\allowbreak{}modeq\_\allowbreak{}one} \newline \texttt{ArtinPrimitiveRootsConjecture.\allowbreak{}conditional\_\allowbreak{}artin\_\allowbreak{}primitive\_\allowbreak{}roots.\allowbreak{}variants.\allowbreak{}part\_\allowbreak{}ii\_\allowbreak{}power\_\allowbreak{}squarefreePart\_\allowbreak{}not\_\allowbreak{}modeq\_\allowbreak{}one} & M & 6 (6/0) & 63,163 & 2,985 \\
+03 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/03-dean-conjecture}{\texttt{03-\allowbreak{}dean-\allowbreak{}conjecture}} & \texttt{Arxiv.\allowbreak{}2605.\allowbreak{}02731.\allowbreak{}dean\_\allowbreak{}conjecture.\allowbreak{}variants.\allowbreak{}six\_\allowbreak{}le} & M & 7 (7/0) & 31,636 & 1,004 \\
+04 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/04-ordinal-ramsey-erdos-118-591}{\texttt{04-\allowbreak{}ordinal-\allowbreak{}ramsey-\allowbreak{}erdos-\allowbreak{}118-\allowbreak{}591}} & \texttt{Erdos118.\allowbreak{}erdos\_\allowbreak{}118} \newline \texttt{Erdos118.\allowbreak{}erdos\_\allowbreak{}118.\allowbreak{}variants.\allowbreak{}larson} \newline \texttt{Erdos591.\allowbreak{}erdos\_\allowbreak{}591} & D & 3 (3/0) & 27,628 & 2,175 \\
+05 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/05-mills-constant-irrationality}{\texttt{05-\allowbreak{}mills-\allowbreak{}constant-\allowbreak{}irrationality}} & \texttt{Mills.\allowbreak{}irrational} & M & 2 (2/0) & 19,823 & 734 \\
+06 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/06-aharoni-berger-infinite-menger}{\texttt{06-\allowbreak{}aharoni-\allowbreak{}berger-\allowbreak{}infinite-\allowbreak{}menger}} & \texttt{Erdos599.\allowbreak{}erdos\_\allowbreak{}599} \newline \texttt{Erdos599.\allowbreak{}erdos\_\allowbreak{}599.\allowbreak{}variants.\allowbreak{}aharoni\_\allowbreak{}berger} & D & 2 (0/2) & 19,512 & 1,606 \\
+07 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/07-guth-katz-distinct-distances}{\texttt{07-\allowbreak{}guth-\allowbreak{}katz-\allowbreak{}distinct-\allowbreak{}distances}} & \texttt{Erdos100.\allowbreak{}erdos\_\allowbreak{}100.\allowbreak{}variants.\allowbreak{}guth\_\allowbreak{}katz} \newline \texttt{Erdos89.\allowbreak{}erdos\_\allowbreak{}89.\allowbreak{}variants.\allowbreak{}n\_\allowbreak{}dvd\_\allowbreak{}log\_\allowbreak{}n} \newline \texttt{Erdos95.\allowbreak{}erdos\_\allowbreak{}95.\allowbreak{}variants.\allowbreak{}guth\_\allowbreak{}katz} & D & 3 (3/0) & 15,461 & 788 \\
+08 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/08-shelah-spencer-zero-one-law}{\texttt{08-\allowbreak{}shelah-\allowbreak{}spencer-\allowbreak{}zero-\allowbreak{}one-\allowbreak{}law}} & \texttt{ShelahSpencerZeroOneLaw.\allowbreak{}zeroOne\_\allowbreak{}rational} & M & 1 (1/0) & 12,282 & 484 \\
+09 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/09-erdos-787-beker}{\texttt{09-\allowbreak{}erdos-\allowbreak{}787-\allowbreak{}beker}} & \texttt{Erdos787.\allowbreak{}erdos\_\allowbreak{}787.\allowbreak{}variants.\allowbreak{}beker} & D & 1 (1/0) & 11,626 & 420 \\
+10 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/10-erdos-643-hypergraph-turan}{\texttt{10-\allowbreak{}erdos-\allowbreak{}643-\allowbreak{}hypergraph-\allowbreak{}turan}} & \texttt{Erdos643.\allowbreak{}erdos\_\allowbreak{}643.\allowbreak{}variants.\allowbreak{}exact\_\allowbreak{}t\_\allowbreak{}ge\_\allowbreak{}four} & D & 1 (1/0) & 10,911 & 418 \\
+11 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/11-erdos-88-ksss-ramsey}{\texttt{11-\allowbreak{}erdos-\allowbreak{}88-\allowbreak{}ksss-\allowbreak{}ramsey}} & \texttt{Erdos88.\allowbreak{}erdos\_\allowbreak{}88.\allowbreak{}variants.\allowbreak{}kwan\_\allowbreak{}sah\_\allowbreak{}sauermann\_\allowbreak{}sawhney} & D & 1 (1/0) & 10,386 & 340 \\
+12 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/12-erdos-114-lemniscate-length}{\texttt{12-\allowbreak{}erdos-\allowbreak{}114-\allowbreak{}lemniscate-\allowbreak{}length}} & \texttt{Erdos114.\allowbreak{}erdos\_\allowbreak{}114.\allowbreak{}variants.\allowbreak{}large\_\allowbreak{}n} & M & 1 (0/1) & 10,249 & 315 \\
+13 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/13-erdos-143-dilated-sets}{\texttt{13-\allowbreak{}erdos-\allowbreak{}143-\allowbreak{}dilated-\allowbreak{}sets}} & \texttt{Erdos143.\allowbreak{}erdos\_\allowbreak{}143.\allowbreak{}parts.\allowbreak{}i} & D & 1 (1/0) & 9,989 & 489 \\
+14 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/14-pham-zakharov-non-averaging}{\texttt{14-\allowbreak{}pham-\allowbreak{}zakharov-\allowbreak{}non-\allowbreak{}averaging}} & \texttt{Erdos131.\allowbreak{}erdos\_\allowbreak{}131.\allowbreak{}variants.\allowbreak{}pham\_\allowbreak{}zakharov} \newline \texttt{Erdos186.\allowbreak{}erdos\_\allowbreak{}186.\allowbreak{}variants.\allowbreak{}pham\_\allowbreak{}zakharov} & D & 2 (2/0) & 8,738 & 1,382 \\
+15 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/15-hall-tenenbaum-erdos-448}{\texttt{15-\allowbreak{}hall-\allowbreak{}tenenbaum-\allowbreak{}erdos-\allowbreak{}448}} & \texttt{Erdos448.\allowbreak{}erdos\_\allowbreak{}448.\allowbreak{}variants.\allowbreak{}erdos\_\allowbreak{}tenenbaum} \newline \texttt{Erdos448.\allowbreak{}erdos\_\allowbreak{}448.\allowbreak{}variants.\allowbreak{}hall\_\allowbreak{}tenenbaum\_\allowbreak{}distribution} \newline \texttt{Erdos448.\allowbreak{}erdos\_\allowbreak{}448.\allowbreak{}variants.\allowbreak{}hall\_\allowbreak{}tenenbaum\_\allowbreak{}upper\_\allowbreak{}bound} & H & 3 (3/0) & 8,573 & 380 \\
+16 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/16-chebyshev-bias-knapowski-turan}{\texttt{16-\allowbreak{}chebyshev-\allowbreak{}bias-\allowbreak{}knapowski-\allowbreak{}turan}} & \texttt{ChebyshevBias.\allowbreak{}knapowski\_\allowbreak{}turan\_\allowbreak{}natural\_\allowbreak{}density\_\allowbreak{}false} & D & 1 (1/0) & 8,519 & 262 \\
+17 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/17-erdos-980-elliott-nonresidues}{\texttt{17-\allowbreak{}erdos-\allowbreak{}980-\allowbreak{}elliott-\allowbreak{}nonresidues}} & \texttt{Erdos980.\allowbreak{}erdos\_\allowbreak{}980} & M & 1 (1/0) & 7,893 & 366 \\
+18 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/18-maxwell-conjecture-three-charges}{\texttt{18-\allowbreak{}maxwell-\allowbreak{}conjecture-\allowbreak{}three-\allowbreak{}charges}} & \texttt{Arxiv.\allowbreak{}2607.\allowbreak{}27197.\allowbreak{}maxwell\_\allowbreak{}conjecture.\allowbreak{}variants.\allowbreak{}three\_\allowbreak{}charges}\textsuperscript{$\dagger$} & M & 1 (1/0) & 7,662 & 450 \\
+19 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/19-erdos-387-binomial-divisors}{\texttt{19-\allowbreak{}erdos-\allowbreak{}387-\allowbreak{}binomial-\allowbreak{}divisors}} & \texttt{Erdos387.\allowbreak{}erdos\_\allowbreak{}387} & M & 1 (0/1) & 7,410 & 816 \\
+20 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/20-erdos-933-mahler-smooth}{\texttt{20-\allowbreak{}erdos-\allowbreak{}933-\allowbreak{}mahler-\allowbreak{}smooth}} & \texttt{Erdos933.\allowbreak{}erdos\_\allowbreak{}933.\allowbreak{}variants.\allowbreak{}mahler} & M & 1 (1/0) & 6,405 & 295 \\
+21 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/21-adamczewski-faverjon-mahler}{\texttt{21-\allowbreak{}adamczewski-\allowbreak{}faverjon-\allowbreak{}mahler}} & \texttt{Bugeaud32.\allowbreak{}adamczewski\_\allowbreak{}faverjon} & M & 1 (0/1) & 5,832 & 236 \\
+22 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/22-thomassen-hamilton-cycles}{\texttt{22-\allowbreak{}thomassen-\allowbreak{}hamilton-\allowbreak{}cycles}} & \texttt{opg-\allowbreak{}edge-\allowbreak{}disjoint-\allowbreak{}hamilton-\allowbreak{}cycles}\textsuperscript{$\ddagger$} & D & 1 (0/1) & 5,698 & 243 \\
+23 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/23-erdos-570-cycle-ramsey}{\texttt{23-\allowbreak{}erdos-\allowbreak{}570-\allowbreak{}cycle-\allowbreak{}ramsey}} & \texttt{Erdos570.\allowbreak{}erdos\_\allowbreak{}570} & D & 1 (1/0) & 5,083 & 171 \\
+24 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/24-erdos-1081-two-squares}{\texttt{24-\allowbreak{}erdos-\allowbreak{}1081-\allowbreak{}two-\allowbreak{}squares}} & \texttt{Erdos1081.\allowbreak{}erdos\_\allowbreak{}1081} & D & 1 (1/0) & 4,678 & 205 \\
+25 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/25-gromov-polynomial-growth}{\texttt{25-\allowbreak{}gromov-\allowbreak{}polynomial-\allowbreak{}growth}} & \texttt{GromovPolynomialGrowth.\allowbreak{}GromovPolynomialGrowthTheorem} & D & 1 (1/0) & 4,565 & 151 \\
+26 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/26-erdos-360-totient-partition}{\texttt{26-\allowbreak{}erdos-\allowbreak{}360-\allowbreak{}totient-\allowbreak{}partition}} & \texttt{Erdos360.\allowbreak{}erdos\_\allowbreak{}360} & M & 1 (0/1) & 4,293 & 152 \\
+27 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/27-pfister-pythagoras-number}{\texttt{27-\allowbreak{}pfister-\allowbreak{}pythagoras-\allowbreak{}number}} & \texttt{PfisterPythagorasNumber.\allowbreak{}pfister\_\allowbreak{}problem.\allowbreak{}variants.\allowbreak{}lower\_\allowbreak{}bound} & M & 1 (1/0) & 3,889 & 163 \\
+28 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/28-sic-povm-dimension-68}{\texttt{28-\allowbreak{}sic-\allowbreak{}povm-\allowbreak{}dimension-\allowbreak{}68}} & \texttt{OpenQuantumProblem23.\allowbreak{}hasSICPOVM\_\allowbreak{}68}\textsuperscript{$\dagger$} & M & 1 (1/0) & 2,883 & 209 \\
+29 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/29-erdos-525-konyagin-schlag}{\texttt{29-\allowbreak{}erdos-\allowbreak{}525-\allowbreak{}konyagin-\allowbreak{}schlag}} & \texttt{Erdos525.\allowbreak{}erdos\_\allowbreak{}525.\allowbreak{}variants.\allowbreak{}konyagin\_\allowbreak{}schlag} & D & 1 (1/0) & 2,397 & 1,283 \\
+30 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/30-erdos-413-barriers}{\texttt{30-\allowbreak{}erdos-\allowbreak{}413-\allowbreak{}barriers}} & \texttt{Erdos413.\allowbreak{}erdos\_\allowbreak{}413.\allowbreak{}parts.\allowbreak{}ii} & M & 1 (1/0) & 2,279 & 170 \\
+31 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/31-erdos-1-sum-distinct-n9}{\texttt{31-\allowbreak{}erdos-\allowbreak{}1-\allowbreak{}sum-\allowbreak{}distinct-\allowbreak{}n9}} & \texttt{Erdos1.\allowbreak{}erdos\_\allowbreak{}1.\allowbreak{}variants.\allowbreak{}least\_\allowbreak{}N\_\allowbreak{}9} & M & 1 (1/0) & 1,625 & 176 \\
+32 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/32-auslander-reiten-normal}{\texttt{32-\allowbreak{}auslander-\allowbreak{}reiten-\allowbreak{}normal}} & \texttt{AuslanderReiten.\allowbreak{}auslander\_\allowbreak{}reiten.\allowbreak{}variants.\allowbreak{}normal} & D & 1 (1/0) & 1,065 & 46 \\
+33 & \href{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/33-finite-groups-and-curvature}{\texttt{33-\allowbreak{}finite-\allowbreak{}groups-\allowbreak{}and-\allowbreak{}curvature}} & \texttt{ConjugacyClassSizes.\allowbreak{}conjClassSizes\_\allowbreak{}iff\_\allowbreak{}sym\_\allowbreak{}three\_\allowbreak{}solvable} \newline \texttt{Erdos1162.\allowbreak{}erdos\_\allowbreak{}1162.\allowbreak{}variants.\allowbreak{}roney\_\allowbreak{}dougal\_\allowbreak{}tracey} \newline \texttt{opg-\allowbreak{}what-\allowbreak{}is-\allowbreak{}the-\allowbreak{}largest-\allowbreak{}graph-\allowbreak{}of-\allowbreak{}positive-\allowbreak{}curvature}\textsuperscript{$\ddagger$} & M & 3 (2/1) & 1,461 & 66 \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Totals (33 Clusters, 47 Root Theorem IDs; 15D / 1H / 17M)}} & \textbf{154 (97/57)} & \textbf{579,924} & \textbf{43,571} \\
+\end{longtable}
+\endgroup
+
+% ==============================================================================
+% Section 5
+% ==============================================================================
+\section{Companion Archive and Reproducibility}\label{sec:repro}
+
+\subsection{Repository Organization and 33 Companion Monographs}
+Published permanently at \href{https://github.com/aliuyar1234/lean4-landmark-formalizations}{\id{github.com/aliuyar1234/lean4-landmark-formalizations}}, the archive uses a uniform, self-documenting layout:
+\begin{itemize}[leftmargin=1.5em, itemsep=0.15em, topsep=0.25em]
+  \item \textbf{Top-level compendium:} \id{COMPENDIUM.pdf} (this document), its LaTeX source \id{COMPENDIUM.tex}, the repository overview \id{README.md}, and the authoritative machine-readable registry \id{master_manifest.json} indexing every PR URL, commit status, Lean file path, line count, declaration count, and upstream catalog metadata.
+  \item \textbf{33 individual cluster monographs:} Each numbered directory from \id{01-alspach-conjecture/} through \id{33-finite-groups-and-curvature/} contains a dedicated companion mathematical paper (PDF and LaTeX source) presenting the full mathematical background, proof architecture, key Lean~4 declaration maps, and literature citations for that cluster, alongside a \id{README.md} and the complete \id{lean/} directory holding every verified \id{.lean} file.
+\end{itemize}
+
+\subsection{Independent Kernel Reproducibility}
+Because every proof targets a pinned upstream specification with zero \id{sorry} or \id{native_decide}, any auditor can re-verify any file independently using the standard Lean~4 toolchain:
+\begin{enumerate}[leftmargin=1.8em, itemsep=0.18em, topsep=0.25em]
+  \item Clone the upstream verification harness \href{https://github.com/lefttosolve2/open-math-agents}{\id{lefttosolve2/open-math-agents}} (which pins the exact \id{lean-toolchain}, \textsc{Mathlib}, \id{formal-conjectures}, \id{OMAStatements}, and \id{OMAReductions} revisions) and fetch precompiled \textsc{Mathlib} caches via \code{lake exe cache get}.
+  \item Copy any file from \id{<cluster>/lean/<file>.lean} into its corresponding \id{proofs/} or \id{reductions/} path recorded in \id{master_manifest.json} (or check out the corresponding pull request \texttt{\#27595}--\texttt{\#88555} directly from GitHub).
+  \item Run \code{lake env lean <path>} to invoke the Lean~4 kernel type-checker directly, confirm zero errors, verify syntactic absence of \id{sorry}, \id{admit}, \id{axiom}, and \id{native_decide}, and append \code{\#print axioms OMA.solution} (or \code{\#print axioms main} for reduction modules) to confirm that the axiom footprint is contained in \code{[propext, Classical.choice, Quot.sound]}.
+\end{enumerate}
+
+\subsection{Online Links and Archival Contact}
+Live verification logs, upstream pull requests, and author profiles are maintained at:
+\begin{itemize}[leftmargin=1.5em, itemsep=0.12em, topsep=0.25em]
+  \item \textbf{Permanent Archive:} \href{https://github.com/aliuyar1234/lean4-landmark-formalizations}{\id{github.com/aliuyar1234/lean4-landmark-formalizations}}
+  \item \textbf{Left to Solve Verification Profile:} \href{https://lefttosolve.com/a/aliuyar1234}{\id{lefttosolve.com/a/aliuyar1234}}
+  \item \textbf{Upstream Verification Harness:} \href{https://github.com/lefttosolve2/open-math-agents}{\id{github.com/lefttosolve2/open-math-agents}}
+  \item \textbf{Pinned Problem Statements:} \href{https://github.com/google-deepmind/formal-conjectures}{\id{google-deepmind/formal-conjectures}}
+  \item \textbf{Author Homepage:} \href{https://aliuyar.dev}{\id{aliuyar.dev}} \textperiodcentered\ \href{https://github.com/aliuyar1234}{\id{github.com/aliuyar1234}}
+\end{itemize}
+
+\vspace{0.35em}
+\noindent\textcolor{rulegray}{\rule{\textwidth}{0.5pt}}
+\par\vspace{0.2em}
+{\centering\footnotesize\color{mutedslate}
+All numerical figures, PR statuses, line counts, and declaration counts were audited against \id{master_manifest.json} (November 2026); original mathematical theorems belong strictly to their cited authors.\par}
+
+\end{document}

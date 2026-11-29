@@ -1,0 +1,72 @@
+{
+  "cluster": "27-pfister-pythagoras-number",
+  "root_ids": [
+    "PfisterPythagorasNumber.pfister_problem.variants.lower_bound"
+  ],
+  "pr_count": 1,
+  "merged_count": 1,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": false,
+  "total_lean_lines": 3889,
+  "total_declarations": 163,
+  "catalog": {
+    "PfisterPythagorasNumber.pfister_problem.variants.lower_bound": {
+      "title": "Pfister's problem on the Pythagoras number of $\\mathbb{R}(X_1, \\dots, X_n)$ \u2014 lower bound",
+      "difficulty": 31,
+      "kind": "known",
+      "fields": [
+        "Algebraic Geometry",
+        "Field Theory",
+        "Number Theory"
+      ],
+      "ref": "https://www.mathunion.org/fileadmin/ICM/Proceedings/ICM1970.1/ICM1970.1.ocr.pdf",
+      "statement": "The lower bound $n + 2 \\le p(\\mathbb{R}(X_1, \\dots, X_n))$ for $n \\ge 2$ [Pfister1995, p. 97],\na consequence of the Cassels\u2013Ellison\u2013Pfister theorem [CEP1971]. The hypothesis $n \\ge 2$ is\nneeded: $p(\\mathbb{R}(X)) = 2 < 3$.",
+      "lean": "theorem pfister_problem.variants.lower_bound (n : \u2115) (hn : 2 \u2264 n) {p : \u2115}\n    (hp : p \u2208 pythagorasBounds (MvRatFunc (Fin n) \u211d)) : n + 2 \u2264 p",
+      "file": "FormalConjectures/Paper/PfisterPythagorasNumber.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 42928,
+      "problem_id": "PfisterPythagorasNumber.pfister_problem.variants.lower_bound.R1.H1",
+      "root_id": "PfisterPythagorasNumber.pfister_problem.variants.lower_bound",
+      "cluster": "27-pfister-pythagoras-number",
+      "status": "merged",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/42928",
+      "date": "2026-11-28",
+      "additions": 3889,
+      "files": [
+        {
+          "repo_path": "proofs/PfisterPythagorasNumber.pfister_problem.variants.lower_bound.R1.H1.lean",
+          "local_rel": "lean/PfisterPythagorasNumber.pfister_problem.variants.lower_bound.R1.H1.lean",
+          "lines": 3889,
+          "decl_count": 163,
+          "sample_decls": [
+            "formally_real_mvpoly",
+            "formally_real_mvratfunc",
+            "coeff_two_mul_sq",
+            "formally_real_poly",
+            "cassels_descent",
+            "polynomial_witness",
+            "quartic_witness",
+            "dot3",
+            "gram_three",
+            "coefficient_relations",
+            "specialize_X",
+            "specialize_nonneg",
+            "dot3_rep",
+            "cross_rep",
+            "det_ne_zero",
+            "OMA.cep_of_point_classification",
+            "univRat_map",
+            "univRat_x",
+            "specialize_univ",
+            "mul_sq_rep"
+          ]
+        }
+      ]
+    }
+  ]
+}

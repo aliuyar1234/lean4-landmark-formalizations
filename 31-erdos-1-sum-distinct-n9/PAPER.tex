@@ -1,0 +1,187 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,hyperref,xcolor,microtype}
+\let\oldus\_
+\renewcommand{\_}{\oldus\allowbreak}
+\emergencystretch=2.5em
+
+\definecolor{navy}{RGB}{24,54,94}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  citecolor=navy,
+  urlcolor=navy,
+  pdftitle={Kernel-Verified Boolean-Cube Threshold Bounds and Certified Branch-and-Bound Reduction for Erdos Problem 1 (n = 9) in Lean 4},
+  pdfauthor={Ali Uyar}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\title{\vspace{-1.2em}\textbf{\Large Kernel-Verified Boolean-Cube Threshold Bounds and Certified Branch-and-Bound Reduction for Erd\H{o}s Problem 1 ($n = 9$) in Lean 4}\\[0.4em]
+\large Formalization Companion Paper --- Cluster 31 (\texttt{31-erdos-1-sum-distinct-n9})}
+
+\author{Ali Uyar\\
+\small Vienna, Austria \textperiodcentered{} \href{https://aliuyar.dev}{aliuyar.dev} \textperiodcentered{} \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+
+\date{November 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.8em}
+
+\begin{center}
+\fbox{\parbox{0.96\textwidth}{\raggedright\small
+\textbf{Root Target:} \texttt{Erdos1.erdos\_1.variants.least\_N\_9} (Minimal upper bound $N = 161$ for 9-element sum-distinct sets, OEIS~A276661)\\
+\textbf{Formalization Scope:} Merged certified reduction (\texttt{Erdos1.erdos\_1.variants.least\_N\_9.R1.H2.R1}, PR~\#28501, \textit{merged})\\
+\textbf{Artifact Footprint:} 1,625 Lean 4 lines, 176 declarations, zero \texttt{sorry}, zero \texttt{native\_decide}\\
+\textbf{Axiom Footprint:} Standard Lean 4 axioms only (\texttt{[propext, Classical.choice, Quot.sound]})
+}}
+\end{center}
+
+\begin{abstract}
+A finite set $A \subset \{1,\dots,N\}$ of size $n$ is called \emph{sum-distinct} (or \emph{subset-sum-distinct}) if all $2^n$ subset sums $\sum_{a\in S} a$ ($S \subseteq A$) are pairwise distinct. Erd\H{o}s Problem~1 asks for the minimal possible maximum element $N = f(n)$ of an $n$-element sum-distinct set; for $n = 9$, the exact value is $f(9) = 161$ (OEIS~A276661), witnessed by the Conway--Guy construction $\{31, 61, 91, 121, 136, 144, 148, 150, 161\}$ (or equivalent optimal sets) and established computationally in the literature~\cite{Lunnon1988,Bohman1996}. Formally certifying the lower bound $N \ge 161$ inside Lean~4 \emph{without} trusting unverified code via \texttt{native\_decide} poses a sharp algorithmic verification challenge because the naive search space $\binom{160}{9} \approx 1.6 \times 10^{14}$ is intractable. This companion paper documents the merged, 1,625-line Lean~4 reduction PR~\#28501 (\texttt{Erdos1.erdos\_1.variants.least\_N\_9.R1.H2.R1}), which proves unconditionally inside Lean's kernel (\texttt{decide +kernel}, zero \texttt{native\_decide}) that every 9-element sum-distinct set satisfies $N \ge 149$, second-largest element $b \ge 143$, third-largest element $c \ge 128$, second-moment bound $\sum_{x\in A} x^2 \ge 87{,}381$, and sum bound $\sum_{x\in A} x \ge 511$, reducing the remaining $149 \le a \le 160$ elimination cleanly into four tightly constrained hypotheses \texttt{H1}--\texttt{H4}.
+\end{abstract}
+
+\section{Mathematical Background \& Formalized Statement}
+
+\subsection{Erd\H{o}s Problem 1 and Exact Values of OEIS A276661}
+
+Posed by Paul Erd\H{o}s in 1931 and cataloged as Erd\H{o}s Problem~1~\cite{Erdos1}, the \emph{distinct subset sums} problem asks for the least integer $f(n)$ such that there exists $A \subseteq \{1,\dots,f(n)\}$ with $|A| = n$ whose $2^n$ subset sums are all distinct. The trivial counting lower bound is $f(n) \ge (2^n - 1)/n$, refined via variance / second-moment arguments (Erd\H{o}s--Moser, Elkies, Dubroff--Fox--Xu) to $f(n) \ge c\,2^n/\sqrt{n}$. On the upper side, Conway and Guy (1967) constructed sum-distinct sets with $f(n) < 0.22002\cdot 2^n$, later refined by Lunnon~\cite{Lunnon1988} and Bohman~\cite{Bohman1996}.
+
+For small $n$, the exact minimal values $f(n)$ form OEIS sequence \texttt{A276661}:
+\[
+  0,\, 1,\, 2,\, 4,\, 7,\, 13,\, 24,\, 44,\, 84,\, \mathbf{161},\, 309, \dots
+\]
+In \texttt{FormalConjectures/ErdosProblems/1.lean}, the $n = 9$ benchmark theorem is stated as:
+\begin{quote}\small
+\texttt{theorem erdos\_1.variants.least\_N\_9 :}\\
+\texttt{\quad IsLeast \{ N | $\exists$ A, IsSumDistinctSet A N $\wedge$ A.card = 9 \} 161}
+\end{quote}
+The upper witness ($N = 161$) is a finite check (\texttt{R1.H1}); the mathematical and computational bottleneck is the lower-bound refutation \texttt{R1.H2} showing that no 9-element sum-distinct set exists inside $\{1,\dots,160\}$.
+
+\subsection{Exact Scope of PR~\#28501}
+
+Cluster~31 consists of one merged verification reduction, PR~\#28501 (\texttt{Erdos1.\allowbreak erdos\_1.\allowbreak variants.\allowbreak least\_N\_9.\allowbreak R1.H2.R1}, \texttt{is\_reduction = true}, \texttt{has\_direct\_root\_proof = false}). Rather than leaving the entire $\{1,\dots,160\}$ refutation as an unpruned search, PR~\#28501 proves all structural lower bounds and completely refutes $N \le 148$ inside Lean's kernel, reducing \texttt{R1.H2} to four narrow slices on the maximum element $a = \max A$:
+
+\begin{theorem}[Certified Structural Reduction for $n=9$, \texttt{main}]\label{thm:erdos1}
+Let $A \subseteq \{1,\dots,N\}$ be any sum-distinct set of cardinality $9$ with $N \le 160$, ordered so that $a = \max A$, $b = \max(A\setminus\{a\})$, and $C = A \setminus \{a,b\}$ ($|C| = 7$). Then:
+\begin{enumerate}
+  \item $149 \le a \le 160$ (\texttt{maximum\_ge\_149}, eliminating $N \le 148$ unconditionally in the Lean kernel);
+  \item $143 \le b < a$ (\texttt{top\_bounds});
+  \item $\max C \ge 128$ (\texttt{third\_bound});
+  \item $\sum_{x\in A} x^2 \ge 87{,}381$ (\texttt{distinct\_nine\_square\_sum}) and $\sum_{x\in A} x \ge 511$ (\texttt{subset\_sum\_total}).
+\end{enumerate}
+Consequently, proving collision existence on the four restricted slices \texttt{H1} ($149 \le a \le 155$), \texttt{H2} ($156 \le a \le 158$), \texttt{H3} ($a = 159$), and \texttt{H4} ($a = 160$) under these invariants implies \texttt{OMA.R\_Erdos1\_erdos\_1\_variants\_least\_N\_9\_R1.H2}.
+\end{theorem}
+
+\section{Formalization Architecture \& Proof Engineering}
+
+The file \texttt{lean/Erdos1.erdos\_1.variants.least\_N\_9.R1.H2.R1.lean} (1,625 lines, 176 declarations) achieves high-speed kernel verification (using \texttt{decide +kernel} and \emph{never} \texttt{native\_decide}) by blending four complementary mathematical and algorithmic layers.
+
+\subsection{Layer 1: Variance / Second-Moment Bounds on the Boolean Cube}
+
+Lines 11--132 formalize the Erd\H{o}s--Moser variance identity on the $2^9 = 512$-vertex Boolean hypercube:
+\begin{itemize}
+  \item \texttt{square\_deviations} proves by induction on \texttt{Finset.powerset} that
+  \[
+    \sum_{S \subseteq A} \Bigl(2\sum_{a\in S} a - \sum_{a\in A} a\Bigr)^2 \;=\; 2^{|A|} \sum_{a\in A} a^2.
+  \]
+  \item Since the $512$ subset sums are strictly monotone integers (\texttt{strictMono\_nat\_gap}), \texttt{centered\_square\_bound} minimizes $\sum_{i=0}^{511} (2 f(i) - c)^2$ by the centered arithmetic progression of spacing $2$, giving the exact sharp threshold $512 \cdot 87{,}381$ ($87{,}381 = (512^2 - 1)/3$). Dividing by $512$ gives \texttt{distinct\_nine\_square\_sum}: $\sum_{x\in A} x^2 \ge 87{,}381$.
+  \item \texttt{subset\_sum\_total} proves $\sum_{x\in A} x \ge 511$ from the injectivity of the $512$ subset sums in $\{0, \dots, \sum_{x\in A} x\}$.
+\end{itemize}
+
+\subsection{Layer 2: Threshold-Rank Expansion Tables and Octree Third-Element Bound}
+
+Lines 134--474 introduce the cumulative subset-sum distribution function \texttt{rank A t := |\{S $\subseteq$ A : $\sum_{a\in S} a \le t$\}|}:
+\begin{itemize}
+  \item \textbf{Rank recurrence and window lipchitzness:} \texttt{rank\_insert} proves $\mathrm{rank}(A \cup \{a\}, t) = \mathrm{rank}(A, t) + \mathrm{rank}(A, t - a)$, \texttt{window} shows $\mathrm{rank}(A, t+w) \le \mathrm{rank}(A, t) + w$ for any sum-distinct set, and \texttt{exists\_rank} guarantees every intermediate rank $m \le 2^{|A|}$ is attained.
+  \item \textbf{Bit-packed expansion tables:} The helper \texttt{row n} packs the optimal rank-growth lower-bound table $\mathrm{expand}(n, m)$ into 10-bit words of a single natural number for $n = 0, \dots, 8$. The theorem \texttt{rowsChecked : every rowCheck 8 = true} is verified directly by \texttt{decide +kernel}, proving \texttt{step\_table} and \texttt{growth}: if $\forall x \in A,\, x \le w$ and $|A| \le 8$, then $\mathrm{expand}(|A|, \mathrm{rank}(A, t)) \le \mathrm{rank}(A, t+w)$.
+  \item \textbf{Top two elements:} Applying \texttt{top\_cut} at rank thresholds $m = 158$ and $m = 178$ with kernel-checked table queries \texttt{table148} and \texttt{table143} proves \texttt{top\_bounds}: every 9-element sum-distinct set with $N \le 160$ satisfies $148 \le N$ and second-largest element $b \ge 143$.
+  \item \textbf{Octree-verified third-element bound:} Splitting $A = \{a, b\} \cup C$ ($|C| = 7$) yields four threshold ranks $(u,v,x,y)$ summing to $190$. Instead of enumerating all $\approx 128^3$ quadruples, \texttt{boxOK}, \texttt{octants}, and \texttt{boxes} recursively subdivide the 3D index cube by octants using monotonicity of \texttt{expand 7} (\texttt{expand7\_mono}). A single kernel evaluation \texttt{boxes\_ok : boxes 8 0 0 0 = true} proves \texttt{third\_table} and \texttt{third\_bound}: $\max C \ge 128$.
+\end{itemize}
+
+\subsection{Layer 3: Certified Dynamic-Programming Bellman Envelope for $N = 148$}
+
+To refute $N = 148$ cleanly inside the kernel without massive backtracking, lines 476--761 compute exact subset-maximum lower bounds for all prefix sizes $r = 1,\dots,8$:
+\begin{itemize}
+  \item \textbf{Recursive envelope soundness:} \texttt{envelope r k m b} recursively bounds the minimum rank growth of a $(r+k)$-element set whose $r$ smallest elements are $\le w$ and whose remaining $k$ elements are $\le M$, proved sound in \texttt{envelope\_sound}.
+  \item \textbf{Byte-packed DP certificates:} Because evaluating \texttt{envelope} directly by recursion would blow up exponentially, \texttt{stages r k} stores precomputed Bellman tables byte-packed in natural numbers, verified one layer at a time against the Bellman operator \texttt{bell} via \texttt{verifyStage} and \texttt{verified\_1}--\texttt{verified\_8} (each checked by \texttt{decide +kernel}).
+  \item \textbf{Sharp prefix lower bounds:} \texttt{certified\_le}, \texttt{envelope148}, and \texttt{bound\_on\_subset} certify that any $r$-element subset $B \subseteq A$ of a hypothetical $N = 148$ solution must satisfy $\max B \ge \texttt{bound148 r}$, giving the sharp sequence
+  \[
+    \texttt{bound148} \;:\; (18,\; 54,\; 78,\; 107,\; 129,\; 141,\; 145,\; 147,\; 148).
+  \]
+  In particular, the four largest elements are immediately squeezed into tiny intervals ($a=148$, $b=147$, $c \in \{145,146\}$, $d \in \{141,142,143,144\}$)!
+\end{itemize}
+
+\subsection{Layer 4: Bitset-Accelerated Kernel Branch-and-Bound Refutation of $N = 148$}
+
+Lines 763--1551 engineer a blazingly fast bit-parallel refutation algorithm proved complete in Lean:
+\begin{itemize}
+  \item \textbf{Difference-bitset invariant:} A single natural number $d$ encodes all signed subset-sum differences of the already-chosen prefix $P \subseteq A$, shifted by $1450$ (\texttt{MaskSound P d}). Adding $a \notin P$ updates the bitset in two shifts and ORs: \texttt{extend d a := d ||| (d <<< a) ||| (d >>> a)} (\texttt{extend\_sound}), and any valid next element $a$ must have bit $1450 + a$ cleared (\texttt{allowed\_of\_distinct}).
+  \item \textbf{Bit-parallel 3-element tail checker:} For the final three elements $(y, z, w)$ (\texttt{k = 3}), rather than recursing three levels deep, \texttt{scatter}, \texttt{collect}, \texttt{common}, and \texttt{tail3} check all remaining $(z, w)$ pairs simultaneously using SIMD-style natural-number bit operations! The completeness lemmas \texttt{scatter\_bit}, \texttt{collect\_bit}, and \texttt{tail3\_complete} prove that \texttt{tail3 = false} rigorously rules out every valid triple $(y,z,w)$.
+  \item \textbf{Isolated lowest-bit dispatch and modular leaf certificates:} Using \texttt{bitIndex} and \texttt{pick} (\texttt{pick\_complete}), \texttt{search} and \texttt{search\_complete} guarantee that \texttt{search 8 148 start148 = false} refutes $N = 148$. Factoring the search tree into 69 explicit sub-lemmas (\texttt{reject\_148\_147\_145\_141\_129} through \texttt{reject\_148}, each verified via \texttt{decide +kernel}) keeps every kernel reduction step fast and memory-light, establishing \texttt{maximum\_ge\_149} and completing \texttt{main}.
+\end{itemize}
+
+\section{Verification Audit \& Artifact Ledger}
+
+Table~\ref{tab:ledger31} summarizes the exact verification metadata from \texttt{manifest.json}.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xcccrr@{}}
+\toprule
+PR & Target Problem ID & Role & Status & Date & Lines & Decls \\
+\midrule
+\href{https://github.com/lefttosolve2/open-math-agents/pull/28501}{\#28501} & \texttt{...least\_N\_9.R1.H2.R1} & Certified reduction & Merged & 2026-11-28 & 1,625 & 176 \\
+\bottomrule
+\end{tabularx}
+\caption{Artifact ledger for Cluster~31 (\texttt{31-erdos-1-sum-distinct-n9}).}
+\label{tab:ledger31}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Soundness audit:} Zero \texttt{sorry}, zero \texttt{native\_decide} (every finite table, octree, DP certificate, and bit-parallel refutation executes via \texttt{decide +kernel} inside Lean's trusted kernel), and zero custom axioms (\texttt{[propext, Classical.choice, Quot.sound]}).
+  \item \textbf{Attribution and scope:} The mathematical problem is Erd\H{o}s Problem~1, with $f(9) = 161$ documented in OEIS~\texttt{A276661} and established in the combinatorial literature~\cite{Lunnon1988,Bohman1996}. Ali Uyar's merged PR~\#28501 provides the verified structural lower bounds ($N \ge 149$, $b \ge 143$, $c \ge 128$, $\sum x^2 \ge 87{,}381$, $\sum x \ge 511$) and kernel-checked refutation of $N \le 148$, decomposing the remaining $149 \le a \le 160$ search into four bounded sub-goals \texttt{H1}--\texttt{H4} closed in downstream PRs.
+\end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{Erdos1}
+T.~Bloom (ed.),
+\emph{Erd\H{o}s Problem \#1},
+\url{https://www.erdosproblems.com/1}.
+
+\bibitem{OEIS}
+OEIS Foundation Inc.,
+\emph{Sequence A276661: Least $k$ such that there is a subset of $\{1,\dots,k\}$ of size $n$ with all subset sums distinct},
+The On-Line Encyclopedia of Integer Sequences, \url{https://oeis.org/A276661}.
+
+\bibitem{Lunnon1988}
+W.~F.~Lunnon,
+\emph{Integer sets with distinct subset-sums},
+Math.\ Comp.\ \textbf{50} (1988), no.~181, 297--320.
+
+\bibitem{Bohman1996}
+T.~Bohman,
+\emph{A sum packing problem of Erd\H{o}s and the Conway--Guy sequence},
+Proc.\ Amer.\ Math.\ Soc.\ \textbf{124} (1996), no.~12, 3627--3636.
+
+\bibitem{DubroffFoxXu2021}
+Q.~Dubroff, J.~Fox, and M.~W.~Xu,
+\emph{A note on the Erd\H{o}s distinct subset sums problem},
+SIAM J.\ Discrete Math.\ \textbf{35} (2021), no.~1, 322--324.
+
+\end{thebibliography}
+
+\end{document}
