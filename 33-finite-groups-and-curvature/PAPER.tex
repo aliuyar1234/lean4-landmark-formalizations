@@ -42,19 +42,20 @@
 \begin{center}
 \fbox{\parbox{0.96\textwidth}{\raggedright\small
 \textbf{Root Targets (3):} The $S_3$-Conjecture for Solvable Groups (\texttt{ConjugacyClassSizes}), Erd\H{o}s Problem 1162 / Pyber's Conjecture (\texttt{Erdos1162}), and Largest Positively Curved Planar Graph (\texttt{opg-...positive-curvature})\\
-\textbf{Formalization Scope:} Multi-theorem modular suite (3 PRs: \#27708 \& \#28622 \textit{merged}, \#82386 \textit{verified pending merge})\\
-\textbf{Artifact Footprint:} 1,461 Lean 4 lines across 3 files, 66 declarations, zero \texttt{sorry}, zero \texttt{native\_decide}\\
-\textbf{Axiom Footprint:} Standard Lean 4 axioms only (\texttt{[propext, Classical.choice, Quot.sound]})
+\textbf{Formalization Scope:} Multi-theorem modular suite (7 PRs: \#27708, \#28622 \& \#82386 \textit{merged}; \#105323, \#105345, \#105365 \& \#105381 \textit{pending})\\
+\textbf{Artifact Footprint:} 2,056 Lean 4 lines across 7 files, 148 declarations, zero \texttt{sorry}, zero \texttt{native\_decide}\\
+\textbf{Axiom Footprint:} Standard Lean 4 axioms only (\texttt{[propext, Classical.choice, Quot.sound]})\\
+\textbf{Curvature Tree:} 7 further leaves (40,077 lines, staged, not yet submitted) close the full $n \le 208$ statement in a local end-to-end kernel check
 }}
 \end{center}
 
 \begin{abstract}
-This companion paper documents Cluster~33 (\texttt{33-finite-groups-and-curvature}), a compact 1,461-line Lean~4 formalization suite spanning three landmark results across finite group theory and discrete combinatorial geometry: (1) a merged 1,103-line arithmetic-and-2-group reduction (PR~\#27708) for the solvable $S_3$-conjecture on finite groups with pairwise distinct conjugacy class sizes (Zhang~\cite{Zhang1994}, Kn\"{o}rr--Lempken--Thielcke~\cite{KLT1995}, Zhou--Gorshkov~\cite{ZG26}); (2) a merged 295-line partition-indexed nilpotent covering theorem (PR~\#28622) inside the Roney-Dougal--Tracey~\cite{RoTr25} proof of Pyber's conjecture / Erd\H{o}s Problem~1162 on enumerating subgroups of $S_n$; and (3) a verified 63-line top-level Gauss--Bonnet, discharging, and heart-triangle doubling reduction (PR~\#82386, verified pending merge) for Ghidelli's theorem~\cite{Ghidelli2017} establishing $n = 208$ as the exact maximum order of a planar graph with everywhere positive combinatorial curvature. Each file compiles with zero \texttt{sorry}, zero \texttt{native\_decide}, and standard Lean~4 axioms only.
+This companion paper documents Cluster~33 (\texttt{33-finite-groups-and-curvature}), a compact 2,056-line Lean~4 formalization suite (7 PRs) spanning three landmark results across finite group theory and discrete combinatorial geometry: (1) a merged 1,103-line arithmetic-and-2-group reduction (PR~\#27708) for the solvable $S_3$-conjecture on finite groups with pairwise distinct conjugacy class sizes (Zhang~\cite{Zhang1994}, Kn\"{o}rr--Lempken--Thielcke~\cite{KLT1995}, Zhou--Gorshkov~\cite{ZG26}); (2) a merged 295-line partition-indexed nilpotent covering theorem (PR~\#28622) inside the Roney-Dougal--Tracey~\cite{RoTr25} proof of Pyber's conjecture / Erd\H{o}s Problem~1162 on enumerating subgroups of $S_n$; and (3) a five-PR, 658-line subtree for Ghidelli's theorem~\cite{Ghidelli2017} establishing $n = 208$ as the exact maximum order of a planar graph with everywhere positive combinatorial curvature: a merged 63-line top-level Gauss--Bonnet, discharging, and heart-triangle doubling reduction (PR~\#82386), pending proofs of its 208-vertex witness (PR~\#105323) and discrete Gauss--Bonnet (PR~\#105345) hypotheses, and pending reductions splitting the discharging bound into four leaves (PR~\#105365) and the doubling surgery into three (PR~\#105381). Those seven leaves (40,077 lines) are staged rather than submitted; composed with the whole tree they close the full statement in a local end-to-end kernel check. Each file compiles with zero \texttt{sorry}, zero \texttt{native\_decide}, and standard Lean~4 axioms only. Throughout, \emph{pending} means open upstream and awaiting the upstream checker and merger.
 \end{abstract}
 
 \section{Mathematical Background \& Formalized Statements}
 
-Cluster~33 groups three distinct structural formalizations (3 root problem IDs, 3 PRs, \texttt{has\_direct\_root\_proof = false}) united by finite symmetry, group actions, and discrete counting arguments.
+Cluster~33 groups three distinct structural formalizations (3 root problem IDs, 7 PRs, \texttt{has\_direct\_root\_proof = false}) united by finite symmetry, group actions, and discrete counting arguments.
 
 \subsection{Problem 1: The $S_3$-Conjecture for Solvable Groups}
 
@@ -89,7 +90,7 @@ For every $n \in \mathbb{N}$, there exists a family of nilpotent subgroups \text
 
 DeVos and Mohar~\cite{DeVosMohar2007} asked whether the class of simple connected planar graphs with everywhere positive combinatorial curvature (excluding prisms, antiprisms, and vertices of degree $< 3$, denoted \texttt{IsPCC G}) is finite, and what its largest possible vertex count is. Nicholson and Sneddon~\cite{NicholsonSneddon2011} constructed explicit 208-vertex examples, and Luca Ghidelli~\cite{Ghidelli2017} proved that $208$ is the exact sharp maximum.
 
-PR~\#82386 (\texttt{verified\_pending\_merge}, \texttt{is\_reduction = true}) formalizes the top-level structural reduction \texttt{opg-what-is-the-largest-graph-of-positive-curvature.R2}, proving that the exact maximum $208$ follows from four modular hypotheses: a 208-vertex witness (\texttt{H1}), discrete Gauss--Bonnet for spherical dart maps (\texttt{H2}), Ghidelli's shifted curvature discharging bound excluding $n \ge 210$ (\texttt{H3}), and Ghidelli's Lemma~17.4 heart-triangle doubling surgery excluding $n = 209$ (\texttt{H4}).
+PR~\#82386 (\texttt{merged}, \texttt{is\_reduction = true}) formalizes the top-level structural reduction \texttt{opg-what-is-the-largest-graph-of-positive-curvature.R2}, proving that the exact maximum $208$ follows from four modular hypotheses: a 208-vertex witness (\texttt{H1}), discrete Gauss--Bonnet for spherical dart maps (\texttt{H2}), Ghidelli's shifted curvature discharging bound excluding $n \ge 210$ (\texttt{H3}), and Ghidelli's Lemma~17.4 heart-triangle doubling surgery excluding $n = 209$ (\texttt{H4}). Four pending PRs build the next layer: \#105323 proves \texttt{R2.H1}, \#105345 proves \texttt{R2.H2}, and the reductions \#105365 (\texttt{R2.H3.R1}) and \#105381 (\texttt{R2.H4.R1}) split \texttt{H3} into four and \texttt{H4} into three leaf hypotheses (Section~\ref{sec:curvtree}).
 
 \section{Formalization Architecture \& Proof Engineering}
 
@@ -126,9 +127,43 @@ The file \texttt{opg-what-is-the-largest-graph-of-positive-curvature.R2.lean} (6
   \item Combined with the 208-vertex witness \texttt{H1}, any counterexample to $n \le 208$ must have $n = 209$. Applying Ghidelli's Lemma~17.4 doubling surgery \texttt{H4} to a 209-vertex \texttt{IsPCC} graph yields an \texttt{IsPCC} graph on $m \ge 210$ vertices, contradicting $m < 210$ and proving the exact maximum $208$.
 \end{itemize}
 
+\subsection{Module 4: The Curvature Subtree Below \texttt{R2} (PRs~\#105323, \#105345, \#105365, \#105381; 595 Lines)}\label{sec:curvtree}
+
+All four files are pending. Each works with the same data as \texttt{IsPCC}: a rotation $r$ on darts whose cycles are the vertex stars, the face successor $p = r \circ \mathrm{symm}$, face sizes $|f(d)|$ given by the $p$-cycle of $d$, and curvature $\kappa_r(v) = 1 - \deg(v)/2 + \sum_{d \,:\, d.\mathrm{fst} = v} |f(d)|^{-1}$.
+\begin{itemize}
+  \item \textbf{\texttt{R2.H1}, the 208-vertex witness (PR~\#105323, 374 lines, 68 declarations):} an explicit spherical map on $208$ vertices, $780$ darts and $184$ faces is stored as bit-packed natural-number tables (dart targets, vertex and face cycle charts). A generic \texttt{Chart} structure turns a table of blocks and positions into the cycle structure of a permutation (\texttt{Chart.cycles}, \texttt{card\_cycles}), so the Euler relation $208 + 184 = 390 + 2$, minimum degree and face size $\ge 3$, the prism and antiprism exclusions, and $\kappa_r(v) > 0$ at every vertex reduce to finite checks closed by \texttt{decide}.
+  \item \textbf{\texttt{R2.H2}, discrete Gauss--Bonnet (PR~\#105345, 58 lines, 3 declarations):} summing $|f(d)|^{-1}$ fiberwise over the $p$-cycles gives exactly the number of faces $F$ (\texttt{sum\_face\_contributions}); with the handshake lemma $\sum_v \deg(v) = 2E$ this yields $\sum_v \kappa_r(v) = n - E + F = 2$ under the Euler relation (\texttt{gaussBonnet}).
+  \item \textbf{\texttt{R2.H3.R1}, discharging split (PR~\#105365, 110 lines, 7 declarations):} for a positively curved map with $n \ge 210$, \texttt{H1} is a classification: some vertex has face vector $[3,3,4,11]$, or some face has size $\ge 106$, or some $40$- or $41$-gon carries at least $26$ boundary vertices of type $[3,7,|f|]$. \texttt{H2}, \texttt{H3}, \texttt{H4} exclude the three cases (the last assuming no $[3,3,4,11]$ vertex). Together they give $n \le 209$, and \texttt{main} then discharges \texttt{R2.H3} with $\mathrm{ordinary} = \mathrm{Fin}\,n$, where Gauss--Bonnet gives $\sum_v (\kappa_r(v) - 2/209) = 2 - 2n/209 \ge 0$.
+  \item \textbf{\texttt{R2.H4.R1}, surgery split (PR~\#105381, 53 lines, 4 declarations):} on a $209$-vertex positively curved map, a \emph{marked} dart lies on triangles on both sides with every vertex of its face of type $[5,6,7]$ or $[3,3,5,7]$, and a chain is closed under $d \mapsto \mathrm{symm}\,d$ and $d \mapsto p(r(r(p(p\,d))))$. \texttt{H1} and \texttt{H2} produce a fully marked closed chain in the absence and presence of a $[3,3,4,11]$ vertex respectively, and \texttt{H3} doubles such a chain into a positively curved map on $m \ge 210$ vertices; \texttt{main} case-splits on the $[3,3,4,11]$ vertex.
+\end{itemize}
+
+The seven leaf hypotheses of \texttt{R2.H3.R1} and \texttt{R2.H4.R1} are proved in staged files (Table~\ref{tab:leaves33}; 40,077 lines, zero \texttt{sorry}, zero \texttt{native\_decide}). They are not part of this archive's PR count: they will be submitted upstream once their parent reductions \#105365 and \#105381 merge. Composed with the whole tree, they were kernel-checked end-to-end locally for the full statement \texttt{IsGreatest \{n | $\exists$ G, IsPCC G\} 208}, whose proof term depends only on \texttt{[propext, Classical.choice, Quot.sound]}. The tree remains a formalization of Ghidelli's known theorem, not new mathematics.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xr@{}}
+\toprule
+Leaf & Content & Lines \\
+\midrule
+\texttt{R2.H3.R1.H1} & Classification for $n \ge 210$: $[3,3,4,11]$ vertex, face $\ge 106$, or crowded $40$/$41$-gon & 3,617 \\
+\texttt{R2.H3.R1.H2} & No face of size $\ge 106$ & 3,317 \\
+\texttt{R2.H3.R1.H3} & No $[3,3,4,11]$ vertex & 9,015 \\
+\texttt{R2.H3.R1.H4} & No crowded $40$/$41$-gon without a $[3,3,4,11]$ vertex & 5,976 \\
+\texttt{R2.H4.R1.H1} & Marked closed chain, no $[3,3,4,11]$ vertex & 6,422 \\
+\texttt{R2.H4.R1.H2} & Marked closed chain, with a $[3,3,4,11]$ vertex (via an incident 11-gon) & 8,263 \\
+\texttt{R2.H4.R1.H3} & Doubling a marked closed chain to $m \ge 210$ vertices & 3,467 \\
+\midrule
+\textbf{Total} & \textbf{7 staged leaves} & \textbf{40,077} \\
+\bottomrule
+\end{tabularx}
+\caption{Staged leaf proofs completing the curvature tree (not counted as PRs; prefix \texttt{opg-what-is-the-largest-graph-of-positive-curvature.} omitted).}
+\label{tab:leaves33}
+\end{table}
+
 \section{Verification Audit \& Artifact Ledger}
 
-Table~\ref{tab:ledger33} records the exact verification ledger for all three PRs in Cluster~33 from \texttt{manifest.json}.
+Table~\ref{tab:ledger33} records the exact verification ledger for all seven PRs in Cluster~33 from \texttt{manifest.json}.
 
 \begin{table}[h]
 \centering
@@ -139,18 +174,22 @@ PR & Target Problem ID & Role & Status & Date & Lines & Decls \\
 \midrule
 \href{https://github.com/lefttosolve2/open-math-agents/pull/27708}{\#27708} & \texttt{...conjClassSizes\_iff\_sym\_three\_solvable.\allowbreak R1.H2.R1} & Reduction & Merged & 2026-11-28 & 1,103 & 42 \\
 \href{https://github.com/lefttosolve2/open-math-agents/pull/28622}{\#28622} & \texttt{...roney\_dougal\_tracey.\allowbreak R1.H2.R2.H1.R1.H1} & Leaf proof & Merged & 2026-11-28 & 295 & 19 \\
-\href{https://github.com/lefttosolve2/open-math-agents/pull/82386}{\#82386} & \texttt{opg-...positive-curvature.R2} & Reduction & Verified & 2026-11-29 & 63 & 5 \\
+\href{https://github.com/lefttosolve2/open-math-agents/pull/82386}{\#82386} & \texttt{opg-...positive-curvature.R2} & Reduction & Merged & 2026-11-29 & 63 & 5 \\
+\href{https://github.com/lefttosolve2/open-math-agents/pull/105323}{\#105323} & \texttt{opg-...positive-curvature.R2.H1} & Leaf proof & Pending & 2026-11-29 & 374 & 68 \\
+\href{https://github.com/lefttosolve2/open-math-agents/pull/105345}{\#105345} & \texttt{opg-...positive-curvature.R2.H2} & Leaf proof & Pending & 2026-11-29 & 58 & 3 \\
+\href{https://github.com/lefttosolve2/open-math-agents/pull/105365}{\#105365} & \texttt{opg-...positive-curvature.R2.H3.R1} & Reduction & Pending & 2026-11-29 & 110 & 7 \\
+\href{https://github.com/lefttosolve2/open-math-agents/pull/105381}{\#105381} & \texttt{opg-...positive-curvature.R2.H4.R1} & Reduction & Pending & 2026-11-29 & 53 & 4 \\
 \midrule
-\textbf{Total} & \textbf{3 root theorems / 3 PRs} & \textbf{Modular suite} & \textbf{2 M / 1 V} & --- & \textbf{1,461} & \textbf{66} \\
+\textbf{Total} & \textbf{3 root theorems / 7 PRs} & \textbf{4 R / 3 L} & \textbf{3 M / 4 P} & --- & \textbf{2,056} & \textbf{148} \\
 \bottomrule
 \end{tabularx}
-\caption{Artifact ledger for Cluster~33 (\texttt{33-finite-groups-and-curvature}). Here \textit{Verified} denotes kernel-verified pending upstream merge.}
+\caption{Artifact ledger for Cluster~33 (\texttt{33-finite-groups-and-curvature}). Here \textit{Pending} denotes a PR open upstream and awaiting the upstream checker and merger; merged PRs passed upstream's Lean checker. R/L: reductions/leaf proofs; M/P: merged/pending.}
 \label{tab:ledger33}
 \end{table}
 
 \begin{itemize}
-  \item \textbf{Soundness audit:} Across all three Lean files (1,461 lines, 66 declarations), there are \textbf{0} occurrences of \texttt{sorry}, \texttt{native\_decide}, or custom axioms. All proofs check cleanly against standard Lean~4 axioms \texttt{[propext, Classical.choice, Quot.sound]}.
-  \item \textbf{Attribution and scope:} Original mathematical credits belong to Zhang~\cite{Zhang1994}, Kn\"{o}rr--Lempken--Thielcke~\cite{KLT1995}, and Zhou--Gorshkov~\cite{ZG26} (solvable $S_3$-conjecture); Roney-Dougal and Tracey~\cite{RoTr25} (Pyber's conjecture / Erd\H{o}s~1162); and DeVos--Mohar~\cite{DeVosMohar2007}, Nicholson--Sneddon~\cite{NicholsonSneddon2011}, and Ghidelli~\cite{Ghidelli2017} (largest positively curved planar graph). Ali Uyar's three PRs in Cluster~33 deliver verified modular reductions and structural leaves within these proof trees (two merged, one verified pending merge).
+  \item \textbf{Soundness audit:} Across all seven Lean files (2,056 lines, 148 declarations), there are \textbf{0} occurrences of \texttt{sorry}, \texttt{native\_decide}, or custom axioms. The three merged files passed upstream's Lean checker; the four pending files await it. Locally, all proofs check against standard Lean~4 axioms \texttt{[propext, Classical.choice, Quot.sound]}, and so does the end-to-end composition of the curvature tree with the seven staged leaves.
+  \item \textbf{Attribution and scope:} Original mathematical credits belong to Zhang~\cite{Zhang1994}, Kn\"{o}rr--Lempken--Thielcke~\cite{KLT1995}, and Zhou--Gorshkov~\cite{ZG26} (solvable $S_3$-conjecture); Roney-Dougal and Tracey~\cite{RoTr25} (Pyber's conjecture / Erd\H{o}s~1162); and DeVos--Mohar~\cite{DeVosMohar2007}, Nicholson--Sneddon~\cite{NicholsonSneddon2011}, and Ghidelli~\cite{Ghidelli2017} (largest positively curved planar graph). Ali Uyar's seven PRs in Cluster~33 deliver modular reductions and structural leaves within these proof trees (three merged, four pending); they formalize known theorems and contain no new mathematics.
 \end{itemize}
 
 \begin{thebibliography}{9}

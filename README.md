@@ -16,13 +16,13 @@ Pinned upstream commits, exact PR head SHAs, and live merge statuses (as of `202
 | Pinned `FormalConjectures` commit | `9097e2f90e66d2f6244209cb1c07f7120d17ec53` |
 | Thematic clusters | **33** |
 | Distinct root theorems (`root_ids`) | **47** |
-| Total Lean 4 Pull Requests (files) | **154** |
-| Merged upstream (`merged`, as of `2026-11-29`) | **100** |
-| CI-verified open (`pending`, as of `2026-11-29`) | **54** |
-| Direct end-to-end root proof clusters | **16** (23 direct root PRs: 20 merged, 3 open) |
-| Modular proof suites / reduction clusters | **15** modular suites + **2** reduction clusters (51 reductions, 80 leaf proofs) |
-| Total Lean 4 lines | **579,924** |
-| Total Lean 4 declarations | **43,571** |
+| Total Lean 4 Pull Requests (files) | **210** |
+| Merged upstream (`merged`, as of `2026-11-29`) | **152** |
+| Open upstream, awaiting the merger (`pending`, as of `2026-11-29`) | **58** |
+| Direct end-to-end root proof clusters | **16** (23 direct root PRs: 23 merged, 0 open) |
+| Modular proof suites / reduction clusters | **15** modular suites + **2** reduction clusters (60 reductions, 127 leaf proofs) |
+| Total Lean 4 lines | **698,868** |
+| Total Lean 4 declarations | **53,175** |
 
 > **Attribution & Scope Policy:** All mathematical theorems formalized here are credited to their original authors in each cluster's companion paper and `manifest.json`. This repository records **machine-checked Lean 4 formalizations**, distinguishing explicitly between **Direct Root** proofs (complete end-to-end proofs matching the top-level target theorem statement), **Modular Suite** clusters (multi-PR proof suites and leaf closures within proof trees), and **Reduction** modules (certified kernel reductions and conditional top-level reductions).
 
@@ -43,12 +43,12 @@ The following 16 clusters contain direct, end-to-end Lean 4 proofs of their root
 
 | # | Cluster | Mathematical Subject | Roots | PRs (M / P) | Scope | Lean Lines | Decls | Companion Paper |
 | :-: | --- | --- | :-: | :-: | --- | ---: | ---: | :-: |
-| 01 | [`01-alspach-conjecture`](01-alspach-conjecture/) | Alspach's Conjecture (odd, even, long cycles) | 3 | 100 (51 / 49) | Modular Suite | 236,310 | 24,591 | [PDF](01-alspach-conjecture/PAPER.pdf) |
+| 01 | [`01-alspach-conjecture`](01-alspach-conjecture/) | Alspach's Conjecture (odd, even, long cycles) | 3 | 152 (98 / 54) | Modular Suite | 354,659 | 34,113 | [PDF](01-alspach-conjecture/PAPER.pdf) |
 | 02 | [`02-artin-primitive-roots`](02-artin-primitive-roots/) | Artin's Conjecture on Primitive Roots (conditional) | 3 | 6 (6 / 0) | Modular Suite | 63,163 | 2,985 | [PDF](02-artin-primitive-roots/PAPER.pdf) |
 | 03 | [`03-dean-conjecture`](03-dean-conjecture/) | Dean's Conjecture on Cycles of Length Divisible by $k$ | 1 | 7 (7 / 0) | Modular Suite | 31,636 | 1,004 | [PDF](03-dean-conjecture/PAPER.pdf) |
 | 04 | [`04-ordinal-ramsey-erdos-118-591`](04-ordinal-ramsey-erdos-118-591/) | Ordinal Ramsey Theory (Erdős 118, Larson, Erdős 591) | 3 | 3 (3 / 0) | **Direct Root** | 27,628 | 2,175 | [PDF](04-ordinal-ramsey-erdos-118-591/PAPER.pdf) |
 | 05 | [`05-mills-constant-irrationality`](05-mills-constant-irrationality/) | Irrationality of Mills' Constant | 1 | 2 (2 / 0) | Modular Suite | 19,823 | 734 | [PDF](05-mills-constant-irrationality/PAPER.pdf) |
-| 06 | [`06-aharoni-berger-infinite-menger`](06-aharoni-berger-infinite-menger/) | Infinite Menger's Theorem (Aharoni-Berger / Erdős 599) | 2 | 2 (0 / 2) | **Direct Root** | 19,512 | 1,606 | [PDF](06-aharoni-berger-infinite-menger/PAPER.pdf) |
+| 06 | [`06-aharoni-berger-infinite-menger`](06-aharoni-berger-infinite-menger/) | Infinite Menger's Theorem (Aharoni-Berger / Erdős 599) | 2 | 2 (2 / 0) | **Direct Root** | 19,512 | 1,606 | [PDF](06-aharoni-berger-infinite-menger/PAPER.pdf) |
 | 07 | [`07-guth-katz-distinct-distances`](07-guth-katz-distinct-distances/) | Guth-Katz Distinct Distances (Erdős 89, 95, 100) | 3 | 3 (3 / 0) | **Direct Root** | 15,461 | 788 | [PDF](07-guth-katz-distinct-distances/PAPER.pdf) |
 | 08 | [`08-shelah-spencer-zero-one-law`](08-shelah-spencer-zero-one-law/) | Shelah-Spencer Zero-One Law for Random Graphs | 1 | 1 (1 / 0) | Modular Suite | 12,282 | 484 | [PDF](08-shelah-spencer-zero-one-law/PAPER.pdf) |
 | 09 | [`09-erdos-787-beker`](09-erdos-787-beker/) | Erdős Problem 787 (Beker's Theorem) | 1 | 1 (1 / 0) | **Direct Root** | 11,626 | 420 | [PDF](09-erdos-787-beker/PAPER.pdf) |
@@ -63,8 +63,8 @@ The following 16 clusters contain direct, end-to-end Lean 4 proofs of their root
 | 18 | [`18-maxwell-conjecture-three-charges`](18-maxwell-conjecture-three-charges/) | Maxwell's Conjecture for Three Point Charges | 1 | 1 (1 / 0) | Modular Suite | 7,662 | 450 | [PDF](18-maxwell-conjecture-three-charges/PAPER.pdf) |
 | 19 | [`19-erdos-387-binomial-divisors`](19-erdos-387-binomial-divisors/) | Erdős Problem 387 (Divisors of Binomial Coefficients) | 1 | 1 (1 / 0) | Modular Suite | 7,410 | 816 | [PDF](19-erdos-387-binomial-divisors/PAPER.pdf) |
 | 20 | [`20-erdos-933-mahler-smooth`](20-erdos-933-mahler-smooth/) | Erdős Problem 933 (Mahler Smooth-Part Growth) | 1 | 1 (1 / 0) | Modular Suite | 6,405 | 295 | [PDF](20-erdos-933-mahler-smooth/PAPER.pdf) |
-| 21 | [`21-adamczewski-faverjon-mahler`](21-adamczewski-faverjon-mahler/) | Adamczewski-Faverjon Theorem on Mahler Functions | 1 | 1 (0 / 1) | Modular Suite | 5,832 | 236 | [PDF](21-adamczewski-faverjon-mahler/PAPER.pdf) |
-| 22 | [`22-thomassen-hamilton-cycles`](22-thomassen-hamilton-cycles/) | Edge-Disjoint Hamilton Cycles in Tournaments | 1 | 1 (0 / 1) | **Direct Root** | 5,698 | 243 | [PDF](22-thomassen-hamilton-cycles/PAPER.pdf) |
+| 21 | [`21-adamczewski-faverjon-mahler`](21-adamczewski-faverjon-mahler/) | Adamczewski-Faverjon Theorem on Mahler Functions | 1 | 1 (1 / 0) | Modular Suite | 5,832 | 236 | [PDF](21-adamczewski-faverjon-mahler/PAPER.pdf) |
+| 22 | [`22-thomassen-hamilton-cycles`](22-thomassen-hamilton-cycles/) | Edge-Disjoint Hamilton Cycles in Tournaments | 1 | 1 (1 / 0) | **Direct Root** | 5,698 | 243 | [PDF](22-thomassen-hamilton-cycles/PAPER.pdf) |
 | 23 | [`23-erdos-570-cycle-ramsey`](23-erdos-570-cycle-ramsey/) | Erdős Problem 570 (Cycle-Graph Ramsey Numbers) | 1 | 1 (1 / 0) | **Direct Root** | 5,083 | 171 | [PDF](23-erdos-570-cycle-ramsey/PAPER.pdf) |
 | 24 | [`24-erdos-1081-two-squares`](24-erdos-1081-two-squares/) | Erdős Problem 1081 (Representations as Two Squares) | 1 | 1 (1 / 0) | **Direct Root** | 4,678 | 205 | [PDF](24-erdos-1081-two-squares/PAPER.pdf) |
 | 25 | [`25-gromov-polynomial-growth`](25-gromov-polynomial-growth/) | Gromov's Polynomial Growth Theorem | 1 | 1 (1 / 0) | **Direct Root** | 4,565 | 151 | [PDF](25-gromov-polynomial-growth/PAPER.pdf) |
@@ -75,10 +75,10 @@ The following 16 clusters contain direct, end-to-end Lean 4 proofs of their root
 | 30 | [`30-erdos-413-barriers`](30-erdos-413-barriers/) | Erdős Problem 413(ii) (Lau's Block Brun Sieve for $\omega$-Barriers) | 1 | 1 (1 / 0) | Modular Suite | 2,279 | 170 | [PDF](30-erdos-413-barriers/PAPER.pdf) |
 | 31 | [`31-erdos-1-sum-distinct-n9`](31-erdos-1-sum-distinct-n9/) | Erdős Problem 1 ($n = 9$ Sum-Distinct Sets, Kernel Reduction) | 1 | 1 (1 / 0) | Reduction | 1,625 | 176 | [PDF](31-erdos-1-sum-distinct-n9/PAPER.pdf) |
 | 32 | [`32-auslander-reiten-normal`](32-auslander-reiten-normal/) | Auslander-Reiten Conjecture for Normal Domains (Kimura) | 1 | 1 (1 / 0) | **Direct Root** | 1,065 | 46 | [PDF](32-auslander-reiten-normal/PAPER.pdf) |
-| 33 | [`33-finite-groups-and-curvature`](33-finite-groups-and-curvature/) | Solvable $S_3$-Conjecture (1,103-line reduction), Erdős 1162 (295-line leaf), Positive Curvature (63-line top-level reduction) | 3 | 3 (2 / 1) | Reduction | 1,461 | 66 | [PDF](33-finite-groups-and-curvature/PAPER.pdf) |
-| **Total** | **33 clusters** | **47 distinct root theorems** | **47** | **154 (100 / 54)** | **16 Direct / 15 Modular / 2 Reduction** | **579,924** | **43,571** | **33 PDFs** |
+| 33 | [`33-finite-groups-and-curvature`](33-finite-groups-and-curvature/) | Solvable $S_3$-Conjecture (1,103-line reduction), Erdős 1162 (295-line leaf), Positive Curvature (top-level reduction and four subproof PRs) | 3 | 7 (3 / 4) | Reduction | 2,056 | 148 | [PDF](33-finite-groups-and-curvature/PAPER.pdf) |
+| **Total** | **33 clusters** | **47 distinct root theorems** | **47** | **210 (152 / 58)** | **16 Direct / 15 Modular / 2 Reduction** | **698,868** | **53,175** | **33 PDFs** |
 
-*(Column key: `M` = merged into `lefttosolve2/open-math-agents`; `P` = CI-verified open PR as of `2026-11-29`. Live SHAs and timestamps are pinned in [`MANIFEST.json`](MANIFEST.json).)*
+*(Column key: `M` = merged into `lefttosolve2/open-math-agents`; `P` = open PR awaiting the upstream merger as of `2026-11-29`. Live SHAs and timestamps are pinned in [`MANIFEST.json`](MANIFEST.json).)*
 
 ---
 
@@ -87,9 +87,9 @@ The following 16 clusters contain direct, end-to-end Lean 4 proofs of their root
 ```text
 lean4-landmark-formalizations/
 ├── README.md                  # Archive overview and complete index
-├── MANIFEST.json              # Pinned toolchain, FormalConjectures commit, and all 154 PRs with head SHAs
-├── master_manifest.json       # Cluster-level catalog of all 33 clusters and 154 PRs
-├── COMPENDIUM.pdf             # 11-page master compendium
+├── MANIFEST.json              # Pinned toolchain, FormalConjectures commit, and all 210 PRs with head SHAs
+├── master_manifest.json       # Cluster-level catalog of all 33 clusters and 210 PRs
+├── COMPENDIUM.pdf             # 12-page master compendium
 └── <NN-cluster-name>/
     ├── manifest.json          # Exact PR numbers, URLs, statements, and line/declaration counts
     ├── PAPER.tex              # LaTeX source for the Formalization Companion Paper

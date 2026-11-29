@@ -5,12 +5,12 @@
     "Erdos1162.erdos_1162.variants.roney_dougal_tracey",
     "opg-what-is-the-largest-graph-of-positive-curvature"
   ],
-  "pr_count": 3,
-  "merged_count": 2,
-  "verified_pending_count": 1,
+  "pr_count": 7,
+  "merged_count": 3,
+  "verified_pending_count": 4,
   "has_direct_root_proof": false,
-  "total_lean_lines": 1461,
-  "total_declarations": 66,
+  "total_lean_lines": 2056,
+  "total_declarations": 148,
   "catalog": {
     "ConjugacyClassSizes.conjClassSizes_iff_sym_three_solvable": {
       "title": "The $S_3$-conjecture (conjugacy classes of distinct sizes)",
@@ -139,7 +139,7 @@
       "problem_id": "opg-what-is-the-largest-graph-of-positive-curvature.R2",
       "root_id": "opg-what-is-the-largest-graph-of-positive-curvature",
       "cluster": "33-finite-groups-and-curvature",
-      "status": "verified_pending_merge",
+      "status": "merged",
       "is_direct_root": false,
       "is_reduction": true,
       "url": "https://github.com/lefttosolve2/open-math-agents/pull/82386",
@@ -157,6 +157,106 @@
             "H3",
             "H4",
             "main"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 105323,
+      "problem_id": "opg-what-is-the-largest-graph-of-positive-curvature.R2.H1",
+      "root_id": "opg-what-is-the-largest-graph-of-positive-curvature",
+      "cluster": "33-finite-groups-and-curvature",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/105323",
+      "date": "2026-11-29",
+      "additions": 374,
+      "files": [
+        {
+          "repo_path": "proofs/opg-what-is-the-largest-graph-of-positive-curvature.R2.H1.lean",
+          "local_rel": "lean/opg-what-is-the-largest-graph-of-positive-curvature.R2.H1.lean",
+          "lines": 374,
+          "decl_count": 68,
+          "sample_decls": [
+            "Chart",
+            "Chart.fiber",
+            "Chart.map"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 105345,
+      "problem_id": "opg-what-is-the-largest-graph-of-positive-curvature.R2.H2",
+      "root_id": "opg-what-is-the-largest-graph-of-positive-curvature",
+      "cluster": "33-finite-groups-and-curvature",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/105345",
+      "date": "2026-11-29",
+      "additions": 58,
+      "files": [
+        {
+          "repo_path": "proofs/opg-what-is-the-largest-graph-of-positive-curvature.R2.H2.lean",
+          "local_rel": "lean/opg-what-is-the-largest-graph-of-positive-curvature.R2.H2.lean",
+          "lines": 58,
+          "decl_count": 3,
+          "sample_decls": [
+            "sum_face_contributions",
+            "gaussBonnet",
+            "OMA.solution"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 105365,
+      "problem_id": "opg-what-is-the-largest-graph-of-positive-curvature.R2.H3.R1",
+      "root_id": "opg-what-is-the-largest-graph-of-positive-curvature",
+      "cluster": "33-finite-groups-and-curvature",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/105365",
+      "date": "2026-11-29",
+      "additions": 110,
+      "files": [
+        {
+          "repo_path": "reductions/opg-what-is-the-largest-graph-of-positive-curvature.R2.H3.R1.lean",
+          "local_rel": "lean/opg-what-is-the-largest-graph-of-positive-curvature.R2.H3.R1.lean",
+          "lines": 110,
+          "decl_count": 7,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 105381,
+      "problem_id": "opg-what-is-the-largest-graph-of-positive-curvature.R2.H4.R1",
+      "root_id": "opg-what-is-the-largest-graph-of-positive-curvature",
+      "cluster": "33-finite-groups-and-curvature",
+      "status": "verified_pending_merge",
+      "is_direct_root": false,
+      "is_reduction": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/105381",
+      "date": "2026-11-29",
+      "additions": 53,
+      "files": [
+        {
+          "repo_path": "reductions/opg-what-is-the-largest-graph-of-positive-curvature.R2.H4.R1.lean",
+          "local_rel": "lean/opg-what-is-the-largest-graph-of-positive-curvature.R2.H4.R1.lean",
+          "lines": 53,
+          "decl_count": 4,
+          "sample_decls": [
+            "H1",
+            "H2",
+            "H3"
           ]
         }
       ]

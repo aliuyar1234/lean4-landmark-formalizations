@@ -56,7 +56,7 @@
 \maketitle
 
 \begin{abstract}
-Alspach's conjecture (1981), resolved in full by Bryant, Horsley, and Pettersson (\emph{Proceedings of the London Mathematical Society}, 2014), asserts that the complete graph $K_n$ (for odd $n$) and the complete graph minus a perfect matching $K_n - I$ (for even $n$) decompose into edge-disjoint cycles of any prescribed multiset of lengths $m_1,\dots,m_t \in [3,n]$ summing to $|E|$. We report a large-scale machine-checked formalization suite in Lean~4 spanning \textbf{100 verified pull requests} (\textbf{51 merged}, \textbf{49 verified pending merge}), \textbf{236,310 lines} of Lean~4 code, and \textbf{24,591 declarations} across all three benchmark targets in \code{FormalConjectures}: the odd complete-graph theorem, the even $K_n - I$ theorem, and the long-cycle variant. The suite comprises \textbf{46 modular reductions} and \textbf{54 self-contained leaf proofs} implementing the full Bryant--Horsley--Pettersson simultaneous strong induction over odd and even orders: Balister's finite base cases ($n \le 14$), the Bryant--Horsley ancestor-list transfer via edge-switching, two-Hamilton-cycle $J$-graph and Cayley tilings, at-most-one-Hamilton-cycle inductive constructions (including Bose--Steiner triple systems and pentagon trade games), and both leaves of the long-cycle decomposition. Every file type-checks with zero \code{sorry}, zero \code{native_decide}, zero custom axioms, and depends strictly on the standard Lean~4 kernel axioms \code{[propext, Classical.choice, Quot.sound]}.
+Alspach's conjecture (1981), resolved in full by Bryant, Horsley, and Pettersson (\emph{Proceedings of the London Mathematical Society}, 2014), asserts that the complete graph $K_n$ (for odd $n$) and the complete graph minus a perfect matching $K_n - I$ (for even $n$) decompose into edge-disjoint cycles of any prescribed multiset of lengths $m_1,\dots,m_t \in [3,n]$ summing to $|E|$. We report a large-scale machine-checked formalization suite in Lean~4 spanning \textbf{152 pull requests} (\textbf{98 merged}, \textbf{54 pending}, i.e.\ open upstream and awaiting the upstream checker and merger), \textbf{354,659 lines} of Lean~4 code, and \textbf{34,113 declarations} across all three benchmark targets in \code{FormalConjectures}: the odd complete-graph theorem, the even $K_n - I$ theorem, and the long-cycle variant. The suite comprises \textbf{53 modular reductions} and \textbf{99 self-contained leaf proofs} implementing the full Bryant--Horsley--Pettersson simultaneous strong induction over odd and even orders: Balister's finite base cases ($n \le 14$), the Bryant--Horsley ancestor-list transfer via edge-switching, two-Hamilton-cycle $J$-graph and Cayley tilings, at-most-one-Hamilton-cycle inductive constructions (including Bose--Steiner triple systems and pentagon trade games), and both leaves of the long-cycle decomposition. Every file contains zero \code{sorry}, zero \code{native_decide}, and zero custom axioms; the 98 merged PRs passed upstream's Lean checker and depend strictly on the standard Lean~4 kernel axioms \code{[propext, Classical.choice, Quot.sound]}.
 \end{abstract}
 
 \section{Mathematical Background and Formalized Statements}
@@ -89,13 +89,13 @@ theorem alspach_conjecture.variants.long_cycles (n : $\mathbb{N}$) (hn : Odd n) 
 
 \subsection{Scope and Attribution of This Formalization Suite}
 
-This cluster is a \textbf{Lean~4 Modular Proof Suite} (\code{has_direct_root_proof = false} in \code{manifest.json}). Rather than a single monolithic root file, Ali Uyar engineered and machine-verified 100 modular PRs within the Open Math Agents (\code{open-math-agents}) proof tree for all three root targets:
+This cluster is a \textbf{Lean~4 Modular Proof Suite} (\code{has_direct_root_proof = false} in \code{manifest.json}). Rather than a single monolithic root file, Ali Uyar engineered 152 modular PRs (98 merged after passing upstream's Lean checker, 54 pending) within the Open Math Agents (\code{open-math-agents}) proof tree for all three root targets:
 \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
-  \item \textbf{Odd $K_n$ root (\code{alspach_conjecture}):} 67 PRs (30 merged, 37 verified pending merge; 26 reductions and 41 leaf proofs; 153,563 lines; 15,368 declarations).
-  \item \textbf{Even $K_n - I$ root (\code{variants.even}):} 31 PRs (19 merged, 12 verified pending merge; 20 reductions and 11 leaf proofs; 72,870 lines; 8,705 declarations).
+  \item \textbf{Odd $K_n$ root (\code{alspach_conjecture}):} 83 PRs (66 merged, 17 pending; 27 reductions and 56 leaf proofs; 191,444 lines; 17,922 declarations).
+  \item \textbf{Even $K_n - I$ root (\code{variants.even}):} 67 PRs (30 merged, 37 pending; 26 reductions and 41 leaf proofs; 153,338 lines; 15,673 declarations).
   \item \textbf{Long-cycles root (\code{variants.long_cycles}):} 2 PRs (both merged; 0 reductions and 2 leaf proofs closing both branches \code{.R2.H1} and \code{.R2.H2} of the upstream \code{.R2} reduction; 9,877 lines; 518 declarations).
 \end{itemize}
-All mathematical theorems are credited to Alspach (1981), Balister (2001), Bryant--Horsley (2009), and Bryant--Horsley--Pettersson (2014). In the finite base-order leaf proofs for even $n \le 14$ (PRs~\#63738 and~\#69609), the screened certificate library verification architecture adapts \code{@Deldor14}'s odd-order proof (\code{alspach_conjecture.R1.H1}).
+All mathematical theorems are credited to Alspach (1981), Balister (2001), Bryant--Horsley (2009), and Bryant--Horsley--Pettersson (2014). In the finite base-order leaf proofs for even $n \le 14$ (PRs~\#63738 and~\#69609), the screened certificate library verification architecture adapts \code{@Deldor14}'s odd-order proof (\code{alspach_conjecture.R1.H1}). One earlier PR (\#83385, \code{variants.even.R2.H3.R2.H3.R1.H2.R1.H1}) was closed because another author's proof of that exact node merged first; the proof tree has no gap there, and the PR is not part of this archive.
 
 \section{Formalization Architecture and Proof Engineering}
 
@@ -128,18 +128,18 @@ Bryant and Horsley's transfer theorem reduces realizing \emph{every} admissible 
 
 \subsection{Pillar III: Ancestor Lists with at Least Two Hamilton Cycles (Lemma~4)}
 
-When an ancestor list satisfies $m_n \ge 2$, Bryant--Horsley--Pettersson construct explicit cycle decompositions directly via $2$-regular spanning scaffolds, Cayley-type difference graphs, and $J$-graph tilings (Sections~3 and~6 of~\cite{BHP2014}). Our reduction tree splits \code{H3} into odd and even parities (\code{R1.H3.R1.H3.R1}, PR~\#57415; \code{R2.H3.R2.H3.R1}, PR~\#62265) and refines each parity across four structural regimes depending on the counts of $3$-, $4$-, and $5$-cycles and the residue class of $n$ (PRs~\#63805, \#63816, \#71918--\#71995, \#87699--\#87733, and parallel even-root reductions \#69773--\#83407).
+When an ancestor list satisfies $m_n \ge 2$, Bryant--Horsley--Pettersson construct explicit cycle decompositions directly via $2$-regular spanning scaffolds, Cayley-type difference graphs, and $J$-graph tilings (Sections~3 and~6 of~\cite{BHP2014}). Our reduction tree splits \code{H3} into odd and even parities (\code{R1.H3.R1.H3.R1}, PR~\#57415; \code{R2.H3.R2.H3.R1}, PR~\#62265) and refines each parity across four structural regimes depending on the counts of $3$-, $4$-, and $5$-cycles and the residue class of $n$ (PRs~\#63805, \#63816, \#71918--\#71995, \#87699--\#87733, and~\#113052, and parallel even-root reductions \#69773--\#83407 and~\#107180--\#107296).
 
-Twenty-two verified leaf proofs (PRs~\#87404--\#87715 and~\#83385; 238--3,367 lines each) implement this geometry across the namespaces \code{TwoHams}, \code{TwoHams.JGraph}, \code{TwoHams.JGraph.Fast}, \code{TwoHams.JGraph.Width3}, \code{TwoHams.JGraph.ClosedTile}, \code{TwoHams.MixedTable}, \code{TwoHams.MixedSmall}, \code{Tiling}, and \code{Cayley}. Width-3 $J$-graph tiles and closed tile libraries pack prescribed short-cycle multiplicities while preserving two disjoint Hamilton cycles on the residual edges, with index-folding maps (\code{fold_injective}, \code{edge_inj}) guaranteeing disjointness of edge sets.
+Fifty-seven leaf proofs (312--3,434 lines each) cover this pillar: on the odd root, 21 merged leaves (PRs~\#87404--\#87715) and 15 pending leaves (PRs~\#110800--\#113137); on the even root, 21 pending mirror leaves (PRs~\#106798--\#107258). They implement this geometry across namespaces including \code{TwoHams}, \code{TwoHams.JGraph}, \code{TwoHams.JGraph.Fast}, \code{TwoHams.JGraph.Width3}, \code{TwoHams.JGraph.ClosedTile}, \code{TwoHams.MixedTable}, \code{TwoHams.MixedSmall}, \code{Tiling}, and \code{Cayley}. Width-3 $J$-graph tiles and closed tile libraries pack prescribed short-cycle multiplicities while preserving two disjoint Hamilton cycles on the residual edges, with index-folding maps (\code{fold_injective}, \code{edge_inj}) guaranteeing disjointness of edge sets.
 
 \subsection{Pillar IV: Ancestor Lists with at Most One Hamilton Cycle (Lemma~5)}
 
 When $m_n \le 1$, the construction invokes the simultaneous strong inductive hypothesis at orders $n-1$, $n-2$, and $n-3$ (Sections~4 and~5 of~\cite{BHP2014}). Reductions \code{R1.H3.R1.H4.R1} (PR~\#57420) and \code{R2.H3.R2.H4.R1} (PR~\#62401) partition this step cleanly into four branches:
 \begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
   \item \textbf{General inductive regime (\code{H4.R1.H1}):} Proved and merged in PRs~\#63826 and~\#70073 (5,523 lines, 342 declarations each; namespaces \code{BHP.EvenThreeFour}, \code{BHP.EvenSquareTrade}, \code{BHP.HamSquarePatch}, \code{BHP.FiveCycle}, theorem \code{one_ham_even3with4}). Adding 1, 2, or 3 new vertices embeds a decomposition at $n-1$, $n-2$, or $n-3$ via \code{liftCycle} and covers the crossing edges with fan cycles (\code{fanCycle}) and cross squares (\code{crossSquare}).
-  \item \textbf{Small exceptional orders (\code{H4.R1.H2}):} Covers $n \in \{15,16,17,18,19,20,22,24,26\}$ with $m_5 \ge 3$ (and $m_4 \ge 2$ when $n = 24$). Split by PRs~\#63838, \#72003, and~\#72012 (plus even-root mirrors \#70080, \#84054, \#84062) into six verified leaf proofs (PRs~\#87736--\#87752; 1,000--4,686 lines each) powered by \code{BHP.SmallishVerifier} and \code{BHP.Smallish15Data}--\code{Smallish16Data}.
+  \item \textbf{Small exceptional orders (\code{H4.R1.H2}):} Covers $n \in \{15,16,17,18,19,20,22,24,26\}$ with $m_5 \ge 3$ (and $m_4 \ge 2$ when $n = 24$). Split by PRs~\#63838, \#72003, and~\#72012 (plus even-root mirrors \#70080, \#84054, \#84062) into six merged odd-root leaf proofs (PRs~\#87736--\#87752; 1,000--4,686 lines each) and six pending even-root mirrors (PRs~\#107682--\#107764) powered by \code{BHP.SmallishVerifier} and \code{BHP.Smallish15Data}--\code{Smallish16Data}.
   \item \textbf{Triangle plus single cycle plus Hamilton cycle (\code{H4.R1.H3}):} Proved and merged in PRs~\#63852 and~\#70091 (6,793 lines, 403 declarations each). Formalizes Bose-type Steiner triple constructions and attached-triangle path switching in \code{BHP.Steiner}, \code{BHP.Steiner.BoseEven}, \code{BHP.Bose}, \code{BHP.AttachedTriangles}, and \code{BHP.PathSwitchStrategy}, closing with \code{even_triangles_one_ham_of_total}.
-  \item \textbf{High pentagon multiplicity (\code{H4.R1.H4}):} Covers $m_5 \ge \lfloor (3n-11)/2 \rfloor$ (odd $n$) and $m_5 \ge 2n-9$ (even $n$). Split by PRs~\#63862 and~\#72025, with merged leaf proof \code{H4.R1.H4.R1.H2} (PR~\#72036, plus mirror \#84071; 2,017 lines; \code{BHP.PentagonPatterns}, \code{CycleTrade}, theorem \code{many_fives_of_pair_trade}) and four verified leaf proofs (PRs~\#87757--\#87767; 1,716--4,900 lines; \code{BHP.FiveGame}, \code{BHP.FiveGame.Packed}, \code{PentagonRow}).
+  \item \textbf{High pentagon multiplicity (\code{H4.R1.H4}):} Covers $m_5 \ge \lfloor (3n-11)/2 \rfloor$ (odd $n$) and $m_5 \ge 2n-9$ (even $n$). Split by PRs~\#63862 and~\#72025, with merged leaf proof \code{H4.R1.H4.R1.H2} (PR~\#72036, plus mirror \#84071; 2,017 lines; \code{BHP.PentagonPatterns}, \code{CycleTrade}, theorem \code{many_fives_of_pair_trade}) and four merged leaf proofs (PRs~\#87757--\#87767; 1,716--4,900 lines; pending even-root mirrors \#107776--\#107806; \code{BHP.FiveGame}, \code{BHP.FiveGame.Packed}, \code{PentagonRow}).
 \end{enumerate}
 
 \subsection{Long-Cycle Variant (\texttt{variants.long\_cycles})}
@@ -152,19 +152,19 @@ For the long-cycle corollary ($m_i \ge \lceil(n+4)/2\rceil$ for odd $n$), Ali Uy
 
 \section{Verification Audit and Artifact Ledger}
 
-Every Lean~4 source file in \code{01-alspach-conjecture/lean/} (100 files, 236,310 total lines, 24,591 manifest declarations) was audited programmatically and verified by the Lean~4 kernel inside the Open Math Agents CI pipeline:
+Every Lean~4 source file in \code{01-alspach-conjecture/lean/} (152 files, 354,659 total lines, 34,113 manifest declarations) was audited programmatically; the 98 merged PRs additionally passed upstream's Lean checker in the Open Math Agents pipeline, while the 54 pending PRs await it:
 \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
   \item \textbf{Proof completeness:} 0 occurrences of \code{sorry}, 0 occurrences of \code{admit}.
   \item \textbf{Kernel soundness:} 0 occurrences of \code{native_decide}, 0 custom \code{axiom} declarations, 0 \code{unsafe} or \code{implemented_by} escapes. Finite decidability checks use kernel-reduced \code{decide} exclusively.
-  \item \textbf{Axiom footprint:} Standard Lean~4 foundational axioms \code{[propext, Classical.choice, Quot.sound]} only.
-  \item \textbf{Status split:} 51 PRs \code{merged} (152,708 lines; 17,699 declarations: 30 reductions + 21 leaf proofs) and 49 PRs \code{verified_pending_merge} (83,602 lines; 6,892 declarations: 16 reductions + 33 leaf proofs).
+  \item \textbf{Axiom footprint (merged PRs):} Standard Lean~4 foundational axioms \code{[propext, Classical.choice, Quot.sound]} only.
+  \item \textbf{Status split:} 98 PRs merged (236,031 lines; 24,571 declarations: 45 reductions + 53 leaf proofs) and 54 PRs pending (118,628 lines; 9,542 declarations: 8 reductions + 46 leaf proofs).
 \end{itemize}
 
-Table~\ref{tab:alspach-summary} summarizes all 100 PRs grouped by root theorem and BHP14 proof component. Table~\ref{tab:alspach-keyprs} details representative flagship PRs across every pillar; the exhaustive 100-PR machine-readable ledger with individual GitHub URLs and file paths is recorded in \code{01-alspach-conjecture/manifest.json}.
+Table~\ref{tab:alspach-summary} summarizes all 152 PRs grouped by root theorem and BHP14 proof component. Table~\ref{tab:alspach-keyprs} details representative flagship PRs across every pillar; the exhaustive 152-PR machine-readable ledger with individual GitHub URLs and file paths is recorded in \code{01-alspach-conjecture/manifest.json}.
 
 \begin{table}[htbp]
 \centering
-\caption{Summary Artifact Ledger for \code{01-alspach-conjecture} (all 100 PRs, grouped by root and BHP14 component).}
+\caption{Summary Artifact Ledger for \code{01-alspach-conjecture} (all 152 PRs, grouped by root and BHP14 component).}
 \label{tab:alspach-summary}
 \footnotesize
 \setlength{\tabcolsep}{4.5pt}
@@ -176,22 +176,22 @@ Root / Proof Component & PRs & Merged & Pending & Red./Leaf & Lines & Decls \\
 \quad Top-level transfer (\texttt{R1.H2.*}) & 3 & 3 & 0 & 1 / 2 & 16,735 & 2,395 \\
 \quad Induction \& base $n \le 14$ (\texttt{R1.H3.R1}, \texttt{H1.*}) & 3 & 3 & 0 & 2 / 1 & 7,463 & 503 \\
 \quad Ancestor transfer $n \ge 15$ (\texttt{R1.H3.R1.H2.*}) & 5 & 5 & 0 & 1 / 4 & 33,326 & 4,825 \\
-\quad Lemma~4: $\ge 2$ Hamilton (\texttt{R1.H3.R1.H3.*}) & 37 & 10 & 27 & 16 / 21 & 52,665 & 3,628 \\
-\quad Lemma~5: $\le 1$ Hamilton (\texttt{R1.H3.R1.H4.*}) & 19 & 9 & 10 & 6 / 13 & 43,374 & 4,017 \\
-\quad \emph{Subtotal (Odd $K_n$)} & \emph{67} & \emph{30} & \emph{37} & \emph{26 / 41} & \emph{153,563} & \emph{15,368} \\
+\quad Lemma~4: $\ge 2$ Hamilton (\texttt{R1.H3.R1.H3.*}) & 53 & 36 & 17 & 17 / 36 & 90,546 & 6,182 \\
+\quad Lemma~5: $\le 1$ Hamilton (\texttt{R1.H3.R1.H4.*}) & 19 & 19 & 0 & 6 / 13 & 43,374 & 4,017 \\
+\quad \emph{Subtotal (Odd $K_n$)} & \emph{83} & \emph{66} & \emph{17} & \emph{27 / 56} & \emph{191,444} & \emph{17,922} \\
 \midrule
 \multicolumn{7}{@{}l}{\textbf{Root 2: Even $K_n - I$ (\texttt{AlspachConjecture.alspach\_conjecture.variants.even})}} \\
 \quad Top-level transfer (\texttt{R2.H2.*}) & 3 & 3 & 0 & 1 / 2 & 16,479 & 2,428 \\
 \quad Induction \& base $n \le 14$ (\texttt{R2.H3.R2}, \texttt{H1.*}) & 3 & 3 & 0 & 2 / 1 & 7,489 & 504 \\
 \quad Ancestor transfer $n \ge 15$ (\texttt{R2.H3.R2.H2.*}) & 5 & 5 & 0 & 1 / 4 & 33,331 & 4,826 \\
-\quad Lemma~4: $\ge 2$ Hamilton (\texttt{R2.H3.R2.H3.*}) & 11 & 3 & 8 & 10 / 1 & 809 & 63 \\
-\quad Lemma~5: $\le 1$ Hamilton (\texttt{R2.H3.R2.H4.*}) & 9 & 5 & 4 & 6 / 3 & 14,762 & 884 \\
-\quad \emph{Subtotal (Even $K_n - I$)} & \emph{31} & \emph{19} & \emph{12} & \emph{20 / 11} & \emph{72,870} & \emph{8,705} \\
+\quad Lemma~4: $\ge 2$ Hamilton (\texttt{R2.H3.R2.H3.*}) & 37 & 10 & 27 & 16 / 21 & 52,665 & 3,878 \\
+\quad Lemma~5: $\le 1$ Hamilton (\texttt{R2.H3.R2.H4.*}) & 19 & 9 & 10 & 6 / 13 & 43,374 & 4,037 \\
+\quad \emph{Subtotal (Even $K_n - I$)} & \emph{67} & \emph{30} & \emph{37} & \emph{26 / 41} & \emph{153,338} & \emph{15,673} \\
 \midrule
 \multicolumn{7}{@{}l}{\textbf{Root 3: Long Cycles (\texttt{AlspachConjecture.alspach\_conjecture.variants.long\_cycles})}} \\
 \quad Boundary profiles + transfer (\texttt{R2.H1}, \texttt{R2.H2}) & 2 & 2 & 0 & 0 / 2 & 9,877 & 518 \\
 \midrule
-\textbf{Cluster Total} & \textbf{100} & \textbf{51} & \textbf{49} & \textbf{46 / 54} & \textbf{236,310} & \textbf{24,591} \\
+\textbf{Cluster Total} & \textbf{152} & \textbf{98} & \textbf{54} & \textbf{53 / 99} & \textbf{354,659} & \textbf{34,113} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -219,10 +219,10 @@ PR \# & Subproblem Suffix & Role & Lines & Decls & Status \\
 63826 & \texttt{alspach.R1.H3.R1.H4.R1.H1} & Lemma~5 general induction & 5,523 & 342 & Merged \\
 63852 & \texttt{alspach.R1.H3.R1.H4.R1.H3} & Lemma~5 Bose--Steiner triangles & 6,793 & 403 & Merged \\
 72036 & \texttt{alspach.R1.H3.R1.H4.R1.H4.R1.H2} & Lemma~5 pentagon pair trades & 2,017 & 115 & Merged \\
-87426 & \texttt{alspach...H3.R1.H1.R1.H2.R1.H3} & Lemma~4 odd two-Hamilton $J$-graph & 3,367 & 345 & Verified \\
-87666 & \texttt{alspach...H3.R1.H1.R1.H3.R1.H4} & Lemma~4 odd two-Hamilton tiling & 3,340 & 252 & Verified \\
-87752 & \texttt{alspach...H4.R1.H2.R1.H2.R1.H3} & Lemma~5 smallish $n \in \{22,24,26\}$ & 4,686 & 576 & Verified \\
-87767 & \texttt{alspach...H4.R1.H4.R1.H1.R1.H4} & Lemma~5 five-game packed trades & 4,900 & 520 & Verified \\
+87426 & \texttt{alspach...H3.R1.H1.R1.H2.R1.H3} & Lemma~4 odd two-Hamilton $J$-graph & 3,367 & 345 & Merged \\
+87666 & \texttt{alspach...H3.R1.H1.R1.H3.R1.H4} & Lemma~4 odd two-Hamilton tiling & 3,340 & 252 & Merged \\
+87752 & \texttt{alspach...H4.R1.H2.R1.H2.R1.H3} & Lemma~5 smallish $n \in \{22,24,26\}$ & 4,686 & 576 & Merged \\
+87767 & \texttt{alspach...H4.R1.H4.R1.H1.R1.H4} & Lemma~5 five-game packed trades & 4,900 & 520 & Merged \\
 \bottomrule
 \end{tabular}
 \end{table}
