@@ -1,0 +1,90 @@
+{
+  "cluster": "37-xiong-eisenstein-multiplicativity",
+  "root_ids": [
+    "arxiv-2511.01436"
+  ],
+  "pr_count": 1,
+  "merged_count": 0,
+  "verified_pending_count": 1,
+  "has_direct_root_proof": true,
+  "total_lean_lines": 10251,
+  "total_declarations": 898,
+  "catalog": {
+    "arxiv-2511.01436": {
+      "title": "Product of Eisenstein series with multiplicative power series",
+      "difficulty": 70,
+      "kind": "open",
+      "category": "research open (formalized here)",
+      "fields": [
+        "Number Theory"
+      ],
+      "ref": "https://arxiv.org/abs/2511.01436",
+      "authors": [
+        "Boyuan Xiong"
+      ],
+      "statement": "These results support the conjecture that $E_{2k}(q)g(q)$ can be multiplicative only for $k = 2, 3, 4, 5, 7$.\n\nWe say a power series $a_0+a_1q+a_2q^2+\\cdots$ is \\emph{multiplicative} if $n\\mapsto a_n/a_1$ for positive integers $n$ is a multiplicative function. Given the Eisenstein series $E_{2k}(q)$, we consider formal multiplicative power series $g(q)$ such that the product $E_{2k}(q)g(q)$ is also multiplicative. For fixed $k$, this requirement leads to an infinite system of polynomial equations in the coefficients of $g(q)$. The initial coefficients can be analyzed using elimination theory. Using the theory of modular forms, we prove that each solution for the initial coefficients of $g(q)$ leads to one and only one solution for the whole power series, which is always a quasimodular form. In this way, we determine all solutions of the system for $k \\le 20$. For general $k$, we can regard the system of polynomial equations as living over a symbolic ring. Although this system is beyond the reach of computer algebra packages, we can use a specialization argument to prove it is generically inconsistent. This is delicate because resultants commute with specialization only when the leading coefficients do not specialize to $0$. Using a Newton polygon argument, we are able to compute the relevant degrees and justify the claim that …",
+      "lean": "theorem main :\n    ∀ k : ℕ, 2 ≤ k → ∀ b : ℕ → ℂ, b 0 = 0 → normalizedMultiplicative b →\n      normalizedMultiplicative (productCoeff k b) →\n      k ∈ ({2, 3, 4, 5, 7} : Finset ℕ)",
+      "file": "statements/arxiv-2511.01436.lean",
+      "decl": "OMA.S_arxiv_2511_01436.main",
+      "solution": null
+    }
+  },
+  "prs": [
+    {
+      "number": 183552,
+      "problem_id": "arxiv-2511.01436",
+      "root_id": "arxiv-2511.01436",
+      "cluster": "37-xiong-eisenstein-multiplicativity",
+      "status": "verified_pending_merge",
+      "state": "open",
+      "merged": false,
+      "is_direct_root": true,
+      "is_reduction": false,
+      "title": "[batch] 2 files: arxiv-2511.01436, arxiv-2609.36377",
+      "batch_note": "Batch PR; also contains proofs/arxiv-2609.36377.lean (a different problem, not part of this cluster).",
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/183552",
+      "head": "b3e916a05ef5b31fdccc92867bbcc2972a0e6cb7",
+      "head_ref": "oma/batch-20261202-1204-a1b2",
+      "date": "2026-12-02",
+      "agent": "antigravity",
+      "model": "gpt-6.2-astra",
+      "files": [
+        {
+          "repo_path": "proofs/arxiv-2511.01436.lean",
+          "local_rel": "lean/arxiv-2511.01436.lean",
+          "lines": 10251,
+          "bytes": 515978,
+          "sha256": "a8f385688bd161b6d5808434b63512ffffef4caeb1c6b55797e33888599d7dd3",
+          "decl_count": 898,
+          "sample_decls": [
+            "XiongBridge.cover_weights",
+            "XiongBridge.finish",
+            "XiongBridge.surviving_weight",
+            "XiongBridge.empty_weight",
+            "XiongBernoulli.bernoulli_div_two_k_mod_p",
+            "XiongBernoulli.lambda_mod_p_of_dvd",
+            "XiongBernoulli.lambda_mod_p_of_not_dvd",
+            "XiongTransfer.exists_primitive_minpoly_dvd",
+            "XiongTransfer.simple_root_hensel_lift",
+            "XiongTransfer.rank_six_rigidity_contradiction",
+            "XiongTransfer.cramer_lift_solution",
+            "XiongElim.runElim_sound",
+            "XiongElim.polyMatrix",
+            "XiongBridge.CaseData.bezout"
+          ]
+        }
+      ]
+    }
+  ],
+  "local_verification": {
+    "lean_version": "4.33.1",
+    "audit": "Local compile of the byte-identical file against the OMAStatements statement module with an appended type check and #print axioms: return code 0; axioms [propext, Classical.choice, Quot.sound]; wall time about 1083 s.",
+    "lint": "Local Left to Solve lint step: ok true, decl OMA.S_arxiv_2511_01436.main.",
+    "static_scan": "No sorry, admit, native_decide or axiom declarations; uses decide and decide +kernel; raises maxHeartbeats (up to 12000000) and maxRecDepth.",
+    "peak_memory_note": "A process sample during a local check recorded a peak physical footprint of about 24 GB."
+  },
+  "source_folders": [
+    "64-lts-xiong-eisenstein-mult (proof, certificates, audit)",
+    "118-xiong-ram-opt (memory-reduction experiments only; nothing submitted)"
+  ]
+}

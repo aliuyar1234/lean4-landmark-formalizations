@@ -1,0 +1,180 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{Robinson's Generalized Character $\Psi_{1,p,G}$ Is Not Always a Character: A Counterexample of Order 11{,}664 with a Lean~4 Disproof}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a finite group $G$ and a prime $p$, G.~R.~Robinson considered the generalized character $\Psi_{1,p,G}$ that vanishes on $p$-singular elements and whose value at a $p$-regular element $y$ is the number of $p$-elements of $C_G(y)$. He conjectured that $\Psi_{1,p,G}$ is always a character, and that it is afforded by a projective $RG$-module \cite{Rob25,Rob26}. We disprove this conjecture. For the solvable group $G=3^{1+4}\rtimes(\mathrm{SL}(2,3)\circ C_4)$ of order $11{,}664$, $\Psi_{1,2,G}$ is not a character: an irreducible character of degree $18$ occurs in it with multiplicity $-1$. A 596-line Lean~4 file refutes the Left to Solve formalization of the first part of the conjecture (``$\Psi_{1,p,G}$ is the character of a finite-dimensional complex representation, for every finite group and every prime''): it restricts a hypothetical representation to an index-$2$ subgroup and pairs it with an explicit $9$-dimensional representation, obtaining a negative value for a quantity that must be a nonnegative dimension. Since a character afforded by a projective module is in particular a character, both parts of the conjecture fail. The disproof is checked by a local Lean build against the pinned statement, with only the standard axioms, and is submitted to Left to Solve as Open Math Agents PR~\#183975. GAP and an integer-arithmetic Python certificate confirm the counterexample independently of Lean.
+\end{abstract}
+
+\section{Problem and source}
+
+\paragraph{Main result.} Let $p=2$ and let $G$ be the group of order $11{,}664$ constructed in Section~\ref{sec:group}. For an index-$2$ subgroup $G_0$ and an explicit $9$-dimensional representation $W_9$ of $G_0$,
+\[
+\langle\operatorname{Res}_{G_0}\Psi_{1,2,G},\chi_{W_9}\rangle_{G_0}=-1 \qquad\text{(Lean)},
+\]
+and $\Psi_{1,2,G}$ contains an irreducible character of degree $18$ with multiplicity $-1$ (GAP and Python certificates). Hence $\Psi_{1,2,G}$ is not a character, and Robinson's conjecture is false.
+
+Let $G$ be a finite group and $p$ a prime. An element is \emph{$p$-singular} if $p$ divides its order and \emph{$p$-regular} otherwise; a \emph{$p$-element} is an element of $p$-power order (the identity included). Robinson \cite{Rob25,Rob26} studies the class function
+\[
+\Psi_{1,p,G}(y)=\begin{cases}\bigl|\{x\in C_G(y): x \text{ a $p$-element}\}\bigr| & y \text{ $p$-regular},\\ 0 & y \text{ $p$-singular}.\end{cases}
+\]
+By Brauer's characterization of characters, together with Frobenius' theorem on the number of $p$-elements, $\Psi_{1,p,G}$ is a generalized (virtual) character. The abstract of \cite{Rob25} states: ``We conjecture that this is always a character, and may be afforded by a projective $RG$-module, where $R$ is an appropriate complete discrete valuation ring whose residue field has characteristic~$p$.'' In the body of the arXiv version the projective form appears as Conjecture~B (Section~10; section and result numbers below refer to arXiv v3). Robinson proves the conjecture in several cases, among them groups with a normal $p$-complement or a normal Sylow $p$-subgroup (Theorem~3.2), symmetric groups (Remark~2.5, via a theorem of Scharf), groups whose Sylow $2$-subgroup is a Klein four-group (Section~13), and $\mathrm{PSL}(2,q)$ and $\mathrm{SL}(2,q)$ for all primes $p$. Remark~3.3 notes that, by Fong's theorems, for $p$-solvable $G$ the projective form follows once $\Psi_{1,p,G}$ is known to be a character. Robinson had earlier (September 2024) asked the question on MathOverflow,\footnote{\url{https://mathoverflow.net/questions/478499/is-this-generalized-character-always-a-character}} where D.~A.~Craven reported that it holds for all groups of order at most $200$ and for several families of small groups of Lie type, alternating and symmetric groups. The latest arXiv version (v4, October 2025) still states it as a conjecture; the paper has since appeared in the Journal of Algebra \cite{Rob26}.
+
+A standard counting argument gives a convenient formula. Every $g\in G$ factors uniquely as $g=g_pg_{p'}$ with commuting $p$-part $g_p$ and $p'$-part $g_{p'}$. The fibre of $g\mapsto g_{p'}$ over a $p$-regular $y$ is $\{xy : x\in C_G(y)\text{ a $p$-element}\}$, so for every class function $f$
+\begin{equation}\label{eq:fibre}
+\sum_{y\in G}\Psi_{1,p,G}(y)\,f(y)=\sum_{g\in G}f(g_{p'}),
+\qquad\text{hence}\qquad
+\langle \Psi_{1,p,G},\chi\rangle_G=\frac{1}{|G|}\sum_{g\in G}\overline{\chi(g_{p'})}.
+\end{equation}
+Thus $\Psi_{1,p,G}$ is a character exactly when the right-hand side is nonnegative for every irreducible $\chi$.
+
+\section{The formal statement and its relation to the conjecture}
+
+The Left to Solve problem \code{arxiv-2505.03976}\footnote{\url{https://lefttosolve.com/p/arxiv-2505.03976}} is listed as an open problem (category ``research open (formalized here)''). Its statement file \code{statements/arxiv-2505.03976.lean}, whose header credits Sudharsan Rajendiran, defines $\Psi$ and states:
+\begin{leancode}
+noncomputable def psi (G : Type) [Group G] [Finite G] (p : $\mathbb{N}$) (y : G) : $\mathbb{C}$ :=
+  if p $\mid$ orderOf y then 0
+  else (Nat.card {x : G // Commute x y $\land$ $\exists$ k : $\mathbb{N}$, orderOf x = p ^ k} : $\mathbb{C}$)
+
+theorem main :
+    $\forall$ (G : Type) [Group G] [Fintype G] (p : $\mathbb{N}$), p.Prime $\to$
+      $\exists$ V : FDRep $\mathbb{C}$ G, $\forall$ y : G, V.character y = psi G p y
+\end{leancode}
+The definition of \code{psi} matches Robinson's: \code{orderOf x = p ^ k} with $k=0$ includes the identity, and $p$-singularity is divisibility of the order by $p$. The theorem \code{main} asserts that $\Psi_{1,p,G}$ is the character of a finite-dimensional complex representation of $G$ for every finite group and every prime. This is exactly the first part of Robinson's conjecture. The file's docstring says so explicitly; the second part (affordability by a projective $RG$-module) is not formalized. Because a character afforded by a projective $RG$-module is in particular a character, a counterexample to \code{main} refutes both parts.
+
+The submission proves the negation of this exact target:
+\begin{leancode}
+theorem OMA.disproof : $\neg$ (type_of% @OMA.S_arxiv_2505_03976.main)
+\end{leancode}
+It does so with one explicit pair $(G,p)=(G,2)$. Since the formal statement faithfully encodes the mathematical one, the disproof is not an artifact of the formalization: Robinson's conjecture fails for this group at $p=2$. The group is solvable, so by Remark~3.3 of \cite{Rob25} the ordinary and projective forms are equivalent for it in any case.
+
+\section{The counterexample and the structure of the Lean proof}
+
+All declarations below are in the submitted file \code{proofs/arxiv-2505.03976.lean} (namespaces \code{PsiDisproof.Part1} and \code{PsiDisproof.Part2}). The file contains no \code{sorry}, \code{axiom} or \code{native_decide}; finite verifications use the kernel \code{decide +kernel} (24 occurrences).
+
+\subsection{The group}\label{sec:group}
+Let $\F=\F_3$ and $M=M_2(\F)$. With $\omega(X,Y)=x_{11}y_{21}-x_{21}y_{11}+x_{12}y_{22}-x_{22}y_{12}$ (the sum of the determinant pairings of the two columns), the set $N=\F\times M$ with
+$(z,X)(z',X')=(z+z'+\omega(X,X'),\,X+X')$ is the extraspecial group $3^{1+4}$ of exponent~$3$ (\code{Heis}, \code{card_Heis}, \code{Heis_pow}). Let $H=\mathrm{SL}(2,3)\times\{0,1\}$ with $(A,b)(A',b')=(\pm AA',b\oplus b')$, the sign being $-$ exactly when $b=b'=1$; this is the central product $\mathrm{SL}(2,3)\circ C_4$ over $\langle -I\rangle$, of order $48$ (\code{H}, \code{card_H}). An element $(A,0)$ acts on $N$ by $(z,X)\mapsto(z,AX)$ and $(I,1)$ acts by $(z,X)\mapsto(-z,XB)$ with $B=\left(\begin{smallmatrix}1&1\\1&2\end{smallmatrix}\right)$, $B^2=-I$ (\code{act}, \code{action}). Then
+\[
+G=N\rtimes H,\qquad |G|=11{,}664,\qquad G_0=N\rtimes\mathrm{SL}(2,3),\qquad |G:G_0|=2
+\]
+(\code{G}, \code{G0}, \code{card_G}, \code{incl_index}), and $G$ has exponent $36$ (\code{G_pow}, \code{exponent_G}).
+
+\subsection{Reduction to odd parts in $G_0$}
+Since $g^{36}=1$ and $28\equiv 0\pmod 4$, $28\equiv1\pmod 9$, the $2'$-part of $g$ is $g^{28}$, and it lies in $G_0$ because $g^2\in G_0$ (\code{halfSquare}, \code{y28}, \code{incl_y28}). In particular every element of odd order lies in $G_0$ (\code{odd_inclusion}). The equivalence \code{fiberEquiv} identifies the fibre of $g\mapsto g^{28}$ over $y$ with the $2$-elements commuting with $y$ (via $g\mapsto g^{9}$), which gives the instance of \eqref{eq:fibre} used in the proof:
+\[
+\textstyle\sum_{y\in G_0}\Psi_{1,2,G}(y)\,f(y)=\sum_{g\in G}f(g^{28})\qquad(\text{\code{psi_card_fiber}, \code{psi_sum}}).
+\]
+
+\subsection{A 9-dimensional representation of $G_0$}
+The file works over the Eisenstein integers $\Z[\zeta]$, $\zeta^2=-1-\zeta$ (\code{Eisen}), mapped into $\C$ by $\zeta\mapsto e^{2\pi i/3}$ (\code{toC}). For $(p,q)\in\F^2$ let $\rho(p,q)$ be the $3\times3$ monomial matrix of \code{rho1E}, and for each of the $24$ elements $A\in\mathrm{SL}(2,3)$ let $R(A)$ be the explicit $3\times3$ matrix of \code{rep3E}. With $d=1+2\zeta$ (so $d^2=-3$), kernel computations establish
+\[
+R(A)R(A')=d\,R(AA'),\quad R(A)\rho(p,q)=\rho\bigl(A\tbinom{p}{q}\bigr)R(A),\quad \rho(p,q)\rho(r,s)=\zeta^{ps-qr}\rho(p+r,q+s)
+\]
+(\code{rep_mul}, \code{rep_cov}, \code{rho_mul}). Setting $W_3(p,q,A)=d^{-1}\rho(p,q)R(A)$, the file defines
+\[
+W_9(z,X,A)=\zeta^{z}\;W_3(x_{11},x_{21},A)\otimes W_3(x_{12},x_{22},A)\in GL_9(\C)
+\]
+and proves that it is a group homomorphism $G_0\to GL_9(\C)$ (\code{W3_mul}, \code{W9mat_mul}, \code{W9}). The file's header describes $W_9$ as the Kronecker square of a $3$-dimensional Eisenstein Weil-type representation. Irreducibility of $W_9$ is neither needed nor proved.
+
+\subsection{The trace computation}
+The central quantity is $S=\sum_{g\in G}\operatorname{tr}W_9\bigl((g^{28})^{-1}\bigr)$. Exact traces are tabulated over $\Z[\zeta]$ (\code{tr3E}, \code{tr_exact}, \code{traceRow}, \code{quick_eq}). Parametrize $G$ by $(b,A,X,z)$ (\code{coordinates}). For $b=0$ the central coordinate $z$ contributes a factor $\zeta^{-z}$, and $\sum_{z\in\F}\zeta^{-z}=0$ (\code{false_value}, \code{root_sum}), so these elements contribute $0$. For $b=1$ one has $(g^{28})^{-1}=g^{8}$, which depends only on $(A,X)$ (\code{square_true}, \code{true_value}); a kernel computation over the $24\cdot 81$ pairs gives $-1944$ (\code{true_sum}), and the three values of $z$ give
+\[
+S=-5832\qquad(\text{\code{trace_total}}).
+\]
+With \code{psi_sum} this yields $\sum_{y\in G_0}\Psi_{1,2,G}(y)\operatorname{tr}W_9(y^{-1})=-5832<0$ (\code{exists_counterexample}), i.e.\ $\langle\operatorname{Res}_{G_0}\Psi_{1,2,G},\chi_{W_9}\rangle_{G_0}=-1$.
+
+\subsection{Positivity and the contradiction}
+\code{Part1.sum_character_mul_trace_nonneg} proves, for any finite group $G_0$, any $V$ in \code{FDRep}~$\C$~$G_0$ and any matrix representation $W$, that $\operatorname{Re}\sum_{g}\chi_V(g)\operatorname{tr}W(g^{-1})\ge0$: the sum equals $|G_0|$ times the trace of the averaging projection onto the invariants of $\operatorname{Hom}(\C^\iota,V)$, which is a dimension. \code{OMA.disproof} assumes \code{main}, takes $V$ for $(G,2)$, restricts it to $G_0$ (\code{restrictFDRep}), and applies this inequality with $W=W_9$, contradicting the value $-5832$.
+
+\subsection{Independent finite certificates}\label{sec:certs}
+The same group was first found as a permutation group on $243$ points (two generators, \code{generators.json}). Two non-Lean checks exist for that group. A GAP~4.16.1 script (\code{verify_character.g}) computes the character table and finds exactly one irreducible character with negative multiplicity in $\Psi_{1,2,G}$, of degree $18$ and multiplicity $-1$, with $\Psi_{1,2,G}(1)=1216$. A Python script using only integer arithmetic (\code{certificate.py}) exhibits a central element $A=\sum a(g)g\in\Z[G]$ with $A^2=648A$ and $\sum_g a(g)\Psi_{1,2,G}(g)=-11{,}664$; if $\rho$ affords $\Psi_{1,2,G}$, then $\rho(A)/648$ is an idempotent of trace $-18$, which is impossible. To connect these checks with the Lean group, a separate Python script re-implements the Lean definitions of $G$ by hand and writes the action of $G$ on $N$ as permutations of $243$ points; GAP confirms that these generate a group of order $11{,}664$ (so the action is faithful) and that \code{IsomorphismGroups} finds an isomorphism with the permutation group. The Lean proof does not depend on these computations.
+
+According to the working notes of the session that found the example, a GAP sweep over the groups of the GAP character table library and over all groups of order at most $100$ found no negative multiplicity; the example arose from a split extension $C_3\rtimes H$ of the library group $H=3^{1+4}{:}4S_4$ of order $23{,}328$ (giving a counterexample of order $69{,}984$), followed by passage to subgroups and quotients. In the sources checked (the arXiv versions of \cite{Rob25}, the MathOverflow thread, and the citing paper \cite{Sch26}, which concerns a related class function attached to a set of primes) we found no earlier counterexample. This search is not exhaustive.
+
+\section{Verification and status}
+
+The Lean disproof is submitted to Left to Solve as PR~\#183975;\footnote{\url{https://github.com/lefttosolve2/open-math-agents/pull/183975}} its current status is tracked at \url{https://aliuyar.dev/math/robinson-psi-character-counterexample-lean4/}.
+
+The evidence available to the author is the following.
+\begin{itemize}
+  \item The PR (created 2 December 2026) changes one file, \code{proofs/arxiv-2505.03976.lean} (596 lines), at head commit \code{66c68474a3}. The copy in this archive (\code{lean/arxiv-2505.03976.lean}, SHA-256 \code{1463cf21...88fd}) is byte-identical to that commit. The PR body states ``Checked locally with tools/oma.sh check''; no log of that run was kept.
+  \item On 2 December 2026 the author re-compiled the file with Lean v4.33.1 against \code{formal-conjectures} commit \code{9097e2f9} (the upstream commit recorded by Left to Solve for this problem; Mathlib \code{0df444a3}), using the prebuilt statement module. The compilation succeeded (about one minute), and \code{\#print axioms OMA.disproof} reports only \code{propext}, \code{Classical.choice} and \code{Quot.sound}. This is a local build, not the Left to Solve checker, and it did not reproduce the checker's lint and statement-guard steps.
+  \item The GAP and Python certificates of Section~\ref{sec:certs}, and the isomorphism check, were re-run on the same date and gave the stated results. The scripts are in \code{certificates/} next to this note.
+  \item The argument and the files have not been independently reviewed.
+\end{itemize}
+
+\section{Provenance and credits}
+
+The conjecture and the class function $\Psi_{1,p,G}$ are due to G.~R.~Robinson \cite{Rob25,Rob26}. The Left to Solve statement file credits Sudharsan Rajendiran. The counterexample search, the certificates and the Lean proof were produced with AI coding agents operated by the author; the PR body records ``Agent: antigravity'' and ``Model: gemini-4-neon+gpt-6.2-astra''. The Lean file contains no attribution of adapted code and builds on Mathlib \cite{mathlib} and Lean~4 \cite{lean4}; the PR body records no other contributors. The group-theoretic computations used GAP.\footnote{\url{https://www.gap-system.org}}
+
+\begin{thebibliography}{9}
+
+\bibitem{Rob25}
+G.~R. Robinson,
+\emph{A generalized character related to the local structure and representation theory of a finite group},
+arXiv:2505.03976 (v1 May 2025, v4 October 2025).
+
+\bibitem{Rob26}
+G.~R. Robinson,
+\emph{A generalized character related to the $p$-local structure and representation theory of a finite group},
+J. Algebra \textbf{690} (2026), 37--74, \href{https://doi.org/10.1016/j.jalgebra.2025.11.001}{doi:10.1016/j.jalgebra.2025.11.001}.
+
+\bibitem{Sch26}
+C.~A. Schroeder,
+\emph{Refining invariants of finite groups with class functions},
+arXiv:2609.26464 (2026).
+
+\bibitem{mathlib}
+The mathlib Community,
+\emph{The Lean mathematical library},
+in: Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), 367--381, \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\bibitem{lean4}
+L.~de Moura and S.~Ullrich,
+\emph{The Lean 4 theorem prover and programming language},
+in: Automated Deduction -- CADE 28, Lecture Notes in Computer Science, Springer (2021), 625--635, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\end{thebibliography}
+
+\end{document}

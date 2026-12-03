@@ -1,72 +1,53 @@
 \documentclass[11pt]{article}
 
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,mathtools}
-\usepackage{booktabs}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
 \usepackage{tabularx}
-\usepackage{array}
-\usepackage{xcolor}
-\usepackage{microtype}
-\usepackage{alltt}
 \usepackage{enumitem}
-\usepackage{xurl}
-\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
 
-\definecolor{navy}{HTML}{1B365D}
-\definecolor{slate}{HTML}{4A5568}
-
-\hypersetup{
-  colorlinks=true,
-  linkcolor=navy,
-  citecolor=navy,
-  urlcolor=navy,
-  pdftitle={Machine-Checked Formalization in Lean 4: Ridout's Theorem and Finite Subspace Covers for Erdos Problem 933},
-  pdfauthor={Ali Uyar}
-}
-
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
 \emergencystretch=1.5em
 
+\theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\newenvironment{leancode}{%
-  \par\medskip\noindent
-  \begingroup
-  \footnotesize\ttfamily
-  \begin{list}{}{\leftmargin=1.2em \rightmargin=0pt \topsep=0pt \parsep=0pt}%
-  \item\relax
-  \begin{alltt}%
-}{%
-  \end{alltt}%
-  \end{list}%
-  \endgroup\medskip
-}
-
-\newcommand{\decl}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\code}[1]{\nolinkurl{#1}}
 \newcommand{\R}{\mathbb{R}}
-\newcommand{\Q}{\mathbb{Q}}
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
 
-\title{\textbf{\color{navy}Machine-Checked Formalization in Lean 4:\\
-Ridout's Theorem and Finite Subspace Covers for Mahler's Bound on Erd\H{o}s Problem 933}\\[0.4em]
-\large Formalization Companion Paper for Cluster 20 (\nolinkurl{20-erdos-933-mahler-smooth})}
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
 
-\author{Ali Uyar\\[0.25em]
-\small Vienna, Austria \textperiodcentered\ \href{https://aliuyar.dev}{aliuyar.dev} \textperiodcentered\ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
-
-\date{November 2026}
+\title{\textbf{A Finite Subspace Cover for the Mahler Variant of Erd\H{o}s Problem 933 in Lean 4}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{November 2026\\ \small Revised December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We present a machine-checked Lean~4 formalization of Ridout's $p$-adic extension of Roth's theorem and its application to construct a finite one-dimensional subspace cover underlying Kurt Mahler's bound $2^{k(n)} 3^{l(n)} < n^{1+o(1)}$ on the $\{2,3\}$-smooth part of consecutive-integer products $n(n+1)$ (the Mahler variant of Erd\H{o}s Problem~933). Originally established by Mahler in the 1930s via $p$-adic Diophantine approximation and later unified through Ridout's theorem (1957) and Schmidt's Subspace Theorem (1972), the bound shows that $n(n+1) = 2^{k(n)} 3^{l(n)} m$ with $\gcd(m,6) = 1$ cannot maintain a power-saving $\{2,3\}$-smooth factor exceeding $n^{1+\varepsilon}$ infinitely often. Within the \texttt{open-math-agents} reduction architecture for \texttt{FormalConjectures} root problem \decl{Erdos933.erdos_933.variants.mahler}, Ali Uyar's merged contribution (PR~\#30299, 6{,}405 lines of Lean~4, 295 declarations, zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms \texttt{[propext, Classical.choice, Quot.sound]}) proves the deep Diophantine subproblem \decl{R1.H1.R1.H1}. Adapting and extending Apache-2.0 Roth auxiliary-polynomial infrastructure from Meta's \texttt{atlas-lean}, Ralf Stephan's \texttt{Subspace-Theorems}, and Marcus Buffett's Erd\H{o}s~240 proof, the file develops multivariate Hasse derivatives, weighted index theory, generalized Wronskians, Siegel's lemma for Ridout auxiliary polynomials, Roth's lemma, and a complete statement of Ridout's theorem (\decl{finite_of_divisible_approximations}), before discretizing $\{2,3\}$-adic logarithmic weights on a finite grid (\decl{weight_grid}, \decl{ordered_pairs}) to produce the required finite cover of $\Q^2$ by proper linear subspaces.
+Write $n(n+1) = 2^{k(n)} 3^{l(n)} m$ with $\gcd(m,6)=1$. The bound $2^{k(n)}3^{l(n)} < n^{1+o(1)}$, attributed to Mahler on the page of Erd\H{o}s Problem~933, is the Left to Solve root \code{Erdos933.erdos_933.variants.mahler}, which other participants split by two reductions into three leaf statements. We prove in Lean~4 the last of these leaves to remain open, \code{Erdos933.erdos_933.variants.mahler.R1.H1.R1.H1}: for all $\varepsilon, C > 0$, the coprime positive pairs $(a,b)$ with $a\,|a-b|\max(a,b)^{\varepsilon} \le C\cdot 2^{v_2(ab)}3^{v_3(ab)}$ lie in finitely many proper subspaces of $\Q^2$. The proof was accepted by the Left to Solve Lean checker and merged as Open Math Agents PR~\#30299, and its merge closed the root, which Left to Solve credits to the reduction author, Marcus Buffett. The new part of the proof, about 190 lines, discretizes the $\{2,3\}$-adic logarithmic weights on a finite grid and applies the Ridout-type finiteness theorem \code{finite_of_divisible_approximations} at $\alpha=1$. That theorem comes from the Roth--Ridout library of Marcus Buffett's merged Erd\H{o}s~240 proof (itself adapted from Meta's \texttt{atlas-lean}), which makes up about 6{,}200 of the file's 6{,}405 lines, copied with three trivial tactic edits. Erd\H{o}s Problem~933 itself, whether $\limsup_n 2^{k(n)}3^{l(n)}/(n\log n) = \infty$, is open and not addressed.
 \end{abstract}
 
-\section{Mathematical Background \& Formalized Statement}
+\section{Mathematical Background and Formalized Statement}
 
 \subsection{Historical Context and Attribution}
 
@@ -74,184 +55,153 @@ Write the product of two consecutive positive integers as
 \[
 n(n+1) = 2^{k(n)} 3^{l(n)} m, \qquad \gcd(m, 6) = 1.
 \]
-In Erd\H{o}s Problem~933~\cite{Erdos933Web}, Paul Erd\H{o}s asked whether
+Erd\H{o}s Problem~933 (\url{https://www.erdosproblems.com/933}) asks whether
 \[
-\limsup_{n \to \infty} \frac{2^{k(n)} 3^{l(n)}}{n \log n} = \infty,
+\limsup_{n \to \infty} \frac{2^{k(n)} 3^{l(n)}}{n \log n} = \infty;
 \]
-a problem that remains open and sits at the boundary between $S$-unit equations and linear forms in logarithms. On the upper-bound side, Kurt Mahler~\cite{Mahler1935,Mahler1936,Mahler1957} proved a much more general $p$-adic approximation result implying in particular that for every $\varepsilon > 0$ there are only finitely many $n$ with $2^{k(n)} 3^{l(n)} \ge n^{1+\varepsilon}$, equivalently
+the problem page lists it as open. The page also states that Mahler proved a more general result implying in particular
 \[
-2^{k(n)} 3^{l(n)} < n^{1 + o(1)} \qquad \text{as } n \to \infty.
+2^{k(n)} 3^{l(n)} < n^{1 + o(1)} \qquad (n \to \infty),
 \]
-Following Klaus Roth's 1955 breakthrough~\cite{Roth1955} proving the optimal irrationality exponent $2$ for real algebraic numbers, Douglas Ridout~\cite{Ridout1957} extended Roth's method to incorporate prescribed prime-power divisibility constraints on numerators and denominators of rational approximations $p/q \approx \alpha$. Ridout's theorem immediately gives Mahler's bound by viewing $n/(n+1)$ as a rational approximation to $\alpha = 1$ whose numerator and denominator carry large powers of $2$ and $3$. More generally, Wolfgang Schmidt's Subspace Theorem~\cite{Schmidt1972} frames such finiteness results as statements that all solutions to a multiplicative Diophantine inequality lie in a finite union of proper linear subspaces.
+that is, for every $\varepsilon>0$ only finitely many $n$ satisfy $2^{k(n)}3^{l(n)} \ge n^{1+\varepsilon}$. The bound can also be derived from Ridout's theorem~\cite{Ridout1957}, Ridout's extension of Roth's theorem~\cite{Roth1955} to rational approximations whose numerators and denominators are divisible by large powers of prescribed primes: $n/(n+1)$ is a very good approximation to $\alpha=1$ whose numerator and denominator together carry the factor $2^{k(n)}3^{l(n)}$. The Lean proof tree described below follows this route.
 
 \subsection{Exact Formalized Statement and Scope}
 
-The catalog root target in \decl{FormalConjectures/ErdosProblems/933.lean} is:
+The root target in \code{FormalConjectures/ErdosProblems/933.lean} of the \code{formal-conjectures} repository is:
 \begin{leancode}
 theorem erdos_933.variants.mahler :
-    \(\exists\) c : \(\N\) \(\to\) \(\R\), (c =o[atTop] (1 : \(\N\) \(\to\) \(\R\))) \(\wedge\)
-      \(\forall\)\(\sp{f}\) n in atTop, ((2 ^ k n * 3 ^ l n : \(\N\)) : \(\R\)) < (n : \(\R\)) ^ (1 + c n)
+    $\exists$ c : $\N$ $\to$ $\R$, (c =o[atTop] (1 : $\N$ $\to$ $\R$)) $\land$
+      $\forall^{\mathsf{f}}$ n in atTop, ((2 ^ k n * 3 ^ l n : $\N$) : $\R$) < (n : $\R$) ^ (1 + c n)
 \end{leancode}
+This encodes Mahler's bound.
 
-\begin{remark}[Honest Attribution and Formalization Scope]
-In the cluster manifest (\decl{has_direct_root_proof}: \texttt{false}), Ali Uyar's merged contribution (PR~\#30299, \texttt{status: merged}) discharges the doubly reduced Diophantine subproblem \decl{OMA.R_Erdos933_erdos_933_variants_mahler_R1_H1_R1.H1}, not a standalone proof of the unsplit root declaration. As recorded in the file header (lines~3--15), the reduction template itself is credited to \texttt{@aliuyar1234}, while the internal Roth--Ridout engine adapts Apache-2.0 Lean~4 code from \texttt{facebookresearch/atlas-lean} (\decl{MathlibExt/NumberTheory/RothAuxiliary.lean}, commit \texttt{0de49031}), Ralf Stephan's \texttt{rwst/Subspace-Theorems} (commit \texttt{7af6b45d}), Marcus Buffett's Erd\H{o}s~240 Roth--Ridout development, and \decl{Mills.irrational.R1.H2}.
+\begin{remark}[Reduction tree and credit]\label{rem:tree}
+According to the Left to Solve records (\url{https://lefttosolve.com/p/Erdos933.erdos_933.variants.mahler}), the root was split as follows.
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item Reduction \code{R1} by Marcus Buffett (\texttt{@marcusbuffett}, Open Math Agents PR~\#6582): \code{R1.H1} states $2^{k(n)}3^{l(n)} < n^{1+\varepsilon}$ eventually, for each $\varepsilon>0$; \code{R1.H2} packages such bounds into an $o(1)$ exponent. \code{R1.H2} was proved by \texttt{@ivillar} (PR~\#7096).
+  \item Reduction \code{R1.H1.R1} by \texttt{@rgoldman73-dev} (PR~\#9416): \code{R1.H1.R1.H1} is the subspace-cover statement of Theorem~\ref{thm:main}; \code{R1.H1.R1.H2} states that a proper subspace $W \subsetneq \Q^2$ contains $(n,n+1)$ for only finitely many $n$. \code{R1.H1.R1.H2} was proved by \texttt{@JamesSlash} (PR~\#11047).
+\end{itemize}
+The author's contribution is the proof of the single leaf \code{R1.H1.R1.H1} (PR~\#30299, merged \mbox{2026-11-28}). It was the last open leaf; Left to Solve then closed the root and credits it to \texttt{@marcusbuffett} (reduction \code{R1}), with contributors \texttt{@ivillar} and \texttt{@rgoldman73-dev}. The author is listed as a contributor on the intermediate step \code{R1.H1}, together with \texttt{@JamesSlash}. The proof file's header contains the line ``Reduction step credited to @aliuyar1234 in the original template''; this does not mean the reductions are the author's work, which they are not.
 \end{remark}
 
-\begin{theorem}[Formalized Result: \decl{OMA.solution} / \decl{R1.H1.R1.H1}]\label{thm:main}
-Let $\mathrm{smooth}(n) = 2^{v_2(n)} 3^{v_3(n)}$ denote the $\{2,3\}$-smooth part of $n \in \N$. For every $\varepsilon > 0$ and $C > 0$, there exists a finite set $\mathcal{W}$ of proper $\Q$-linear subspaces $W \subsetneq \Q^2$ such that every pair of positive coprime integers $(a, b) \in \N^2$ satisfying
+\begin{theorem}[Formalized result: \code{OMA.solution} for \code{R1.H1.R1.H1}]\label{thm:main}
+Let $\mathrm{smooth}(n) = 2^{v_2(n)} 3^{v_3(n)}$ denote the $\{2,3\}$-smooth part of $n \in \N$. For every $\varepsilon > 0$ and $C > 0$, there exists a finite set $\mathcal{W}$ of proper $\Q$-linear subspaces $W \subsetneq \Q^2$ such that every pair of positive coprime integers $(a, b)$ satisfying
 \[
 a \, |a - b| \, \max(a, b)^{\varepsilon} \le C \cdot \mathrm{smooth}(a b)
 \]
 satisfies $(a, b) \in W$ for some $W \in \mathcal{W}$.
 \end{theorem}
 
-Specializing Theorem~\ref{thm:main} to consecutive coprime integers $(a,b) = (n, n+1)$ leaves only finitely many pairs on any finite collection of proper lines through the origin (since coprime pairs determine their ray uniquely), immediately forcing $n (n+1)^{\varepsilon} > C \cdot 2^{k(n)} 3^{l(n)}$ for all sufficiently large $n$.
+A proper subspace of $\Q^2$ contains at most one coprime pair of positive integers, so Theorem~\ref{thm:main} is equivalent to the finiteness of the set of such pairs; the subspace formulation is the one chosen by the reduction \code{R1.H1.R1}. In that reduction, Theorem~\ref{thm:main} is combined with \code{R1.H1.R1.H2} (applied to $(a,b)=(n,n+1)$, where $\mathrm{smooth}(n(n+1)) = 2^{k(n)}3^{l(n)}$) to give \code{R1.H1}.
 
-\section{Formalization Architecture \& Proof Engineering}
+\section{Structure of the Proof File}
 
-The formalization (\decl{Erdos933.erdos_933.variants.mahler.R1.H1.R1.H1.lean}, 6{,}405 lines, 295 declarations) is structured into two cleanly separated parts: a general 6{,}000-line library development of \textbf{Roth's theorem with divisibility conditions (Ridout's theorem)} inside namespace \decl{MathlibExt.NumberTheory.RothAuxiliary} (lines~227--6209), followed by a crisp 190-line specialization to $\{2,3\}$-smooth pairs and one-dimensional subspace covers (lines~6216--6405). Table~\ref{tab:arch} maps the proof pipeline.
+The proof file \code{Erdos933.erdos_933.variants.mahler.R1.H1.R1.H1.lean} has 6{,}405 lines and 295 declarations. It consists of two parts, summarized in Table~\ref{tab:arch}.
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item \textbf{Reused library (lines 10--6212).} Lines 227--6209 form the namespace \code{MathlibExt.NumberTheory.RothAuxiliary}. This namespace, together with the reproduced Apache-2.0 license and header, is a copy of lines 11--6210 of the file \code{proofs/Erdos240.erdos_240.variants.finite.lean}, Marcus Buffett's merged proof of an Erd\H{o}s~240 variant (Open Math Agents PR~\#2285). A line-by-line comparison shows 6{,}204 identical lines; the only differences in this range are three places where \code{rw [...] <;> rfl} is split into \code{rw [...]} followed by \code{rfl}. Buffett's file in turn adapts \code{MathlibExt/NumberTheory/RothAuxiliary.lean} from \url{https://github.com/facebookresearch/atlas-lean}. The library reached this file through the author's earlier merged proof of \code{Mills.irrational.R1.H2} (PR~\#29891), whose lines 5--6213 are identical to lines 7--6215 here.
+  \item \textbf{New part (lines 6213--6405, about 190 lines).} The $\{2,3\}$-smooth part, the weight grid, the finite set of exceptional ordered pairs and the final subspace cover (Section~\ref{sec:new}).
+\end{itemize}
 
 \begin{table}[ht]
 \centering
 \footnotesize
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}r>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}r>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
-\textbf{Proof Stage} & \textbf{Lines} & \textbf{Key Declarations} & \textbf{Mathematical Role} \\
+\textbf{Stage} & \textbf{Lines} & \textbf{Key declarations} & \textbf{Role and origin} \\
 \midrule
-Multivariate Hasse Calculus & 227--579 & \decl{RothBox}, \decl{rothMvHasse}, \decl{rothTranslate}, \decl{rothTranslate_coeff_eq_eval_hasse} & Multivariate Hasse derivatives, composition identity, polynomial translation Taylor formula \\
-Weighted Index \& Ridout Complement & 580--762 & \decl{rothMvWeight}, \decl{rothRidoutComplement}, \decl{rothMvVanishesBelow} & Weighted vanishing index with respect to degree box $r$ and complemented Ridout weights \\
-Generalized Wronskians & 763--4560 & \decl{rothHasseDet}, \decl{roth_wronskian_ne_zero_of_natDegree_ne}, \decl{rothPolyJetRows} & Determinant-based nonvanishing, jet-row span induction, polynomial-coefficient linear algebra \\
-Siegel Lemma \& Auxiliary Matrix & 4561--5023 & \decl{rothScaledPowerCoord}, \decl{rothRidoutAuxMatrix}, \decl{roth_ridout_exists_auxiliary_coeff} & Integer polynomial construction vanishing to high index at $(\alpha,\dots,\alpha)$ with bounded height and restricted weight support \\
-Roth's Lemma & 5024--5622 & \decl{RothLemmaInput}, \decl{roth_lemma_base}, \decl{roth_lemma} & Inductive bound proving auxiliary polynomial cannot vanish to high index at rapid rational chain $(q_1,\dots,q_m)$ \\
-Ridout's Theorem & 5623--6209 & \decl{roth_exists_balanced_degrees}, \decl{roth_ridout_exists_approximation_chain}, \decl{finite_of_divisible_approximations} & Balanced degree selection, $p$-adic height comparison, finiteness of divisible rational approximations \\
-Weight Grid \& Subspace Cover & 6216--6405 & \decl{smooth}, \decl{weight_grid}, \decl{ordered_pairs}, \decl{OMA.solution} & Discretization of $\{2,3\}$-adic exponents, application of Ridout at $\alpha=1$, cover by 1D subspaces of $\Q^2$ \\
+Multivariate Hasse calculus & 227--579 & \code{RothBox}, \code{rothMvHasse}, \code{rothTranslate_coeff_eq_eval_hasse} & Hasse derivatives and Taylor translation (reused) \\
+Weighted index, Ridout complement & 580--762 & \code{rothMvWeight}, \code{rothRidoutComplement}, \code{rothMvVanishesBelow} & Weighted vanishing index and complemented weights (reused) \\
+Generalized Wronskians & 763--4560 & \code{rothHasseDet}, \code{rothPolyJetRows} & Determinant-based nonvanishing (reused) \\
+Siegel lemma, auxiliary matrix & 4561--5023 & \code{rothRidoutAuxMatrix}, \code{roth_ridout_exists_auxiliary_coeff} & Auxiliary polynomial with bounded height and restricted weight support (reused) \\
+Roth's lemma & 5024--5622 & \code{RothLemmaInput}, \code{roth_lemma_base}, \code{roth_lemma} & Nonvanishing at a rapidly growing rational chain (reused) \\
+Ridout-type theorem & 5623--6209 & \code{roth_ridout_exists_approximation_chain}, \code{finite_of_divisible_approximations} & Finiteness of divisible rational approximations (reused) \\
+Weight grid and subspace cover & 6213--6405 & \code{smooth}, \code{weight_grid}, \code{ordered_pairs}, \code{OMA.solution} & Discretization of $\{2,3\}$-adic exponents, application at $\alpha=1$, cover by lines in $\Q^2$ (new) \\
 \bottomrule
 \end{tabularx}
-\caption{Architectural decomposition of \nolinkurl{Erdos933.erdos_933.variants.mahler.R1.H1.R1.H1.lean}.}
+\caption{Structure of \code{Erdos933.erdos_933.variants.mahler.R1.H1.R1.H1.lean}. ``Reused'' means copied from Buffett's Erd\H{o}s~240 proof, which adapts \texttt{atlas-lean}.}
 \label{tab:arch}
 \end{table}
 
-\subsection{Multivariate Hasse Derivatives, Weighted Index, and Wronskians}
+\subsection{The Reused Roth--Ridout Library}
 
-Roth's method operates over multivariate integer polynomials $P(X_1, \dots, X_m) \in \Z[X_1, \dots, X_m]$ supported inside a degree box $\prod_{h=1}^m \{0, \dots, r_h\}$ (\decl{RothBox}, \decl{RothCoeff}). Because classical partial derivatives introduce large factorial factors $i_1! \cdots i_m!$ that degrade height bounds, the formalization works natively with multivariate Hasse hyperderivatives \decl{rothMvHasse} (line~241):
+For completeness we summarize the reused library; none of it was written for this proof. It works with multivariate integer polynomials supported in a degree box (\code{RothBox}, \code{RothCoeff}) and with Hasse derivatives \code{rothMvHasse} (line~241),
 \[
-D^{(i)} \left( X^j \right) = \left( \prod_{h=1}^m \binom{j_h}{i_h} \right) X^{j - i}.
+D^{(i)} \left( X^j \right) = \left( \prod_{h=1}^m \binom{j_h}{i_h} \right) X^{j - i},
 \]
-Key algebraic identities proved cleanly for arbitrary commutative semirings/rings include composition (\decl{rothMvHasse_comp}, line~327) and the exact Taylor translation identity \decl{rothTranslate_coeff_eq_eval_hasse} (line~479). The weighted index with respect to degree tuple $r : \mathrm{Fin}\;m \to \N$ is encapsulated by \decl{rothMvWeight} ($\sum_h i_h / r_h$) and the vanishing predicate \decl{rothMvVanishesBelow} (line~630), proved closed under Hasse differentiation, sums, products, and generalized Hasse--Wronskian determinants (\decl{rothHasseDet_vanishesBelow}, line~783).
+which avoid the factorial factors of ordinary partial derivatives. It proves a composition rule (\code{rothMvHasse_comp}, line~327) and the Taylor translation identity \code{rothTranslate_coeff_eq_eval_hasse} (line~479). The weighted index with respect to a degree tuple $r$ is \code{rothMvWeight} ($\sum_h i_h / r_h$), with the vanishing predicate \code{rothMvVanishesBelow} (line~630), which is shown to be preserved by Hasse--Wronskian determinants (\code{rothHasseDet_vanishesBelow}, line~783). To handle the divisibility conditions, the complement weight \code{rothRidoutComplement} (line~606) and the linear system \code{rothRidoutAuxMatrix} (line~4691) restrict the support of the auxiliary polynomial (\code{roth_ridout_coeff_weight_bounds}, line~4794).
 
-To incorporate Ridout's $p$-adic divisibility constraints alongside the archimedean approximation $|\alpha - q| < d^{-(2+\varepsilon-\sigma)}$, the file introduces the complement weight function \decl{rothRidoutComplement} (line~606) and \decl{roth_ridout_weight_complement} (line~615). Requiring the auxiliary polynomial's support to satisfy both low-index and complement-weight linear equations (\decl{rothRidoutAuxMatrix}, line~4691; \decl{roth_ridout_coeff_weight_bounds}, line~4794) guarantees that every surviving monomial $c_j \prod_h X_h^{j_h}$ evaluated at a rational tuple $(n_h/d_h)$ automatically absorbs high powers of the prescribed primes $p_l$ from both numerators $n_h$ and denominators $d_h$.
-
-\subsection{Siegel's Lemma, Roth's Lemma, and Ridout's Theorem}
-
-The centerpiece of \decl{MathlibExt.NumberTheory.RothAuxiliary} combines two classical Diophantine pillars:
-\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
-  \item \emph{Existence of the Ridout auxiliary polynomial (\decl{roth_ridout_exists_auxiliary_coeff}, line~4914):} Representing powers of the algebraic number $\alpha$ in an integral polynomial coordinate basis (\decl{rothScaledPowerCoord}, \decl{rothAuxTerm}, lines~4567--4667), a pigeonhole / Siegel's lemma argument over the integer linear system \decl{rothRidoutAuxMatrix} constructs a nonzero integer coefficient vector on \decl{RothBox r} with explicit $\ell^\infty$ height bound, vanishing to index $\ge \gamma$ at $(\alpha, \dots, \alpha)$, and restricted to the balanced weight slice needed for Ridout's prime-power cancellation.
-  \item \emph{Roth's nonvanishing lemma (\decl{roth_lemma}, line~5320):} Formulated via the inductive bundle \decl{RothLemmaInput} (line~5181) and proved by induction on the number of variables $m$ from the univariate base case \decl{roth_lemma_base} (line~5230) using generalized Wronskian decomposition, \decl{roth_lemma} proves that if the degrees $r_1 \gg r_2 \gg \dots \gg r_m$ decrease rapidly enough and the rational points $q_1, \dots, q_m$ have sufficiently rapidly growing denominators, then some Hasse derivative $D^{(i)} P(q_1, \dots, q_m)$ of small weighted index is nonzero.
-\end{enumerate}
-
-Assuming infinitely many approximations violate Ridout's bound, \decl{roth_ridout_exists_approximation_chain} (line~5812) extracts a lacunary chain $q_1, \dots, q_m$ paired with balanced degrees (\decl{roth_exists_balanced_degrees}, line~5623). At the nonvanishing derivative point provided by \decl{roth_lemma}, the rational number $D^{(i)} P(q_1, \dots, q_m) \neq 0$ carries an explicit $p$-adic numerator factor from the divisibility hypotheses on $n_h$ and $d_h$ that contradicts the archimedean upper bound from Taylor expansion around $(\alpha, \dots, \alpha)$, yielding the general exported theorem \decl{finite_of_divisible_approximations} (lines~6192--6208):
+The two main ingredients are the existence of an auxiliary polynomial by a Siegel-lemma argument (\code{roth_ridout_exists_auxiliary_coeff}, line~4914) and Roth's lemma (\code{roth_lemma}, line~5320, by induction on the number of variables from \code{roth_lemma_base}, line~5230). Assuming infinitely many exceptional approximations, \code{roth_ridout_exists_approximation_chain} (line~5812) extracts a rapidly growing chain $q_1,\dots,q_m$ with balanced degrees (\code{roth_exists_balanced_degrees}, line~5623), and the usual comparison of a nonzero rational value with its archimedean upper bound gives the exported theorem (lines~6192--6208):
 \begin{leancode}
 theorem finite_of_divisible_approximations
-    (\(\alpha\) : \(\R\)) (h\(\alpha\) : IsAlgebraic \(\Q\) \(\alpha\))
-    (\(\varepsilon\) : \(\R\)) (h\(\varepsilon\) : 0 < \(\varepsilon\)) (h\(\varepsilon\)one : \(\varepsilon\) \(\le\) 1)
-    {\(\iota\) : Type*} (S : Finset \(\iota\)) (p : \(\iota\) \(\to\) \(\N\)) (\(\mu\) \(\nu\) : \(\iota\) \(\to\) \(\R\))
-    (h\(\mu\) : \(\forall\) l \(\in\) S, 0 \(\le\) \(\mu\) l) (h\(\nu\) : \(\forall\) l \(\in\) S, 0 \(\le\) \(\nu\) l)
-    (h\(\sigma\) : \(\sum\) l \(\in\) S, (\(\mu\) l + \(\nu\) l) < 2 + \(\varepsilon\)) :
-    Set.Finite {q : \(\Q\) |
-      |\(\alpha\) - (q : \(\R\))| < 1 / Real.rpow (q.den : \(\R\)) (2 + \(\varepsilon\) - \(\sum\) l \(\in\) S, (\(\mu\) l + \(\nu\) l)) \(\wedge\)
-      \(\exists\) a b : \(\iota\) \(\to\) \(\N\), ((\(\prod\) l \(\in\) S, p l ^ a l : \(\N\)) : \(\Z\)) \(\mid\) q.num \(\wedge\)
-        (\(\prod\) l \(\in\) S, p l ^ b l) \(\mid\) q.den \(\wedge\)
-        \(\forall\) l \(\in\) S, Real.rpow (q.den : \(\R\)) (\(\mu\) l) \(\le\) (p l : \(\R\)) ^ a l \(\wedge\)
-          Real.rpow (q.den : \(\R\)) (\(\nu\) l) \(\le\) (p l : \(\R\)) ^ b l}
+    ($\alpha$ : $\R$) (h$\alpha$ : IsAlgebraic $\Q$ $\alpha$)
+    ($\varepsilon$ : $\R$) (h$\varepsilon$ : 0 < $\varepsilon$) (h$\varepsilon$one : $\varepsilon$ $\le$ 1)
+    {$\iota$ : Type*} (S : Finset $\iota$) (p : $\iota$ $\to$ $\N$) ($\mu$ $\nu$ : $\iota$ $\to$ $\R$)
+    (h$\mu$ : $\forall$ l $\in$ S, 0 $\le$ $\mu$ l) (h$\nu$ : $\forall$ l $\in$ S, 0 $\le$ $\nu$ l)
+    (h$\sigma$ : $\sum$ l $\in$ S, ($\mu$ l + $\nu$ l) < 2 + $\varepsilon$) :
+    Set.Finite {q : $\Q$ |
+      |$\alpha$ - (q : $\R$)| < 1 / Real.rpow (q.den : $\R$) (2 + $\varepsilon$ - $\sum$ l $\in$ S, ($\mu$ l + $\nu$ l)) $\land$
+      $\exists$ a b : $\iota$ $\to$ $\N$, (($\prod$ l $\in$ S, p l ^ a l : $\N$) : $\Z$) $\mid$ q.num $\land$
+        ($\prod$ l $\in$ S, p l ^ b l) $\mid$ q.den $\land$
+        $\forall$ l $\in$ S, Real.rpow (q.den : $\R$) ($\mu$ l) $\le$ (p l : $\R$) ^ a l $\land$
+          Real.rpow (q.den : $\R$) ($\nu$ l) $\le$ (p l : $\R$) ^ b l}
 \end{leancode}
+This is a version of Ridout's theorem for a real algebraic $\alpha$ in which the prime powers dividing numerator and denominator relax the exponent; it does not include Ridout's simultaneous $p$-adic approximation targets.
 
-\subsection{Logarithmic Weight Discretization and the Subspace Cover}
+\subsection{Weight Discretization and the Subspace Cover (New Part)}\label{sec:new}
 
-To deduce Theorem~\ref{thm:main} from \decl{finite_of_divisible_approximations} without needing fixed exponents $(\mu_l, \nu_l)$ ahead of time, lines~6216--6405 execute a compact discretization argument:
+The new part deduces Theorem~\ref{thm:main} from \code{finite_of_divisible_approximations}, which needs the exponents $(\mu_l,\nu_l)$ fixed in advance:
 \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
-  \item Set \decl{primeAt := ![2, 3]}, \decl{valuation n i := padicValNat (primeAt i) n}, and \decl{smooth} defined by $\mathrm{smooth}(n) = \prod_{i \in \mathrm{Fin}\,2} p_i^{v_{p_i}(n)}$ (lines~6216--6218), proving \decl{smooth_dvd} ($\mathrm{smooth}(n) \mid n$) and \decl{smooth_mul} ($\mathrm{smooth}(ab) = \mathrm{smooth}(a)\,\mathrm{smooth}(b)$).
-  \item Choose mesh step $t = \min(\varepsilon / 8, 1)$ and integer $M > 1/t$. Lemma \decl{weight_grid} (line~6237) constructs a finite grid $T \subset [0,1]^2$ of weight vectors $y$ with $y_0 + y_1 \le 1$ such that for every $0 < n \le d$ ($d > 1$), rounding down $x_i = \log_d(p_i^{v_{p_i}(n)})$ onto the $1/M$-grid yields $y \in T$ with $d^{y_i} \le p_i^{v_{p_i}(n)}$ and $\mathrm{smooth}(n) \le d^{y_0 + y_1 + 2t}$.
-  \item In \decl{ordered_pairs} (line~6284), for each pair $(u, v) \in T \times T$, we have $\sum_i (u_i + v_i) \le 2 < 2 + t$, so applying \decl{finite_of_divisible_approximations} to the rational algebraic target $\alpha = 1$ (\decl{isAlgebraic_one}) gives a finite exceptional set $R(u,v) \subset \Q$. Taking the finite union over $(u,v) \in T \times T$ and adjoining a finite initial box $[0,N]^2$ captures every coprime ordered pair $0 < n \le d$ satisfying $n(d-n)d^\varepsilon \le C\,\mathrm{smooth}(n)\,\mathrm{smooth}(d)$, because for $d > N$ the hypothesis forces $d \le 2n$ and $2C < d^t$, implying $|1 - n/d| < d^{-(2 + t - \sum_i(u_i + v_i))}$.
-  \item Finally, \decl{OMA.solution} (lines~6376--6405) symmetrizes $F$ to $G = F \cup \mathrm{swap}(F)$ and outputs the finite collection of one-dimensional lines $\mathrm{Submodule.span}\;\Q\;\{(p_1, p_2)\} \subsetneq \Q^2$, verifying properness via \decl{finrank_span_le_card} ($\le 1 < 2 = \mathrm{finrank}\;\Q\;\Q^2$).
+  \item \code{primeAt := ![2, 3]}, \code{valuation n i := padicValNat (primeAt i) n} and \code{smooth n} $= \prod_{i} p_i^{v_{p_i}(n)} = 2^{v_2(n)}3^{v_3(n)}$ (lines~6216--6218), with \code{smooth_dvd} ($\mathrm{smooth}(n) \mid n$) and \code{smooth_mul} ($\mathrm{smooth}(ab) = \mathrm{smooth}(a)\,\mathrm{smooth}(b)$).
+  \item \code{weight_grid} (line~6237) constructs, for a mesh parameter $t>0$, a finite set $T$ of weight vectors $y \in [0,1]^2$ with $y_0 + y_1 \le 1$ such that for every $0 < n \le d$ with $d > 1$, rounding the exponents $\log_d p_i^{v_{p_i}(n)}$ down to the grid gives $y \in T$ with $d^{y_i} \le p_i^{v_{p_i}(n)}$ and $\mathrm{smooth}(n) \le d^{y_0 + y_1 + 2t}$.
+  \item \code{ordered_pairs} (line~6284) takes $t = \min(\varepsilon/8, 1)$. For each $(u, v) \in T \times T$ one has $\sum_i (u_i + v_i) \le 2 < 2 + t$, so \code{finite_of_divisible_approximations} at $\alpha = 1$ gives a finite exceptional set $R(u,v) \subset \Q$. The finite union over $T \times T$, together with a finite initial box, contains every coprime pair $0 < n \le d$ with $n(d-n)d^\varepsilon \le C\,\mathrm{smooth}(n)\,\mathrm{smooth}(d)$: for large $d$ the hypothesis gives $|1 - n/d| < d^{-(2 + t - \sum_i(u_i + v_i))}$ for the grid weights $u,v$ of $n$ and $d$.
+  \item \code{OMA.solution} (lines~6376--6405) symmetrizes the finite set $F$ of ordered pairs to $G = F \cup \mathrm{swap}(F)$ and outputs the lines $\mathrm{Submodule.span}\;\Q\;\{(p_1, p_2)\}$ for $(p_1,p_2)\in G$; properness follows from \code{finrank_span_le_card} ($\le 1 < 2$).
 \end{itemize}
 
-\section{Verification Audit \& Artifact Ledger}
+\section{Provenance}\label{sec:provenance}
+The Lean proof was produced with AI coding agents operated by the author; the PR body records the agent as t3-code with model gpt-6.2-astra, and the Left to Solve solution record lists the same agent and model. The PR body records no other contributors. The file header states:
+\begin{quote}\small
+``Finite subspace cover for the Mahler variant of Erd\H{o}s 933. Reduction step credited to @aliuyar1234 in the original template. The auxiliary theorem is adapted from the proof of Mahler's 1957 theorem (\code{Mills.irrational.R1.H2}). Adapted from \code{rwst/Subspace-Theorems} (commit \code{7af6b45ddfee564bba0974b66c9f3e37fa686943}), Copyright (c) 2026 Ralf Stephan, Apache-2.0 license. The Roth-Ridout theorem below follows the open-math-agents Erd\H{o}s 240 proof by @marcusbuffett.''
+\end{quote}
+A second header states that the Roth auxiliary-polynomial development is adapted from \code{facebookresearch/atlas-lean}, \code{MathlibExt/NumberTheory/RothAuxiliary.lean}, at commit \code{0de4903166523d1f84d55dd2b2dd25b1303da049} (Copyright Meta Platforms, Inc.\ and affiliates), and reproduces its Apache-2.0 license. Ralf Stephan's \code{Subspace-Theorems} (\url{https://github.com/rwst/Subspace-Theorems}) is credited in the same words in the header of the author's \code{Mills.irrational.R1.H2} proof (PR~\#29891), from which this file was derived; this note does not identify which lines, if any, of the present file come from that repository. As explained in Remark~\ref{rem:tree}, the ``original template'' line refers to the proof template and not to authorship of the reductions, which are by \texttt{@marcusbuffett} and \texttt{@rgoldman73-dev}. All line and declaration counts in this note cover the whole file, including the roughly 6{,}200 reused lines.
 
-Cluster~20 was verified cleanly by the Lean~4 kernel with zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and zero custom axioms. Table~\ref{tab:audit} summarizes the exact verification ledger from \texttt{manifest.json}.
+\section{Verification Evidence}
+
+Table~\ref{tab:audit} summarizes the artifact.
 
 \begin{table}[ht]
 \centering
 \small
-\begin{tabularx}{\textwidth}{@{}p{4.6cm}>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}p{4.4cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
-\textbf{Audit Field} & \textbf{Verified Value} \\
+\textbf{Field} & \textbf{Value} \\
 \midrule
-Cluster Identifier & \nolinkurl{20-erdos-933-mahler-smooth} \\
-Root Problem ID & \decl{Erdos933.erdos_933.variants.mahler} \\
-Formalized Subproblem ID & \decl{Erdos933.erdos_933.variants.mahler.R1.H1.R1.H1} \\
-Direct Root Proof? & \texttt{false} (discharges Ridout finite-subspace-cover subproblem \decl{R1.H1.R1.H1}) \\
-Pull Request & \href{https://github.com/lefttosolve2/open-math-agents/pull/30299}{\texttt{PR \#30299}} (\textbf{merged}, 2026-11-28) \\
-Lean Source File & \decl{lean/Erdos933.erdos_933.variants.mahler.R1.H1.R1.H1.lean} \\
-Total Lean~4 Lines & 6{,}405 \\
-Total Declarations (Manifest) & 295 \\
-\texttt{sorry} / \texttt{admit} Count & 0 / 0 \\
-\texttt{native\_decide} / Custom \texttt{axiom} & 0 / 0 \\
-Kernel Axioms Used & \texttt{[propext, Classical.choice, Quot.sound]} \\
-Upstream Lean~4 Provenance & Apache-2.0 Roth auxiliary-polynomial engine adapted from Meta \texttt{facebookresearch/atlas-lean} (\texttt{0de49031}), Ralf Stephan's \texttt{rwst/Subspace-Theorems} (\texttt{7af6b45d}), Marcus Buffett (Erd\H{o}s~240), and \decl{Mills.irrational.R1.H2} \\
+Root problem & \code{Erdos933.erdos_933.variants.mahler} (closed on Left to Solve; credited to \texttt{@marcusbuffett}) \\
+Proved step & \code{Erdos933.erdos_933.variants.mahler.R1.H1.R1.H1} (one of three leaves) \\
+Direct root proof & No \\
+Pull request & Open Math Agents PR~\#30299, \url{https://github.com/lefttosolve2/open-math-agents/pull/30299} \\
+Status & Accepted by the Left to Solve Lean checker and merged (2026-11-28) \\
+Lean file & \code{lean/Erdos933.erdos_933.variants.mahler.R1.H1.R1.H1.lean} \\
+Lines & 6{,}405 total; about 190 new (lines 6213--6405); about 6{,}200 reused \\
+Declarations & 295 (whole file) \\
+\code{sorry} / \code{admit} / \code{native_decide} / \code{axiom} & none occur in the file \\
+Local check & The PR body states ``Checked locally with tools/oma.sh check''; no axiom-audit output is archived with this cluster \\
 \bottomrule
 \end{tabularx}
-\caption{Verification audit and artifact ledger for Cluster 20.}
+\caption{Verification evidence for \code{20-erdos-933-mahler-smooth}.}
 \label{tab:audit}
 \end{table}
 
-\section{References}
-
 \begin{thebibliography}{9}
-
-\bibitem{Mahler1935}
-K.~Mahler,
-Eine arithmetische Eigenschaft der Taylor-Koeffizienten rationaler Funktionen,
-\emph{Proc. Akad. Wet. Amsterdam} \textbf{38} (1935), 50--60.
-
-\bibitem{Mahler1936}
-K.~Mahler,
-Ein Analogon zu einem Schneiderschen Satz,
-\emph{Proc. Akad. Wet. Amsterdam} \textbf{39} (1936), 633--640, 729--737.
-
-\bibitem{Mahler1957}
-K.~Mahler,
-On the fractional parts of the powers of a rational number~(II),
-\emph{Mathematika} \textbf{4} (1957), no.~2, 122--124.
 
 \bibitem{Roth1955}
 K.~F. Roth,
 Rational approximations to algebraic numbers,
-\emph{Mathematika} \textbf{2} (1955), no.~1, 1--20.
+\emph{Mathematika} \textbf{2} (1955), 1--20, \href{https://doi.org/10.1112/S0025579300000644}{doi:10.1112/S0025579300000644}.
 
 \bibitem{Ridout1957}
 D.~Ridout,
 Rational approximations to algebraic numbers,
-\emph{Mathematika} \textbf{4} (1957), no.~2, 125--131.
-
-\bibitem{Schmidt1972}
-W.~M. Schmidt,
-Norm form equations,
-\emph{Annals of Mathematics} (2) \textbf{96} (1972), no.~3, 526--551.
-
-\bibitem{Erdos933Web}
-T.~F. Bloom,
-Erd\H{o}s Problem \#933,
-\url{https://www.erdosproblems.com/933}.
-
-\bibitem{Lean4}
-L.~de Moura and S.~Ullrich,
-The Lean~4 theorem prover and programming language,
-in \emph{CADE-28}, Lecture Notes in Computer Science \textbf{12699}, Springer, 2021, pp.~625--635.
-
-\bibitem{Mathlib}
-The mathlib Community,
-The Lean Mathematical Library,
-\emph{Proceedings of CPP 2020}, ACM, 2020, pp.~367--381.
+\emph{Mathematika} \textbf{4} (1957), 125--131, \href{https://doi.org/10.1112/S0025579300001182}{doi:10.1112/S0025579300001182}.
 
 \end{thebibliography}
 

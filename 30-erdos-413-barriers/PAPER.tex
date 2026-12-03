@@ -1,21 +1,19 @@
 \documentclass[11pt]{article}
+
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,hyperref,xcolor,microtype}
-\let\oldus\_
-\renewcommand{\_}{\oldus\allowbreak}
-\emergencystretch=2.5em
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
 
-\definecolor{navy}{RGB}{24,54,94}
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
 
-\hypersetup{
-  colorlinks=true,
-  linkcolor=navy,
-  citecolor=navy,
-  urlcolor=navy,
-  pdftitle={Machine-Checked Formalization of Lau's Block Brun Sieve and Factorial-Moment Construction for Erdos Problem 413 in Lean 4},
-  pdfauthor={Ali Uyar}
-}
-
+\theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -24,139 +22,172 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\setlength{\parskip}{0.45em}
-\setlength{\parindent}{0pt}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
 
-\title{\vspace{-1.2em}\textbf{\Large Machine-Checked Formalization of Lau's Block Brun Sieve and Factorial-Moment Construction for Erd\H{o}s Problem 413 in Lean 4}\\[0.4em]
-\large Formalization Companion Paper --- Cluster 30 (\texttt{30-erdos-413-barriers})}
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
 
+\title{\textbf{Erd\H{o}s Problem 413(ii) in Lean 4: A Machine-Checked Proof of $\omega(n-k) \le C\log k$ for Infinitely Many $n$}}
 \author{Ali Uyar\\
-\small Vienna, Austria \textperiodcentered{} \href{https://aliuyar.dev}{aliuyar.dev} \textperiodcentered{} \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
-
-\date{November 2026}
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{November 2026\\ \small Revised December 2026}
 
 \begin{document}
 \maketitle
-\vspace{-0.8em}
-
-\begin{center}
-\fbox{\parbox{0.96\textwidth}{\raggedright\small
-\textbf{Root Target:} \texttt{Erdos413.erdos\_413.parts.ii} (Infinitely many $\varepsilon$-barriers for $\omega(n)$, Lau~\cite{Lau26})\\
-\textbf{Formalization Scope:} Merged analytic-number-theory sieve leaf (\texttt{Erdos413.erdos\_413.parts.ii.R1.H1}, PR~\#30235, \textit{merged})\\
-\textbf{Artifact Footprint:} 2,279 Lean 4 lines, 170 declarations, zero \texttt{sorry}, zero \texttt{native\_decide}\\
-\textbf{Axiom Footprint:} Standard Lean 4 axioms only (\texttt{[propext, Classical.choice, Quot.sound]})
-}}
-\end{center}
 
 \begin{abstract}
-Given an arithmetic function $f : \mathbb{N} \to \mathbb{R}$, a positive integer $n$ is called a \emph{barrier} for $f$ if $m + f(m) \le n$ for every $m < n$. Erd\H{o}s Problem~413~\cite{Er79,ErGr80} asks whether there are infinitely many barriers for the distinct prime factor count $\omega(n)$, and in Part~(ii) whether there exists $\varepsilon > 0$ such that infinitely many $\varepsilon$-barriers for $\omega$ exist (meaning $m + \varepsilon\,\omega(m) \le n$ for all $m < n$). Lau~\cite[Theorem~1.3]{Lau26} resolved Part~(ii) affirmatively by constructing arbitrarily large primorial-shifted centers $n$ whose negative shifts $n - k$ avoid medium prime divisors via a multi-scale block Brun sieve while controlling large prime divisors through falling-factorial moments. This companion paper documents the merged, 2,279-line Lean~4 formalization of the entire sieve and factorial-moment construction (\texttt{Erdos413.erdos\_413.parts.ii.R1.H1}, PR~\#30235, 170 declarations). The artifact formalizes a generalized prime-dependent block Brun sieve (\texttt{Lau413.Brun}), Abel-summation prime reciprocal estimates (\texttt{Lau413.Reciprocals}), a doubly exponential fourth-power scale tower (\texttt{Lau413.Scales}), four-range deterministic and falling-factorial moment reductions (\texttt{Lau413}), and the final quantitative primorial progression assembly (\texttt{Lau413.Assembly}).
+We prove in Lean~4 that there are a constant $C > 0$ and infinitely many $n$ with $\omega(n-k) \le C\log k$ for every $2 \le k < n$. This is the $\omega$ part of Lau's theorem~\cite[Theorem~1.3]{Lau26}, which answers Part~(ii) of Erd\H{o}s Problem~413 affirmatively. An integer $n$ is an $\varepsilon$-barrier for the distinct prime factor count $\omega$ if $m + \varepsilon\,\omega(m) \le n$ for every $m < n$, and Part~(ii) asks whether infinitely many $\varepsilon$-barriers exist for some $\varepsilon > 0$; refining the probabilistic sieve argument of Tao and Ter\"av\"ainen~\cite{TT25}, Lau proved $\omega(n-k) \le \Omega(n-k) \le C\log k$ for every $1 < k < n$, for infinitely many $n$. The 2{,}279-line proof file does not follow Lau's Selberg-type sieve weights; it uses a block Brun sieve on a primorial progression together with falling-factorial moments of the number of large prime factors. On Left to Solve the statement is the step \code{Erdos413.erdos_413.parts.ii.R1.H1} of a reduction written by another participant; the proof was accepted by the Left to Solve Lean checker and merged as Open Math Agents PR~\#30235. Together with the reduction and a second, elementary step proved by another participant, it closes the formal statement of Erd\H{o}s~413(ii) on Left to Solve (Section~\ref{sec:scope}). Parts of the sieve and reciprocal-sum code are adapted from earlier Open Math Agents proofs, as credited in Section~\ref{sec:provenance}.
 \end{abstract}
 
-\section{Mathematical Background \& Formalized Statement}
+\section{Mathematical Background and Formalized Statement}
 
-\subsection{Erd\H{o}s Problem 413 and $\varepsilon$-Barriers for $\omega$}
+\subsection{\texorpdfstring{Erd\H{o}s Problem 413 and $\varepsilon$-Barriers for $\omega$}{Erdos Problem 413 and epsilon-barriers for omega}}
 
-For any nonnegative arithmetic function $f$, Erd\H{o}s~\cite{Er79} defined a \emph{barrier} for $f$ to be an integer $n \ge 1$ such that
+Following Erd\H{o}s~\cite{Er79}, an integer $n \ge 1$ is a \emph{barrier} for a nonnegative arithmetic function $f$ if
 \[
   m + f(m) \;\le\; n \qquad \text{for all } 1 \le m < n,
 \]
-or equivalently $f(n - k) \le k$ for all $1 \le k < n$. While Erd\H{o}s and Selfridge studied barriers for the total prime multiplicity $\Omega(n)$ and the distinct prime factor count $\omega(n)$, establishing the infinitude of barriers for $\omega$ itself remains a celebrated challenge. Part~(ii) of Erd\H{o}s Problem~413 relaxes the condition by a uniform positive constant $\varepsilon > 0$: does there exist $\varepsilon > 0$ such that infinitely many $n$ satisfy
+or equivalently $f(n - k) \le k$ for all $1 \le k < n$. Erd\H{o}s asked whether $\omega$ has infinitely many barriers; this question remains open. Part~(ii) of Erd\H{o}s Problem~413 (\url{https://www.erdosproblems.com/413}) relaxes it: does there exist $\varepsilon > 0$ such that infinitely many $n$ satisfy
 \begin{equation}\label{eq:eps-barrier}
   \varepsilon\,\omega(n - k) \;\le\; k \qquad \text{for all } 1 \le k < n?
 \end{equation}
-Lau~\cite[Theorem~1.3]{Lau26} proved that such $\varepsilon > 0$ indeed exists, answering Erd\H{o}s Problem~413(ii) in the affirmative.
+The problem page records that Erd\H{o}s and Graham discussed it in connection with the iteration $n \mapsto n + \omega(n)$. Lau~\cite[Theorem~1.3]{Lau26} proved that there is $C > 0$ such that for infinitely many $n$ one has $\omega(n-k) \le \Omega(n-k) \le C \log k$ for every $1 < k < n$; as recorded on \url{https://www.erdosproblems.com/413}, this answers Part~(ii) positively. Lau's proof refines the probabilistic argument of Tao and Ter\"av\"ainen~\cite{TT25}, who obtained the bound $O(k)$ in place of $O(\log k)$: a random $n$ is drawn from a sieve-weighted distribution, high moments of the number of prime factors of $n+k$ in suitable ranges are bounded, and a union bound over $k$ gives a good $n$ with positive probability.
 
-In \texttt{FormalConjectures/ErdosProblems/413.lean}, the root target is stated as:
-\begin{quote}\small
-\texttt{theorem erdos\_413.parts.ii :}\\
-\texttt{\quad ($\exists$ $\varepsilon$ > (0 : $\mathbb{R}$), \{ n | IsBarrier (fun n => $\varepsilon$ * $\omega$ n) n \}.Infinite)}
-\end{quote}
+In the \code{formal-conjectures} repository (\code{FormalConjectures/ErdosProblems/413.lean}), Part~(ii) is stated as
+\begin{leancode}
+theorem erdos_413.parts.ii :
+    ($\exists$ $\varepsilon$ > (0 : $\R$), { n | IsBarrier (fun n => $\varepsilon$ * $\omega$ n) n }.Infinite)
+\end{leancode}
 
-\subsection{Scope of PR~\#30235}
+\subsection{Scope of PR~\#30235}\label{sec:scope}
 
-Under the top-level reduction \texttt{R1}, finding infinitely many $\varepsilon$-barriers reduces to constructing, for arbitrarily large $N$, a center $n > N$ whose negative shifts $n - k$ satisfy a logarithmic bound $\omega(n-k) \le C \log k$ uniformly across all $2 \le k < n$ (once $\omega(n-k) = O(\log k)$ holds, choosing $\varepsilon$ sufficiently small immediately enforces $\varepsilon \omega(n-k) \le k$ for every $k \ge 1$). PR~\#30235 (\texttt{merged}, \texttt{has\_direct\_root\_proof = false}) proves the complete sieve and moment heart \texttt{OMA.R\_Erdos413\_erdos\_413\_parts\_ii\_R1.H1}:
+On Left to Solve (\url{https://lefttosolve.com/p/Erdos413.erdos_413.parts.ii}), the participant AaronRai123 submitted the reduction \code{Erdos413.erdos_413.parts.ii.R1} (Open Math Agents PR~\#16174). It splits the root statement into two steps:
+\begin{leancode}
+def H1 : Prop :=
+  $\exists$ C : $\R$, 0 < C $\land$ $\exists$ S : Set $\N$, S.Infinite $\land$
+    $\forall$ n $\in$ S, $\forall$ k : $\N$, 2 $\le$ k $\to$ k < n $\to$
+      (($\omega$ (n - k) : $\N$) : $\R$) $\le$ C * Real.log k
 
-\begin{theorem}[Multi-Scale Sieved Barrier Centers, \texttt{OMA.solution}]\label{thm:lau413}
-There exist explicit absolute constants $B, b, D \in \mathbb{N}$ (specifically $b = 4008$, $D = 1002$, and $B > 32 L$) such that for every $N \in \mathbb{N}$ there exists a finite weighted window (\texttt{Lau413.Window N B b D}) of sifted primorial-progression centers $n \in (N, U]$ satisfying:
+def H2 : Prop :=
+  $\forall$ C : $\R$, 0 < C $\to$ $\exists$ $\varepsilon$ : $\R$, 0 < $\varepsilon$ $\land$
+    $\forall$ k : $\N$, 2 $\le$ k $\to$ $\varepsilon$ * C * Real.log k $\le$ (k : $\R$) - 1
+\end{leancode}
+and proves $\mathrm{H1} \wedge \mathrm{H2} \Rightarrow$ \code{erdos_413.parts.ii}. Since \code{H1} only controls the shifts $k \ge 2$, the barriers produced by the reduction are not the centers $n \in S$ themselves but $n - 1$: for $1 \le m < n-1$ write $m = n - k$ with $2 \le k < n$ (the case $m = 0$ is trivial, since $\omega(0) = 0$ in Mathlib); then \code{H1} and \code{H2} give $\varepsilon\,\omega(m) \le \varepsilon C\log k \le k-1 = (n-1) - m$. Statement \code{H1} is the $\omega$ part of Lau's Theorem~1.3, which also bounds $\Omega(n-k)$.
+
+PR~\#30235 proves \code{H1}:
+\begin{leancode}
+theorem OMA.solution : OMA.R_Erdos413_erdos_413_parts_ii_R1.H1 := by
+  exact Lau413.Assembly.finish
+\end{leancode}
+It was accepted by the Left to Solve Lean checker and merged on 2026-11-28. The step \code{H2} is elementary; it was proved by the participant amp2600 (PR~\#17606). With both steps solved, Left to Solve marks the root \code{Erdos413.erdos_413.parts.ii} as solved and credits the solution to AaronRai123, the author of the reduction, with aliuyar1234 and amp2600 listed as contributors.
+
+The proof file builds, for every $N$, a finite weighted set of centers and then extracts one good center from it. The following summarizes what the formal construction provides; it paraphrases the structure \code{Lau413.Window} and the lemmas around it rather than quoting a single Lean statement.
+
+\begin{theorem}[Sieved centers, \code{Lau413.Assembly.finish}]\label{thm:lau413}
+Let $b = 4008$, $D = 1002$, and let $B \in \N$ be any integer with $B > 32L$, where $L$ is the constant from \code{Lau413.Reciprocals.large_prime_sum}. For every $N \in \N$ there is a finite weighted set (\code{Lau413.Window N B b D}) of centers $n \in (N, U]$ such that:
 \begin{enumerate}
-  \item every prime $p \le w_H$ divides $n$ (so small primes dividing $n - k$ must also divide $k$);
-  \item for every shift $2 \le k \le K+1$, $n - k$ has \emph{no} prime divisors in the medium band $(w_H, r(k)]$;
-  \item the normalized falling-factorial moment of order $s(k) = \lfloor \log_2 k \rfloor + 1$ of the large-prime count in $(r(k), t(k)]$ is bounded by $(B\, s(k))^{s(k)}$.
+  \item every prime $p \le w$ divides $n$ (so a prime $p \le w$ dividing $n - k$ also divides $k$);
+  \item for every shift $2 \le k \le K+1$, the weighted falling-factorial moment of order $s(k) = \lfloor \log_2 k \rfloor + 1$ of the number of prime factors of $n-k$ in the medium range $(w, r(k)]$ and in the large range $(r(k), t(k)]$ is at most $(B\, s(k))^{s(k)}$; in the concrete construction the medium range contains no prime factor of $n-k$ at all;
+  \item $U \le (K+2)^D$, so that the shifts $k \ge K+2$ are handled by a deterministic bound.
 \end{enumerate}
-Consequently, there exists a single center $n > N$ controlling all shifts $k$ simultaneously, discharging \texttt{OMA.R\_Erdos413\_erdos\_413\_parts\_ii\_R1.H1}.
+Averaging a penalty function over the window yields a single center $n > N$ with $\omega(n-k) \le C\log k$ for all $2 \le k < n$, which proves \code{H1}.
 \end{theorem}
 
-\section{Formalization Architecture \& Proof Engineering}
+The construction is a design choice of the formalization. Lau weights $n \in [x, 2x]$ by products of Goldston--Pintz--Y\i ld\i r\i m-type sieve weights, following a variant of Maynard's sieve used by Tao and Ter\"av\"ainen~\cite{TT25}. The Lean file instead takes $n$ among multiples of a primorial (so every prime $p \le w$ divides $n$; Lau's weights similarly require $p^4 \mid n$ for $p \le w$) and applies a block Brun sieve with prime-dependent forbidden residues across a tower of fourth-power scales. The overall strategy (a sieve-weighted choice of $n$, moments of order about $\log k$ for the large primes, and a summable union bound over $k$) follows Lau, and the constants are deliberately crude.
 
-The 2,279-line Lean~4 formalization in \texttt{lean/Erdos413.erdos\_413.parts.ii.R1.H1.lean} (170 declarations) is structured into five clean namespaces, systematically separating sieve combinatorics, prime reciprocal analysis, scale geometry, deterministic/moment bounds, and final parameter assembly.
+\section{Formalization Architecture}
 
-\subsection{Namespace 1: Generalized Block Brun Sieve (\texttt{Lau413.Brun})}
+The file \code{lean/Erdos413.erdos_413.parts.ii.R1.H1.lean} has 2{,}279 lines and 175 top-level declarations (\code{theorem}, \code{lemma}, \code{def}, \code{structure}). It is organized into five namespaces.
 
-Lines 15--1096 build a self-contained finite block Brun sieve where each prime $p$ carries its \emph{own} forbidden residue set of cardinality $\omega(p)$ (shrinking as $p$ moves into higher scale blocks). As noted in the source header, the periodic Chinese Remainder counting adapts the repository's Erd\H{o}s~16 Romanoff \texttt{H2} proof and the block Bonferroni machinery adapts \texttt{@LordMike}'s Erd\H{o}s~675 Brun \texttt{H1} proof, generalized here to prime-dependent local densities and forced-divisor upper sieves:
+\subsection{Namespace 1: Block Brun Sieve (\texorpdfstring{\code{Lau413.Brun}}{Lau413.Brun})}
+
+Lines 15--1096 build a finite block Brun sieve in which each prime $p$ carries its own forbidden residue set of cardinality $\omega(p)$, so that the set of forbidden shifts can shrink at larger primes. As the file header records, the periodic Chinese Remainder counting is adapted from an earlier Open Math Agents proof for Erd\H{o}s~16 (Romanoff, step \code{H2}), and the block expansion and Bonferroni bounds are adapted from an earlier proof for Erd\H{o}s~675 (Brun, step \code{H1}) by @LordMike; here they are generalized to prime-dependent local densities and a forced-divisor upper sieve (Section~\ref{sec:provenance}).
 \begin{itemize}
-  \item \textbf{Chinese Remainder error control:} \texttt{count\_periodic\_mul}, \texttt{card\_filter\_range\_periodic}, \texttt{card\_filter\_range\_prod}, and \texttt{card\_residue\_error} prove that for any finite set $S$ of primes with $p$-periodic conditions $C_p$ removing \texttt{omega C p} residues modulo $p$, the count in $[0, N)$ matches $N \prod_{p\in S} \omega(p)/p$ up to error at most $\prod_{p\in S} \omega(p)$.
-  \item \textbf{Truncated inclusion-exclusion and Hooley's inequality:} Defining the block truncation coefficients \texttt{cU m} and omitted-term indicator \texttt{cE m}, \texttt{block\_step}, \texttt{prod\_main}, and \texttt{sum\_prod\_phi} propagate CRT errors across disjoint prime blocks $P_0, \dots, P_{n-1}$. Using alternating binomial inequalities (\texttt{alt\_choose\_bounds}, \texttt{phiU\_bounds}) and Hooley's product inequality (\texttt{hooley}), \texttt{sieve\_lower} yields a sharp lower bound on the sifted count \texttt{sift H W x}.
-  \item \textbf{Elementary symmetric Bonferroni bounds and forced-prime upper sieve:} \texttt{esym}, \texttt{bonf}, \texttt{esym\_le}, \texttt{V\_ge\_exp}, and \texttt{relative\_remainder} bound the first omitted symmetric sum relative to the local product density $\prod_{p\in P}(1 - g(p)/p)$. For the falling-factorial moments, \texttt{forced\_upper} enforces divisibility at a prescribed prime tuple $R$ while retaining a valid upper sieve across the remaining blocks (\texttt{density\_without\_forced}, \texttt{upper\_main\_term}, \texttt{block\_error}, \texttt{mass\_bound}), and \texttt{lower\_comparison} packages the global lower bound against the independent local model.
+  \item \textbf{Chinese Remainder error control:} the lemmas \code{count_periodic_mul}, \code{card_filter_range_periodic}, \code{card_filter_range_prod}, and \code{card_residue_error} show that for a finite set $S$ of primes with $p$-periodic conditions removing $\omega(p)$ residues modulo $p$, the count in $[0, N)$ equals $N \prod_{p\in S} \omega(p)/p$ up to an error of at most $\prod_{p\in S} \omega(p)$.
+  \item \textbf{Truncated inclusion-exclusion and Hooley's inequality:} with block truncation coefficients \code{cU m} and the omitted-term indicator \code{cE m}, the lemmas \code{block_step}, \code{prod_main}, and \code{sum_prod_phi} propagate the CRT errors across disjoint prime blocks. Using alternating binomial inequalities (\code{alt_choose_bounds}, \code{phiU_bounds}) and the product inequality \code{hooley}, \code{sieve_lower} gives a lower bound for the sifted count (\code{sift}).
+  \item \textbf{Bonferroni bounds and forced-prime upper sieve:} \code{esym}, \code{bonf}, \code{esym_le}, \code{V_ge_exp}, and \code{relative_remainder} bound the first omitted elementary symmetric sum relative to the local density $\prod_{p\in P}(1 - g(p)/p)$. For the moments, \code{forced_upper} imposes divisibility by a prescribed set $R$ of primes while keeping an upper sieve on the remaining blocks (\code{density_without_forced}, \code{upper_main_term}, \code{block_error}, \code{mass_bound}); \code{lower_comparison} packages the lower bound against the local model.
 \end{itemize}
 
-\subsection{Namespace 2: Prime Reciprocal Sums (\texttt{Lau413.Reciprocals})}
+\subsection{Namespace 2: Prime Reciprocal Sums (\texorpdfstring{\code{Lau413.Reciprocals}}{Lau413.Reciprocals})}
 
-Lines 1101--1281 supply quantitative Mertens-type reciprocal estimates on dyadic and fourth-power prime intervals. Crediting \texttt{@dk8827}'s Erd\H{o}s~442 \texttt{H1} proof for the Abel summation and Chebyshev bounds through \texttt{prime\_reciprocal\_interval\_bounds} (\texttt{abel\_reciprocal}, \texttt{prime\_reciprocal\_abel}), the formalization derives two concrete corollaries tailored to Lau's construction:
+Lines 1101--1281 supply Mertens-type estimates for reciprocal sums over prime intervals. The Abel summation and Chebyshev lemmas up to \code{prime_reciprocal_interval_bounds} (\code{abel_reciprocal}, \code{prime_reciprocal_abel}) are taken from an earlier local proof of an Erd\H{o}s~442 step that credits them to @dk8827 (Section~\ref{sec:provenance}). Two corollaries are derived for this construction:
 \begin{itemize}
-  \item \texttt{large\_prime\_sum A}: whenever $\log t \le k^A \log r$ with $k \ge 2$ and $r \ge y$, $\sum_{r < p \le t} 1/p \le L \log k$.
-  \item \texttt{fourth\_power\_block}: for all $r \ge y$, every fourth-power prime block satisfies the absolute reciprocal-mass budget $\sum_{r < p \le r^4} 1/p \le 8$.
+  \item \code{large_prime_sum A}: there are $y, L$ such that whenever $k \ge 2$, $r \ge y$ and $\log t \le k^A \log r$, one has $\sum_{r < p \le t} 1/p \le L \log k$.
+  \item \code{fourth_power_block}: there is $y$ such that $\sum_{r < p \le r^4} 1/p \le 8$ for all $r \ge y$.
 \end{itemize}
 
-\subsection{Namespace 3: Fourth-Power Scale Tower (\texttt{Lau413.Scales})}
+\subsection{Namespace 3: Fourth-Power Scale Tower (\texorpdfstring{\code{Lau413.Scales}}{Lau413.Scales})}
 
-Lines 1287--1414 define the hierarchy of prime cutoffs indexed by a scale parameter $H \ge 3$:
+Lines 1287--1414 define prime cutoffs indexed by a scale parameter $H \ge 3$:
 \[
   w(H) \;=\; 2^{H+3}, \qquad \mathrm{level}(H, h) \;=\; w(H)^{4^{H-h}} \quad (0 \le h \le H), \qquad \mathrm{index}(k) \;=\; \lfloor \log_2 k \rfloor + 1.
 \]
-Key structural lemmas include \texttt{level\_step} ($\mathrm{level}(H,h) = \mathrm{level}(H,h+1)^4$), \texttt{medium\_covered} (every prime $p \in (w(H), \mathrm{level}(H, \mathrm{index}(k))]$ belongs to a block $h < H$ with $k \le 2^h$, so shift $k$ is forbidden modulo $p$), \texttt{log\_level\_ratio} ($\log \mathrm{level}(H,0) \le 4k^2 \log \mathrm{level}(H,\mathrm{index}(k))$), \texttt{degree\_cost} ($\sum_{h<H} (d\cdot 2^h) 4^{H-h} \le 2d\cdot 4^H$, ensuring the Brun sieve mass budget fits inside a fixed power of $z = \mathrm{level}(H,0)$), \texttt{large\_interval\_ratio}, and \texttt{primorial\_le\_top} ($\mathrm{primorial}(H) \le \mathrm{level}(H,0)$ for $H \ge 3$).
+The main lemmas are \code{level_step} ($\mathrm{level}(H,h) = \mathrm{level}(H,h+1)^4$), \code{medium_covered} (every prime $p \in (w(H), \mathrm{level}(H, \mathrm{index}(k))]$ lies in a block $h < H$ with $k \le 2^h$, so the shift $k$ is forbidden modulo $p$), \code{log_level_ratio} ($\log \mathrm{level}(H,0) \le 4k^2 \log \mathrm{level}(H,\mathrm{index}(k))$), \code{degree_cost} ($\sum_{h<H} (d\cdot 2^h) 4^{H-h} \le 2d\cdot 4^H$, so the total sieve mass fits inside a fixed power of $z = \mathrm{level}(H,0)$), \code{large_interval_ratio}, and \code{primorial_le_top} ($\mathrm{primorial}(H) \le \mathrm{level}(H,0)$ for $H \ge 3$).
 
-\subsection{Namespace 4: Four-Range Decomposition and Falling-Factorial Moments (\texttt{Lau413})}
+\subsection{Namespace 4: Four-Range Decomposition and Falling-Factorial Moments (\texorpdfstring{\code{Lau413}}{Lau413})}
 
-Lines 1425--1841 decompose the prime divisors of $n - k$ into four disjoint ranges:
+Lines 1425--1841 split the prime divisors of $n - k$ into four ranges:
 \begin{enumerate}
-  \item \textbf{Small primes $p \le w$:} Because every $p \le w$ divides $n$, any $p \le w$ dividing $n-k$ also divides $k$, so there are at most $2 \log k$ such primes (\texttt{small\_count}, \texttt{omega\_log}).
-  \item \textbf{Medium primes $p \in (w, r(k)]$:} Completely eliminated by the block Brun sieve (\texttt{primeBand} is empty).
-  \item \textbf{Large primes $p \in (r(k), t(k)]$:} Controlled probabilistically via falling-factorial moments of order \texttt{order k := Nat.log 2 k + 1} (\texttt{order\_le}: $\mathrm{order}(k) \le 4\log k$). \texttt{count\_tuples}, \texttt{mean\_factorial\_eq}, \texttt{mean\_factorial\_le}, and \texttt{large\_moment\_of\_joint} transpose the sum over centers and injective $s$-tuples of primes in \texttt{intervalPrimes r t}, converting joint divisibility upper bounds directly into falling-factorial moment bounds.
-  \item \textbf{Very large primes $p > t(k)$:} With \texttt{cutoff U b k := $\exp(\log U / (b \log k))$}, \texttt{log\_count} and \texttt{log\_four\_ranges} bound the remaining prime divisors deterministically by $b \log k$, while \texttt{forced\_modulus} guarantees that any $\mathrm{order}(k)$-tuple of primes $\le \mathrm{cutoff}(Z^D, 4D, k)$ has product $\le Z$, keeping it inside the CRT budget!
+  \item \textbf{Small primes $p \le w$:} since every $p \le w$ divides $n$, a prime $p \le w$ dividing $n-k$ also divides $k$, so there are at most $2 \log k$ of them (\code{small_count}, \code{omega_log}).
+  \item \textbf{Medium primes $p \in (w, r(k)]$:} excluded by the block Brun sieve (the set \code{primeBand} is empty for the chosen centers).
+  \item \textbf{Large primes $p \in (r(k), t(k)]$:} controlled by falling-factorial moments of order $\mathrm{order}(k) = \lfloor \log_2 k \rfloor + 1$ (\code{order}), with $\mathrm{order}(k) \le 4\log k$ (\code{order_le}). The lemmas \code{count_tuples}, \code{mean_factorial_eq}, \code{mean_factorial_le}, and \code{large_moment_of_joint} exchange the sum over centers with the sum over injective tuples of primes in \code{intervalPrimes r t}, turning joint divisibility bounds into moment bounds.
+  \item \textbf{Very large primes $p > t(k)$:} with $\mathrm{cutoff}(U,b,k) = \exp(\log U / (b \log k))$ (\code{cutoff}), \code{log_count} and \code{log_four_ranges} bound their number deterministically by $b \log k$, while \code{forced_modulus} shows that any $\mathrm{order}(k)$-tuple of primes $\le \mathrm{cutoff}(Z^D, 4D, k)$ has product at most $Z$, which keeps it within the CRT budget.
 \end{enumerate}
 
-To extract a \emph{single} center $n \in S$ that is simultaneously good for \emph{all} shifts $k = 2, \dots, K+1$, \texttt{penalty B k c}, \texttt{penalty\_ge\_one}, \texttt{mean\_penalty}, and the telescoping series \texttt{budget} / \texttt{sum\_budget} ($\sum_{j=0}^{K-1} 2 / 8^{\mathrm{order}(j+2)} \le 1 - 1/(K+1) < 1$) yield \texttt{extract\_center}: average total penalty strictly below $1$ forces the existence of a center with zero violations! \texttt{Window}, \texttt{window\_of\_sifted}, and \texttt{h1\_of\_windows} assemble this into the exact target \texttt{H1}.
+To extract one center that is good for all shifts $k = 2, \dots, K+1$ at once, \code{penalty B k c}, \code{penalty_ge_one}, \code{mean_penalty}, and the telescoping bounds \code{budget} and \code{sum_budget},
+\[
+  \sum_{j=0}^{K-1} \frac{2}{8^{\mathrm{order}(j+2)}} \;\le\; 1 - \frac{1}{K+1} \;<\; 1,
+\]
+give \code{extract_center}: since the average total penalty is below $1$, some center has no violation. \code{Window}, \code{window_of_sifted}, and \code{h1_of_windows} turn this into \code{H1}.
 
-\subsection{Namespace 5: Primorial Progression Assembly (\texttt{Lau413.Assembly})}
+\subsection{Namespace 5: Primorial Progression Assembly (\texorpdfstring{\code{Lau413.Assembly}}{Lau413.Assembly})}
 
-Lines 1846--2279 instantiate all parameters cleanly and discharge every numerical budget in the Lean kernel:
+Lines 1846--2274 fix all parameters and verify the numerical budgets; lines 2276--2277 state \code{OMA.solution}.
 \begin{itemize}
-  \item \textbf{Prime blocks and forbidden residues:} \texttt{blk H h} collects primes in $(\mathrm{level}(H,h+1), \mathrm{level}(H,h)]$, \texttt{residues H p := Icc 2 (2\^{}depth H p)} forbids shifts $2 \le k \le 2^h$ at every prime in block $h$ (\texttt{count}: $\omega(p) \le 2^h$), and \texttt{center H i := start H + primorial H * i} samples $i < z(H)^{1000}$ where $z(H) = \mathrm{level}(H,0)$.
-  \item \textbf{Truncation degree and lower count:} Setting \texttt{deg h := 128 * 2\^{}h} (\texttt{even\_deg}), \texttt{local\_mean} ($\sum_{p\in \mathrm{blk}} g(p)/p \le 8\cdot 2^h$), \texttt{relative} ($\sum_h \varepsilon_h / V_h \le 1/2$), \texttt{mass\_budget} ($\le z(H)^{771}$), \texttt{vol\_lb} ($1 \le z(H)^{16}\cdot \mathrm{volume}(H)$), and \texttt{budget\_main} ($4 z(H)^{775} \le \mathrm{samples}(H)\cdot\mathrm{volume}(H)$) prove \texttt{lower}: the sifted set \texttt{indices H} has size at least $\frac{1}{4}\mathrm{samples}(H)\cdot \mathrm{volume}(H)$ (and is therefore nonempty, \texttt{cne}).
-  \item \textbf{Forced upper sieve and joint moment:} \texttt{forced\_est} applies \texttt{Brun.forced\_upper} with \texttt{remblk} and \texttt{ftest} to prove that for any prime tuple $R$ with $\prod_{p\in R} p \le z(H)$, the proportion of sifted centers $n$ with $\prod_{p\in R} p \mid n-k$ is bounded by $32^{|R|} \prod_{p\in R} p^{-1}$ (\texttt{joint}). Finally, \texttt{med} certifies empty medium bands, and \texttt{finish} invokes \texttt{window\_of\_sifted} with $D = 1002$, $b = 4008$, $L = 32$ to prove \texttt{OMA.solution}.
+  \item \textbf{Prime blocks and forbidden residues:} \code{blk H h} is the set of primes in $(\mathrm{level}(H,h+1), \mathrm{level}(H,h)]$; \code{residues H p := Icc 2 (2^depth H p)} forbids the shifts $2 \le k \le 2^h$ at every prime of block $h$ (\code{count}: $\omega(p) \le 2^h$); and \code{center H i := start H + primorial H * i} ranges over $i < z(H)^{1000}$ with $z(H) = \mathrm{level}(H,0)$.
+  \item \textbf{Truncation degree and lower count:} with \code{deg h := 128 * 2^h} (\code{even_deg}), the lemmas \code{local_mean} ($\sum_{p\in \mathrm{blk}} g(p)/p \le 8\cdot 2^h$), \code{relative} ($\sum_h \varepsilon_h / V_h \le 1/2$), \code{mass_budget} ($\le z(H)^{771}$), \code{vol_lb} ($1 \le z(H)^{16}\cdot \mathrm{volume}(H)$), and \code{budget_main} ($4 z(H)^{775} \le \mathrm{samples}(H)\cdot\mathrm{volume}(H)$) prove \code{lower}: the sifted index set \code{indices H} has at least $\frac{1}{4}\mathrm{samples}(H)\cdot \mathrm{volume}(H)$ elements and is therefore nonempty (\code{cne}).
+  \item \textbf{Forced upper sieve and joint divisibility:} \code{forced_est} applies \code{Brun.forced_upper} (with \code{remblk} and \code{ftest}) to show that for a tuple of distinct primes $R$ with $\prod_{p\in R} p \le z(H)$, the proportion of sifted centers $n$ with $\prod_{p\in R} p \mid n-k$ is at most $32^{|R|} \prod_{p\in R} p^{-1}$ (\code{joint}). Finally \code{med} shows that the medium bands are empty, and \code{finish} applies \code{window_of_sifted} with $D = 1002$, $b = 4008$, $L = 32$.
 \end{itemize}
 
-\section{Verification Audit \& Artifact Ledger}
+\section{Provenance}\label{sec:provenance}
 
-Table~\ref{tab:ledger30} records the artifact metadata from \texttt{manifest.json}.
+The Lean proof was produced with AI coding agents operated by the author; the PR body records the agent as t3-code with model gpt-6.2-astra. The mathematics is Lau's~\cite{Lau26}, building on Tao and Ter\"av\"ainen~\cite{TT25}; the specific sieve architecture described above was chosen for the formalization. Parts of the code are adapted from earlier proofs, as the file itself records. The header of the sieve section states:
+\begin{quote}\small
+``CRT counting is adapted from the repository's Erd\H{o}s 16 Romanoff H2 proof. Block expansion and Bonferroni bounds are adapted from @LordMike's Erd\H{o}s 675 Brun H1 proof.''
+\end{quote}
+and the header of the reciprocal-sum section states:
+\begin{quote}\small
+``The Abel summation and Chebyshev lemmas through prime\_reciprocal\_interval\_bounds are from the local Erd\H{o}s 442 H1 proof, credited there to @dk8827.''
+\end{quote}
+The 2{,}279-line count covers the whole file, including the adapted parts. The PR body records no other contributors. The reduction \code{R1} (AaronRai123, PR~\#16174) and the step \code{H2} (amp2600, PR~\#17606) are not part of this file.
 
-\begin{table}[h]
+\section{Verification Evidence}
+
+Table~\ref{tab:ledger30} summarizes the artifact.
+
+\begin{table}[ht]
 \centering
-\small
-\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xcccrr@{}}
-\toprule
-PR & Target Problem ID & Role & Status & Date & Lines & Decls \\
-\midrule
-\href{https://github.com/lefttosolve2/open-math-agents/pull/30235}{\#30235} & \texttt{Erdos413.erdos\_413.parts.ii.R1.H1} & Core leaf & Merged & 2026-11-28 & 2,279 & 170 \\
-\bottomrule
-\end{tabularx}
-\caption{Artifact ledger for Cluster~30 (\texttt{30-erdos-413-barriers}).}
+\caption{Artifact for \code{30-erdos-413-barriers}.}
 \label{tab:ledger30}
+\begin{tabular}{@{}l l l l r@{}}
+\toprule
+PR & Left to Solve ID & Status & Merged & Lines \\
+\midrule
+\href{https://github.com/lefttosolve2/open-math-agents/pull/30235}{\#30235} & \code{Erdos413.erdos_413.parts.ii.R1.H1} & merged & 2026-11-28 & 2{,}279 \\
+\bottomrule
+\end{tabular}
 \end{table}
 
 \begin{itemize}
-  \item \textbf{Soundness audit:} Zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms; kernel-verified under \texttt{[propext, Classical.choice, Quot.sound]} and merged upstream.
-  \item \textbf{Attribution and scope:} The mathematical theorem is due to Lau~\cite[Theorem~1.3]{Lau26}. As transparently noted in the Lean file, CRT counting adapts the repository's Erd\H{o}s~16 Romanoff \texttt{H2} proof, block Bonferroni machinery adapts \texttt{@LordMike}'s Erd\H{o}s~675 Brun \texttt{H1} proof, and Abel-summation prime reciprocal bounds adapt \texttt{@dk8827}'s Erd\H{o}s~442 \texttt{H1} proof. Ali Uyar's merged PR~\#30235 engineers the generalized prime-dependent block Brun sieve, forced-divisor upper sieve, fourth-power scale tower, and falling-factorial moment extraction proving \texttt{Erdos413.erdos\_413.parts.ii.R1.H1}; the outer \texttt{R1} wrapper connecting \texttt{H1} to \texttt{Erdos413.erdos\_413.parts.ii} lives in the companion reduction node.
+  \item \textbf{Left to Solve:} PR~\#30235 was accepted by the Left to Solve Lean checker and merged. The PR body states that it was checked locally with \code{tools/oma.sh check}.
+  \item \textbf{Local re-check (December 2026):} the archived file, identical to the merged one, was compiled again with \code{lake env lean} against a local \code{formal-conjectures} checkout (Lean \code{v4.33.1}) containing the prebuilt reduction module. It compiled without errors (two warnings about the exponentiation threshold), and \code{\#print axioms OMA.solution} reported only \code{[propext, Classical.choice, Quot.sound]}. The file contains no \code{sorry}, \code{axiom} or \code{native_decide}.
+  \item \textbf{Review:} beyond the automated checker, the proof has not been independently reviewed.
 \end{itemize}
 
 \begin{thebibliography}{9}
@@ -164,26 +195,17 @@ PR & Target Problem ID & Role & Status & Date & Lines & Decls \\
 \bibitem{Er79}
 P.~Erd\H{o}s,
 \emph{Some unconventional problems in number theory},
-Math.\ Mag.\ \textbf{52} (1979), no.~2, 67--70.
-
-\bibitem{ErGr80}
-P.~Erd\H{o}s and R.~L.~Graham,
-\emph{Old and New Problems and Results in Combinatorial Number Theory},
-Monographies de L'Enseignement Math\'{e}matique, Vol.~28, Universit\'{e} de Gen\`{e}ve, 1980.
+Math.\ Mag.\ \textbf{52} (1979), no.~2, 67--70, \href{https://doi.org/10.1080/0025570X.1979.11976756}{doi:10.1080/0025570X.1979.11976756}.
 
 \bibitem{Lau26}
-Lau,
-\emph{On barriers for additive prime-counting functions} (cited as \texttt{[La26, Theorem 1.3]} in \texttt{FormalConjectures/ErdosProblems/413.lean}), 2026.
+C.~F.~Lau,
+\emph{On the number of prime factors of consecutive integers},
+arXiv:2604.15042 (2026).
 
-\bibitem{Erdos413}
-T.~Bloom (ed.),
-\emph{Erd\H{o}s Problem \#413},
-\url{https://www.erdosproblems.com/413}.
-
-\bibitem{HalberstamRichert}
-H.~Halberstam and H.-E.~Richert,
-\emph{Sieve Methods},
-London Mathematical Society Monographs, Vol.~4, Academic Press, London, 1974.
+\bibitem{TT25}
+T.~Tao and J.~Ter\"av\"ainen,
+\emph{Quantitative correlations and some problems on prime factors of consecutive integers},
+arXiv:2512.01739 (2025).
 
 \end{thebibliography}
 

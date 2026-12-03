@@ -1,0 +1,78 @@
+\section{Erd\H{o}s Problem 827: Lean criteria for the dense-vertex steps of $n_5\le 37$}
+\label{sec:erdos827-dense-vertex}
+
+\paragraph{Source.} Let $n_k$ be the least $n$ such that every $n$ points in the
+plane in general position (no three collinear, no four concyclic) contain $k$
+points all of whose $\binom k3$ triangles have distinct circumradii (Erd\H{o}s
+Problem~827, \url{https://www.erdosproblems.com/827}). Mart\'inez and
+Rold\'an-Pensado \cite{erdos827-dense-vertex-MR} completed Erd\H{o}s's existence
+argument and proved polynomial bounds; their Theorem~1.2 gives $n_5\le 37$. Left
+to Solve lists this bound as the \emph{known} result
+\code{Erdos827.erdos_827.variants.n_five_le}
+(\url{https://lefttosolve.com/p/Erdos827.erdos_827.variants.n_five_le}), so the
+target here is a formalization of a published theorem. Other contributors split the
+root on Left to Solve: @JaviSoto's reduction leaves the step R1.H3 (some vertex $a$
+and radius $r$ with at least $13$ pairs $B$ such that $\{a\}\cup B$ has
+circumradius $r$), and @YOHSUKE-TAKAHASHI's reduction of R1.H3 (Open Math Agents
+PR~\#19543) leaves the two steps treated here:
+\begin{itemize}
+\item \textbf{R1.H3.R1.H1}: $|X|=37$, a dense link at $(a,r)$, a $4$-point block
+  $K\ni a$ all of whose triangles have circumradius $r$ and which shares no
+  radius-$r$ triangle with an exterior point, and $4$ disjoint link pairs avoiding
+  $K$;
+\item \textbf{R1.H3.R1.H2}: $|X|=37$, a triangle-free link at $(a,r)$ with at
+  least $13$ edges and a matching of size $6$.
+\end{itemize}
+Each asks for $Y\subseteq X$, $|Y|=5$, with distinct circumradii. Both steps are listed as unsolved.
+
+\paragraph{What was established (Lean).} The working folders prove the following
+against the Left to Solve definitions \code{OnCircleOfRadius},
+\code{HasDistinctCircumradii} and \code{InGeneralPosition}. All items are
+\emph{checked by a local Lean build}: the audit logs (\code{audit.log},
+\code{conic_final.log}, \code{round2_audit.log}) record \code{\#print axioms} output
+listing only \code{propext}, \code{Classical.choice} and \code{Quot.sound} for every
+named theorem.
+\begin{enumerate}
+\item \emph{Hyperbola subcase.} \code{Erdos827Hyperbola.rainbow_of_hyperbola_points}:
+  every point set containing the points $(t,1/t)$ for $37$ distinct nonzero $t$
+  contains five points with distinct circumradii. The variant
+  \code{CircumradiusGeometry.rainbow_on_hyperbola} needs only four normalized points
+  and six further candidates on the hyperbola in general position.
+\item \emph{Collision conic.} \code{Erdos827CollisionConic} proves that if two
+  triangles on a common chord $\{x,i\}$ with third vertices $j,k$ have equal
+  circumradius, then $x$ lies on the rectangular hyperbola
+  $\operatorname{Im}\bigl((z-j)(z-k)\overline{(i-j)(i-k)}\bigr)=0$ centred at
+  $(j+k)/2$; five points in general position lie on at most one such conic, so two
+  collision patterns on the same five points have swapped pairs with equal midpoints
+  (\code{same_midpoint_of_collisions}), and an orthocentric block is never a
+  parallelogram (\code{block_not_parallelogram}). The analogous equation for two
+  equal-radius triangles sharing an edge is
+  \code{CircumradiusGeometry.shared_edge_hyperbola}.
+\item \emph{Counting criteria.} For any colouring of the triples of a $37$-set in
+  which each colour occurs on at most two triangles through any given pair, a
+  rainbow $5$-set exists if the vertex-link incidence sum $A$ satisfies
+  $A\le 257{,}740$, $A+62D\le 871{,}792$ or $A+46D\le 778{,}552$, where $D$ counts
+  $4$-sets with a repeated colour (\code{CircumradiusCounts.rainbow_mixed}; with
+  \code{energy_from_wedges} and \code{pivot_bound}). Geometrically, a rainbow
+  $5$-set exists if at most $902$ four-sets are bad (\code{few_bad_fours}) or if at
+  most one pair $(a,r)$ has a link with more than $12$ pairs (\code{one_exception}).
+\end{enumerate}
+
+\paragraph{What was established (paper and computation).} In case H1 every
+exterior point forms rainbow $4$-sets with at least two of the four block faces,
+giving at least $66$ such $4$-sets, and at least $124$ exterior pairs are
+compatible with a common face (argued on paper, not machine-checked). Exact
+constructions map out which premises the configurations do \emph{not} force: an
+abstract $37$-vertex colouring meeting all H1 hypotheses with no rainbow $5$-set
+inside the $12$ marked vertices (no Euclidean realization claimed); an explicit
+rational point set with a single repeated squared radius whose link at the marked
+vertex is a triangle plus a matching of size ten; a check that H1 does not force
+six points on a rectangular hyperbola; and an exact H2 configuration on $xy=1$ with
+$D=10{,}557$, so $D\le 902$ cannot serve as an unconditional premise.
+
+\paragraph{What remains open.} Both Left to Solve steps H1 and H2. The Lean
+criteria are sufficient conditions whose premises fail for some genuine
+configurations; closing the steps needs a further geometric input controlling
+simultaneous collisions across many conics.
+
+\paragraph{Working folder.} \code{14-lts-erdos827-circumradii-h1} and \code{15-lts-erdos827-circumradii-h2}. The statements of H1 and H2 and the imported lemmas \code{Erdos827Fan.radius_coloring} and \code{Erdos827Fan.chord_sum} come from the Left to Solve reduction module. The header of \code{Incidence.lean} reads ``Based on the shadow and incidence counts in the sparse vertex reduction''; the sparse case is the step R1.H2, whose recorded solver on Left to Solve is @marcusbuffett.

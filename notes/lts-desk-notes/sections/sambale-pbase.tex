@@ -1,0 +1,64 @@
+\section{Two-element $p$-bases: wreath products and all groups of order at most 1000}
+\label{sec:sambale-pbase}
+
+\paragraph{Source.}
+Sambale \cite{sambale-pbase-Sambale} calls a subset $\Delta$ of a finite group $G$ a
+\emph{$p$-base} if $\langle\Delta\rangle$ is a $p$-group and the centralizer
+$C_G(\Delta)$ is $p$-nilpotent (has a normal $p$-complement). His Conjecture~3 states
+that every finite group has a (commutative) $p$-base of size two for every prime $p$.
+He proves that $p$-solvable groups have $p$-bases of size three, and of size two for
+$p\ge5$ (Theorem~2), and he verifies the conjecture for groups with abelian Sylow
+$p$-subgroups, for symmetric and alternating groups, for $\mathrm{GL}$, $\mathrm{SL}$
+and $\mathrm{PSL}$, and for the sporadic groups and their automorphism groups
+(Theorem~4), as well as for Sylow $p$-subgroups of order at most $p^4$ (via saturated
+fusion systems). Left to Solve lists the problem as \code{arxiv-2103.04040}
+(\url{https://lefttosolve.com/p/arxiv-2103.04040}).
+
+\paragraph{Lean target.}
+\code{OMA.S_arxiv_2103_04040.main}: for every finite group $G$ and prime $p$ there is a
+finset $\Delta$ with $|\Delta|\le2$ that is a $p$-base. It does not require the two
+elements to commute, so it is the conjecture without the parenthetical strengthening.
+
+\paragraph{What was established.} Two-element $p$-bases pass to permutational wreath products and exist for every group of order at most $1000$ at every prime.
+\begin{enumerate}
+\item \emph{Closure under permutational wreath products.} If $T$ and $K$ have
+  $p$-bases of size at most two and $K$ acts faithfully on a finite set $\Omega$,
+  then $T\wr_\Omega K$ has a $p$-base of size at most two (possibly noncommuting).
+  The proof lifts a good pair of $K$ and decorates each orbit of the lifted pair with
+  one of at least $p$ inequivalent good generating pairs of a $p$-subgroup of $T$;
+  a regular-partition corollary of Halasi and Podoski \cite{sambale-pbase-HP} then
+  removes the $p'$-part of the top centralizer. The result does not pass to
+  arbitrary subgroups of such wreath products.
+\item \emph{A barrier for the published strategy.} Sambale's proof for $p$-solvable
+  groups reduces to a faithful linear action on $O_p(G)$ (after factoring out
+  $O_{p'}(G)$) and looks for vectors with trivial common stabilizer; Halasi and
+  Mar\'oti \cite{sambale-pbase-HM} supply two such vectors over fields with more
+  than four elements and three otherwise.
+  For $W=\mathrm{AGL}_2(3)\wr C_2$ one has $O_3(W)=(\mathbb F_3^2)^2$, and no two
+  elements of $O_3(W)$ form a $3$-base, although $W$ has a commuting $3$-base
+  outside $O_3(W)$ (an explicit pair with centralizer of order $81$). So replacing the
+  three-vector step by a two-vector step cannot settle even the solvable case.
+  The claim about $O_3(W)$ is also checked exhaustively in GAP (\code{affine_barrier.g}).
+\item \emph{Prime Sylow index.} If $|G:P|$ is prime, or if $P$ is normal, then $G$
+  has a $p$-base of size at most two.
+\item \emph{Finite verification.} Combining GAP~4.16.1 searches with the reductions
+  above and Sambale's theorems, a $p$-base of size at most two was found or proved
+  to exist for: every group of order at most $1000$ and every prime
+  ($11{,}758{,}814$ isomorphism types; 30{,}449 group--prime cases needed a direct
+  search); every entry of GAP's perfect groups library at every prime dividing its
+  order; and all $54{,}334$ primitive permutation groups of degree $2$ to $8191$
+  in GAP's library and its extended data, at $p=2,3,5$ ($163{,}002$ cases, none
+  unresolved). Each positive witness was computed in the full group; random
+  misses and timeouts were not used as negative evidence.
+\end{enumerate}
+\emph{Status:} items~1--3 are argued on paper, not machine-checked. Item~4 is a GAP computation with saved logs, partly resting on those reductions; the folder's coverage audit (\code{audit_coverage.py}) reproduces the reconciliation from the logs.
+
+\paragraph{What remains open.}
+The conjecture remains open, including for $p$-solvable groups at $p=2,3$. The gap is
+lifting a pair through a normal $p$-subgroup when the centralizer in the quotient is
+only $p$-nilpotent rather than a $p$-group; the affine example above shows that the
+lift must sometimes leave the translation subgroup. There is no reduction from
+arbitrary finite groups to the audited catalogues. A literature search on 2 December
+2026 found no later proof or counterexample.
+
+\paragraph{Working folder.} \code{84-lts-sambale-pbase} (arguments, GAP scripts and logs).

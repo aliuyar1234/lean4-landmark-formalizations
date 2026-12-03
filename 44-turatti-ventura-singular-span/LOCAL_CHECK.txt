@@ -1,0 +1,30 @@
+Local re-check of the file submitted in Left to Solve PR #184370 (arxiv-2605.22118)
+Date: 2026-12-02. This is a local build only; it is not the Left to Solve checker and not an independent review.
+
+File: lean/arxiv-2605.22118.lean
+  SHA-1 (shasum)        0fb03d6ceb8274b304d7a7657959abaa9db395d2
+  git blob              281b15309c1ca0a9604cedfd0971cdc0e77c8c0a
+  = blob of proofs/arxiv-2605.22118.lean at PR head 4fe496d8bf6dbb414c8436de9e38cfca0ae18b40
+Statement: lean/S_arxiv_2605_22118.statement.lean
+  git blob              337a5f508b742e29e2d76791a82a55860453fb78
+  = blob of statements/arxiv-2605.22118.lean at the same head
+
+Environment: Lean 4.33.1; formal-conjectures checkout 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+(the upstreamCommit reported by the Left to Solve API), Mathlib 0df444a360eaa60ab8c11dca51a86af692955474.
+
+1. lean OMAStatements/S_arxiv_2605_22118.lean -o ...olean
+   -> exit 0; only message: "declaration uses `sorry`" at line 76 (the statement's own placeholder, expected)
+2. lean ProofCheck.lean -o ProofCheck.olean   (ProofCheck.lean = byte-identical copy of the submitted file)
+   -> exit 0, no errors, no warnings (wall time about 50 s)
+3. lean Audit.lean   (lean/Audit.lean)
+   theorem exactCheck : type_of% @OMA.S_arxiv_2605_22118.main := @OMA.solution
+   #print axioms OMA.solution
+   -> exit 0; 'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+4. python3 -I tools/lint.py proofs/arxiv-2605.22118.lean data/catalog.json (open-math-agents static gate)
+   -> {"ok": true, "errors": []}
+
+Earlier evidence from the original working folder (not reproduced here):
+  single_check/ProofCheck.olean (20 MB) compiled from the byte-identical file at 16:09 CET on 2026-12-02,
+  three minutes before the PR was opened; its compiler output and audit output were not saved.
+  lean_env/ExactAudit.txt records a failed audit of an earlier, incomplete version (OMA.solution not yet defined);
+  lean_env/PartialAudit.txt records standard-axiom audits of intermediate lemmas.

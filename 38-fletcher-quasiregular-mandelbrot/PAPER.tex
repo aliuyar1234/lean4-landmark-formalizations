@@ -1,0 +1,171 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\M}{\mathcal{M}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{A Lean~4 Proof That the Quasiregular Mandelbrot Set $\M_{10^8,0}$ Is Not Connected}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a Lean~4 proof that the quasiregular Mandelbrot set $\M_{10^8,0}$ of Fletcher and Goodman is not connected. For $K>1$ and $\theta\in(-\pi/2,\pi/2]$, $\M_{K,\theta}$ is the set of parameters $c\in\C$ for which the critical orbit of $f_c=g_c\circ h_{K,\theta}$, with $g_c(z)=z^2+c$ and $h_{K,\theta}$ the affine stretch by $K$ in direction $e^{i\theta}$, does not tend to infinity. In a September 2026 preprint, Fletcher showed that the natural analogue of the Douady--Hubbard uniformizing map can have folds, and stated that the connectivity of $\M_{K,\theta}$ remains open. Our result answers the universal form of this question negatively and disproves the Left to Solve statement that $\M_{K,\theta}$ is connected for every admissible $(K,\theta)$. The 449-line proof exhibits an explicit relatively clopen piece of $\M_{10^8,0}$: it is cut out by ten sign conditions on products of orbit coordinates together with a strip condition on $\operatorname{Im} c$, it contains an explicit rational parameter whose critical orbit returns to a small box every $13$ steps, and it does not contain $0$. All numerical inequalities are certified by integer interval arithmetic evaluated by the Lean kernel (\code{decide}, no \code{native_decide}). The result concerns the pair $(10^8,0)$; connectivity for other pairs, such as Fletcher's example $K=5$, $\theta=0$, is not decided. The file was submitted to Left to Solve in the batch pull request~\#183552, and a local run of the Left to Solve checker script (Lean~4.33.1) accepted it with only the axioms \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+\end{abstract}
+
+\section{Problem and Source}
+
+Fletcher and Goodman \cite{FletcherGoodman2010} introduced a quasiregular analogue of the quadratic family. Fix $K>1$ and $\theta\in(-\pi/2,\pi/2]$, and let
+\[
+h_{K,\theta}(z)=\frac{K+1}{2}\,z+e^{2i\theta}\,\frac{K-1}{2}\,\overline z
+\]
+be the affine stretch by factor $K$ in the direction $e^{i\theta}$. For $c\in\C$ put $f_c=g_c\circ h_{K,\theta}$, where $g_c(z)=z^2+c$. Fletcher \cite[(1.1)]{Fletcher2026} defines the quasiregular Mandelbrot set as
+\[
+\M_{K,\theta}=\{c\in\C : f_c^n(0)\not\to\infty \text{ as } n\to\infty\}.
+\]
+For $K=1$ this is the classical Mandelbrot set $\M$, which Douady and Hubbard proved connected by constructing a uniformizing map of $\C\setminus\M$ (see the introduction of \cite{Fletcher2026}). Fletcher \cite{Fletcher2026} proves that the analogous map $\Psi(c)=\psi_c(c)$ is quasiconformal near infinity, but that for $K=5$, $\theta=0$ it reverses orientation at $c=-1/10$, so it has folds and is not injective on $\C\setminus\M_{5,0}$. He concludes that connectivity of $\M_{K,\theta}$ ``cannot be established along the Douady--Hubbard route'' and writes: ``Note, however, that this does not prove that $\M_{K,\theta}$ is not connected. This question remains open.'' Fletcher does not conjecture an answer; he poses the question.
+
+Fletcher and Goodman \cite[Theorem~6.4]{FletcherGoodman2010} computed the real slice $\M_{K,0}\cap\R=[-2/K^2,1/(4K^2)]$. Fletcher and Goodman also asked whether the two-parameter set $\Omega$ of pairs $(Ke^{i\theta},c)$ with bounded critical orbit is connected; that question is not addressed here.
+
+\section{The Formal Statement}
+
+The Left to Solve problem \code{arxiv-2609.36377} (\url{https://lefttosolve.com/p/arxiv-2609.36377}) uses the following definitions and target, quoted verbatim from \code{statements/arxiv-2609.36377.lean} (namespace \code{OMA.S_arxiv_2609_36377}; docstrings omitted):
+\begin{leancode}
+noncomputable def stretch (K $\theta$ : $\R$) (z : $\C$) : $\C$ :=
+  (((K + 1) / 2 : $\R$) : $\C$) * z +
+    Complex.exp (2 * ($\theta$ : $\C$) * Complex.I) * (((K - 1) / 2 : $\R$) : $\C$) * star z
+
+noncomputable def iterateMap (K $\theta$ : $\R$) (c z : $\C$) : $\C$ :=
+  (stretch K $\theta$ z) ^ 2 + c
+
+def mandelbrot (K $\theta$ : $\R$) : Set $\C$ :=
+  {c | $\neg$ Tendsto (fun n : $\N$ => $\|$(iterateMap K $\theta$ c)^[n] 0$\|$) atTop atTop}
+
+theorem main :
+    $\forall$ (K $\theta$ : $\R$), 1 < K $\to$ $\theta$ $\in$ Set.Ioc (-Real.pi / 2) (Real.pi / 2) $\to$
+      IsConnected (mandelbrot K $\theta$)
+\end{leancode}
+The submitted file proves the negation:
+\begin{leancode}
+theorem OMA.disproof : $\neg$ (type_of% @OMA.S_arxiv_2609_36377.main)
+\end{leancode}
+
+\paragraph{Relation to the original question.} The definitions agree with Fletcher's: \code{stretch} is the formula for $h_{K,\theta}$ in \cite[\S2.2]{Fletcher2026}, \code{iterateMap K}~$\theta$~\code{c} is $f_c=g_c\circ h_{K,\theta}$, \code{mandelbrot} is the set in \cite[(1.1)]{Fletcher2026}, and the parameter ranges $K>1$, $\theta\in(-\pi/2,\pi/2]$ are Fletcher's standing assumptions. The formal target is the universal positive answer to Fletcher's open question. A disproof therefore needs a single pair $(K,\theta)$ with $\M_{K,\theta}$ disconnected, and the file supplies the pair $(10^8,0)$. Since the definitions match, this counterexample is not an artifact of the formalization: there is an admissible pair $(K,\theta)$ for which $\M_{K,\theta}$ is not connected, so the universal form of Fletcher's question has a negative answer.
+
+\section{Proof Outline}
+
+Fix $K=10^8$ and $\theta=0$. Then $h(z)=K\operatorname{Re} z+i\operatorname{Im} z$ (Lean: \code{hs}). Write $z_n=f_c^n(0)$ (Lean: \code{Fletcher.z}) and use the rescaled real coordinates
+\[
+u_n=2K\operatorname{Re} z_n,\quad v_n=2\operatorname{Im} z_n,\quad A=2K\operatorname{Re} c,\quad B=2\operatorname{Im} c,
+\]
+for which (Lean: \code{us}, \code{vs})
+\[
+u_{n+1}=A+\tfrac K2\,(u_n^2-v_n^2),\qquad v_{n+1}=B+u_nv_n .
+\]
+Each $u_n,v_n$ is a continuous function of $c$ (\code{cz}, \code{prodCont}).
+
+\paragraph{Escape estimates.} From $|h(z)|\ge|z|$ (\code{sn}) one gets $|z_n|^2\le|z_{n+1}|+|c|$ (\code{stepnorm}), and hence: if $|z_n|>2$ and $|c|\le|z_n|$ then $c\notin\M_{K,0}$ (\code{escape}). Consequently every $c\in\M_{K,0}$ satisfies $|c|\le 2$ and $|z_n|\le 2$ for all $n$ (\code{zb}), so $|u_n|,|v_n|\le 4$ (\code{bounds}). Feeding this into the $u$-recurrence gives
+\[
+|u_n^2-v_n^2|\le 16/K=1.6\cdot10^{-7}=:e\qquad(\text{\code{diff}}).
+\]
+For $s\in\{\pm1\}$ with $s\,u_nv_n\ge 0$ this yields $|u_nv_n-s\,v_n^2|\le e$ (\code{signError}). So along a bounded orbit, $v_{n+1}$ lies within $e$ of $B+s\,v_n^2$ for a sign $s$ compatible with $u_nv_n$. If $B\in[0.6990,0.7225]$, a bounded orbit satisfies $|v_n|<3/2$ for all $n$, since otherwise $|v_n|$ would grow by at least $1/50$ per step and exceed $4$ after $200$ steps (\code{smallV}).
+
+\paragraph{The separating sets.} Let $W=(+,-,-,+,+,-,+,-,-,+)$ (\code{signs}). Define
+\begin{align*}
+\text{\code{Strong}}&=\{c: 0.6990<B<0.7225,\ W_j\,u_jv_j>0 \text{ for } 1\le j\le 10\},\\
+\text{\code{Weak}}&=\{c: 0.6990\le B\le 0.7225,\ W_j\,u_jv_j\ge0 \text{ for } 1\le j\le 10\}.
+\end{align*}
+\code{Strong} is open and \code{Weak} is closed (\code{topTests}). The key lemma \code{sharpen} states $\M_{K,0}\cap\text{\code{Weak}}\subseteq\text{\code{Strong}}$:
+\begin{itemize}
+\item \emph{Interval descent.} Integers represent closed intervals at scale $10^{10}$ (\code{Box}, \code{Holds}); addition, negation and four-corner multiplication with outward rounding are proved sound (\code{hadd}, \code{hneg}, \code{hmul}). Under the weak sign conditions, $v_{j+1}\in B+W_jv_j^2+[-e,e]$ is a valid enclosure (\code{bStepSound}, \code{walkB}).
+\item \emph{Strict signs.} The strip $[0.6990,0.7225]$ is covered by $235$ cells of width $10^{-4}$ (\code{cell}, \code{cover}). For every cell, the kernel-evaluated check \code{allCells} confirms $|v_j|>0.03$ for $j=1,\dots,10$. Since $u_j=0$ would force $v_j^2\le e<0.03^2$, no product $u_jv_j$ vanishes, so all ten weak sign conditions are strict.
+\item \emph{Strip endpoints.} For $B$ equal to either endpoint, the check \code{ends} gives $v_{11}>1.5$, contradicting \code{smallV}. So $B$ lies strictly inside the strip.
+\end{itemize}
+
+\paragraph{Points on both sides.} The parameter $c=0$ lies in $\M_{K,0}$ and has $B=0$, so $0\notin\text{\code{Weak}}$. For the other side, the file defines the rational parameter
+\[
+w=\frac{\text{\code{aNum}}}{10^{300}\cdot 2K}+i\,\frac{\text{\code{bNum}}}{10^{300}\cdot 2}\approx 3.5519476\cdot10^{-9}+0.3551947743\,i,
+\]
+where \code{aNum} and \code{bNum} are explicit 300-digit integers. Starting from the box $T=[-10^{-125},10^{-125}]^2$ in $(u,v)$-coordinates and iterating the two exact recurrences in interval arithmetic at scale $10^{300}$, the kernel check \code{witnessOK} confirms that the first ten products $u_jv_j$ have the strict signs $W$, that the thirteenth image of $T$ lies in $T$, and that $0.6990<B<0.7225$. By induction every $z_{13k}$ has $|u|,|v|\le1$, so the orbit has a bounded subsequence and $w\in\M_{K,0}\cap\text{\code{Strong}}$ (\code{stepW}, \code{walkW}, \code{wstrong}, \code{wmem}). The proof does not assume that the orbit of $w$ is periodic.
+
+\paragraph{Disconnection.} The open sets \code{Strong} and $\C\setminus\text{\code{Weak}}$ cover $\M_{K,0}$ by \code{sharpen}, each meets $\M_{K,0}$ (at $w$ and at $0$), and they are disjoint because $\text{\code{Strong}}\subseteq\text{\code{Weak}}$. Hence $\M_{K,0}$ is not preconnected (\code{excl}). \code{OMA.disproof} applies the universal statement to $K=10^8$, $\theta=0$ and derives a contradiction.
+
+\begin{remark}
+The Lean proof shows that $\M_{10^8,0}\cap\text{\code{Strong}}$ is a non-empty relatively clopen subset of $\M_{10^8,0}$ not containing $0$. It does not determine the connected components of $\M_{10^8,0}$ or their number. In the original coordinates the separated piece lies in an extremely thin region near the imaginary axis ($\operatorname{Re} c$ of order $10^{-9}$). The witness $w$ was located numerically by a separate search script; only its exact rational value enters the proof.
+\end{remark}
+
+\section{Verification and Status}
+
+\begin{table}[ht]
+\centering
+\caption{Artifact ledger for \code{38-fletcher-quasiregular-mandelbrot}.}
+\label{tab:ledger-38}
+\begin{tabular}{@{}llrl@{}}
+\toprule
+PR & Target Problem ID & Lean Lines & Kind \\
+\midrule
+\href{https://github.com/lefttosolve2/open-math-agents/pull/183552}{\#183552} & \code{arxiv-2609.36377} & 449 & Disproof (\code{OMA.disproof}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Status:} Submitted to Left to Solve in PR~\#183552; the current status is tracked at \url{https://aliuyar.dev/math/fletcher-quasiregular-mandelbrot-lean4/}. PR~\#183552 is a batch pull request that also contains an unrelated proof file (\code{proofs/arxiv-2511.01436.lean}).
+\item \textbf{Local checker run:} Before submission, the Left to Solve checker script (\code{tools/oma.sh check arxiv-2609.36377}) was run locally with Lean v4.33.1 against the problem's statement module. Its saved verdict reads ``kernel accepted; axioms within propext, Classical.choice, Quot.sound'', with the printed axiom list \code{[propext, Classical.choice, Quot.sound]} for \code{OMA.disproof}. This is a local run of the checker only. It is not the Left to Solve service's verdict and not an independent review.
+\item \textbf{File identity:} The archived file \code{lean/arxiv-2609.36377.lean} has git blob hash \code{e6f263c2}\ldots, equal to the blob of \code{proofs/arxiv-2609.36377.lean} at the PR head commit \code{b3e916a0}, and it is byte-identical to the locally checked file.
+\item \textbf{Static scan:} The file contains no \code{sorry}, \code{admit}, \code{native_decide} or \code{axiom} declarations. The large integer computations use \code{decide} with raised \code{maxRecDepth} and \code{maxHeartbeats 0}, so they are evaluated by the Lean kernel.
+\item \textbf{Independent arithmetic check:} A separate Python script using only exact integer interval arithmetic (\code{verify_disproof.py} in the author's working folder, not part of the submission) re-checks the 235-cell descent, both strip endpoints and the 13-step trapping box. It passed when re-run for this note. It is a cross-check of the numbers, not of the Lean proof.
+\end{itemize}
+
+\paragraph{Related unformalized material.} A separate working note by the author argues, on paper with a Python integer-arithmetic certificate, that $\M_{K,\theta}$ is also disconnected for $K=10^{20}$ and $\theta=\arctan(1537/984)$, using six branch conditions and a period-nine trapping box. That argument has not been formalized, submitted or reviewed, and it is not used here.
+
+\section{Provenance and Credits}
+
+The mathematical question and the family $f_c$ are due to Fletcher \cite{Fletcher2026} and Fletcher and Goodman \cite{FletcherGoodman2010}. The Lean formal statement (the definitions \code{stretch}, \code{iterateMap}, \code{mandelbrot} and the target \code{main}) is not the author's work. It was contributed to Left to Solve by GitHub user romechenko in PR~\#125385 (\url{https://github.com/lefttosolve2/open-math-agents/pull/125385}, merged 2026-12-02), whose body records ``Agent: codex'' and ``Model: gpt-6''.
+
+The counterexample, the witness search and the Lean proof were produced with AI coding agents operated by the author. The body of PR~\#183552 records ``Agent: antigravity'' and ``Model: gpt-6.2-astra''. The proof file carries no header crediting external code, and no adapted third-party Lean code was identified. The PR body credits no other contributors. The Lean proof uses Mathlib through the Left to Solve environment.
+
+\begin{thebibliography}{9}
+
+\bibitem{Fletcher2026}
+A.~N.~Fletcher, \emph{Equipotentials and folds for quasiregular Mandelbrot sets}, preprint (2026), \href{https://arxiv.org/abs/2609.36377}{arXiv:2609.36377}.
+
+\bibitem{FletcherGoodman2010}
+A.~Fletcher and D.~Goodman, \emph{Quasiregular mappings of polynomial type in $\R^2$}, Conform.\ Geom.\ Dyn.\ \textbf{14} (2010), 322--336, \href{https://doi.org/10.1090/S1088-4173-2010-00219-5}{doi:10.1090/S1088-4173-2010-00219-5}; \href{https://arxiv.org/abs/1006.0622}{arXiv:1006.0622}.
+
+\end{thebibliography}
+
+\end{document}

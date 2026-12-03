@@ -1,0 +1,87 @@
+{
+  "cluster": "34-bellini-apn-ccz-permutation",
+  "root_ids": [
+    "aist-apn-x3-trace-ccz-permutation"
+  ],
+  "pr_count": 1,
+  "merged_count": 0,
+  "verified_pending_count": 1,
+  "has_direct_root_proof": true,
+  "total_lean_lines": 2435,
+  "total_declarations": 177,
+  "catalog": {
+    "aist-apn-x3-trace-ccz-permutation": {
+      "title": "Is x³ + a⁻¹Tr(a³x⁹) never CCZ-equivalent to a permutation in even dimension?",
+      "difficulty": 75,
+      "kind": "open",
+      "category": "research open (formalized here)",
+      "fields": [
+        "Information & Communication",
+        "General Algebra"
+      ],
+      "authors": [
+        "Emanuele Bellini",
+        "Faruk Göloğlu",
+        "Jiří Pavlů"
+      ],
+      "authors_note": "As listed on Left to Solve. The conjecture is Bellini's (arXiv:2611.10269); Göloğlu and Pavlů proved the case 4 | n (Cryptogr. Commun. 13 (2021) 377-391).",
+      "ref": "https://doi.org/10.21203/rs.3.rs-11410600/v1",
+      "statement": "Conjecture (Bellini, 2026): for every even n and every a ≠ 0 in GF(2^n), F_a(x) = x³ + a⁻¹ Tr(a³x⁹) is not CCZ-equivalent to a permutation of GF(2^n). Known: 4 | n (Göloğlu-Pavlů 2021) and every even n ≤ 24 by computer (Bellini).",
+      "lean": "theorem main :\n    ∀ n : ℕ, 0 < n → Even n → ∀ a : GaloisField 2 n, a ≠ 0 →\n      ¬ ∃ g : GaloisField 2 n → GaloisField 2 n,\n        CCZEquiv n (F n a) g ∧ Function.Bijective g",
+      "file": "statements/aist-apn-x3-trace-ccz-permutation.lean",
+      "statement_pr": 49471,
+      "solution": null
+    }
+  },
+  "prs": [
+    {
+      "number": 182743,
+      "problem_id": "aist-apn-x3-trace-ccz-permutation",
+      "root_id": "aist-apn-x3-trace-ccz-permutation",
+      "cluster": "34-bellini-apn-ccz-permutation",
+      "status": "verified_pending_merge",
+      "state": "OPEN",
+      "head": "a21eccd2edcd7cc3b20b4ae34f309d99ff294a21",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/182743",
+      "date": "2026-12-02",
+      "additions": 2435,
+      "agent": "antigravity-codex",
+      "model": "gemini-4-neon+gpt-6.2-astra",
+      "credits_in_pr_body": "Thanks to @IvanWest33 and @Zz-Crypt for their desk notes on the graph-sum invariant, cubic/Frobenius reduction, cube rigidity, and non-lifting strategy.",
+      "files": [
+        {
+          "repo_path": "proofs/aist-apn-x3-trace-ccz-permutation.lean",
+          "local_rel": "lean/aist-apn-x3-trace-ccz-permutation.lean",
+          "sha256": "d24a5668ce97f04faa61bd7d1b576b78f83e0386c25b09e84f183ffec1c14087",
+          "lines": 2435,
+          "decl_count": 177,
+          "sample_decls": [
+            "OMA.solution",
+            "BelliniAPN.Part1.case_n_eq_2",
+            "BelliniAPN.Part1.exists_large_walsh_zero_space",
+            "BelliniAPN.Part1.walsh_zero_spec",
+            "BelliniAPN.Part1.case_even_m",
+            "BelliniAPN.Part1.odd_m_witness",
+            "BelliniAPN.Part2.cube_rigidity",
+            "BelliniAPN.Part3.no_lift_odd_ge_5",
+            "BelliniAPN.Part4.case_n_eq_6"
+          ]
+        }
+      ]
+    }
+  ],
+  "local_verification": {
+    "replay_date": "2026-12-02",
+    "lean": "4.33.1",
+    "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "log": "replay.log",
+    "note": "Unmodified PR file compiled against the statement module obtained with the lease (main theorem verbatim as served by the LTS API); no errors or warnings; saved replay log. Not independently reviewed."
+  }
+}

@@ -1,0 +1,20 @@
+\section{The two-dimensional algebraic connectivity of $K_{3,3}$ is at most $0.80926$}
+\label{sec:k33-stiffness}
+
+\paragraph{Source.} Yunseong Jung and Alan Lew \cite{k33-stiffness-JL}, arXiv:2504.01181, Conjecture~7.2. Left to Solve problem \code{arxiv-2504.01181} (\url{https://lefttosolve.com/p/arxiv-2504.01181}).
+
+\paragraph{Statement.} The $2$-dimensional algebraic connectivity $a_2(K_{3,3})$ is the supremum, over planar embeddings $p$ of $K_{3,3}$, of the smallest nontrivial eigenvalue of the stiffness matrix; by the paper's Lemma~2.7 it equals the least eigenvalue $\lambda(p)$ of the $9\times 9$ ``lower'' matrix $M_{ef}=(\mathbf 1_{i_e=i_f}+\mathbf 1_{j_e=j_f})\,u_e\cdot u_f$ built from the unit edge directions $u_e$. Conjecture~7.2: $a_2(K_{3,3})=2(1-\rho)\approx0.6192310$, where $\rho\approx0.6903845$ is the positive root of $176x^4-200x^3+47x^2+18x-9$. Jung and Lew prove the lower bound $a_2(K_{3,3})\ge 2(1-\rho)$ (their Theorem~1.6) and note the upper bound $a_2(K_{3,3})\le1$. The Lean statement asks for $2(1-\rho)$ to be the least upper bound of $\{\lambda(p)\}$.
+
+\paragraph{What was established.}
+\begin{enumerate}
+\item \emph{Upper bound $\sqrt{18}/(1+\sqrt{18})\approx0.80926$.} For each row $i$ and column $j$ of the $3\times3$ edge array take a unit dependence $r_i$, $c_j$ among the three unit vectors in that row or column. The squared coefficients form probability triples with squared norm at most $1/2$ (triangle inequality), so by Cauchy--Schwarz some cell has $|\langle r_i,c_j\rangle|\ge1/\sqrt{18}$, and $r_i\pm c_j$ has Rayleigh quotient at most $2/(2+2/\sqrt{18})$. This improves the bound $1$ quoted by Jung and Lew.
+\item \emph{Sharpness on the authors' family.} An exact symbolic computation (block decomposition of $M$ into four invariant subspaces, explicit algebraic parameters) shows that $2(1-\rho)$ is attained in the limit by the paper's construction and is the exact maximum of $\lambda$ over the paper's two-parameter limiting family.
+\item \emph{Reformulations and negative results.} Allowing the nine edge lines to be chosen independently does not change the supremum (a density argument with an explicit nonvanishing minor). A proposed restriction to the span of the row and column kernels fails: a rational six-point embedding has all such test vectors above $13/20$ while $\lambda<1/2$. The conjecture is equivalent to a $5\times5$ singular-value inequality.
+\item \emph{Numerics.} Gradient searches ($53$ refined, $28$ six-point and $512$ random starts) did not exceed $0.619230992$.
+\end{enumerate}
+
+\paragraph{Status.} Items 1--3 are \emph{argued on paper, not machine-checked}; the exact identities in items 2--3 were checked by local SymPy and rational-arithmetic scripts. Item 4 is a numerical search.
+
+\paragraph{What remains open.} The sharp upper bound $\lambda(p)\le2(1-\rho)$ for all embeddings.
+
+\paragraph{Working folder.} \code{66-lts-bh-fdr-gaussian/target_2504_01181}. An earlier attempt, with the weaker upper bound $3-\sqrt{4+7/48}\approx0.96387$ and a local-maximality certificate, is in \code{73-lts-k33-stiffness}.

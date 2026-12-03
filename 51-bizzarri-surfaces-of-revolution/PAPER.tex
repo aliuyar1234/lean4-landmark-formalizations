@@ -1,0 +1,189 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{Real Polynomial Surfaces of Revolution in Every Degree: A Lean~4 Proof of Conjecture~12 of Bizzarri, L\'avi\v{c}ka, Sendra and Vr\v{s}ek}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove in Lean~4 that a polynomial surface of revolution has a proper \emph{real} polynomial parametrization if and only if it is two-dimensional as a real set and the squarefree polynomial $p$ attached to its profile curve has at most one real root, for every degree of $p$. This is Conjecture~12 of Bizzarri, L\'avi\v{c}ka, Sendra and Vr\v{s}ek \cite{BLSV}, who characterized the surfaces of revolution with polynomial parametrizations over $\C$, showed that the real condition is necessary, and proved it sufficient for $\deg p\le 2$. The 1{,}750-line file proves the Left to Solve statement \code{OMA.S_arxiv_2501_11976.main}, written by another participant, which encodes properness field-theoretically and ``two-dimensional as a real set'' as the existence of a nonsingular real point. Necessity comes from recovering the profile parameter as a polynomial on the source plane; sufficiency comes from three explicit birational charts which, with two real factorization facts, cover all degrees. We explain the encoding, outline the proof as it is organised in the file, and state the verification evidence: the proof is checked by a local Lean build and has not been submitted to Left to Solve, where a separate Lean file for the same target, by another participant, is in an open pull request.
+\end{abstract}
+
+\section{Problem and source}
+
+We follow \cite{BLSV}. Let $S\subset\C^3$ be a surface of revolution about the $z$-axis, let $P$ be its profile curve in the $xz$-plane, and let $P^2$ be the image of $P$ under $(x,z)\mapsto(x^2,z)$. A surface is \emph{polynomial} if it admits a dominant polynomial map from the affine plane; a polynomial surface of revolution is called a PSOR. Bizzarri et al.\ prove that $S$ is a PSOR over $\C$ if and only if it is not a cylinder of revolution and $P^2$ is a polynomial curve \cite[Theorem~10]{BLSV}. When $P^2$ is polynomial they write a proper polynomial parametrization of it as
+\begin{equation}\label{eq:profile}
+t\longmapsto\bigl(p(t)\,a(t)^2,\;b(t)\bigr),\qquad p \text{ squarefree},
+\end{equation}
+which is unique up to an affine change of $t$ \cite[eq.~(2)]{BLSV}; in the real setting of their Section~4, $a,b,p$ are real polynomials. A parametrization is \emph{proper} if it is birational onto its image. For the real question they show that the stated condition is necessary (a surface with a proper real polynomial parametrization is connected and non-compact), prove sufficiency when $\deg p\le 2$ by explicit constructions, one of which is a real parametrization of the one-sheeted hyperboloid obtained from Peretz's complex polynomial parametrization of the sphere \cite{Peretz}, and give a supporting example with $\deg p=3$. They then state:
+
+\begin{conjecture}[{Bizzarri, L\'avi\v{c}ka, Sendra, Vr\v{s}ek \cite[Conjecture~12]{BLSV}}]\label{conj}
+A PSOR $S$ has a proper real polynomial parametrization if and only if it is two-dimensional as a real set and the associated polynomial $p(t)$ has at most one real root.
+\end{conjecture}
+
+The paper appeared on arXiv on 21 January 2025 (one version) and was published in \emph{J.\ Comput.\ Appl.\ Math.}\ in 2026; we quote the arXiv version. On 2 December 2026 neither Crossref nor OpenAlex listed any work citing the paper, and we found no later proof or refutation of Conjecture~\ref{conj}. This search is not exhaustive, and we make no priority claim.
+
+\section{The formal statement}
+
+The Lean statement is in the module \code{OMAStatements.S_arxiv_2501_11976} of the Left to Solve registry (problem page \url{https://lefttosolve.com/p/arxiv-2501.11976}). It was added by GitHub user romechenko in Open Math Agents PR~\#125642 (\url{https://github.com/lefttosolve2/open-math-agents/pull/125642}), merged on 2 December 2026. Its definitions, verbatim up to typesetting, are:
+\begin{leancode}
+abbrev Polys (K : Type) [CommSemiring K] (n : $\mathbb{N}$) := MvPolynomial (Fin n) K
+
+def Parametrizes {K : Type} [Field K] {m n : $\mathbb{N}$}
+    (F : Polys K n) (P : Fin n $\to$ Polys K m) : Prop :=
+  $\forall$ q : Polys K n, MvPolynomial.aeval P q = 0 $\leftrightarrow$ F $\mid$ q
+
+def ProperParametrizes {K : Type} [Field K] {m n : $\mathbb{N}$}
+    (F : Polys K n) (P : Fin n $\to$ Polys K m) : Prop :=
+  Parametrizes F P $\wedge$
+    $\forall$ i : Fin m, $\exists$ num den : Polys K n,
+      MvPolynomial.aeval P den $\neq$ 0 $\wedge$
+      MvPolynomial.aeval P num = MvPolynomial.X i * MvPolynomial.aeval P den
+
+noncomputable def surfaceEquation (F : Polys $\mathbb{R}$ 2) : Polys $\mathbb{R}$ 3 :=
+  MvPolynomial.aeval
+    ![(MvPolynomial.X (0 : Fin 3)) ^ 2 + (MvPolynomial.X (1 : Fin 3)) ^ 2,
+      MvPolynomial.X (2 : Fin 3)] F
+
+def HasRealSurfacePoint (S : Polys $\mathbb{R}$ 3) : Prop :=
+  $\exists$ x : Fin 3 $\to$ $\mathbb{R}$, MvPolynomial.eval x S = 0 $\wedge$
+    $\exists$ i : Fin 3, MvPolynomial.eval x (MvPolynomial.pderiv i S) $\neq$ 0
+\end{leancode}
+and the target is
+\begin{leancode}
+theorem main :
+    $\forall$ (F : Polys $\mathbb{R}$ 2) (p a b : Polynomial $\mathbb{R}$),
+      Squarefree p $\to$
+      ProperParametrizes F
+        ![Polynomial.aeval (MvPolynomial.X (0 : Fin 1)) (p * a ^ 2),
+          Polynomial.aeval (MvPolynomial.X (0 : Fin 1)) b] $\to$
+      ($\exists$ P : Fin 3 $\to$ Polys $\mathbb{C}$ 2,
+        Parametrizes (MvPolynomial.map (algebraMap $\mathbb{R}$ $\mathbb{C}$) (surfaceEquation F)) P) $\to$
+      (($\exists$ P : Fin 3 $\to$ Polys $\mathbb{R}$ 2, ProperParametrizes (surfaceEquation F) P) $\leftrightarrow$
+        HasRealSurfacePoint (surfaceEquation F) $\wedge$
+          $\forall$ x y : $\mathbb{R}$, p.eval x = 0 $\to$ p.eval y = 0 $\to$ x = y)
+\end{leancode}
+
+\paragraph{How it relates to Conjecture~\ref{conj}.} Here $F(U,V)$ is an equation of $P^2$ in the coordinates $U$ (squared radius) and $V$ (height), and \code{surfaceEquation F} is $S(x,y,z)=F(x^2+y^2,z)$, the equation of the surface of revolution. \code{Parametrizes F P} says that the kernel of substitution $q\mapsto q(P)$ is the principal ideal $(F)$; this is the algebraic form of ``$P$ maps dominantly onto the hypersurface $F=0$, and $F$ generates its ideal''. \code{ProperParametrizes} adds that each source variable is a quotient of two polynomials in the components of $P$, that is, the parametrization is birational onto its image. The hypotheses are therefore: $p$ is squarefree, \eqref{eq:profile} is a proper real polynomial parametrization of $P^2$, and the complexified surface is polynomial over $\C$ (the PSOR assumption). The conclusion compares the existence of a proper real polynomial parametrization of $S$ with two conditions: $p$ has at most one real root, which is literal, and \code{HasRealSurfacePoint}, a real zero of $S$ at which some partial derivative of $S$ is nonzero. The second condition is how the statement encodes ``two-dimensional as a real set''; the body of PR~\#125642 says: ``Properness is birationality, expressed by rational recovery of the source coordinates after substitution. The dimension condition is encoded by a nonsingular real point on the irreducible hypersurface.'' For an irreducible real polynomial, the existence of such a point is equivalent to its real zero set having full dimension, a standard fact of real algebraic geometry (see \cite{BCR}); the Lean file does not formalize this equivalence and does not need to, since it proves the statement as encoded.
+
+In our reading the Lean statement is a formalization of Conjecture~\ref{conj} itself, with these two encoding choices (field-theoretic properness and a nonsingular real point); it is not a special case, a finite range or a conditional variant. A reader who does not accept either encoding should read the result below as a proof of the Lean statement only.
+
+\section{Proof outline}
+
+The file \code{arxiv-2501.11976.lean} imports only the statement module and Mathlib \cite{mathlib} and has five parts. We write $h=pa^2$, $\rho:\R[U,V]\to\R[x,y,z]$ for $U\mapsto x^2+y^2$, $V\mapsto z$, and \code{profileMap h b} for $q\mapsto q(h(t),b(t))$.
+
+\paragraph{Common algebra (\code{BizzarriRev}).} \code{extract_profile_data} turns the profile hypothesis into the kernel statement for \code{profileMap} and an inverse $N,D$ with $N(h,b)=t\,D(h,b)\neq0$. \code{homogEval} and \code{dvd_homogEval_h}/\code{dvd_homogEval_b} clear denominators, so that $t=N/D$ satisfies $h(t)=U$ and $b(t)=V$ on $F=0$ away from $D=0$. The central construction is \code{rotEquiv}, a ring isomorphism between $\R[x,y,z]$ and the quadratic algebra $(\R[U,V][y])[x]/(x^2-(U-y^2))$ (Mathlib's \code{QuadraticAlgebra}). Through it, \code{surfaceEquation_dvd_iff_rotEquiv} reduces divisibility by $S$ to divisibility of coefficients by $F$; consequences are \code{surfaceEquation_dvd_rho_iff} ($S\mid\rho D\iff F\mid D$) and \code{rho_injective}.
+
+\paragraph{Part 1: primality and degrees.} \code{profile_prime}: $F$ generates the kernel of a map to a domain, hence is prime. \code{surface_prime}: the same argument over $\C$ using the PSOR hypothesis, then descent of divisibility from $\C$ to $\R$. \code{h_pos_natDegree}: $h$ is nonconstant. If $h=c$, then $F$ is associated to $U-c$ (\code{radius_dvd_both}) and the complex parametrization leads to a contradiction (\code{factor_constant}); this is where the hypothesis that $S$ is a PSOR excludes cylinders of revolution. \code{surface_pos_z_natDegree} records that $S$ has positive degree in $z$.
+
+\paragraph{Part 2: necessity.} \code{forward_hasRealSurfacePoint}: an irreducible $S$ has a partial derivative not divisible by $S$ (\code{exists_good_deriv}); by the kernel property its pullback along a real parametrization $P$ is a nonzero polynomial, and at a real point $w$ where that pullback is nonzero, $P(w)$ is a nonsingular real point of $S$. \code{forward_at_most_one_root}: \code{recover_parameter} shows, using the fraction field of $\R[u,v]$ and unique factorization, that $T=\rho N(P)/\rho D(P)$ is a \emph{polynomial} with $h(T)=P_0^2+P_1^2$. \code{inverse_chart} turns the two inverse witnesses into one polynomial denominator $e$ with $S\nmid e$. \code{circle_detect} and \code{circle_patch} show that such an $e$ cannot vanish on a whole parallel circle for all but finitely many parameters $t$ with $h(t)>0$, so \code{attain_profile} gives: $T$ takes every value $t$ with $h(t)>0$ outside a finite set. In \code{root_unique}, $h(T)=P_0^2+P_1^2\ge0$ everywhere and the closure of the range of $T$ is connected. Because $p$ is squarefree, $h=pa^2$ takes positive values arbitrarily close to each real root of $p$, on a side where $a\neq0$ and the finitely many exceptional values are avoided, and negative values on the other side (\code{signs_near}). So the closure of the range contains every real root of $p$ but no point at which $h<0$. With two real roots, the range of $T$ would therefore lie between them, so $T$ would be bounded and hence constant (\code{bounded_constant}), a contradiction. This replaces the paper's informal connectedness and non-compactness argument by an argument about the polynomial $T$.
+
+\paragraph{Part 3: from a nonsingular point to a positive value of $p$, and real factorizations.} \code{finite_common_zeros}: an irreducible $F$ and a polynomial $D$ with $F\nmid D$ have finitely many common real zeros. \code{smooth_profile} transfers the nonsingular point of $S$ to a point of $F=0$ with $U\ge0$ and a nonzero partial derivative (in $U$ only when $U>0$), and \code{regular_slice} (intermediate value theorem) yields infinitely many nearby real points of $F=0$ with $U>0$. Choosing one off $D=0$ and recovering $t=N/D$ gives \code{exists_pos_of_hasRealSurfacePoint}: $p(t)>0$ for some real $t$. The two real factorization facts used later are \code{exists_quad_factor_of_no_real_root} (a nonconstant real polynomial without real roots has a factor $(t-\alpha)^2+\beta^2$, $\beta>0$, via a complex root) and \code{exists_sum_sq_of_pos} (a positive real polynomial is a sum of two squares of real polynomials).
+
+\paragraph{Part 4: sufficiency by explicit parametrizations.} A small calculus \code{RatIn} records that a polynomial is a quotient of polynomials in the components of $P$; it is closed under ring operations and division. \code{kernel_from_inverse} shows that if $S\neq0$ generates a prime ideal, $S(P)=0$, and both source variables are \code{RatIn}, then \code{Parametrizes S P}; following its docstring, a larger kernel would give four strict prime inclusions in a polynomial ring of dimension three. A \code{Chart n} consists of polynomials $w,x,y\in\R[u,v]$ with $w$ nonconstant, $x^2+y^2=n(w)$, and $u,v$ recoverable from $w,x,y$. The file defines three charts:
+\[
+\begin{array}{lll}
+\mbox{\code{roundChart}:} & w=u^2+v^2,\ (x,y)=(u,v), & x^2+y^2=w;\\
+\mbox{\code{flatChart}:} & w=u(1+v^2),\ (x,y)=\bigl(u(1-v^2),\,2uv\bigr), & x^2+y^2=w^2;\\
+\mbox{\code{hypChart}:} & w=u(uv+1)+v,\ (x,y)=\bigl(v-u(uv+1),\,2uv+1\bigr), & x^2+y^2=w^2+1.
+\end{array}
+\]
+The last is the hyperboloid parametrization of \cite[eq.~(9)]{BLSV}, the real counterpart of Peretz's parametrization of the sphere \cite{Peretz} quoted in \cite[Proposition~3]{BLSV}; \code{roundChart} is the paraboloid construction used in \cite{BLSV} for $\deg p=1$. \code{flatChart} covers the case of constant $p$, which \cite[Remark~9]{BLSV} treats with the substitution $t=u^2+v^2$; that substitution is invariant under $(u,v)\mapsto(-u,-v)$, and \code{flatChart} is a birational alternative. \code{chart_proper} combines a chart with an affine change $t=r+sw$ and multiplication of $(x,y)$ by a pair $(m,k)$, read as complex multiplication by $m+ik$, whenever $h(r+st)=(m^2+k^2)\,n(t)$; the result is a proper real parametrization of $S$, with properness checked through \code{RatIn} and the kernel through \code{kernel_from_inverse}. \code{reverse_exists_proper} chooses the chart. If $p$ has a real root $r$, it is the only one and simple, so $p(r+sw)$ equals $w$ times a polynomial of constant sign, which is a sum of two squares after a sign choice; this gives \code{roundChart}. If $p$ has no real root it is positive. If moreover $p=c$ is constant, then $a$ is nonconstant by Part~1, and the case uses \code{flatChart} when $a$ has a real root and \code{hypChart} with a quadratic factor of $a$ otherwise. If $p$ is nonconstant, a quadratic factor of $p$ and a sum-of-squares decomposition of the positive cofactor give \code{hypChart}. These constructions extend those of \cite{BLSV} for $\deg p\le2$ to all degrees by means of the two factorization facts of Part~3.
+
+\paragraph{Assembly.} The final theorem is
+\begin{leancode}
+theorem OMA.solution : type_of% @OMA.S_arxiv_2501_11976.main := by
+  intro F p a b hp_sq hprop hC
+  obtain $\langle$hker, hinv$\rangle$ := BizzarriRev.extract_profile_data hprop
+  have hF_prime := BizzarriRev.Part1.profile_prime hker
+  have hS_prime := BizzarriRev.Part1.surface_prime hker hC
+  have hh_deg := BizzarriRev.Part1.h_pos_natDegree hker hC
+  have hS_zdeg := BizzarriRev.Part1.surface_pos_z_natDegree hker hC
+  constructor
+  $\cdot$ rintro $\langle$P, hP$\rangle$
+    exact $\langle$BizzarriRev.Part2.forward_hasRealSurfacePoint hS_prime.irreducible hP,
+      BizzarriRev.Part2.forward_at_most_one_root hp_sq hker hinv hh_deg hP$\rangle$
+  $\cdot$ rintro $\langle$hsmooth, huniq$\rangle$
+    have hpos := BizzarriRev.Part3.exists_pos_of_hasRealSurfacePoint
+      hF_prime.irreducible hker hinv hsmooth
+    exact BizzarriRev.Part4.reverse_exists_proper hp_sq hker hinv
+      hS_prime.irreducible hS_zdeg hh_deg hpos huniq
+      BizzarriRev.Part3.exists_quad_factor_of_no_real_root
+      BizzarriRev.Part3.exists_sum_sq_of_pos
+\end{leancode}
+The file has 126 declarations (96 theorems and lemmas), 1{,}750 lines and 79{,}674 bytes.
+
+\section{Verification and status}
+
+The proof is checked by a local Lean build. It has not been submitted to Left to Solve and has not been reviewed by a human expert. The evidence is as follows.
+\begin{itemize}
+  \item \textbf{Local registry check.} The transcript of the agent session that produced the file records the output of the registry's own check, \code{tools/oma.sh check arxiv-2501.11976}, run at 10:29 UTC on 2 December 2026 in a worktree of the registry at upstream commit \code{430e492d1f}: ``ACCEPTED: kernel accepted; axioms within propext, Classical.choice, Quot.sound''. The log file of that run is not archived.
+  \item \textbf{Recompilation for this note.} On 2 December 2026 we compiled the archived file \code{lean/arxiv-2501.11976.lean} with Lean v4.33.1 against the locally built statement module and the Mathlib of the registry's \code{formal-conjectures} checkout, with the command \texttt{\#print axioms OMA.solution} appended. The build exited with code~0 and no warnings, and printed \texttt{[propext, Classical.choice, Quot.sound]}.
+  \item \textbf{Static gate.} The registry's lint script (\code{tools/lint.py}, from the local clone) reports no errors and identifies the file as a proof of the registry target; it was run on a local copy containing the statement file, because the local catalogue predates the statement. The file contains no \code{sorry}, \code{admit}, \code{native_decide} or \code{axiom}.
+  \item \textbf{Development builds.} The four parts were first developed as separate modules, whose compiled \code{.olean} files exist locally. A SymPy script checks the explicit parametrizations and inverses on ten examples; it tests formulas and is not part of the proof.
+\end{itemize}
+
+\paragraph{Submission status.} The file is committed (commit \code{2fb6525321}) on branch \code{oma/arxiv-2501.11976} of the fork \url{https://github.com/aliuyar1234/open-math-agents}. The agent's attempts to open a pull request on 2 December 2026 failed with GitHub server errors, and no pull request has been opened. On 2 December 2026 the Left to Solve record for \code{arxiv-2501.11976} listed no solution.
+
+\paragraph{Another submission for the same target.} Open Math Agents PR~\#183006 (\url{https://github.com/lefttosolve2/open-math-agents/pull/183006}), opened by GitHub user kent234535 at 10:03 UTC on 2 December 2026 as a batch of six files, contains a separate 3{,}258-line file \code{proofs/arxiv-2501.11976.lean} that ends in \code{theorem OMA.solution}. Its body says the files ``passed tools/oma.sh check''. We have not checked that file. It was opened before the present file was committed (10:29 UTC). The agent first tried to open that file at 10:59 UTC, after the present file had been assembled and checked, and the attempt failed; the two files differ in structure. If PR~\#183006 is merged, Left to Solve will credit the problem to its author.
+
+\section{Provenance and credits}
+
+The conjecture and the surrounding theory are due to Bizzarri, L\'avi\v{c}ka, Sendra and Vr\v{s}ek \cite{BLSV}; the parametrization behind \code{hypChart} is their eq.~(9), the real counterpart of Peretz's parametrization of the sphere \cite{Peretz}. The Lean statement was written by GitHub user romechenko; the body of PR~\#125642 records ``Agent: codex, Model: gpt-6''. The Lean proof was produced with AI coding agents operated by the author in t3-code: an Antigravity agent (model gemini-4-neon-xhigh) coordinated the work and assembled the final file; it delegated the written proof blueprint with its SymPy checks, and the four proof modules, to Codex agents (model gpt-6.2-astra). The pull-request body drafted by the agent, which was never posted, records ``Agent: antigravity, Model: gpt-6.2-astra''. The file contains no credits for adapted code, and none was adapted: it uses only Mathlib and the registry statement module. It does not use the file in PR~\#183006.
+
+The archived source, with a manifest, is at \url{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/51-bizzarri-surfaces-of-revolution}.
+
+\begin{thebibliography}{9}
+
+\bibitem{BLSV}
+M.~Bizzarri, M.~L\'avi\v{c}ka, J.~R.~Sendra and J.~Vr\v{s}ek, \emph{Characterization of polynomial surfaces of revolution and polynomial quadrics}, J.\ Comput.\ Appl.\ Math.\ \textbf{474} (2026), 116939, \href{https://doi.org/10.1016/j.cam.2025.116939}{doi:10.1016/j.cam.2025.116939}; arXiv:\href{https://arxiv.org/abs/2501.11976}{2501.11976}.
+
+\bibitem{BCR}
+J.~Bochnak, M.~Coste and M.-F.~Roy, \emph{Real Algebraic Geometry}, Springer, Berlin, 1998, \href{https://doi.org/10.1007/978-3-662-03718-8}{doi:10.1007/978-3-662-03718-8}.
+
+\bibitem{mathlib}
+The mathlib Community, \emph{The Lean mathematical library}, in Proc.\ 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), 2020, pp.~367--381, \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\bibitem{Peretz}
+R.~Peretz, \emph{Polynomial parametrization and etale exoticity}, Illinois J.\ Math.\ \textbf{40} (1996), no.~3, 502--517, \href{https://doi.org/10.1215/ijm/1255986022}{doi:10.1215/ijm/1255986022}.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,19 @@
+\section{The Kempe recolouring version of Reed's conjecture: no counterexample below 14 vertices}
+\label{sec:kempe-reed}
+
+\paragraph{Source.} Lucas De Meyer, Cl\'ement Legrand-Duchesne, Jared Le\'on, Tim Planken and Youri Tamitegama \cite{kempe-reed-DLLPT}, arXiv:2502.10147, Conjectures~2 and~3. Left to Solve problem \code{arxiv-2502.10147} (\url{https://lefttosolve.com/p/arxiv-2502.10147}).
+
+\paragraph{Statement.} A graph is \emph{$k$-recolourable} if all its proper $k$-colourings are connected by Kempe changes. Conjecture~2: every graph $G$ is $k$-recolourable for all $k\ge\lceil\frac13\omega(G)+\frac23(\Delta(G)+1)\rceil$. Conjecture~3: every triangle-free $G$ is $k$-recolourable for all $k\ge\lceil\frac89+\frac59(\Delta(G)+1)\rceil$. The Lean statement is the conjunction, with the ceilings cleared: $\omega+2(\Delta+1)\le 3k$, respectively $8+5(\Delta+1)\le 9k$. The authors show by frozen-colouring constructions that the coefficients cannot be lowered.
+
+\paragraph{What was established.} A counterexample to Conjecture~2 needs at least $14$ vertices, a triangle-free counterexample to Conjecture~3 at least $17$, and Conjecture~2 holds for all graphs with independence number at most two.
+\begin{enumerate}
+\item \emph{Small graphs.} No counterexample to Conjecture~2 has at most $13$ vertices, and no counterexample to Conjecture~3 has at most $16$ vertices. A smallest counterexample is connected, has minimum degree at least $k$ (Las Vergnas--Meyniel lifting) and no two vertices with nested neighbourhoods; graphs with $\Delta\le k$, $k\ge4$, are handled by the theorem of Bonamy, Bousquet, Feghali and Johnson \cite{kempe-reed-BBFJ}, and bipartite graphs directly. All remaining candidates were generated with nauty \code{geng} (for example $41{,}915$ triangle-free graphs at $(n,k)=(16,5)$) and discharged by these reductions or by an exact pair-identification test; no residual graph remained.
+\item \emph{Graphs with independence number at most two.} Conjecture~2 holds for them. For $k\ge\Delta$ the degree theorem of \cite{kempe-reed-BBFJ} applies. For $k\le\Delta-1$ the hypothesis forces $\lceil(\omega+\Delta+1)/2\rceil\le k-1$; Reed's bound is known for this class \cite{kempe-reed-Rabern}, so $\chi\le k-1$, and a recolouring theorem for complements of triangle-free graphs \cite{kempe-reed-Merkel} then connects all $k$-colourings by single-vertex recolourings, each of which is a Kempe change. The paper's Theorem~4(i) gives the analogous conclusion for odd-hole-free graphs.
+\item \emph{Searches.} Exhaustive Kempe-class computations on named graphs (e.g.\ the circulant $C_{17}(1,3,5)$ at $k=5$: one class of $390{,}269$ colour partitions) and randomized attacks on modified frozen colourings (degree trimming, vertex splitting, protected matchings, circulants, strongly regular graphs) found no second Kempe class within the conjectured range.
+\end{enumerate}
+
+\paragraph{Status.} The reductions in item 1 and the argument in item 2 are argued on paper, not machine-checked; item 2 depends on the cited published theorems. The census in item 1 is a local computation (nauty plus Python), not checked in Lean. Item 3 is a heuristic search.
+
+\paragraph{What remains open.} Both conjectures. A counterexample has at least $14$ vertices if it contains a triangle and at least $17$ if it is triangle-free.
+
+\paragraph{Working folder.} \code{66-lts-bh-fdr-gaussian/target_2502_10147} (scripts and logs).

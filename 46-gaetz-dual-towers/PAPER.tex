@@ -1,0 +1,179 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Ind}{\operatorname{Ind}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\Fix}{\operatorname{Fix}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{Gaetz's Conjecture on $r$-Dual Towers of Finite Groups:\\ A Lean~4 Proof}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A tower of finite groups $\{e\} = G_0 \subset G_1 \subset G_2 \subset \cdots$ is an $r$-dual tower if induction and restriction satisfy $\Res\Ind - \Ind\Res = r\,I$ on the direct sum of the representation rings. Gaetz~\cite{Gaetz2019} proved that for $r = 1$ or $r$ prime such a tower is the wreath product tower $(\Z/r\Z) \wr S_n$, and conjectured (Conjecture~1.6(b) of the arXiv version, Conjecture~7(b) of the journal version) that for every $r \ge 1$ an $r$-dual tower satisfies $G_n \cong H \wr S_n$ for a fixed group $H$ of order $r$, with Bratteli diagram $(d_1 Y) \times \cdots \times (d_k Y)$. Left to Solve lists a Lean formalization of this conjecture as an open problem (\code{arxiv-1803.11168}). We prove exactly that formal statement, for every $r\ge1$, with a 6{,}771-line Lean~4 file; for composite $r$ this goes beyond Gaetz's theorem. The proof classifies the tower group-theoretically, using only the instance of the hypothesis at the constant class function, and formalizes the branching rule of $H \wr S_n$. It is checked by a local Lean build: the exact submitted file compiles against the official statement with Lean~4.33.1 and depends only on the axioms \code{propext}, \code{Classical.choice} and \code{Quot.sound}. The file was produced with AI coding agents operated by the author and submitted to Left to Solve in PR~\#184578, a batch PR that also contains proofs for two unrelated problems.
+\end{abstract}
+
+\section{Problem and Source}
+
+\paragraph{Dual graded graphs and towers.} Following Fomin~\cite{Fomin1994}, a graded graph with edge multiplicities $m(x,y)$ between consecutive ranks is \emph{$r$-dual} (self-dual in Fomin's terminology) if the up and down operators $U x = \sum_{y \gtrdot x} m(x,y)\, y$ and $D y = \sum_{x \lessdot y} m(x,y)\, x$ satisfy $DU - UD = rI$. Gaetz~\cite{Gaetz2019} calls a tower of finite groups $\{e\} = G_0 \subset G_1 \subset G_2 \subset \cdots$ an \emph{$r$-dual tower of groups} if, on $R(\mathcal G) = \bigoplus_i R(G_i)$ with $\Res = 0$ on $R(G_0)$,
+\[
+\Res\Ind - \Ind\Res = rI,
+\]
+equivalently if its Bratteli diagram $P(\mathcal G)$ (irreducible representations, with branching multiplicities as edge multiplicities) is an $r$-dual graded graph. For a finite group $H$ of order $r$ with irreducible degrees $d_1, \dots, d_k$, the wreath tower $\{e\} \subset H \subset H \wr S_2 \subset H \wr S_3 \subset \cdots$ is an $r$-dual tower with $P \cong (d_1 Y) \times \cdots \times (d_k Y)$, where $Y$ is Young's lattice and $dY$ is $Y$ with all edge multiplicities multiplied by $d$; Gaetz attributes this to Okada~\cite[Theorem~4.1]{Okada1990}.
+
+\paragraph{The conjecture.} Gaetz proved the case $r \in \{1\} \cup \{\text{primes}\}$ \cite[Theorem~1.5]{Gaetz2019}: then $P(\mathcal G) \cong Y^r$ and $G_n \cong (\Z/r\Z) \wr S_n$ for all $n$. For general $r$ he stated:
+
+\begin{conjecture}[Gaetz {\cite[Conjecture~1.6]{Gaetz2019}}]\label{conj:gaetz}
+Let $\{e\} = G_0 \subset G_1 \subset G_2 \subset \cdots$ be a tower of groups and let $r \in \Z_{>0}$.
+\begin{enumerate}
+  \item[(a)] If the tower is $r$-differential (an $r$-dual tower with multiplicity-free branching), then $P(\mathcal G) \cong Y^r$ and there is an abelian group $A$ of order $r$, not depending on $n$, such that $G_n \cong A \wr S_n$ for all $n \ge 0$.
+  \item[(b)] If the tower is an $r$-dual tower, then $P(\mathcal G) \cong (d_1 Y) \times \cdots \times (d_k Y)$ for some $d_1, \dots, d_k$, and there is a group $H$ of order $r$, not depending on $n$, such that $G_n \cong H \wr S_n$ for all $n \ge 0$.
+\end{enumerate}
+\end{conjecture}
+
+Gaetz remarks that (b) implies (a). In the journal version~\cite{Gaetz2019} the same statements are Theorem~6 and Conjecture~7. Park and Sitaraman~\cite{ParkSitaraman2022} describe their constraints on chains of groups satisfying a weaker polynomial induction--restriction property as ``a partial answer to a generalization of a Conjecture by Christian Gaetz''; they do not classify $r$-dual towers. Worley's 2025 notebook of open problems in tableau combinatorics~\cite{Worley2025} lists the conjecture as Problem~46. We did not find a proof or refutation of the general case of part~(b) in the literature (arXiv and citation-index searches on 2~December 2026; not exhaustive). The case $r = 1$ or $r$ prime is Gaetz's theorem; the formal proof described below also covers it, by a different argument.
+
+\section{The Formal Statement}\label{sec:formal}
+
+The Left to Solve problem \code{arxiv-1803.11168} (\url{https://lefttosolve.com/p/arxiv-1803.11168}) is listed with kind ``open'' and category ``research open (formalized here)''. Its statement file \code{statements/arxiv-1803.11168.lean} names Conjecture~1.6(b) (journal Conjecture~7(b)) as its source and carries the line \code{Credit: @romechenko} for the formalization. The two definitions that encode the hypothesis are, verbatim:
+\begin{leancode}
+noncomputable def induce {G H : Type} [Group G] [Group H] [Fintype G] [Fintype H]
+    (i : G $\to$* H) ($\chi$ : G $\to$ $\C$) (x : H) : $\C$ := by
+  classical
+  exact ($\sum$ g : H, $\sum$ a : G, if g$^{-1}$ * x * g = i a then $\chi$ a else 0) / Fintype.card G
+
+def IsDualTower {G : $\N$ $\to$ Type} [$\forall$ n, Group (G n)] [$\forall$ n, Fintype (G n)]
+    (i : $\forall$ n, G n $\to$* G (n + 1)) (r : $\N$) : Prop :=
+  ($\forall$ ($\chi$ : G 0 $\to$ $\C$), IsClassFunction $\chi$ $\to$ $\forall$ x,
+    induce (i 0) $\chi$ (i 0 x) = (r : $\C$) * $\chi$ x) $\wedge$
+  ($\forall$ n ($\chi$ : G (n + 1) $\to$ $\C$), IsClassFunction $\chi$ $\to$ $\forall$ x,
+    induce (i (n + 1)) $\chi$ (i (n + 1) x) -
+      induce (i n) ($\chi$ $\circ$ i n) x = (r : $\C$) * $\chi$ x)
+\end{leancode}
+and the target theorem is, verbatim:
+\begin{leancode}
+theorem main :
+    $\forall$ (G : $\N$ $\to$ Type) [$\forall$ n, Group (G n)] [$\forall$ n, Fintype (G n)]
+      (i : $\forall$ n, G n $\to$* G (n + 1)) (r : $\N$),
+      Fintype.card (G 0) = 1 $\to$ ($\forall$ n, Function.Injective (i n)) $\to$
+      0 < r $\to$ IsDualTower i r $\to$
+      ($\exists$ (k : $\N$) (d : Fin k $\to$ $\N$)
+          (f : $\forall$ n, IrreducibleCharacter (G n) $\simeq$ DiagramsAt k n),
+        ($\forall$ j, 0 < d j) $\wedge$
+        $\forall$ n $\chi$ $\psi$, branching (i n) $\chi$ $\psi$ = diagramEdges d (f n $\chi$) (f (n + 1) $\psi$)) $\wedge$
+      Fintype.card (G 1) = r $\wedge$
+      $\forall$ n, Nonempty (G n $\simeq$* Wreath (G 1) n)
+\end{leancode}
+Here \code{IrreducibleCharacter G} is the type of traces of finite-dimensional complex matrix representations with $\sum_g |\chi(g)|^2 = |G|$; \code{branching i} $\chi$ $\psi$ is the inner product $\frac{1}{|G|}\sum_g \overline{\chi(g)}\,\psi(i(g))$; \code{DiagramsAt k n} is the set of $k$-tuples of Young diagrams of total size $n$; \code{diagramEdges d Y Z} equals $d_j$ if $Z$ arises from $Y$ by adding one cell in coordinate $j$ and $0$ otherwise; and \code{Wreath H n} is the semidirect product $H^n \rtimes S_n$ with $S_n$ permuting coordinates.
+
+\paragraph{Relation to the conjecture.} The formal statement is Conjecture~\ref{conj:gaetz}(b), with the following encoding choices.
+\begin{itemize}
+  \item The tower is a sequence of finite groups with injective homomorphisms instead of a chain of subgroups, and $G_0$ is required to be trivial, as in Gaetz's definition.
+  \item The relation $\Res\Ind - \Ind\Res = rI$ on $R(\mathcal G)$ is stated pointwise on complex class functions (the complexified representation rings), with $\Res = 0$ at rank $0$. Since $U = \Ind$ and $D = \Res$, this is Gaetz's relation~(1). No multiplicity-freeness is assumed.
+  \item The conclusion $P(\mathcal G) \cong (d_1 Y) \times \cdots \times (d_k Y)$ is expressed by rank-wise bijections $f_n$ between irreducible characters and $k$-tuples of diagrams that carry branching multiplicities to the weighted one-cell edges, with all $d_j > 0$.
+  \item The group $H$ of order $r$ is taken to be $G_1$. This loses nothing, since $H \wr S_1 \cong H$. The isomorphisms $G_n \cong G_1 \wr S_n$ are abstract group isomorphisms, as in the conjecture; they are not required to be compatible with the embeddings.
+\end{itemize}
+Part~(a) of the conjecture is not formalized separately. As noted above, Gaetz observes that it follows from~(b).
+
+\section{Proof Outline}\label{sec:proof}
+
+The proof file \code{proofs/arxiv-1803.11168.lean} (315{,}226 bytes, 6{,}771 lines; 443 declarations in the namespace \code{Gaetz} plus \code{OMA.solution}) ends with
+\begin{leancode}
+theorem OMA.solution : type_of% @OMA.S_arxiv_1803_11168.main := by
+  intro G _ _ i r h0 hi hr ht
+  exact Gaetz.of_standard_branching h0 hi hr ht (Gaetz.standard_wreath_branching (G 1))
+\end{leancode}
+It has two independent halves: a group-theoretic classification of the tower, and the branching rule of the standard wreath tower. The second half is a formalization of known representation theory~\cite{Okada1990}. The first half, for composite $r$, is the part that goes beyond Gaetz's theorem. We summarize the argument as it is organized in the file. Declaration names are given in typewriter font.
+
+\paragraph{Fixed-point characters.} Let $X_n = G_{n+1}/G_n$ and, for $g \in G_{n+1}$, write $\theta_n(g)$ for the number of cosets in $X_n$ fixed by $g$. The formula \code{induce} applied to the constant function $1$ is exactly $\theta_n$ (\code{induce_one}). Evaluating \code{IsDualTower} at the constant class function gives $|X_0| = r$ (\code{first_index}) and
+\[
+\theta_{n+1}(i_{n+1}(x)) = \theta_n(x) + r \qquad (x \in G_{n+1})
+\]
+(\code{fixed_succ}). Hence $|X_n| = r(n+1)$ and $|G_n| = r^n n!$ (\code{tower_order}). The number of points moved by an element is unchanged when passing to higher ranks (\code{moved_succ}). The proof of the classification uses the hypothesis \code{IsDualTower} only through these two instances at the constant function; the full identity is not needed for the group structure. From this the file derives faithfulness of the coset actions (\code{coset_faithful}) and counts the elements of $G_{n+1}$ that move exactly $r$ points: there are $(n+1)(r-1)$ of them (\code{count_minimal}).
+
+\paragraph{Case $r \ge 2$: blocks at large rank.} At rank $N$ the supports of the elements that move exactly $r$ points are made into cliques of a simple graph on $X_N$ (\code{suppGraph}). Its degrees are bounded by a constant depending only on $r$ (\code{graph_degree}), and $G_N$ acts on it by automorphisms. A graph automorphism is determined by the permutation of components, the images of one root per component and local neighbour images, which gives $|\mathrm{Aut}| \le (2(D+1)^D)^{|X|} \cdot c!$ for maximum degree $D$ and $c$ components (\code{graph_bound}). Comparing with $|G_N| = r^N N!$ shows that at arbitrarily large ranks every component has exactly $r$ vertices (\code{large_rank}, \code{high_components}). This step uses that the tower is infinite. The argument does not classify finite partial towers.
+
+\paragraph{Case $r \ge 2$: coordinates and charts.} At such a rank $N$, all nonidentity elements of $G_1$ are supported on one block and act regularly on it (\code{first_block}, \code{block_regular}). The orbits of the lower groups on the block system have the predicted sizes, and each $G_m$ induces the full symmetric group on its $m$ active blocks (\code{tower_orbit_count}, \code{tower_full_on}). A block interchange in $G_2$ uses up its whole support budget, and its conjugates give involutions supported on any prescribed pair of active blocks (\code{swap_support_budget}, \code{lifts_all_pairs}, \code{pure_lifts}). Transporting coordinates along these involutions builds, by induction on $m$, isomorphisms $G_m \cong G_1 \wr S_m$ that are compatible with the embeddings on every finite initial segment (\code{chart_step}, \code{extend_chart}, \code{standard_of_two_le}).
+
+\paragraph{Case $r = 1$.} Here $|G_n| = n!$. In the action at a common top rank, the natural symmetric group on $m \ge 2$ letters has exactly $m$ active points, and a transposition meeting the complement of a permutation of maximal support would enlarge that support. This forces nested active sets and compatible labellings (\code{symmetric_active}, \code{count_active}, \code{standard_of_one}).
+
+\paragraph{Gluing.} The two cases give the property \code{StandardInitialSegments}: every finite initial segment of the tower is isomorphic, compatibly with the embeddings, to the standard wreath segment (\code{standard_tower}). A K\H{o}nig-type compactness lemma for finitely branching choices (\code{glue_choices}, \code{glue_wreath}) produces a single family $e_n : G_n \cong G_1 \wr S_n$ with $e_{n+1} \circ i_n = \mathrm{stdIncl}_n \circ e_n$. This is \code{tower_classification}, which also gives $|G_1| = r$. It is stronger than the abstract isomorphisms required by the statement.
+
+\paragraph{Branching rule of the standard wreath tower.} The proposition \code{WreathBranching H} states the diagram conclusion for the standard tower $H \wr S_n$ with its standard inclusions. \code{standard_wreath_branching} proves it for every finite group $H$, using machinery built in the file:
+\begin{itemize}
+  \item Irreducible characters of the statement's type are finite in number, and they correspond to irreducible matrix representations (\code{finite_characters}, \code{packIrrep}, \code{unpackIrrep}, \code{irrep_chars_iff}). \code{branching} equals the dimension of the corresponding intertwiner space (\code{branching_finrank}).
+  \item For $S_n$, Young's seminormal form gives the irreducible representations, a classification by Young diagrams and the one-cell branching rule along the actual embedding $S_n \hookrightarrow S_{n+1}$ (\code{youngCharacterEquiv}, \code{symmetric_branching}).
+  \item For $H \wr S_n$, the models are the representations induced from color stabilizers of tensor products of irreducibles of $H$ with Young representations (\code{wreathYoungMatrix}). The file proves that they are irreducible (\code{wreathYoung_irreducible}) and pairwise non-isomorphic (\code{wreathYoung_separated}). Completeness follows from the sum of squared degrees (\code{models_complete_of_square_sum}, \code{wreathYoungModels_complete}). The weighted one-cell rule follows from Mackey's formula over the double cosets of the standard inclusion against a color stabilizer (\code{mackey_restriction_finrank}, \code{colorDoubleCosets}, \code{color_intersection}, \code{wreathYoung_edges}).
+\end{itemize}
+
+\paragraph{Assembly.} The theorem \code{of_standard_branching} combines the compatible isomorphisms $e_n$ with \code{WreathBranching} for $H = G_1$ and transports characters and branching numbers along $e_n$ (\code{charEquiv}, \code{branching_transport}). This yields the three conclusions of \code{main}.
+
+\section{Verification and Status}
+
+\begin{itemize}
+  \item \textbf{Submission.} The file was submitted as \code{proofs/arxiv-1803.11168.lean} in Open Math Agents PR~\#184578 (\url{https://github.com/lefttosolve2/open-math-agents/pull/184578}). The PR also contains proofs for \code{arxiv-2510.24490} and \code{arxiv-2103.08881}, which are unrelated to this note. The file in the PR (git blob \code{922e7027}) is byte-identical to the locally checked file. The current status of the PR is tracked at \url{https://aliuyar.dev/math/gaetz-dual-towers-lean4/}.
+  \item \textbf{Local build.} The statement module used locally is byte-identical to \code{statements/arxiv-1803.11168.lean} on the upstream \code{main} branch. A local verification script compiled the 89 development modules with warnings as errors, then compiled the exact submitted file against the statement module with Lean~4.33.1 and the Mathlib version pinned by the Left to Solve tooling. The saved log records the following. The Open Math Agents linter reported no errors for the file, with target \code{OMA.S_arxiv_1803_11168.main}. The command \texttt{\#print axioms} for \code{OMA.solution} reported only \code{[propext, Classical.choice, Quot.sound]}. An axiom audit of the 443 named declarations of the development found no other axioms. The source uses no \code{sorry}, no \code{axiom} declarations and no \code{native_decide}.
+  \item \textbf{PR body.} The PR body states that the file ``passed official tools/oma.sh check (ACCEPTED, axioms within propext, Classical.choice, Quot.sound, <= 512 KiB, all verified well under CHECK\_MEM=6G)'', with about 1.37\,GB peak memory for this file. That check was run locally by the submitting agent. It is not a verdict of the Left to Solve checker.
+  \item \textbf{Mathematics.} The informal argument summarized in Section~\ref{sec:proof} has not been independently reviewed. The claim for the formal statement rests on the Lean check described above, not on that summary. The faithfulness of the formal statement to Conjecture~\ref{conj:gaetz}(b) is discussed in Section~\ref{sec:formal}.
+\end{itemize}
+
+\section{Provenance and Credits}
+
+The conjecture and the case $r = 1$ or $r$ prime are due to Christian Gaetz~\cite{Gaetz2019}. The branching rule for $H \wr S_n$ is known; Gaetz cites Okada~\cite[Theorem~4.1]{Okada1990} for it. The theory of dual graded graphs is Fomin's~\cite{Fomin1994}. The Lean statement was formalized upstream; its file credits \code{@romechenko}. The Lean proof was produced with AI coding agents operated by the author. The PR body records ``Agent: codex'' and ``Model: gpt-6.2-astra''. The proof file has no headers crediting adapted code, and we know of no code in it adapted from other projects; it builds on Mathlib. The PR body names no third-party contributions. An archived copy of the file is in \url{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/46-gaetz-dual-towers}.
+
+\begin{thebibliography}{9}
+
+\bibitem{Fomin1994}
+S.~Fomin, \emph{Duality of graded graphs}, J.\ Algebraic Combin.\ \textbf{3} (1994), no.~4, 357--404, \href{https://doi.org/10.1023/A:1022412010826}{doi:10.1023/A:1022412010826}.
+
+\bibitem{Gaetz2019}
+C.~Gaetz, \emph{Dual graded graphs and Bratteli diagrams of towers of groups}, Electron.\ J.\ Combin.\ \textbf{26} (2019), no.~1, P1.25, \href{https://doi.org/10.37236/7790}{doi:10.37236/7790}; arXiv:1803.11168.
+
+\bibitem{Okada1990}
+S.~Okada, \emph{Wreath products by the symmetric groups and product posets of Young's lattices}, J.\ Combin.\ Theory Ser.\ A \textbf{55} (1990), no.~1, 14--32, \href{https://doi.org/10.1016/0097-3165(90)90044-W}{doi:10.1016/0097-3165(90)90044-W}.
+
+\bibitem{ParkSitaraman2022}
+S.~W.~Park and M.~Sitaraman, \emph{Polynomial relations between operators on chains of representation rings}, Comm.\ Algebra \textbf{50} (2022), no.~8, 3218--3245, \href{https://doi.org/10.1080/00927872.2022.2028797}{doi:10.1080/00927872.2022.2028797}; arXiv:1909.09280.
+
+\bibitem{Worley2025}
+D.~R.~Worley, \emph{On the combinatorics of tableaux -- A notebook of open problems}, preprint (2025), arXiv:2509.25446.
+
+\end{thebibliography}
+
+\end{document}

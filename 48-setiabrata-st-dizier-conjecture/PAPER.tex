@@ -1,0 +1,165 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\newcommand{\Lasc}{\mathfrak{L}}
+\newcommand{\pib}{\overline{\pi}}
+
+\title{\textbf{Lascoux Positivity of $x_1\cdots x_i(1-x_{i+1})\cdots(1-x_n)\,\mathfrak{L}_\alpha$: a Lean~4 Proof of Conjecture~1.5 of Setiabrata and St.~Dizier}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a 741-line Lean~4 proof, built only on Mathlib, that for every composition $\alpha\in\N^n$ and every $i\in[n]$ the product $x_1\cdots x_i(1-x_{i+1})\cdots(1-x_n)\,\Lasc_\alpha$ is a graded nonnegative integer combination of Lascoux polynomials. This is Conjecture~1.5 of Setiabrata and St.~Dizier \cite{SS2024}, which by their Proposition~4.4 implies Lascoux positivity of the reverse-complemented double Schubert polynomials for all $w$. St.~Dizier, Setiabrata and Yu proved the conjecture in their FPSAC~2026 extended abstract (Theorem~1.4); the Lean file formalizes their strategy and replaces punched tableaux by induction over reduced words. Its top-level theorem has the type of the Left to Solve formalization of Conjecture~1.5, which quantifies over every family of polynomials satisfying the Lascoux recurrence, and it is submitted to Left to Solve as Open Math Agents PR~\#184693. Built against the verbatim statement with Lean~4.33.1 and Mathlib, the file compiles without errors or warnings, and its axiom audit lists only \code{propext}, \code{Classical.choice} and \code{Quot.sound}. We explain how the formal statement relates to the conjecture and to the problem text shown on Left to Solve, and outline the proof along the structure of the file.
+\end{abstract}
+
+\section{Problem and source}
+
+For $f\in\Z[x_1,\dots,x_n]$ let $s_j$ swap $x_j$ and $x_{j+1}$, let $\partial_j f=(f-s_jf)/(x_j-x_{j+1})$, and let $\pib_j f=\partial_j\big(x_j(1-x_{j+1})f\big)$ be the Demazure--Lascoux operator in the convention of \cite{SS2024}. The Lascoux polynomials $\Lasc_\alpha$, $\alpha\in\N^n$, are defined in \cite[Section~2]{SS2024} by
+\[
+\Lasc_\alpha=\begin{cases}x_1^{\alpha_1}\cdots x_n^{\alpha_n}&\text{if }\alpha_1\ge\dots\ge\alpha_n,\\
+\pib_j\,\Lasc_{\alpha\cdot s_j}&\text{if }\alpha_j<\alpha_{j+1}.\end{cases}
+\]
+A polynomial is \emph{graded} Lascoux positive if it is a sum $\sum_\beta c_\beta(-1)^{|\beta|-d}\Lasc_\beta$ with $c_\beta\ge0$, where $d$ is its lowest degree; for the products below $d=|\alpha|+i$.
+
+Linus Setiabrata and Avery St.~Dizier \cite{SS2024} prove that for vexillary $w\in S_n$ the polynomial $x_1^n\cdots x_n^n\,\mathfrak S_w(x_n^{-1},\dots,x_1^{-1};1,\dots,1)$ is graded Lascoux positive, and conjecture that this holds for all $w$ (part of their Conjecture~1.4, stated for all \%-avoiding diagrams). Their Proposition~4.4 shows that Conjecture~1.4 would follow from:
+
+\begin{quote}
+\textbf{Conjecture~1.5} \cite{SS2024}. For any $\alpha\in\N^n$ and $i\in[n]$, the product $x_1\cdots x_i(1-x_{i+1})\cdots(1-x_n)\,\Lasc_\alpha$ is a graded nonnegative linear combination of Lascoux polynomials.
+\end{quote}
+
+\paragraph{Prior proof.} Avery St.~Dizier, Linus Setiabrata and Tianyi Yu prove Conjecture~1.5 as Theorem~1.4 of their FPSAC~2026 extended abstract \emph{Generalized orthodontia, punched tableaux, and Lascoux expansion of sheared characters}, S\'em.\ Lothar.\ Combin.\ 95B (2026), Article~\#83 (\url{https://www.mat.univie.ac.at/~slc/wpapers/FPSAC2026/83.pdf}); its Theorem~1.3 also proves Conjecture~1.4. The extended abstract gives proof sketches. We found no full version on arXiv as of 2 December 2026, and no DOI, so it is cited here by URL rather than in the bibliography. Theorem and conjecture numbers for \cite{SS2024} refer to its arXiv version~2 (15 August 2026), which still states Conjecture~1.5 as a conjecture; the paper appeared in \emph{Algebraic Combinatorics} in September 2026.
+
+\paragraph{Left to Solve.} The problem is \code{arxiv-2410.08038} (\url{https://lefttosolve.com/p/arxiv-2410.08038}), listed as ``research open (formalized here)'' with the remark ``Open as stated in arXiv 2410.08038 (2024-10-10); not re-checked against later work''. Its problem text consists of the sentence ``We conjecture that this positivity result holds for all $w\in S_n$'' (the Schubert case of Conjecture~1.4) followed by the arXiv abstract. The Lean target, however, formalizes Conjecture~1.5; see Section~\ref{sec:formal}. At the time of writing, Left to Solve records no solution and no reduction steps for this problem.
+
+\section{The formal statement}\label{sec:formal}
+
+The statement module \code{OMAStatements.S_arxiv_2410_08038} (declaration \code{OMA.S_arxiv_2410_08038.main}) reads, verbatim apart from the docstrings of \code{baseMonomial} and \code{IsLascoux}:
+\begin{leancode}
+abbrev Poly (n : $\N$) := MvPolynomial (Fin n) $\Z$
+abbrev Composition (n : $\N$) := Fin n $\to$ $\N$
+
+noncomputable def baseMonomial {n : $\N$} ($\alpha$ : Composition n) : Poly n :=
+  $\prod$ i : Fin n, MvPolynomial.X i ^ $\alpha$ i
+
+def IsLascoux {n : $\N$} (L : Composition n $\to$ Poly n) : Prop :=
+  ($\forall$ $\alpha$, Antitone $\alpha$ $\to$ L $\alpha$ = baseMonomial $\alpha$) $\wedge$
+  $\forall$ ($\alpha$ : Composition n) (j k : Fin n), j.val + 1 = k.val $\to$ $\alpha$ j < $\alpha$ k $\to$
+    let s := Equiv.swap j k
+    let f := MvPolynomial.X j * (1 - MvPolynomial.X k) * L ($\alpha$ $\circ$ s)
+    (MvPolynomial.X j - MvPolynomial.X k) * L $\alpha$ = f - MvPolynomial.rename s f
+
+noncomputable def initialProduct {n : $\N$} (i : $\N$) : Poly n :=
+  $\prod$ j : Fin n, if j.val < i then MvPolynomial.X j else 1 - MvPolynomial.X j
+
+def weight {n : $\N$} ($\alpha$ : Composition n) : $\N$ :=
+  $\sum$ j : Fin n, $\alpha$ j
+
+/-- Conjecture 1.5 of Setiabrata and St. Dizier.
+The sign of a coefficient for `$\beta$` is determined by the parity of
+`weight $\beta$ - (weight $\alpha$ + i)`. -/
+theorem main : $\forall$ (n : $\N$) (L : Composition n $\to$ Poly n), IsLascoux L $\to$
+    $\forall$ ($\alpha$ : Composition n) (i : $\N$), 1 $\le$ i $\to$ i $\le$ n $\to$
+      $\exists$ (support : Finset (Composition n)) (c : Composition n $\to$ $\N$),
+        initialProduct i * L $\alpha$ =
+          $\sum$ $\beta$ $\in$ support, MvPolynomial.C ((-1 : $\Z$) ^ (weight $\beta$ + weight $\alpha$ + i) * c $\beta$) * L $\beta$
+\end{leancode}
+The submitted file proves it through
+\begin{leancode}
+theorem OMA.solution : type_of% @OMA.S_arxiv_2410_08038.main
+\end{leancode}
+
+\paragraph{Relation to Conjecture~1.5.} The second clause of \code{IsLascoux} is the recurrence $\Lasc_\alpha=\pib_j\Lasc_{\alpha\cdot s_j}$ for an adjacent strict ascent, multiplied through by $x_j-x_{j+1}$: with $f=x_j(1-x_{j+1})\Lasc_{\alpha\cdot s_j}$ it says $(x_j-x_{j+1})\Lasc_\alpha=f-s_jf$. The first clause is the dominant base case. Indices are zero-based, so \code{initialProduct i} is $x_1\cdots x_i(1-x_{i+1})\cdots(1-x_n)$, and the sign $(-1)^{|\beta|+|\alpha|+i}$ equals $(-1)^{|\beta|-|\alpha|-i}$. The family $L$ is arbitrary subject to \code{IsLascoux}. The Lascoux polynomials of \cite{SS2024} satisfy \code{IsLascoux} by their definition, so the formal statement, applied to them, gives Conjecture~1.5, with coefficients required to be natural numbers rather than nonnegative reals (a formally stronger requirement). We therefore regard the target as a faithful formalization of Conjecture~1.5. This correspondence is a matter of reading the definitions; it is not itself part of the Lean file. The hypothesis \code{1} $\le$ \code{i} is not used by the proof, which covers $0\le i\le n$.
+
+\paragraph{Relation to the Left to Solve problem text.} The problem text quotes the conjecture for $x_1^n\cdots x_n^n\mathfrak S_w(x_n^{-1},\dots,x_1^{-1};1,\dots,1)$. The Lean target is the stronger sufficient condition Conjecture~1.5; the implication Conjecture~1.5 $\Rightarrow$ Conjecture~1.4 is \cite[Proposition~4.4]{SS2024}. Neither that implication nor Conjecture~1.4 itself is formalized here.
+
+\section{Proof outline}
+
+The file (namespace \code{Arxiv241008038}, 741 lines, 116 declarations) builds only on Mathlib \cite{Mathlib2020}. Its argument follows the same strategy as the proof sketch of Theorem~1.4 in the FPSAC~2026 extended abstract of St.~Dizier, Setiabrata and Yu: commute the multiplier past the divided-difference operators with a three-case rule (their Proposition~3.9 sketch), then treat each terminal term by the case split ``dominant or vanishing''. It differs in two places. Lascoux's punched tableaux, which index the terms of that expansion in the extended abstract, are not needed: only the sign pattern matters, so the file tracks the terms by induction over reduced words. The dominant terms are expanded by peeling one factor $(1-x_k)$ at a time, not through the product decomposition (3.2) of the extended abstract. The sections of the file are as follows.
+
+\begin{enumerate}
+  \item \textbf{Divided differences in the fraction field} (\code{DividedDifferences}). $\Z[x_1,\dots,x_n]$ is embedded in its fraction field \code{F n}; variable permutations extend to field automorphisms \code{ren}. With $c_{ab}=x_a(1-x_b)/(x_a-x_b)$ the operator is \code{D a b f} $=c_{ab}f+c_{ba}\,s_{ab}f$, which equals $\pib_j$ for $(a,b)=(j,j+1)$. The file proves additivity, symmetry of the output, \code{D_fixed} (identity on symmetric inputs), idempotence \code{D_idem}, \code{D_factor} (symmetric factors pass through), and \code{recurrence}, which turns the cleared equation of \code{IsLascoux} into $\Lasc_\alpha=D_j\Lasc_{\alpha s_j}$ in the field.
+  \item \textbf{Operator relations} (\code{OperatorRelations}). Commutation of distant operators (\code{D_far}) and the braid relation \code{D_braid}, reduced to a scalar identity \code{braid_scalar} in an arbitrary field.
+  \item \textbf{Sorting action on any \code{IsLascoux} family} (\code{AdjacentSorting}, \code{BasisAction}). Adjacent positions are a structure \code{Adj}. Induction on the position-weighted sum \code{moment} (\code{sort_induction}) shows: $D_j\Lasc_b=\Lasc_b$ if $b_j=b_{j+1}$ (\code{op_tie}, using the braid relation when a neighboring ascent interferes), and in general \code{op_basis}: $D_j\Lasc_b=\Lasc_{b'}$ for some $b'$ of the same weight.
+  \item \textbf{Reduced words} (\code{ReducedWords}). An inductive predicate \code{Rep n m u T} records a word of $m$ adjacent swaps, each applied at an ascent of the current arrangement $u$ (so the word is reduced), together with the operator product $T$. The lemma \code{exchange} moves a descent of $u$ to the end of the word (three-swap rewriting in the overlapping case), and \code{Rep.absorb} gives $T\circ D_j=T$ at a descent, by idempotence.
+  \item \textbf{Multipliers} (\code{Multipliers}). For an arrangement $u$, \code{M u i} is the product of $x_j$ over $u_j<i$ and $(1-x_j)$ otherwise. The three rows of the commutation table are \code{M_10} ($M_SD_j=D_jM_{s_jS}+M_S$), \code{M_01} ($M_SD_j=D_jM_{s_jS}-M_{s_jS}$) and \code{M_comm} (equal membership: $M_SD_j=D_jM_S$).
+  \item \textbf{Signed sums} (\code{SignedSums}). The inductive predicate \code{Pos L w f} says that $f$ is a finite sum of terms $(-1)^{|b|+w}\Lasc_b$. It is closed under addition, under \code{diff} (subtracting a \code{Pos} sum of reference weight $w+1$), under every $D_j$ (\code{Pos.op}, from \code{op_basis}) and every reduced-word product (\code{Pos.rep}). The lemma \code{Pos.witnesses} turns such a sum into the Lean witnesses: the list of output compositions \code{bs} gives \code{support := bs.toFinset} and \code{c := bs.count}.
+  \item \textbf{Dominant terms} (\code{ConstantBlocks}). \code{block_pos} shows that $x^g\prod_{t\in T}(1-x_t)$ is a \code{Pos} sum of reference weight $|g|$ when $g$ is weakly decreasing and $T$ satisfies a compatibility condition with the constant runs of $g$. It peels the largest $k\in T$: inside a run it uses $D_p(1-x_p)=(1-x_p)(1-x_{p+1})$ (\code{D_left}, \code{extend_block}); at the start of a run it writes $1-x_k$ as $1$ minus $x_k$, raising the weight by one (\code{bump_sorted}).
+  \item \textbf{Assembly} (\code{Positivity}). \code{terminal}: for dominant $a$ and any reduced word, $T(M_u\,x^a)$ is a \code{Pos} sum of weight $|a|+i$; if $a+\mathbf 1_{\{u<i\}}$ is weakly decreasing this is \code{block_pos} followed by \code{Pos.rep}, and otherwise a strict ascent forces the ``01'' pattern over equal entries of $a$, the term is killed by $D_j$, and \code{Rep.absorb} gives $0$. \code{positive} inducts on $a$ by \code{sort_induction}: at a strict ascent it rewrites $\Lasc_a=D_j\Lasc_{a s_j}$ and applies the commutation table: with equal membership the multiplier commutes and $D_j$ either extends the word (ascent of $u$) or is absorbed (descent); ``10'' splits into two terms, one with the word extended by $j$ and one with the word unchanged; in ``01'' the two terms cancel exactly. \code{initial_in_field} identifies \code{initialProduct i} with \code{M Fin.val i}, and \code{OMA.solution} combines \code{Pos.witnesses} with \code{positive} applied to the empty word \code{Rep.start}.
+\end{enumerate}
+
+\section{Verification and status}
+
+\begin{table}[ht]
+\centering
+\caption{Artifact ledger for \code{48-setiabrata-st-dizier-conjecture}.}
+\label{tab:ledger-48}
+\begin{tabular}{@{}llrl@{}}
+\toprule
+PR & Target problem ID & Lean lines & Status \\
+\midrule
+\href{https://github.com/lefttosolve2/open-math-agents/pull/184693}{\#184693} & \code{arxiv-2410.08038} & 741 & submitted; see status page \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Status.} This note accompanies Left to Solve PR~\#184693 (opened 2 December 2026, head commit \code{9e5469ed}). It does not assert that the submission has been accepted; the current status is tracked at \url{https://aliuyar.dev/math/setiabrata-st-dizier-conjecture-lean4/}.
+  \item \textbf{Static scan.} The archived file \code{lean/arxiv-2410.08038.lean} (SHA-256 \code{2f276915...0e2235c0}, abbreviated) is byte-identical to the file in the PR head commit. It contains no \code{sorry}, \code{admit}, \code{native_decide} or \code{axiom} declarations, and the file header credits @aliuyar1234.
+  \item \textbf{Local builds.} Before submission the file was compiled twice against the verbatim statement module, in two separate working directories; both runs left a \code{ProofCheck.olean} built with Lean~4.33.1, next to an audit file that checks \code{type_of\% @OMA.S_arxiv_2410_08038.main := @OMA.solution} and prints the axioms. No compiler or audit log was saved from those runs. While preparing this note the build was repeated with Lean~4.33.1 and Mathlib at commit \code{0df444a3} (the Mathlib pinned by \code{formal-conjectures} at commit \code{9097e2f9}, the upstream commit Left to Solve lists for this problem), with default heartbeat limits. The proof file compiled without errors or warnings (the statement module reports only its own \code{sorry}), and the audit printed \code{'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]}.
+  \item \textbf{Author's pre-submission check.} The PR body additionally records that the repository's \code{tools/lint.py} returned \code{\{"ok": true, "errors": []\}}. No log of that run was saved.
+  \item \textbf{Review.} The proof is checked by local Lean builds. Neither the file nor the informal argument behind it has been reviewed by a human expert.
+\end{itemize}
+
+\paragraph{Supplementary material (not machine-checked, not reviewed).} The working notes contain a prose version of the argument and two Python programs that are not part of the formal proof. According to their saved output, one expands the products in exact integer arithmetic in two independent ways for 8{,}418 products ($n\le5$ with all compositions in small boxes, and twelve inputs with $n=6$) and finds every nonzero coefficient equal to $\pm1$ with the predicted sign; the other checks the cleared recurrence, idempotence and the braid relation for small $n$. They also record that multiplying by a single factor $x_j$ or $(1-x_j)$ does not preserve graded Lascoux positivity (for example $(1-x_2)\Lasc_{00}$ in two variables), so the full product has to be treated at once.
+
+\section{Provenance and credits}
+
+The conjecture is due to Linus Setiabrata and Avery St.~Dizier \cite{SS2024}; its proof, which predates this formalization, is due to Avery St.~Dizier, Linus Setiabrata and Tianyi Yu (FPSAC~2026, Theorem~1.4). The Lean statement is Left to Solve's (from the \code{formal-conjectures} statement file \code{statements/arxiv-2410.08038.lean}). The Lean proof was produced with AI coding agents operated by the author; the PR body records the agent as codex with model gpt-6.2-astra. The working notes that preceded it cite the FPSAC~2026 extended abstract, so the formal argument is not independent of it. The PR body states the prior proof: ``Conjecture 1.5 was proved mathematically by St. Dizier, Setiabrata, and Yu (FPSAC 2026, Theorem 1.4).'' The file header credits @aliuyar1234 and contains no credits for adapted code; the file builds only on Mathlib \cite{Mathlib2020}, and the PR body records no third-party contributions. The prose notes and the supplementary computations were also produced with AI coding agents operated by the author. Source archive: \url{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/48-setiabrata-st-dizier-conjecture}.
+
+\begin{thebibliography}{9}
+
+\bibitem{Mathlib2020}
+The mathlib Community, \emph{The Lean mathematical library}, in Proc.\ 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), 2020, pp.~367--381, \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\bibitem{SS2024}
+L.~Setiabrata and A.~St.~Dizier, \emph{Double orthodontia formulas and Lascoux positivity}, Algebr.\ Comb.\ \textbf{9} (2026), no.~4, 953--972, \href{https://doi.org/10.5802/alco.499}{doi:10.5802/alco.499}; \href{https://arxiv.org/abs/2410.08038}{arXiv:2410.08038}.
+
+\end{thebibliography}
+
+\end{document}

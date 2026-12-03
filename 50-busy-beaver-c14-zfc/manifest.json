@@ -1,0 +1,79 @@
+{
+  "cluster": "50-busy-beaver-c14-zfc",
+  "root_ids": [
+    "Constant14.c14_ge_5"
+  ],
+  "pr_count": 1,
+  "merged_count": 0,
+  "verified_pending_count": 1,
+  "has_direct_root_proof": false,
+  "total_lean_lines": 10539,
+  "total_declarations": 1094,
+  "catalog": {
+    "Constant14.c14_ge_5": {
+      "title": "Tao's Optimization Constant 14 / Smallest $n$ for which the value of $BB(n)$ is undecidable \u2014 c14 ge 5",
+      "difficulty": 42,
+      "kind": "known",
+      "fields": [
+        "Computer Science",
+        "Logic & Foundations"
+      ],
+      "ref": "https://teorth.github.io/optimizationproblems/constants/14a.html",
+      "statement": "An intermediate lower bound, proved by Brady in [B1983] by explicitly computing\n$BB(4) = 107$.",
+      "lean": "theorem c14_ge_5 : 5 \u2264 C14",
+      "file": "FormalConjectures/OptimizationConstants/14.lean"
+    },
+    "Constant14.c14_ge_5.R1.H3": {
+      "title": "Reduction step H3 of Constant14.c14_ge_5.R1 (reduction by Iraeeee)",
+      "kind": "step",
+      "reduction_pr": "https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/8457",
+      "lean": "def H3 : Prop := \u2200 M : Machine (Fin 2) (Fin 4),\n  M.multiStep (Machine.init []) 108 \u2260 none \u2192\n    FFL.Entailment.Provable \ud835\udded\ud835\uddd9\ud835\uddd6 (\u223cConstant14.halts M)",
+      "module": "OMAReductions.R_Constant14_c14_ge_5_R1"
+    }
+  },
+  "prs": [
+    {
+      "number": 156804,
+      "problem_id": "Constant14.c14_ge_5.R1.H3",
+      "root_id": "Constant14.c14_ge_5",
+      "cluster": "50-busy-beaver-c14-zfc",
+      "status": "verified_pending_merge",
+      "state": "OPEN",
+      "head": "887e7114aeaf6832a99b20e409d29944c6ee370d",
+      "is_direct_root": false,
+      "is_reduction": false,
+      "is_reduction_step": true,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/156804",
+      "date": "2026-11-30",
+      "additions": 10539,
+      "files": [
+        {
+          "repo_path": "proofs/Constant14.c14_ge_5.R1.H3.lean",
+          "local_rel": "lean/Constant14.c14_ge_5.R1.H3.lean",
+          "lines": 10539,
+          "bytes": 506575,
+          "sha256": "a6b1f7ba74733bc3e5bfa6c51ce3347345c1975e188826fa4bf7c012f63a1eaa",
+          "decl_count": 1094,
+          "sample_decls": [
+            "Completeness14.zfc_complete",
+            "StageTwo.ZFCModel",
+            "C14H2.HasNonHaltingInvariant",
+            "C14H2.not_halts_of_invariant",
+            "C14H2.cert_invariant",
+            "BeaverBound.TreeBound",
+            "BeaverBound.branch_bound",
+            "BeaverBound.canonical_start",
+            "BB4.Shared.mask_sound",
+            "BB4.Guard.Block",
+            "BB4.Replay.verify",
+            "BB4.Replay.verified",
+            "BB4.Search.bound",
+            "OMA.solution"
+          ],
+          "adapted_lines": "1-6634 adapted from proofs/Constant14.c14_ge_4.R1.H2.lean (KevinBigham; credits steveDOTdigital); guarded-period criterion adapted from hyprspacecoyote's BB4.R2 checker"
+        }
+      ],
+      "local_verification": "tools/check.sh accepted (kernel accepted; axioms propext, Classical.choice, Quot.sound), 509 s on Apple M5 Max; Linux ARM64 5 GiB run 625 s exit 0; not yet verified by Left to Solve"
+    }
+  ]
+}

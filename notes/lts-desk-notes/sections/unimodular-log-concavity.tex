@@ -1,0 +1,20 @@
+\section{Unimodular fiber counts: reduction and exact certificates on three finite domains}
+\label{sec:unimodular-log-concavity}
+
+\paragraph{Source.} Leake and Mohammadi Yekta \cite[Question~1.6]{unimodular-fiber-counts-LMY}; Left to Solve problem \code{arxiv-2609.39917} (\url{https://lefttosolve.com/p/arxiv-2609.39917}).
+
+\paragraph{Statement.} For a unimodular integer matrix $M \in \Z^{m \times n}$ let $N(a) = \#\{y \in \N^n : My = a\}$. Question~1.6 asks whether $N(b) \ge \prod_a N(a)^{p(a)}$ for every probability distribution $p$ on $\Z^m$ whose mean $b$ is integral. The Left to Solve statement takes ``unimodular'' to mean that all minors of size equal to the rank lie in $\{-1,0,1\}$, allows countably supported weights with absolutely convergent first moments, and fixes conventions for infinite counts and for positive weight on an empty fiber. The case of distributions supported on two demands follows from the authors' Theorem~1.4.
+
+\paragraph{What was established.} Any counterexample reduces to a totally unimodular matrix of full row rank with rational weights on at most $r+1$ demands, and exact certificates prove the inequality on three finite domains.
+All items are \emph{argued on paper, not machine-checked}; items 2 and 3 rest on exact-integer Python computations whose logs are saved in the working folder.
+\begin{enumerate}
+\item \emph{Reduction.} A counterexample to the Lean statement, if one exists, already occurs for a totally unimodular matrix of full row rank $r$, with finite nonempty fibers and rational weights on between three and $r+1$ affinely independent demands. The argument disposes of empty and infinite fibers (via the recession cone), passes from unimodular to totally unimodular matrices by an integral change of basis, and reduces countable support and irrational weights to an extreme point of a finite linear program.
+\item \emph{Exact certificates on three finite domains.} For every distribution supported on (i)~demands of uncapped $3 \times 3$ transportation tables with total at most 6 (1{,}596 demands), and (ii)~demands of the regular matroid $R_{10}$ in two orientations with grade at most 5 (1{,}162 and 504 demands), the inequality holds. At each feasible centre $b$ the checker exhibits an affine function bounding $\log N$ from above with equality at $b$, and verifies all pairwise comparisons in exact integer arithmetic.
+\item \emph{Search.} An exact search over 52 instances (Kostant partition systems of types $A_2$--$A_6$, random acyclic multigraphs, cographic matrices, transportation and $R_{10}$ systems) and 119{,}166 matrix--demand pairs, testing two- to five-point mixtures, found no violation.
+\end{enumerate}
+
+\paragraph{Related work.} An online preprint by Scott Schubr\footnote{\url{https://research.luminaryoddities.org/all-research?edition=3&paper=discrete-jensen-inequality-alcoved-lattice-counts-planar-integer-flows} (edition~3, 26~November~2026).} reports a proof for difference-bound (alcoved) systems, planar integer flows and several capped $3 \times 3$ transportation families. It has not been checked here; general unimodular systems remain open in any case.
+
+\paragraph{What remains open.} The question for general totally unimodular matrices, already for uncapped transportation polytopes and unrestricted $R_{10}$ fibers. We observe that log-concavity along lattice lines alone cannot suffice: a function on $\Z^2$ with values $2$ at $(1,0), (0,1), (-1,-1)$, value $1$ at the origin and $0$ elsewhere is log-concave on every lattice line yet violates the three-point inequality (it is not a fiber count).
+
+\paragraph{Working folder.} \code{76-lts-unimodular-log-concavity}.

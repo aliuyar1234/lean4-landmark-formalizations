@@ -1,0 +1,57 @@
+\section{Jerison's two hyperplane conjecture in the plane and for ellipsoids and boxes}
+\label{sec:two-hyperplane}
+
+\paragraph{Source.}
+Conjecture~6.4(b) of Jerison~\cite{two-hyperplane-jerison}. Left to Solve problem
+\code{arxiv-1809.10759} (\url{https://lefttosolve.com/p/arxiv-1809.10759}).
+
+\paragraph{Statement.}
+There is an absolute constant $c>0$ such that for every dimension $n\ge1$, every nonempty, open,
+bounded, convex, centrally symmetric $\Omega\subset\mathbb R^n$ and every bisection $E\subset\Omega$
+($|E|=|\Omega|/2$) of minimal relative perimeter, there are a nonzero $a$ and $t\ge0$ such that the cap
+$\{x\in\Omega:\langle a,x\rangle>t\}$ lies in the open phase of $E$, the opposite cap
+$\{x\in\Omega:\langle a,x\rangle<-t\}$ lies in the open phase of $\Omega\setminus E$, and the first cap
+has volume at least $c|\Omega|$. In the Left to Solve Lean statement
+\code{OMA.S_arxiv_1809_10759.main}, relative perimeter is the one-sided lower Minkowski content inside
+$\Omega$ (as in Jerison, \S2), minimality is over all measurable bisections, and the open phase of $E$
+is $\Omega$ minus the support of Lebesgue measure on $\Omega\setminus E$.
+
+\paragraph{What was established.}
+We prove the conjecture for every centrally symmetric planar convex body with the uniform
+constant $c=1/8$, prove it with the optimal $c=1/2$ for all ellipsoids and boxes in every dimension,
+and rule out the natural symmetric competitors in every convex body. Status of every item:
+\emph{argued on paper, not machine-checked}; no computation is involved.
+\begin{enumerate}
+\item[(a)] \emph{Planar bodies, $c=1/8$.} Every centrally symmetric planar convex domain, smooth or
+  not, satisfies the conclusion with $c=1/8$. By the classification of Esposito, Ferone, Kawohl, Nitsch
+  and Trombetti~\cite{two-hyperplane-efknt} (Proposition~2.1), a minimizing interface is a segment or a
+  circular arc of opening angle at most $\sqrt3$. Since its length is at most $2r$, $r$ the inradius
+  about the origin, the interface lies in a strip of half-width $\sqrt3\,r/4<r/2$ around a central
+  line, and the homothety $x\mapsto(x+ru)/2$ maps half of $\Omega$ into each outer cap, which therefore
+  has area at least $|\Omega|/8$. In an interval the conclusion holds with $c=1/2$, $t=0$.
+\item[(b)] \emph{Ellipsoids and boxes, $c=1/2$, all dimensions.} For balls the minimizers are
+  half-balls (Jerison, \S2), and for the cube at half volume the equality case is a coordinate
+  half-cube (Glaudo~\cite{two-hyperplane-glaudo}, Proposition~3.2). A pullback of the relative BV
+  perimeter under positive diagonal maps, together with these equality cases, shows that every
+  minimizer in an ellipsoid or rectangular box of any eccentricity is a half-body cut perpendicular
+  to a longest axis, giving $c=1/2$, $t=0$ in every dimension.
+\item[(c)] \emph{Symmetric sets never minimize, $n\ge2$.} In every convex body, a centered slab of half
+  volume, and equally the complementary pair of opposite tails, has relative perimeter at least
+  $2^{1/n}$ times that of the parallel central cut, by Brunn--Minkowski concavity of $T(s)^{1/n}$ for
+  the cap volume $T$. Double cones attain the factor $2^{1/n}$, so the bound is sharp. Centered round
+  cores in cylinders over a $d$-ball lose by the factor
+  $d\,\omega_d\,2^{-(d-1)/d}/\omega_{d-1}\sim\sqrt{\pi d/2}$.
+\item[(d)] \emph{Semantics.} The Minkowski-content perimeter of the Lean statement dominates the BV
+  relative perimeter, and for finite content the BV classifications above transfer to it. An even
+  minimizing bisection would violate the conclusion, so (c) removes the obvious obstructions to it.
+\end{enumerate}
+
+\paragraph{What remains open.}
+The conjecture for general convex bodies in dimension three and higher, and a uniform quantitative
+cap even for smooth bodies. Sternberg and Zumbrun's stability theorem (as discussed in Jerison, \S7)
+excludes even stable stationary sets only in smooth uniformly convex bodies and gives no lower bound on
+the cap volume. We reduce the gap to one geometric statement: a direction in which the closed
+convex hull of the two phase supports (one of them reflected) misses a cap of volume bounded below
+independently of $n$ and $\Omega$.
+
+\paragraph{Working folder.} \code{98-lts-two-hyperplane}.

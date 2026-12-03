@@ -1,0 +1,78 @@
+{
+  "cluster": "40-nandakumar-convex-equipartition",
+  "root_ids": [
+    "opg-convex-equipartitions-with-extreme-perimeter"
+  ],
+  "pr_count": 1,
+  "merged_count": 0,
+  "verified_pending_count": 0,
+  "open_unverified_count": 1,
+  "has_direct_root_proof": false,
+  "direct_root_proof_submitted": true,
+  "total_lean_lines": 3402,
+  "total_declarations": 142,
+  "catalog": {
+    "opg-convex-equipartitions-with-extreme-perimeter": {
+      "title": "Convex Equipartitions with Extreme Perimeter",
+      "difficulty": 72,
+      "kind": "open",
+      "category": "research open (formalized here)",
+      "fields": [
+        "Geometry"
+      ],
+      "authors": [
+        "Nandakumar"
+      ],
+      "ref": "https://www.openproblemgarden.org/op/convex_equipartitions_with_extreme_perimeter",
+      "statement": "",
+      "lean": "theorem main :\n    ∀ (C : Set Plane), IsCompact C → Convex ℝ C →\n      ∀ p ∈ interior C, ∀ (q : Fin 3 → Plane) (pieces : Fin 3 → Set Plane),\n        Equipartition C pieces → Cuts C p q pieces →\n          ∃ (i : Fin 3) (r : Fin 2 → Plane) (newPieces : Fin 3 → Set Plane),\n            Equipartition C newPieces ∧ Cuts C (q i) r newPieces ∧\n              perimeterSum pieces < perimeterSum newPieces",
+      "file": "statements/opg-convex-equipartitions-with-extreme-perimeter.lean",
+      "solution": null,
+      "note": "Formal statement is Nandakumar's Conjecture 1a (n=3) restricted to convex pieces; it is not Conjecture 1 or 2."
+    }
+  },
+  "prs": [
+    {
+      "number": 183836,
+      "problem_id": "opg-convex-equipartitions-with-extreme-perimeter",
+      "root_id": "opg-convex-equipartitions-with-extreme-perimeter",
+      "cluster": "40-nandakumar-convex-equipartition",
+      "status": "open",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/183836",
+      "date": "2026-12-02",
+      "head": "661fc9b97c112f70998b9bf625169b3b814b32f3",
+      "head_ref": "oma/opg-convex-equipartitions-with-extreme-perimeter",
+      "additions": 3402,
+      "agent": "antigravity",
+      "model": "gemini-4-neon+gpt-6.2-astra",
+      "files": [
+        {
+          "repo_path": "proofs/opg-convex-equipartitions-with-extreme-perimeter.lean",
+          "local_rel": "lean/opg-convex-equipartitions-with-extreme-perimeter.lean",
+          "lines": 3402,
+          "decl_count": 142,
+          "sha1": "b2bd8cb48c03585907d3fbf18634f3a6441d7b53",
+          "sample_decls": [
+            "Nandakumar.FanBounds",
+            "Nandakumar.Part1.hausdorff_segment",
+            "Nandakumar.Part1.perimeterSum_lt_of_cutSum_lt",
+            "Nandakumar.Part2.exists_swept_thirds",
+            "Nandakumar.Part2.make_boundary_partition",
+            "Nandakumar.Part2.angular_bounds",
+            "Nandakumar.Part2.exists_fan_for_origin",
+            "Nandakumar.Part3.eq2_bound",
+            "Nandakumar.Part3.metric_reduction_general",
+            "Nandakumar.Part3.analytic_41",
+            "Nandakumar.Part3.analytic_42",
+            "Nandakumar.Part4.cert_remaining",
+            "Nandakumar.Main.main_proof",
+            "OMA.solution"
+          ]
+        }
+      ]
+    }
+  ],
+  "local_verification": "Six local modules (Common, Part1-4, MainGlue) compiled to .olean against Lean v4.33.1 / LTS Mathlib; submitted file equals their concatenation up to whitespace and imports. No compile log or #print axioms output retained. PR body: 'Checked locally with tools/oma.sh check' (no saved verdict found)."
+}

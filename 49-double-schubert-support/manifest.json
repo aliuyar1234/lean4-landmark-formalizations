@@ -1,0 +1,162 @@
+{
+  "cluster": "49-double-schubert-support",
+  "root_ids": [
+    "arxiv-2608.17378"
+  ],
+  "pr_count": 1,
+  "merged_count": 0,
+  "verified_pending_count": 1,
+  "has_direct_root_proof": true,
+  "total_lean_lines": 8060,
+  "total_declarations": 1056,
+  "prior_proof": "Zeng, Hasan, Yang, Meng, Kvinge, arXiv:2611.33966 (Theorem B.1.5, Corollary B.1.6), posted 2026-11-25; the Lean file is a formalization of a known result by a different route",
+  "catalog": {
+    "arxiv-2608.17378": {
+      "title": "Non-vanishing of Single, Double, and Triple Schubert Structure Constants",
+      "difficulty": 70,
+      "kind": "open",
+      "category": "research open (formalized here)",
+      "fields": [
+        "Combinatorics"
+      ],
+      "authors": [
+        "Yiming Chen",
+        "Neil J. Y. Fan",
+        "Rui Xiong",
+        "Ming Yao"
+      ],
+      "ref": "https://arxiv.org/abs/2608.17378",
+      "statement": "Moreover, we pose a conjecture asserting that the non-vanishing of $c_{u,v}^w(t)$ is also determined by the non-vanishing of single or triple Schubert coefficients.\n\nThe Schubert vanishing problem asks whether the single Schubert coefficients $c_{u,v}^w$ are zero. In this paper, we consider the non-vanishing problems of double Schubert coefficients $c_{u,v}^w(t)$ and triple Schubert coefficients $c_{u,v}^w(t;y)$. We show that the non-vanishing of $c_{u,v}^w(t;y)$ is completely determined by the non-vanishing of single Schubert coefficients. As a byproduct, we obtain the saturation property of the triple Littlewood--Richardson coefficients $c_{λ,μ}^ν(t;y)$. Moreover, we pose a conjecture asserting that the non-vanishing of $c_{u,v}^w(t)$ is also determined by the non-vanishing of single or triple Schubert coefficients. We prove a one-side inclusion of the conjecture. For the reverse inclusion, we show that the conjecture holds for the following three cases: the Pieri case, the separated descents case, and the inverse Grassmannian case.",
+      "lean": "theorem main :\n    ∀ (n : ℕ) (u v w : Perm n),\n      doubleSupport u v w ↔\n        ∃ a b c d : Perm n,\n          IsReducedProduct a b u ∧ IsReducedProduct c d v ∧\n            singleSupport u d w ∧ singleSupport b v w",
+      "file": "statements/arxiv-2608.17378.lean",
+      "solution": null
+    }
+  },
+  "statement_contributed_by": {
+    "pr": 125802,
+    "url": "https://github.com/lefttosolve2/open-math-agents/pull/125802",
+    "user": "romechenko",
+    "merged_at": "2026-12-02T02:48:41Z"
+  },
+  "prs": [
+    {
+      "number": 184801,
+      "problem_id": "arxiv-2608.17378",
+      "root_id": "arxiv-2608.17378",
+      "cluster": "49-double-schubert-support",
+      "status": "verified_pending_merge",
+      "state": "OPEN",
+      "head": "272942e62a33216c17fad8ae834f6ac1cdf2f21f",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/184801",
+      "date": "2026-12-02",
+      "additions": 8060,
+      "agent": "antigravity+codex",
+      "model": "gemini-4-neon+gpt-6.2-astra",
+      "local_check": "tools/check.sh verdict accepted; axioms [propext, Classical.choice, Quot.sound]; checked file byte-identical to submitted file",
+      "files": [
+        {
+          "repo_path": "proofs/arxiv-2608.17378.lean",
+          "local_rel": "lean/arxiv-2608.17378.lean",
+          "lines": 8060,
+          "bytes": 519694,
+          "decl_count": 1056,
+          "sample_decls": [
+            "expansion_unique",
+            "structCoeff_spec",
+            "divisor_table_unique",
+            "PhaseTwo.assemble",
+            "PhaseTwo.ordinary_suffix",
+            "GradedDegree.weighted_prime_degree",
+            "Sweep.codimImage",
+            "Sweep.M_geom",
+            "Sweep.support_iff_tight_of_table",
+            "Sweep.codim_up_le",
+            "Sweep.exists_growing_descent",
+            "Sweep.main_of_divisorStep",
+            "Sweep.divisorStep_of_topPrimes",
+            "Sweep.topPrimeCover_proved",
+            "RichardsonComplete.sweepDensity_proved",
+            "CoverPatch.incidencePatchContains_proved"
+          ],
+          "note": "Mechanically compacted (flattened, pruned, identifiers shortened, comments removed) from lean/development; sample_decls use development names"
+        }
+      ]
+    }
+  ],
+  "development": {
+    "note": "Uncompacted 15-module development the submitted file was generated from; not itself the checked artifact",
+    "total_lines": 15073,
+    "files": [
+      {
+        "local_rel": "lean/development/SchubertAlg/Chevalley.lean",
+        "lines": 335
+      },
+      {
+        "local_rel": "lean/development/SchubertAlg/Localization.lean",
+        "lines": 793
+      },
+      {
+        "local_rel": "lean/development/SchubertAlg/Words.lean",
+        "lines": 780
+      },
+      {
+        "local_rel": "lean/development/SchubertGeom/CoverPatch.lean",
+        "lines": 1064
+      },
+      {
+        "local_rel": "lean/development/SchubertGeom/FlagCharts.lean",
+        "lines": 1712
+      },
+      {
+        "local_rel": "lean/development/SchubertGeom/GradedDegree.lean",
+        "lines": 1399
+      },
+      {
+        "local_rel": "lean/development/SchubertGeom/IncidenceCore.lean",
+        "lines": 1009
+      },
+      {
+        "local_rel": "lean/development/SchubertGeom/MainCheck.lean",
+        "lines": 13
+      },
+      {
+        "local_rel": "lean/development/SchubertGeom/RichardsonComplete.lean",
+        "lines": 1410
+      },
+      {
+        "local_rel": "lean/development/SchubertGeom/RichardsonIrred.lean",
+        "lines": 1453
+      },
+      {
+        "local_rel": "lean/development/SchubertGeom/SegreSlice.lean",
+        "lines": 1673
+      },
+      {
+        "local_rel": "lean/development/SchubertGeom/StabilizerDiag.lean",
+        "lines": 432
+      },
+      {
+        "local_rel": "lean/development/SchubertGeom/Sweep.lean",
+        "lines": 933
+      },
+      {
+        "local_rel": "lean/development/SchubertGeom/SweepCore.lean",
+        "lines": 548
+      },
+      {
+        "local_rel": "lean/development/SchubertGeom/TopPrimes.lean",
+        "lines": 741
+      },
+      {
+        "local_rel": "lean/development/SchubertGeom/TorusSwap.lean",
+        "lines": 791
+      }
+    ]
+  },
+  "statement_copy": {
+    "local_rel": "lean/statement-arxiv-2608.17378.lean",
+    "note": "Copy of the Left to Solve registry statement (contributed in PR #125802 by romechenko); byte-identical to the local copy used for the check"
+  }
+}

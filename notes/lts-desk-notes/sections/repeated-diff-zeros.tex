@@ -1,0 +1,25 @@
+\section{Zeros under repeated differentiation: tightness for every law, radial laws without moments}\label{sec:repeated-diff-zeros}
+
+\paragraph{Source.} Jeremy Hoskins and Zakhar Kabluchko, \emph{Dynamics of zeroes under repeated differentiation}, arXiv:2010.14320, \S1.1, equation~(1)~\cite{repeated-diff-zeros-hk}. Left to Solve problem \code{arxiv-2010.14320} (\url{https://lefttosolve.com/p/arxiv-2010.14320}).
+
+\paragraph{Statement.} Let $\mu_0$ be a Borel probability measure on $\C$, let $Z_1,Z_2,\dots$ be i.i.d.\ with law $\mu_0$, put $P_n(z)=\prod_{j\le n}(z-Z_j)$ and fix $t\in[0,1)$. The conjecture asserts that the measure $\frac1n\sum_{w}\delta_w$, summed over the zeros $w$ of $P_n^{(\lfloor tn\rfloor)}$ with multiplicity, converges weakly in probability to a deterministic measure $\mu_t$ of total mass $1-t$. The Lean statement \code{OMA.S_arxiv_2010_14320.main} asks for this for every $\mu_0$ (no moment condition), tested against every bounded continuous $f$. Known cases include $t=0$ (law of large numbers), rotationally invariant $\mu_0$ with finite logarithmic moment (O'Rourke~\cite{repeated-diff-zeros-orourke}; Jalowy~\cite{repeated-diff-zeros-jalowy} under stronger moment conditions), and orders $k=o(n)$ for general laws (Zhu~\cite{repeated-diff-zeros-zhu}). The finite-cluster results of H\"agg and Shapiro~\cite{repeated-diff-zeros-haggshapiro} appear to imply the case of finitely supported $\mu_0$; that inference is not checked here.
+
+\paragraph{What was established.} For every law $\mu_0$ the derivative zero measures are tight, and for every rotationally invariant law the conjectured convergence holds without any moment condition.
+\begin{enumerate}
+\item \emph{A deterministic tail bound.} For every monic $P\in\C[z]$ of degree $n\ge1$, every $0\le k<n$ and all $R,h>0$,
+\[
+\frac{N(P^{(k)},Re^h)}{n}\;\le\;\frac{N(P,R)}{n}+\frac{4\log2}{h},
+\]
+where $N(Q,\rho)$ counts zeros of modulus at least $\rho$. The proof compares the Newton-polygon functions $\max_j(\log|c_j|+jx)$ of $P$ and of the monic normalization of $P^{(k)}$ (whose coefficients are multiplied by a nonincreasing sequence), and converts between coefficients and zeros by Jensen's formula. Consequence: for \emph{every} $\mu_0$, including laws with infinite logarithmic moment, the derivative zero measures are almost surely tight, so every subsequential limit has mass exactly $1-t$. A counterexample cannot come from mass escaping to infinity.
+\item \emph{Rotationally invariant laws without a moment condition.} For every rotationally invariant $\mu_0$ we give an argument for convergence to the deterministic measure $\Delta v/(2\pi)$, where, writing $R=|Z_1|$,
+\[
+v(r)=\min_{s>r}\Bigl\{\mathbb{E}\log\frac{\max(s,R)}{\max(1,R)}-t\log(s-r)\Bigr\}.
+\]
+The argument follows O'Rourke's method~\cite{repeated-diff-zeros-orourke} and uses his conditional anti-concentration lemma for multiaffine expressions in uniform phases; the new step divides out $\max(1,|Z_j|)$ before taking logarithms, so that every summand in the law of large numbers is bounded and no logarithmic moment is needed.
+\item \emph{Numerics.} Interval-arithmetic evaluations (768-bit Arb balls, Jensen's formula with Graeffe iteration) of three disk test functions for $k=n/2$, $n\in\{16,32,64\}$ and five laws, including two with infinite logarithmic moment, showed no sign of non-convergence.
+\end{enumerate}
+\emph{Status:} items~1 and~2 are argued on paper, not machine-checked; item~2 depends on the cited lemma of O'Rourke. Item~3 is a numerical computation.
+
+\paragraph{What remains open.} The general case: for a non-radial law (for example one with infinitely many atoms or a continuous non-radial part) it is not shown that the bounded part of the zero measure settles to a single deterministic limit. Tightness rules out loss of mass but not a spread of possible limits inside a bounded region.
+
+\paragraph{Working folder.} \code{101-lts-repeated-diff-zeros}.

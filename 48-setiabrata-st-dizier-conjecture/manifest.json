@@ -1,0 +1,100 @@
+{
+  "cluster": "48-setiabrata-st-dizier-conjecture",
+  "root_ids": [
+    "arxiv-2410.08038"
+  ],
+  "pr_count": 1,
+  "merged_count": 0,
+  "verified_pending_count": 1,
+  "has_direct_root_proof": true,
+  "total_lean_lines": 741,
+  "total_declarations": 116,
+  "note": "Formalization of a known result: Conjecture 1.5 of Setiabrata-St. Dizier (arXiv:2410.08038) was proved by St. Dizier, Setiabrata and Yu (FPSAC 2026, Sem. Lothar. Combin. 95B, Article #83, Theorem 1.4).",
+  "catalog": {
+    "arxiv-2410.08038": {
+      "title": "Double orthodontia formulas and Lascoux positivity",
+      "difficulty": 70,
+      "kind": "open",
+      "category": "research open (formalized here)",
+      "fields": [
+        "Combinatorics"
+      ],
+      "ref": "https://arxiv.org/abs/2410.08038",
+      "authors": [
+        "Linus Setiabrata",
+        "Avery St. Dizier"
+      ],
+      "statement": "We conjecture that this positivity result holds for all $w\\in S_n$.\n\nWe give a new formula for double Grothendieck polynomials based on Magyar's orthodontia algorithm for diagrams. Our formula implies a similar formula for double Schubert polynomials $\\mathfrak S_w(\\mathbf x;\\mathbf y)$. We also prove a curious positivity result: for vexillary permutations $w\\in S_n$, the polynomial $x_1^n\\dots x_n^n \\mathfrak S_w(x_n^{-1}, \\dots, x_1^{-1}; 1,\\dots,1)$ is a graded nonnegative sum of Lascoux polynomials. We conjecture that this positivity result holds for all $w\\in S_n$. This conjecture would follow from a problem of independent interest regarding Lascoux positivity of certain products of Lascoux polynomials.",
+      "lean": "theorem main : ∀ (n : ℕ) (L : Composition n → Poly n), IsLascoux L →\n    ∀ (α : Composition n) (i : ℕ), 1 ≤ i → i ≤ n →\n      ∃ (support : Finset (Composition n)) (c : Composition n → ℕ),\n        initialProduct i * L α =\n          ∑ β ∈ support, MvPolynomial.C ((-1 : ℤ) ^ (weight β + weight α + i) * c β) * L β",
+      "file": "statements/arxiv-2410.08038.lean",
+      "decl": "OMA.S_arxiv_2410_08038.main",
+      "upstream_commit": "9097e2f90e66d2f6244209cb1c07f7120d17ec53"
+    }
+  },
+  "prs": [
+    {
+      "number": 184693,
+      "problem_id": "arxiv-2410.08038",
+      "root_id": "arxiv-2410.08038",
+      "cluster": "48-setiabrata-st-dizier-conjecture",
+      "status": "open",
+      "state": "OPEN",
+      "head": "9e5469ed3b300d1c981334e3f062d3b04e994e78",
+      "branch": "oma/arxiv-2410.08038",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/184693",
+      "date": "2026-12-02",
+      "additions": 741,
+      "agent": "codex",
+      "model": "gpt-6.2-astra",
+      "files": [
+        {
+          "repo_path": "proofs/arxiv-2410.08038.lean",
+          "local_rel": "lean/arxiv-2410.08038.lean",
+          "lines": 741,
+          "decl_count": 116,
+          "sha256": "2f276915e06bb562567ccdcf7fe3fec086c9650e0478855abca767f5e2235c0b",
+          "sample_decls": [
+            "D",
+            "D_braid",
+            "recurrence",
+            "op_tie",
+            "op_basis",
+            "Rep",
+            "exchange",
+            "Rep.absorb",
+            "M_10",
+            "M_01",
+            "M_comm",
+            "Pos",
+            "Pos.op",
+            "Pos.witnesses",
+            "block_pos",
+            "terminal",
+            "positive",
+            "initial_in_field",
+            "OMA.solution"
+          ]
+        }
+      ]
+    }
+  ],
+  "local_verification": {
+    "pre_submission": "Two ProofCheck.olean files (Lean 4.33.1) built from byte-identical copies in the local working folder, each beside an Audit.lean checking type_of% @OMA.S_arxiv_2410_08038.main := @OMA.solution; no compiler or audit log saved.",
+    "rerun_2026_12_02": {
+      "lean": "4.33.1",
+      "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+      "formal_conjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+      "errors": 0,
+      "warnings_in_proof": 0,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "lint": "PR body reports tools/lint.py {ok: true, errors: []}; no log saved.",
+    "review": "Not independently reviewed."
+  }
+}

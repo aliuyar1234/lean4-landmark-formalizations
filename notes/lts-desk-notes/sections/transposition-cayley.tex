@@ -1,0 +1,19 @@
+\section{Integral transposition Cayley graphs are cographs through 13 vertices}
+\label{sec:transposition-cayley}
+
+\paragraph{Source.} Alireza Abdollahi, Majid Arezoomand and Mahdi Ebrahimi \cite{transposition-cayley-AAE}, arXiv:2305.00279, Conjecture~1. Left to Solve problem \code{arxiv-2305.00279} (\url{https://lefttosolve.com/p/arxiv-2305.00279}).
+
+\paragraph{Statement.} For a graph $G$ on $\{1,\dots,n\}$ let $T(G)$ be the set of transpositions $(u\,v)$, $uv\in E(G)$. The authors prove that $\mathrm{Cay}(S_n,T(G))$ is integral when $G$ is a \emph{generalized complete multipartite graph}, and conjecture the converse. The Left to Solve Lean statement phrases the right-hand side through a recursive predicate (\code{GeneralizedAtMost}); an elementary induction (on paper) shows that this predicate describes exactly the cographs, i.e.\ the graphs with no induced $P_4$. So the Lean target reads: $\mathrm{Cay}(S_n,T(G))$ is integral if and only if $G$ is a cograph.
+
+\paragraph{What was established.} The conjecture holds for every graph on at most $13$ vertices and for every graph of modular width at most nine. Write $L_k(G)$ for the $k$-token Laplacian (the action of $|E|\,I-\sum_{uv\in E}(u\,v)$ on $k$-subsets).
+\begin{enumerate}
+\item \emph{Closure properties.} Integrality is preserved and reflected by complementation and by disjoint unions (via central class sums). If $M$ is a module, $G$ is integral if and only if $G[M]$ is integral and the graph obtained by deleting the edges inside $M$ is integral. Using the matrix-tree theorem, a smallest counterexample has composite order, and both it and its complement are connected.
+\item \emph{Infinite families.} Every rook graph $K_m\square K_n$ that is not a cograph (i.e.\ other than $m=1$, $n=1$ or $m=n=2$) is not integral, and the same holds for the complements $K_m\times K_n$: for $m\neq n$ the two-token quotient has eigenvalues $m+n\pm\sqrt{(m-n)^2+4}$; for $m=n\ge 4$ a six-class quotient has eigenvalues with discriminant $q^2+16$; $K_3\square K_3$ needs the three-token layer. Any substitution of nonempty graphs into the four vertices of $P_4$ is not integral. Together with item 3 this covers all graphs of modular width at most nine.
+\item \emph{Finite range.} Every graph on at most $13$ vertices satisfies the conjecture: every non-cograph with integral ordinary Laplacian has a non-integral eigenvalue of $L_2$ or $L_3$. Orders $8$--$10$ were checked from McKay's lists of all graphs, independently of any spectral catalogue; order $11$ then follows from the prime-order reduction. Order $12$ uses the Laplacian-integral catalogue of Johnston, Plosker and Varona \cite{transposition-cayley-JPV}, whose generation used a floating-point filter, so completeness at order $12$ rests on that catalogue; order $13$ is derived from orders $\le 12$ by the component and prime-order arguments. Acceptance tests are exact (a modular polynomial test, then exact factorization of minimal polynomials).
+\end{enumerate}
+
+\paragraph{Status.} Items 1--2 and the cograph identification are argued on paper, not machine-checked. Item 3 is a local computation (Python with FLINT), not checked in Lean. Token-graph spectra are studied in \cite{transposition-cayley-tokens}, and integrality of token graphs of cographs is proved in \cite{transposition-cayley-Verma}.
+
+\paragraph{What remains open.} The converse direction for prime graphs (no nontrivial modules) on $14$ or more vertices; the module arguments give no reduction there.
+
+\paragraph{Working folder.} \code{66-lts-bh-fdr-gaussian/target_2305_00279}.

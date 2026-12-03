@@ -33,62 +33,58 @@
   \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
 }{}
 
-\title{\textbf{Machine-Checked Formalization of Beker's Bound for Erd\H{o}s Problem 787 in Lean 4}}
+\title{\textbf{Beker's $(\log n)^{1+c}$ Sum-Free Subset Bound for Erd\H{o}s Problem~787, $c < 1/68$: A Lean~4 Proof}}
 \author{Ali Uyar\\
 \small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
-\date{November 2026}
+\date{November 2026\\ \small Revised December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We present a complete, machine-checked Lean~4 formalization of Adrian Beker's 2025 breakthrough lower bound for Erd\H{o}s Problem~787 on sum-free subsets of arbitrary finite sets of real numbers. Writing $g(n)$ for the largest integer such that every $n$-element set $A \subset \R$ contains a subset $S \subseteq A$ of size $g(n)$ whose pairwise distinct sums $(S \hat{+} S)$ avoid $A$, Beker proved that $g(n) \gg (\log n)^{1 + 1/68 + o(1)}$, surpassing the logarithmic barrier by a polynomial power for the first time. Our formalization proves the exact target statement \code{Erdos787.erdos_787.variants.beker} from the \code{FormalConjectures} benchmark: for every $0 < c < 1/68$ and all sufficiently large $n \in \N$, $(\log n)^{1+c} \le g(\R, n)$. The self-contained Lean~4 artifact spans 11{,}626 lines and 420 cataloged declarations (merged as Open Math Agents PR~\#67851), compiling against \code{Mathlib} with zero \code{sorry}, zero \code{native_decide}, and only the standard Lean~4 logical axioms \code{[propext, Classical.choice, Quot.sound]}. This companion paper documents the mathematical background, the multi-stage formalization architecture from Freiman modeling to Bohr-set density increments and quantitative graph counting, and the verification audit.
+We prove in Lean~4 Adrian Beker's 2025 lower bound for the Erd\H{o}s--Moser sum-free set problem (Erd\H{o}s Problem~787). Writing $g(n)$ for the largest integer such that every $n$-element set $A \subset \R$ contains a subset $S \subseteq A$ of size $g(n)$ whose sums of distinct elements avoid $A$, Beker proved that $g(n) \ge (\log n)^{1+c}$ for every $0 < c < 1/68$ and all large $n$. A bound of this shape, $(\log n)^{1+c} \ll g(n)$ for some $c > 0$, was first obtained by Sanders (2021); Beker's contribution is a new proof via improved bounds for $k$-configurations, with an explicit admissible range for $c$. A single 11{,}626-line Lean file proves the target statement \code{Erdos787.erdos_787.variants.beker} from the \code{formal-conjectures} repository directly; it was accepted by the Left to Solve Lean checker and merged as Open Math Agents PR~\#67851. The file carries Beker's whole argument with explicit constants: the transfer from $\R$ to $\Z$ and Sanders' peeling, valuation pruning, Balog--Szemer\'edi--Gowers and a Freiman isomorphism of order~6 into $\Z/P\Z$, a Kelley--Meka density-increment iteration on regular Bohr sets, and Beker's quantitative $k$-partite graph-counting step. Substantial parts of the file are adapted from earlier Apache-2.0 Open Math Agents proofs (the Sanders and integer-model variants of Erd\H{o}s~787 and a Kelley--Meka formalization for Erd\H{o}s~3); Section~\ref{sec:provenance} lists these sources.
 \end{abstract}
 
 \section{Mathematical Background and Formalized Statement}
 
 \subsection{Historical Context}
-A classical problem in additive combinatorics, posed by Erd\H{o}s (listed as Erd\H{o}s Problem~787), asks for the largest guaranteed size $g(n)$ of a subset $S$ of an arbitrary $n$-element set $A \subset \R$ such that no two distinct elements of $S$ sum to an element of $A$; equivalently, the restricted sumset
+Erd\H{o}s and Moser asked for the largest guaranteed size $g(n)$ of a subset $S$ of an arbitrary $n$-element set $A \subset \R$ such that no two distinct elements of $S$ sum to an element of $A$; equivalently, the restricted sumset
 \[
 S \hat{+} S := \{x + y : x, y \in S,\; x \neq y\}
 \]
-is disjoint from $A$. Early work by Klarner and Erd\H{o}s established logarithmic lower bounds $g(n) \gg \log n$, and Choi (1971) highlighted structural connections with sets avoiding linear patterns such as three-term arithmetic progressions. Subsequent advances by Ruzsa \cite{Ruzsa2005}, Sudakov, and Sanders \cite{Sanders2012} pushed the lower bound to $(\log n)(\log\log n)^c$ and quasi-logarithmic refinements via Freiman modeling, Balog--Szemer\'edi--Gowers (BSG) decompositions, and Fourier-analytic density increments.
+is disjoint from $A$. The problem is listed as Erd\H{o}s Problem~787 (\url{https://www.erdosproblems.com/787}). Choi observed that one may assume $A \subset \Z$; in \cite{Choi1971} he proved $g(n) \ge \log_2 n$ (Klarner had earlier obtained a bound of order $\log n$, see \cite{Beker2025}) and the upper bound $g(n) \le n^{2/5+o(1)}$. Ruzsa \cite{Ruzsa2005} proved the upper bound $g(n) \le \exp(O(\sqrt{\log n}))$, which is still the best known upper bound. On the lower-bound side, Sudakov, Szemer\'edi and Vu \cite{SSV2005} obtained the first superlogarithmic bound, and Sanders \cite{Sanders2021} proved $g(n) \gg (\log n)^{1+c}$ for some absolute constant $c > 0$.
 
-In 2025, Adrian Beker \cite{Beker2025} broke the $(\log n)^{1+o(1)}$ barrier altogether, establishing a polynomial-power improvement in the exponent of $\log n$.
+Beker \cite{Beker2025} gave a new proof of a lower bound of the same shape. His main result is a bound for sets of integers without non-degenerate $k$-configurations (a $k$-configuration consists of $k$ elements together with their pairwise arithmetic means): if $N \ge \exp(Ck^{68}\log(2/\alpha)^{16})$, every subset of $[N]$ of density at least $\alpha$ contains a non-degenerate $k$-configuration. The proof combines a quantitative refinement of the graph counting lemma of Filmus, Hatami, Hosseini and Kelman \cite{FHHK2023} with the density-increment method of Kelley and Meka \cite{KelleyMeka2023} on Bohr sets. Following Sanders' reduction \cite[Proposition~2.7]{Sanders2021} with explicit constants, this yields:
 
 \begin{theorem}[Beker {\cite[Theorem~1.2]{Beker2025}}]
-For every real constant $c$ with $0 < c < \frac{1}{68}$, every sufficiently large $n \in \N$ satisfies
-\[
-(\log n)^{1+c} \le g(n).
-\]
-Equivalently, $g(n) \gg (\log n)^{1 + 1/68 + o(1)}$ as $n \to \infty$.
+Let $0 < c < \frac{1}{68}$. Then every sufficiently large finite set $A \subseteq \Z$ contains a subset $B \subseteq A$ of size at least $(\log |A|)^{1+c}$ such that $b_1 + b_2 \notin A$ for all distinct $b_1, b_2 \in B$.
 \end{theorem}
 
-Beker's proof adapts the Kelley--Meka spectral $L^p$-metric density-increment methodology \cite{KelleyMeka2023} from three-term arithmetic progressions to a richer $k$-element additive configuration: a subset $S \subseteq A$ of cardinality $k$ such that for all distinct $x, y \in S$, there exists $z \in A$ with $x + y = 2z$. Avoiding this configuration inside a dense subset of $\Z/P\Z$ yields a Kelley--Meka-type density upper bound whose dependence on $k$ is polynomial in $k^{68}$ inside the exponent, which in turn feeds into Sanders' peeling and Ruzsa's modeling pipeline to produce the exponent $1 + 1/68 - o(1)$.
+Beker states the result for $A \subseteq \Z$; by Choi's observation it transfers to finite subsets of $\R$, giving $g(n) \ge (\log n)^{1+c}$ for every $c < 1/68$ and all large $n$. Beker explicitly does not claim an improvement over Sanders in the value of $c$ \cite{Beker2025}. Erd\H{o}s Problem~787 itself, the true order of $g(n)$, remains open, with the gap between $(\log n)^{1+c}$ and $\exp(O(\sqrt{\log n}))$.
 
 \subsection{Formalized Target Statement}
-In the \code{FormalConjectures} repository (\code{FormalConjectures/ErdosProblems/787.lean}), the function $g(\R, n)$ is formalized as \code{Erdos787.g} applied to $\R$ and $n$, and Beker's theorem is specified verbatim as:
+In the \code{formal-conjectures} repository (\code{FormalConjectures/ErdosProblems/787.lean}), the function $g$ is formalized as \code{Erdos787.g}, taking the ambient type ($\R$ here) and $n$, and Beker's bound is stated as:
 \begin{leancode}
 theorem erdos_787.variants.beker :
     $\forall$ c : $\R$, 0 < c $\to$ c < 1 / 68 $\to$
       $\forall^{\mathsf{f}}$ n : $\N$ in atTop, Real.log n ^ (1 + c) $\le$ (g $\R$ n : $\R$)
 \end{leancode}
-Our formalization provides a direct root proof of this theorem via the top-level declaration:
+This is the statement over $\R$, i.e.\ Beker's Theorem~1.2 combined with the transfer from $\Z$ to $\R$; the formal proof carries out that transfer itself (\code{integer_model}, Section~\ref{sec:stage1}). The proof file proves this theorem directly via the top-level declaration:
 \begin{leancode}
 theorem OMA.solution : type_of% @Erdos787.erdos_787.variants.beker :=
   Erdos787Beker.beker_of_cyclic_density
     (Erdos787Beker.cyclicDensity_of_local_increment
       Erdos787Beker.local_increment_estimate)
 \end{leancode}
-The entire proof chain is machine-checked directly against the exact target signature with no intermediate axioms or unproved reductions.
+The proof does not depend on intermediate axioms or on unproved reduction steps. On Left to Solve, the problem page \url{https://lefttosolve.com/p/Erdos787.erdos_787.variants.beker} lists reduction steps proposed by other participants; this proof does not use them, and they remain open there.
 
-\section{Formalization Architecture and Proof Engineering}
+\section{Formalization Architecture}
 
-The proof file \code{Erdos787.erdos_787.variants.beker.lean} is organized inside the namespace \code{Erdos787Beker} (with an inner \code{BohrSet} namespace) as a four-stage reduction pipeline summarized in Table~\ref{tab:arch-09}. Each stage isolates a crisp mathematical interface proposition so that analytical, combinatorial, and group-theoretic arguments decouple cleanly.
+The proof file \code{Erdos787.erdos_787.variants.beker.lean} is organized inside the namespace \code{Erdos787Beker} (with an inner \code{BohrSet} namespace) as a four-stage reduction, summarized in Table~\ref{tab:arch-09}. Each stage ends in an interface proposition, so that the combinatorial, Fourier-analytic and graph-counting parts are proved separately.
 
 \begin{table}[ht]
 \centering
-\caption{Four-stage proof pipeline in \code{Erdos787.erdos_787.variants.beker.lean}.}
+\caption{Four-stage proof structure of \code{Erdos787.erdos_787.variants.beker.lean}.}
 \label{tab:arch-09}
 \begin{tabular}{@{} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{5.5cm} >{\raggedright\arraybackslash}p{6.2cm} @{}}
 \toprule
@@ -96,18 +92,18 @@ Stage & Key Lean Declarations & Mathematical Role \\
 \midrule
 1. Peeling \& Integer Model & \code{integer_model}, \code{sanders_peel_step}, \code{Extraction}, \code{beker_of_extraction} & Reduces real $n$-sets to asymmetric integer extraction pairs $U \subseteq V$ \\
 2. Modeling \& Dilates & \code{DisjointDilate}, \code{ruzsa_modeling_6}, \code{HasConfiguration}, \code{CyclicDensityEstimate} & Valuation pruning, BSG/Pl\"unnecke, and Freiman-6 transfer into $\Z/P\Z$ \\
-3. Bohr Iteration Engine & \code{BohrSet}, \code{LocalConfigurationSet}, \code{LocalIncrementEstimate}, \code{cyclicDensity_of_local_increment} & Regular Bohr calculus, $L^p$ spectral smoothing, and density-increment loop \\
-4. Graph Counting Step & \code{quantitative_graph_counting}, \code{local_graph_reduction}, \code{local_increment_estimate} & $k$-partite sum-graph dichotomy and doubling-automorphism gain lifting \\
+3. Bohr Iteration & \code{BohrSet}, \code{LocalConfigurationSet}, \code{LocalIncrementEstimate}, \code{cyclicDensity_of_local_increment} & Regular Bohr sets, $L^p$ spectral smoothing, and density-increment loop \\
+4. Graph Counting Step & \code{quantitative_graph_counting}, \code{local_graph_reduction}, \code{local_increment_estimate} & $k$-partite sum-graph dichotomy and transfer of gains through the doubling automorphism \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Stage 1: Real-to-Integer Modeling and Sanders Peeling}
-The first stage reduces arbitrary finite real sets $A \subset \R$ to positive integer sets and then to an asymmetric extraction problem.
+\subsection{Stage 1: Real-to-Integer Modeling and Sanders Peeling}\label{sec:stage1}
+The first stage reduces arbitrary finite real sets $A \subset \R$ to positive integer sets and then to an asymmetric extraction problem. The code of this stage is largely adapted from earlier Open Math Agents proofs (Section~\ref{sec:provenance}).
 \begin{itemize}
-  \item \textbf{Integer modeling (\code{integer_model}, \code{pullback_sumfree}, \code{le_g_of_pos_int}):} Using a $\Q$-linear projection on the finite-dimensional $\Q$-span of $A$, any finite subset $A \subset \R$ admits a Freiman-isomorphic model in the positive integers that preserves the disjointness of restricted sumsets. Consequently, proving a lower bound on $g$ for positive integer sets implies the bound for $\R$.
-  \item \textbf{Ordered slices and peeling (\code{exists_top_slice}, \code{sanders_peel_step}):} Following Sanders' iterative peeling scheme, \code{sanders_peel_step} inductively extracts $k$-element subsets whose restricted sumsets avoid an ambient set $V$ whenever a sub-extraction hypothesis holds on pairs $U \subseteq V \subset \Z$ with small complement $|V \setminus U| \le |U|/\ell$.
-  \item \textbf{Extraction interface (\code{Extraction}, \code{beker_of_extraction}):} The file formalizes the exact threshold predicate:
+  \item \textbf{Integer modeling (\code{integer_model}, \code{pullback_sumfree}, \code{le_g_of_pos_int}):} Using a $\Q$-linear functional on the $\Q$-span of $A$, any finite subset $A \subset \R$ admits an injective map to $\Z$ that preserves all relations $a + b = c$ within $A$, and hence the disjointness of restricted sumsets from $A$. Consequently, a lower bound on $g$ for positive integer sets implies the bound for $\R$.
+  \item \textbf{Ordered slices and peeling (\code{exists_top_slice}, \code{sanders_peel_step}):} Following Sanders' iterative peeling scheme, \code{sanders_peel_step} inductively extracts $k$-element subsets whose restricted sumsets avoid an ambient set $V$, given an extraction hypothesis on pairs $U \subseteq V \subset \Z$ with small complement $|V \setminus U| \le |U|/\ell$.
+  \item \textbf{Extraction interface (\code{Extraction}, \code{beker_of_extraction}):} The file states the threshold predicate (cf.\ \cite[Proposition~4.1]{Beker2025}, which is \cite[Proposition~2.7]{Sanders2021} with explicit constants):
   \begin{leancode}
 def Extraction : Prop :=
   $\forall$ d : $\R$, 68 < d $\to$ $\forall^{\mathsf{f}}$ k : $\N$ in atTop, $\forall$ U V : Finset $\Z$,
@@ -115,15 +111,15 @@ def Extraction : Prop :=
     ((V $\setminus$ U).card : $\R$) $\le$ (1 / (k : $\R$) ^ 29) * U.card $\to$
     $\exists$ S $\subseteq$ U, S.card = k $\land$ Disjoint S.restrictedSumset V
   \end{leancode}
-  The theorem \code{beker_of_extraction} deduces \code{Erdos787.erdos_787.variants.beker} from \code{Extraction} by picking intermediate exponents $c < a < 1/68$ and $68 < d < 1/a$, then tracking the logarithmic blowup of the peeling recursion.
+  The theorem \code{beker_of_extraction} deduces \code{Erdos787.erdos_787.variants.beker} from \code{Extraction} by choosing intermediate exponents $c < a < 1/68$ and $68 < d < 1/a$ and tracking the logarithmic loss of the peeling recursion.
 \end{itemize}
 
 \subsection{Stage 2: Valuation Pruning, BSG, and Freiman-6 Cyclic Modeling}
-To discharge \code{Extraction}, the second stage converts a counterexample $(U, V)$ with no $k$-element sum-free subset into a dense configuration-free subset of a prime cyclic group $\Z/P\Z$.
+To discharge \code{Extraction}, the second stage converts a counterexample $(U, V)$ with no $k$-element sum-free subset into a dense configuration-free subset of a prime cyclic group $\Z/P\Z$, following the deduction in \cite[Section~4]{Beker2025}.
 \begin{itemize}
-  \item \textbf{Disjoint dilates and doubling (\code{DisjointDilate}, \code{disjointDilate}, \code{pluennecke_add_bound}):} If $U \subseteq V$ contains no $k$-subset with $S \hat{+} S$ disjoint from $V$, valuation pruning combined with Balog--Szemer\'edi--Gowers and Pl\"unnecke--Ruzsa (\code{pluennecke_add_bound}) produces a large subset $A \subseteq U$ with polynomial density $|U| \le k^M |A|$, bounded doubling $|A + A| \le k^M |A|$, and disjoint dilate $2 \cdot A \cap V = \emptyset$. This property is encapsulated by \code{DisjointDilate} and established by \code{disjointDilate}.
-  \item \textbf{Freiman-6 isomorphism (\code{IsFreiman6Iso}, \code{ruzsa_modeling_6}):} Lemma \code{ruzsa_modeling_6} models a dense subset $A'' \subseteq A'$ (with $|A'| \le 7|A''|$) into $\Z/P\Z$ for a prime $P$ satisfying $12|6A' - 6A'| < P \le 24|6A' - 6A'|$ via a Freiman isomorphism of order~6.
-  \item \textbf{Configuration transfer (\code{HasConfiguration}, \code{extract_from_model}, \code{CyclicDensityEstimate}):} In any additive group $G$, \code{HasConfiguration k A} asserts the existence of a $k$-subset $S \subseteq A$ such that every pair of distinct $x, y \in S$ satisfies $x + y = z + z$ for some $z \in A$. By \code{extract_from_model}, if the cyclic image $f(A)$ contains such a configuration while $2 \cdot A$ is disjoint from $V$, then pulling $S$ back yields a $k$-subset of $U$ with $S \hat{+} S$ disjoint from $V$. Thus \code{beker_of_density_and_dilate} and \code{beker_of_cyclic_density} reduce Beker's entire theorem to \code{CyclicDensityEstimate}:
+  \item \textbf{Disjoint dilates and doubling (\code{DisjointDilate}, \code{disjointDilate}, \code{pluennecke_add_bound}):} If $U \subseteq V$ contains no $k$-subset $S$ with $S \hat{+} S$ disjoint from $V$, valuation pruning combined with Balog--Szemer\'edi--Gowers and Pl\"unnecke--Ruzsa (\code{pluennecke_add_bound}) produces a subset $A \subseteq U$ with $|U| \le k^M |A|$, $|A + A| \le k^M |A|$, and $2 \cdot A \cap V = \emptyset$. This property is the proposition \code{DisjointDilate}, proved as \code{disjointDilate}.
+  \item \textbf{Freiman-6 isomorphism (\code{IsFreiman6Iso}, \code{ruzsa_modeling_6}):} The lemma \code{ruzsa_modeling_6} (a form of Ruzsa's embedding lemma) maps a subset $A'' \subseteq A'$ with $|A'| \le 7|A''|$ into $\Z/P\Z$ for a prime $P$ satisfying $12|6A' - 6A'| < P \le 24|6A' - 6A'|$ via a Freiman isomorphism of order~6.
+  \item \textbf{Configuration transfer (\code{HasConfiguration}, \code{extract_from_model}):} In an additive group $G$, \code{HasConfiguration k A} asserts the existence of a $k$-subset $S \subseteq A$ such that every pair of distinct $x, y \in S$ satisfies $x + y = z + z$ for some $z \in A$, i.e.\ a non-degenerate $k$-configuration. By \code{extract_from_model}, if the cyclic image $f(A)$ contains such a configuration while $2 \cdot A$ is disjoint from $V$, then pulling $S$ back yields a $k$-subset of $U$ with $S \hat{+} S$ disjoint from $V$. Thus \code{beker_of_density_and_dilate} and \code{beker_of_cyclic_density} reduce the theorem to \code{CyclicDensityEstimate}, the cyclic-group form of Beker's density bound:
   \[
   P \le \exp\!\left(C k^{68} \left(\log \frac{2P}{|T|}\right)^{16}\right)
   \]
@@ -131,77 +127,78 @@ To discharge \code{Extraction}, the second stage converts a counterexample $(U, 
 \end{itemize}
 
 \subsection{Stage 3: Regular Bohr Sets and Spectral Density Increments}
-Stage 3 builds a comprehensive Bohr-set calculus in \code{Erdos787Beker.BohrSet} and formalizes the iterative density-increment engine that reduces \code{CyclicDensityEstimate} to a single-step local increment lemma.
+Stage 3 develops Bohr sets in \code{Erdos787Beker.BohrSet} and the iterative density-increment argument that reduces \code{CyclicDensityEstimate} to a single-step local increment statement. The Bohr-set regularity, sampling and local spectrum parts are adapted from an earlier Kelley--Meka formalization (Section~\ref{sec:provenance}).
 \begin{itemize}
-  \item \textbf{Bohr-set data structures (\code{BohrSet}, \code{LocalConfigurationSet}):} A \code{BohrSet G} bundles a finite set of additive characters (\code{frequencies}) and a nonnegative real \code{width} function, with \code{BohrSet.rank}, \code{BohrSet.dilate}, carrier size lower bounds (\code{size_lower_bound}), and regularity convolution estimates (\code{BohrSet.uniformMass_conv_error}). The iteration state is captured by \code{LocalConfigurationSet G}, which packages a regular flat ambient Bohr set \code{ambient}, its uniform \code{radius}, and the current subset \code{points} with tracked density $\alpha$.
-  \item \textbf{Local Fourier and $L^p$-moment smoothing:} The file develops discrete Fourier energy bounds (\code{dft_uniformMass_energy}), regular spectral refinement (\code{regular_spectral_refinement}), complex smoothing (\code{complex_smooth}, \code{smoothingLength_spec}), difference distribution bounds (\code{difference_distribution}), and the Kelley--Meka passage from large $p$-th moments of convolutions to local density increments on refined Bohr sets (\code{density_increment_of_difference_moment}, \code{BohrSet.unbalanced_of_local_moment}, \code{BohrSet.uncenter_diagonal_moment}).
-  \item \textbf{Iteration engine (\code{LocalIncrementEstimate}, \code{cyclicDensity_of_local_increment}):} Given a \code{LocalConfigurationSet} over $\Z/P\Z$ with $\log(\alpha^{-1}) \le L$, \code{LocalIncrementEstimate} offers a dichotomy: either the normalized count of $k$-configurations in \code{s.points} is bounded below by
+  \item \textbf{Bohr-set data structures (\code{BohrSet}, \code{LocalConfigurationSet}):} A \code{BohrSet G} bundles a finite set of additive characters (\code{frequencies}) and a nonnegative real \code{width} for each frequency, with \code{BohrSet.rank}, \code{BohrSet.dilate}, size lower bounds (\code{size_lower_bound}), and regularity convolution estimates (\code{BohrSet.uniformMass_conv_error}). The iteration state is \code{LocalConfigurationSet G}, which packages a regular ambient Bohr set \code{ambient}, its \code{radius}, and the current subset \code{points} with density $\alpha$.
+  \item \textbf{Local Fourier and $L^p$-moment smoothing:} The file contains discrete Fourier energy bounds (\code{dft_uniformMass_energy}), regular spectral refinement (\code{regular_spectral_refinement}), smoothing (\code{complex_smooth}, \code{smoothingLength_spec}), difference distribution bounds (\code{difference_distribution}), and the Kelley--Meka passage from large $p$-th moments of convolutions to local density increments on refined Bohr sets (\code{density_increment_of_difference_moment}, \code{BohrSet.unbalanced_of_local_moment}, \code{BohrSet.uncenter_diagonal_moment}).
+  \item \textbf{Iteration (\code{LocalIncrementEstimate}, \code{cyclicDensity_of_local_increment}):} Given a \code{LocalConfigurationSet} over $\Z/P\Z$ of rank $d$, radius $\rho$ and density $\alpha$ with $\log(\alpha^{-1}) \le L$, \code{LocalIncrementEstimate} is a dichotomy: either the normalized count of $k$-configurations in \code{s.points} is at least
   \[
   \exp\!\Bigl(-\bigl(C k^2 \log k \cdot d(1 + \log d + L) + 2 k d \log(1/\rho)\bigr)\Bigr),
   \]
-  or there exists a translated subset on a refined regular Bohr set with strictly increased density and controlled rank/radius loss. Crucially, the exact $2kd\log(1/\rho)$ radius cost and $k^2 \log k$ rank growth compose across $O(k^2 \log(\alpha^{-1}))$ iterations in \code{cyclicDensity_of_local_increment} (assisted by \code{frequency_rank_bound} and \code{count_of_density_increment}) to deliver the exact $k^{68} (\log(2P/|T|))^{16}$ exponent in \code{CyclicDensityEstimate}.
+  or a translate of a subset lies in a refined regular Bohr set with density increased by a factor $1 + (Ck^5)^{-1}$ and with controlled rank and radius loss. Since each increment multiplies the density by this factor, the iteration in \code{cyclicDensity_of_local_increment} (with \code{frequency_rank_bound} and \code{count_of_density_increment}) terminates after $O(k^5 L)$ steps, and the accumulated rank and radius losses give the $k^{68} (\log(2P/|T|))^{16}$ exponent in \code{CyclicDensityEstimate}.
 \end{itemize}
 
 \subsection{Stage 4: Quantitative Graph Counting and Local Reduction}
-The final 2{,}000 lines establish \code{local_increment_estimate} by interpreting the additive relation $x + y \in 2A$ across nested Bohr windows as a $k$-partite graph counting problem, following Section~4 of Beker \cite{Beker2025}.
+The final roughly 1{,}600 lines prove \code{local_increment_estimate} by interpreting the relation $x + y \in 2 \cdot A$ across nested Bohr windows as a $k$-partite graph counting problem, corresponding to Beker's quantitative graph counting lemma \cite[Section~2]{Beker2025} (a refinement of \cite[Theorem~2.1]{FHHK2023}) and his density-increment proposition \cite[Section~3]{Beker2025}.
 \begin{itemize}
-  \item \textbf{Graph counting dichotomy (\code{quantitative_graph_counting}, \code{local_sum_graph}):} Using \code{edge_moment_of_centered_grid} and \code{star_moment_le_product}, \code{quantitative_graph_counting} proves that a $k$-partite graph either has many $k$-cliques or exhibits either a centered row-degree discrepancy on a large vertex subset or an asymmetric dense bipartite rectangle. Applying this to \code{sumEdgeDensity Q S T} (the average indicator of $x + y \in Q$) yields \code{local_sum_graph} and \code{local_graph_reduction}.
-  \item \textbf{Doubling equivalence and gain lifting (\code{LocalConfigurationSet.map}, \code{local_graph_windows}, \code{local_rectangle_increment}, \code{lift_graph_gain}):} Since $P > 2$ is odd, doubling $y \mapsto y + y$ defines an additive automorphism \code{BohrSet.doublingEquiv P}. The lemma \code{local_graph_windows} aligns ordinary vertex sets and doubled midpoint sets on a common translate; \code{local_rectangle_increment} converts a dense sum rectangle into a convolution moment gain on the midpoint set; and \code{lift_graph_gain} pulls back any density increment on doubled midpoints through the doubling automorphism without distorting rank or width.
-  \item \textbf{Parameter calibration (\code{favorable_count_cost}, \code{mixing_windows}, \code{graph_scale_parameters}, \code{refinement_width}, \code{refinement_rank}, \code{graph_order_bounds}):} All numerical constants are tracked explicitly (culminating in $C = 16^{150}$ inside \code{local_increment_estimate}), verifying that the cost of the smallest graph window maintains the coefficient $2kd$ on $-\log\rho$ and closes the proof cleanly.
+  \item \textbf{Graph counting dichotomy (\code{quantitative_graph_counting}, \code{local_sum_graph}):} Using \code{edge_moment_of_centered_grid} and \code{star_moment_le_product}, \code{quantitative_graph_counting} proves that a $k$-partite graph either has many $k$-cliques, or has a centered row-degree discrepancy on a large vertex subset, or contains a dense asymmetric bipartite rectangle. Applied to \code{sumEdgeDensity Q S T} (the average indicator of $x + y \in Q$), this yields \code{local_sum_graph} and \code{local_graph_reduction}.
+  \item \textbf{Doubling and gain transfer (\code{LocalConfigurationSet.map}, \code{local_graph_windows}, \code{local_rectangle_increment}, \code{lift_graph_gain}):} Since $P > 2$ is odd, $y \mapsto y + y$ is an additive automorphism \code{BohrSet.doublingEquiv P}. The lemma \code{local_graph_windows} aligns vertex sets and doubled midpoint sets on a common translate; \code{local_rectangle_increment} converts a dense sum rectangle into a convolution moment gain on the midpoint set; and \code{lift_graph_gain} pulls back a density increment on doubled midpoints through the doubling automorphism without changing rank or width.
+  \item \textbf{Parameter bookkeeping (\code{favorable_count_cost}, \code{mixing_windows}, \code{graph_scale_parameters}, \code{refinement_width}, \code{refinement_rank}, \code{graph_order_bounds}):} All constants are explicit (the proof of \code{local_increment_estimate} uses $C = 16^{150}$); in particular the smallest graph window costs exactly the coefficient $2kd$ on $\log(1/\rho)$ required by \code{LocalIncrementEstimate}.
 \end{itemize}
 
-\begin{remark}[Upstream Provenance]
-As explicitly documented in the file header of \code{Erdos787.erdos_787.variants.beker.lean}, the formalization follows A.~Beker \cite[Section~4]{Beker2025} for the extraction threshold and quantitative graph-counting increment, while adapting Apache-2.0 Open Math Agents infrastructure for integer modeling, ordered slices, peeling, Ruzsa modeling, valuation pruning, and BSG from \code{Erdos787.erdos_787.variants.sanders.lean} and \code{Erdos787.erdos_787.variants.integers.lean}, and Bohr-set regularity, sampling, and local spectral helpers from \code{Erdos3.erdos_3.variants.kelley_meka.lean}.
-\end{remark}
+\section{Provenance}\label{sec:provenance}
+The Lean proof was produced with AI coding agents operated by the author; the PR body records the agent as t3-code with model gpt-6.2-astra. The mathematics is Beker's \cite{Beker2025}, building on Sanders \cite{Sanders2021}, Kelley--Meka \cite{KelleyMeka2023} and Filmus--Hatami--Hosseini--Kelman \cite{FHHK2023}. Substantial parts of the Lean code are adapted from earlier Open Math Agents proofs, as the file itself records. Its header states:
+\begin{quote}\small
+``The integer model, ordered slices, peeling, Ruzsa model, valuation pruning, BSG, and extraction estimates adapt Apache-2.0 Open Math Agents references \code{Erdos787.erdos_787.variants.sanders.lean} and \code{Erdos787.erdos_787.variants.integers.lean}. Bohr regularity, sampling and local spectrum helpers adapt the Apache-2.0 \code{Erdos3.erdos_3.variants.kelley_meka.lean}. [\dots] The extraction threshold follows A. Beker, arXiv:2501.10203, Section 4.''
+\end{quote}
+Two further comments in the file state that the Bohr-set regularity and packing proofs, and the Croot--Sisask sampling and local Chang--Sanders spectrum arguments, are adapted from the Open Math Agents proof \code{Erdos3.erdos_3.variants.kelley_meka.lean}, which ports \code{plby/lean-proofs} (\code{src/latest/ErdosProblems/Erdos140}, commit \code{8822f7dd}) and incorporates \code{YaelDillies/LeanAPAP} and \code{AddCombi}. According to the Left to Solve solution records, the three adapted reference proofs are credited to the handles gdyan2022 (\code{Erdos787.erdos_787.variants.sanders}, PR~\#27049), Genbox (\code{Erdos787.erdos_787.variants.integers}) and adammcarter (\code{Erdos3.erdos_3.variants.kelley_meka}). The 11{,}626-line count covers the whole file, including the adapted parts. The PR body records no other contributors.
 
-\section{Verification Audit and Artifact Ledger}
+\section{Verification Evidence}
 
-We audited the compiled Lean~4 proof artifact statically and against the \code{open-math-agents} merge verification record. Table~\ref{tab:ledger-09} summarizes the artifact metadata.
+Table~\ref{tab:ledger-09} summarizes the artifact.
 
 \begin{table}[ht]
 \centering
-\caption{Verification audit and artifact ledger for Cluster~09 (\code{09-erdos-787-beker}).}
+\caption{Artifact ledger for \code{09-erdos-787-beker}.}
 \label{tab:ledger-09}
-\begin{tabular}{@{}llrrl@{}}
+\begin{tabular}{@{}llrl@{}}
 \toprule
-PR & Target Problem ID & Lean Lines & Decls & Status \\
+PR & Target Problem ID & Lean Lines & Status \\
 \midrule
-\href{https://github.com/lefttosolve2/open-math-agents/pull/67851}{\#67851} & \code{Erdos787.erdos_787.variants.beker} & 11{,}626 & 420 & Merged (Direct Root) \\
+\href{https://github.com/lefttosolve2/open-math-agents/pull/67851}{\#67851} & \code{Erdos787.erdos_787.variants.beker} & 11{,}626 & Merged (direct root proof) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Soundness and Axiom Audit.}
-An automated inspection of \code{lean/Erdos787.erdos_787.variants.beker.lean} confirms:
 \begin{itemize}
-  \item \textbf{Direct root proof:} \code{has_direct_root_proof = true}; \code{OMA.solution} has type definitionally equal to \code{Erdos787.erdos_787.variants.beker}.
-  \item \textbf{Zero gaps or unsafe shortcuts:} 0 occurrences of \code{sorry}, 0 occurrences of \code{admit}, 0 occurrences of \code{native_decide}, and 0 custom \code{axiom} declarations.
-  \item \textbf{Standard logical foundation:} The proof relies solely on the standard Lean~4 + \code{Mathlib} kernel axioms \code{[propext, Classical.choice, Quot.sound]}.
-  \item \textbf{Repository status:} Merged in PR~\#67851 (2026-11-29) and archived in \code{09-erdos-787-beker}.
+  \item \textbf{Status:} PR~\#67851 was accepted by the Left to Solve Lean checker and merged on 2026-11-29; the Left to Solve record credits the solution to aliuyar1234. The submission rules require proving exactly the target statement with no \code{sorry}, no added axioms and no \code{native_decide}.
+  \item \textbf{Static scan:} The archived file \code{lean/Erdos787.erdos_787.variants.beker.lean} (byte-identical to the merged \code{proofs/Erdos787.erdos_787.variants.beker.lean}) contains no occurrences of \code{sorry}, \code{admit}, \code{native_decide}, or \code{axiom} declarations. The type of \code{OMA.solution} is literally \code{type_of\% @Erdos787.erdos_787.variants.beker}.
+  \item \textbf{Axioms:} Local axiom audits during development printed only \code{[propext, Classical.choice, Quot.sound]}, but these were recorded for intermediate versions of the file; no saved local build log or axiom audit exists for the final version. For the final file, the evidence is the Left to Solve checker's acceptance.
+  \item \textbf{Archive:} \url{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/09-erdos-787-beker}.
 \end{itemize}
 
 \begin{thebibliography}{9}
 
 \bibitem{Beker2025}
-A.~Beker, \emph{Large sum-free subsets of sets of integers via $L^p$-metrics}, arXiv:2501.10203 (2025).
+A.~Beker, \emph{The Erd\H{o}s--Moser sum-free set problem via improved bounds for $k$-configurations}, Int.\ Math.\ Res.\ Not.\ IMRN \textbf{2026} (2026), no.~20, rnag235, \href{https://doi.org/10.1093/imrn/rnag235}{doi:10.1093/imrn/rnag235}; arXiv:2501.10203.
+
+\bibitem{Choi1971}
+S.~L.~G.~Choi, \emph{On a combinatorial problem in number theory}, Proc.\ London Math.\ Soc.\ (3) \textbf{23} (1971), 629--642, \href{https://doi.org/10.1112/plms/s3-23.4.629}{doi:10.1112/plms/s3-23.4.629}.
+
+\bibitem{FHHK2023}
+Y.~Filmus, H.~Hatami, K.~Hosseini and E.~Kelman, \emph{Sparse graph counting and Kelley--Meka bounds for binary systems}, in 2024 IEEE 65th Annual Symposium on Foundations of Computer Science (FOCS), 2024, pp.~1559--1578, \href{https://doi.org/10.1109/FOCS61266.2024.00098}{doi:10.1109/FOCS61266.2024.00098}; arXiv:2311.12248.
 
 \bibitem{KelleyMeka2023}
-Z.~Kelley and R.~Meka, \emph{Strong bounds for $3$-progressions}, in Proc.\ 64th IEEE Symposium on Foundations of Computer Science (FOCS), 2023, arXiv:2302.05537.
-
-\bibitem{Sanders2012}
-T.~Sanders, \emph{On the Bogolyubov--Ruzsa lemma}, Anal.\ PDE \textbf{5} (2012), no.~3, 627--655.
+Z.~Kelley and R.~Meka, \emph{Strong bounds for $3$-progressions}, in Proc.\ 64th IEEE Symposium on Foundations of Computer Science (FOCS), 2023, pp.~933--973, \href{https://doi.org/10.1109/FOCS57990.2023.00059}{doi:10.1109/FOCS57990.2023.00059}; arXiv:2302.05537.
 
 \bibitem{Ruzsa2005}
-I.~Z.~Ruzsa, \emph{Sum-avoiding subsets}, Ramanujan J.\ \textbf{9} (2005), 77--82.
+I.~Z.~Ruzsa, \emph{Sum-avoiding subsets}, Ramanujan J.\ \textbf{9} (2005), 77--82, \href{https://doi.org/10.1007/s11139-005-0826-4}{doi:10.1007/s11139-005-0826-4}.
 
-\bibitem{Erdos787}
-T.~F.~Bloom (ed.), \emph{Erd\H{o}s Problem \#787}, \url{https://www.erdosproblems.com/787}.
+\bibitem{Sanders2021}
+T.~Sanders, \emph{The Erd\H{o}s--Moser sum-free set problem}, Canad.\ J.\ Math.\ \textbf{73} (2021), no.~1, 63--107, \href{https://doi.org/10.4153/S0008414X1900049X}{doi:10.4153/S0008414X1900049X}.
 
-\bibitem{Lean4}
-L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in CADE-28, LNCS 12699, Springer, 2021, pp.~625--635.
-
-\bibitem{Mathlib}
-The mathlib Community, \emph{The Lean mathematical library}, in CPP 2020, ACM, 2020, pp.~367--381.
+\bibitem{SSV2005}
+B.~Sudakov, E.~Szemer\'edi and V.~H.~Vu, \emph{On a question of Erd\H{o}s and Moser}, Duke Math.\ J.\ \textbf{129} (2005), no.~1, 129--155, \href{https://doi.org/10.1215/S0012-7094-04-12915-X}{doi:10.1215/S0012-7094-04-12915-X}.
 
 \end{thebibliography}
 

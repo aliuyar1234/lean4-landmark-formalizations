@@ -1,21 +1,19 @@
 \documentclass[11pt]{article}
+
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,hyperref,xcolor,microtype}
-\let\oldus\_
-\renewcommand{\_}{\oldus\allowbreak}
-\emergencystretch=2.5em
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
 
-\definecolor{navy}{RGB}{24,54,94}
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
 
-\hypersetup{
-  colorlinks=true,
-  linkcolor=navy,
-  citecolor=navy,
-  urlcolor=navy,
-  pdftitle={Machine-Checked Formalization of the Cassels--Ellison--Pfister Motzkin Obstruction via Picard--Fuchs and Green's Identity in Lean 4},
-  pdfauthor={Ali Uyar}
-}
-
+\theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -24,188 +22,190 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\setlength{\parskip}{0.45em}
-\setlength{\parindent}{0pt}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
 
-\title{\vspace{-1.2em}\textbf{\Large Machine-Checked Formalization of the Cassels--Ellison--Pfister Motzkin Obstruction via Picard--Fuchs and Green's Identity in Lean 4}\\[0.4em]
-\large Formalization Companion Paper --- Cluster 27 (\texttt{27-pfister-pythagoras-number})}
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
 
+\title{\textbf{The Motzkin Polynomial Is Not a Sum of Three Squares: A Lean~4 Proof of the Cassels--Ellison--Pfister Theorem via Picard--Fuchs and Green's Identity}}
 \author{Ali Uyar\\
-\small Vienna, Austria \textperiodcentered{} \href{https://aliuyar.dev}{aliuyar.dev} \textperiodcentered{} \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
-
-\date{November 2026}
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{November 2026\\ \small Revised December 2026}
 
 \begin{document}
 \maketitle
-\vspace{-0.8em}
 
 \begin{center}
 \fbox{\parbox{0.96\textwidth}{\raggedright\small
-\textbf{Root Target:} \texttt{PfisterPythagorasNumber.pfister\_problem.variants.lower\_bound} ($n+2 \le p(\mathbb{R}(X_1,\dots,X_n))$ for $n \ge 2$)\\
-\textbf{Formalization Scope:} Merged core theorem leaf (\texttt{...lower\_bound.R1.H1}, PR~\#42928, \textit{merged})\\
-\textbf{Artifact Footprint:} 3,889 Lean 4 lines, 163 declarations, zero \texttt{sorry}, zero \texttt{native\_decide}\\
-\textbf{Axiom Footprint:} Standard Lean 4 axioms only (\texttt{[propext, Classical.choice, Quot.sound]})
+\textbf{Problem tree:} \code{PfisterPythagorasNumber.pfister_problem.variants.lower_bound} ($n+2 \le p(\R(X_1,\dots,X_n))$ for $n \ge 2$), reduction \code{R1} (by mvanhorn) into steps \code{R1.H1} and \code{R1.H2}.\\
+\textbf{This paper:} step \code{R1.H1} (Cassels--Ellison--Pfister: the Motzkin polynomial is not a sum of three squares in $\R(x,y)$), PR~\#42928, accepted by the Left to Solve Lean checker and merged on 2026-11-28.\\
+\textbf{Other parts of the tree:} step \code{R1.H2} by luciusacarr (PR~\#10556); root closed by Genbox (PR~\#48193).\\
+\textbf{File:} one Lean~4 file, 3{,}889 lines, 175 top-level declarations; no \code{sorry}, \code{admit} or \code{native_decide}.
 }}
 \end{center}
 
 \begin{abstract}
-The Pythagoras number $p(K)$ of a field $K$ is the smallest integer $m$ such that every sum of squares in $K$ is a sum of at most $m$ squares. Pfister proved the upper bound $p(\mathbb{R}(X_1,\dots,X_n)) \le 2^n$, while Cassels, Ellison, and Pfister~\cite{CEP1971} proved the landmark lower bound $p(\mathbb{R}(x,y)) \ge 4$---and hence $p(\mathbb{R}(X_1,\dots,X_n)) \ge n+2$ for all $n \ge 2$~\cite{Pfister1995}---by demonstrating that the Motzkin polynomial $M(x,y) = 1 + x^2 y^4 + x^4 y^2 - 3x^2 y^2$ is not a sum of three squares in $\mathbb{R}(x,y)$. This companion paper presents a complete, merged, 3,889-line Lean~4 formalization of the Cassels--Ellison--Pfister Motzkin obstruction (\texttt{PfisterPythagorasNumber.pfister\_problem.variants.lower\_bound.R1.H1}, PR~\#42928). Rather than depending on unavailable libraries for complex elliptic functions, Mordell--Weil groups over $\mathbb{R}(t)$, or heights, the proof engineers a completely self-contained algebraic-analytic Manin--Picard--Fuchs argument: Cassels's denominator descent and a basis-free Gram determinant produce a rational section on a quadratic twist of the CEP elliptic surface; formal implicit differentiation collapses the Manin moving-endpoint numerator to a nonzero constant; and a Sturm--Liouville Wronskian obstruction via Green's identity on the compactified negative real axis $s = -t/(1-t)$ derives a contradiction.
+We prove in Lean~4 that the Motzkin polynomial $M(x,y) = 1 + x^2 y^4 + x^4 y^2 - 3x^2 y^2$ is not a sum of three squares in $\R(x,y)$, the theorem of Cassels, Ellison and Pfister~\cite{CEP1971}. The Pythagoras number $p(K)$ of a field $K$ is the smallest integer $m$ such that every sum of squares in $K$ is a sum of at most $m$ squares; with Pfister's bound $p(\R(X_1,\dots,X_n)) \le 2^n$~\cite{Pfister1967}, the theorem gives $p(\R(x,y)) = 4$, and together with a theorem of Cassels~\cite{Cassels1964} it gives $p(\R(X_1,\dots,X_n)) \ge n+2$ for $n \ge 2$~\cite{Pfister1995}. The 3{,}889-line proof was accepted by the Left to Solve Lean checker and merged as PR~\#42928, step \code{R1.H1} of a reduction of the $n+2$ lower bound. The original argument of~\cite{CEP1971} uses the Mordell--Weil group of an elliptic curve over $\R(x)$, for which Mathlib has no function-field infrastructure; the Lean proof takes a different route. A denominator descent (adapted from another contributor's proof) and a Gram determinant produce a rational section on a quadratic twist of an elliptic curve over $\R(s)$; formal differentiation shows that a Picard--Fuchs operator, applied along the section in the manner of Manin~\cite{Manin1963}, yields a nonzero constant; and a Wronskian (Green's identity) argument on the negative real axis, compactified by $s = -t/(1-t)$, gives a contradiction.
 \end{abstract}
 
-\section{Mathematical Background \& Formalized Statement}
+\section{Mathematical Background and Formalized Statement}
 
 \subsection{Pfister's Problem and the Motzkin Polynomial}
 
-Hilbert's 17th problem, resolved by Artin in 1927, establishes that every positive semidefinite polynomial over $\mathbb{R}$ is a sum of squares in the rational function field $\mathbb{R}(X_1,\dots,X_n)$. Quantitative refinement leads to the \emph{Pythagoras number} $p(\mathbb{R}(X_1,\dots,X_n))$: the minimal $m$ such that every sum of squares in $\mathbb{R}(X_1,\dots,X_n)$ is a sum of at most $m$ squares. Pfister~\cite{Pfister1970,Pfister1995} proved $p(\mathbb{R}(X_1,\dots,X_n)) \le 2^n$ and asked whether $2^n$ is sharp (already open for $n=3$, where $5 \le p(\mathbb{R}(X_1,X_2,X_3)) \le 8$).
+Hilbert's 17th problem, resolved by Artin in 1927, asserts that every positive semidefinite real polynomial is a sum of squares in the rational function field $\R(X_1,\dots,X_n)$. Quantitative refinement leads to the \emph{Pythagoras number} $p(\R(X_1,\dots,X_n))$: the minimal $m$ such that every sum of squares in $\R(X_1,\dots,X_n)$ is a sum of at most $m$ squares. Pfister~\cite{Pfister1967} proved $p(\R(X_1,\dots,X_n)) \le 2^n$ (see also~\cite{Pfister1995}), and asked whether $2^n$ is sharp; this is open already for $n=3$, where $5 \le p(\R(X_1,X_2,X_3)) \le 8$.\footnote{The Left to Solve problem page cites Pfister's ICM 1970 address, \url{https://www.mathunion.org/fileadmin/ICM/Proceedings/ICM1970.1/ICM1970.1.ocr.pdf}, and \cite[p.~97]{Pfister1995}.}
 
-For $n=1$, $p(\mathbb{R}(X)) = 2$. For $n=2$, however, Motzkin~\cite{Motzkin1967} constructed the explicit nonnegative polynomial
+For $n=1$, $p(\R(X)) = 2$. For $n=2$, consider the Motzkin polynomial
 \begin{equation}\label{eq:motzkin}
   M(x,y) \;=\; 1 + x^2 y^4 + x^4 y^2 - 3 x^2 y^2,
 \end{equation}
-which is not a sum of squares in $\mathbb{R}[x,y]$. By Artin's theorem and Pfister's upper bound, $M(x,y)$ is a sum of four squares in $\mathbb{R}(x,y)$. Cassels, Ellison, and Pfister~\cite{CEP1971} proved that $M(x,y)$ is \emph{not} a sum of three squares in $\mathbb{R}(x,y)$, establishing $p(\mathbb{R}(x,y)) = 4$. Combining this base obstruction with Cassels's inductive theorem $p(K(X)) \ge p(K) + 1$ for formally real fields $K$ yields the general lower bound
+which Motzkin showed to be nonnegative but not a sum of squares in $\R[x,y]$ (see~\cite{CEP1971}). By Pfister's bound, $M$ is a sum of four squares in $\R(x,y)$. Cassels, Ellison and Pfister~\cite{CEP1971} proved that $M$ is \emph{not} a sum of three squares in $\R(x,y)$, so $p(\R(x,y)) = 4$. Cassels' theorem~\cite{Cassels1964} on sums of squares in $K(X)$ implies that if $f$ is not a sum of $m$ squares in $\R(X_1,\dots,X_k)$, then $f + X_{k+1}^2$ is not a sum of $m+1$ squares in $\R(X_1,\dots,X_{k+1})$. Starting from $M$ and inducting gives
 \begin{equation}\label{eq:pfister-lb}
-  p(\mathbb{R}(X_1,\dots,X_n)) \;\ge\; n + 2 \qquad (n \ge 2).
+  p(\R(X_1,\dots,X_n)) \;\ge\; n + 2 \qquad (n \ge 2).
 \end{equation}
 
-In \texttt{FormalConjectures/Paper/PfisterPythagorasNumber.lean}, the root target is:
-\begin{quote}\small
-\texttt{theorem pfister\_problem.variants.lower\_bound (n : $\mathbb{N}$) (hn : 2 $\le$ n) \{p : $\mathbb{N}$\}}\\
-\texttt{\quad (hp : p $\in$ pythagorasBounds (MvRatFunc (Fin n) $\mathbb{R}$)) : n + 2 $\le$ p}
-\end{quote}
+In \code{FormalConjectures/Paper/PfisterPythagorasNumber.lean}, the root statement on Left to Solve is:
+\begin{leancode}
+theorem pfister_problem.variants.lower_bound (n : $\N$) (hn : 2 $\le$ n) {p : $\N$}
+    (hp : p $\in$ pythagorasBounds (MvRatFunc (Fin n) $\R$)) : n + 2 $\le$ p
+\end{leancode}
 
 \subsection{Scope of the Formalized Theorem}
 
-In the reduction \texttt{R1} of \texttt{pfister\_problem.variants.lower\_bound}, the inequality~\eqref{eq:pfister-lb} splits into the Cassels induction step (\texttt{R1.H2}) and the two-variable Motzkin obstruction (\texttt{R1.H1}). This cluster consists of the merged PR~\#42928 proving \texttt{R1.H1}:
+The reduction \code{R1} of this root on Left to Solve (file header: ``Credit: @mvanhorn'') splits~\eqref{eq:pfister-lb} into exactly the two classical ingredients above: \code{R1.H1}, the Cassels--Ellison--Pfister theorem, and \code{R1.H2}, the variable-adjunction step derived from Cassels~\cite{Cassels1964}. The reduction file itself proves an explicit sum-of-squares representation of $M$ in $\R(x,y)$ and the induction over $n$. PR~\#42928 proves \code{R1.H1}:
 
-\begin{theorem}[Cassels--Ellison--Pfister Motzkin Obstruction, \texttt{OMA.solution}]\label{thm:cep}
-The Motzkin polynomial $M(x,y) = 1 + x^2 y^4 + x^4 y^2 - 3x^2 y^2$ cannot be expressed as a sum of three squares in the bivariate real rational function field $\mathbb{R}(x,y) = \mathrm{MvRatFunc}\,(\mathrm{Fin}\,2)\,\mathbb{R}$.
+\begin{theorem}[Cassels--Ellison--Pfister~\cite{CEP1971}; \code{OMA.solution}]\label{thm:cep}
+The Motzkin polynomial $M(x,y) = 1 + x^2 y^4 + x^4 y^2 - 3x^2 y^2$ is not a sum of three squares in $\R(x,y) = \mathrm{MvRatFunc}\,(\mathrm{Fin}\,2)\,\R$.
 \end{theorem}
 
-As recorded in \texttt{manifest.json}, \texttt{has\_direct\_root\_proof = false} because PR~\#42928 discharges the principal mathematical heart (\texttt{R1.H1}) of the reduction tree rather than duplicating the surrounding \texttt{R1} wrapper and \texttt{R1.H2} Cassels induction.
+In Lean, \code{R1.H1} is $\neg$\,\code{IsSumSqOfLength 3} applied to the image of $M$ in \code{MvRatFunc (Fin 2)}~$\R$; this is exactly the classical statement. The step \code{R1.H2} was proved by luciusacarr (PR~\#10556). The root statement~\eqref{eq:pfister-lb} is credited on Left to Solve to Genbox (PR~\#48193, merged 2026-11-29), a single-file proof that contains the \code{R1} reduction and proofs of \code{R1.H1} and \code{R1.H2} inline. By a line comparison against a local copy of that file, most of the \code{R1.H1} proof described here (2{,}480 of its 2{,}670 lines longer than 25 characters) appears in it verbatim.
 
-\section{Formalization Architecture \& Proof Engineering}
+\section{Formalization Architecture}
 
-The original proof of Cassels, Ellison, and Pfister~\cite{CEP1971} maps a hypothetical three-square representation of $M(x,y)$ to a rational point on an elliptic curve over $\mathbb{R}(x)$ and rules out non-torsion sections using genus-1 theory and complex uniformization. Formalizing that classical route directly in Lean~4 would demand extensive missing Mathlib infrastructure for Mordell--Weil theory over function fields or complex Weierstrass $\wp$-functions.
+The proof of Cassels, Ellison and Pfister~\cite{CEP1971} maps a hypothetical three-square representation of $M(x,y)$ to a rational point on an elliptic curve over $\R(x)$ and rules it out through the arithmetic of that curve (its group of rational points). Formalizing this route directly would require Mordell--Weil theory for elliptic curves over function fields, which Mathlib does not currently provide.
 
-Instead, \texttt{PfisterPythagorasNumber.pfister\_problem.variants.lower\_bound.R1.H1.lean} (3,889 lines, 163 declarations) executes a self-contained \textbf{algebraic-analytic Picard--Fuchs / Manin--Green proof} in five distinct stages.
+Instead, the file \code{PfisterPythagorasNumber.pfister_problem.variants.lower_bound.R1.H1.lean} (3{,}889 lines) follows an algebraic-analytic route in five stages. The stages are interleaved in the file; the line numbers below indicate where the main declarations are.
 
-\subsection{Stage 1: Cassels Descent and Basis-Free Gram Reduction}
+\subsection{Stage 1: Cassels Descent and Gram Determinant}
 
-Lines 14--490 convert a hypothetical representation $M(x,y) = r_1^2 + r_2^2 + r_3^2$ in $\mathbb{R}(x,y)$ into an affine $\mathbb{R}(x)$-rational point on an explicit cubic curve:
+Lines 14--490 convert a hypothetical representation $M(x,y) = r_1^2 + r_2^2 + r_3^2$ in $\R(x,y)$ into a point on an explicit cubic curve over $\R(x)$:
 \begin{itemize}
-  \item \textbf{Formally real descent:} \texttt{formally\_real\_mvpoly}, \texttt{formally\_real\_mvratfunc}, \texttt{coeff\_two\_mul\_sq}, and \texttt{formally\_real\_poly} establish formal reality of $\mathbb{R}(X_1,\dots,X_k)[Y]$. Following Cassels's classic Euclidean-division descent (\texttt{cassels\_descent}, \texttt{splitVars}, \texttt{polynomial\_witness}, transparently credited in the file header as adapting \texttt{@luciusacarr}'s \texttt{R1.H2} descent), \texttt{quartic\_witness} yields three polynomials $p_0, p_1, p_2 \in \mathbb{R}(x)[Y]$ satisfying
+  \item \textbf{Formally real descent:} \code{formally_real_mvpoly}, \code{formally_real_mvratfunc}, \code{coeff_two_mul_sq} and \code{formally_real_poly} establish formal reality of $\R(X_1,\dots,X_k)[Y]$. Cassels' Euclidean-division descent (\code{cassels_descent}, \code{splitVars}, \code{polynomial_witness}) is adapted from luciusacarr's \code{R1.H2} proof, as the file header states (Section~\ref{sec:provenance}). From it, \code{quartic_witness} yields three polynomials $p_0, p_1, p_2 \in \R(x)[Y]$ of degree at most $2$ with
   \[
     x^2 Y^4 + x^2(x^2 - 3)Y^2 + 1 \;=\; \sum_{i=0}^2 p_i(Y)^2.
   \]
-  \item \textbf{Basis-free Gram determinant:} Extracting the degree-2, degree-1, and degree-0 coefficient vectors $a,b,c \in \mathbb{R}(x)^3$ of $p_0,p_1,p_2$ (\texttt{coefficient\_relations}), the orthogonality conditions $\langle a, b\rangle = \langle b, c\rangle = 0$ feed the elementary $3\times 3$ Gram identity \texttt{gram\_three}:
+  \item \textbf{Gram determinant:} With $a,b,c \in \R(x)^3$ the coefficient vectors of $Y^2, Y^1, Y^0$ (\code{coefficient_relations}), the relations $\langle a, b\rangle = \langle b, c\rangle = 0$ give, by the $3\times 3$ identity \code{gram_three},
   \[
-    \exists w \in \mathbb{R}(x),\qquad w^2 \;=\; \bigl(\langle a,a\rangle\langle c,c\rangle - \langle a,c\rangle^2\bigr)\langle b,b\rangle.
+    \exists w \in \R(x),\qquad w^2 \;=\; \bigl(\langle a,a\rangle\langle c,c\rangle - \langle a,c\rangle^2\bigr)\langle b,b\rangle.
   \]
-  Setting $u = 2\langle a,c\rangle$ and verifying $w \neq 0$ via real specializations (\texttt{specialize\_nonneg}, \texttt{cross\_rep}, \texttt{det\_ne\_zero}) yields \texttt{OMA.cep\_of\_point\_classification}: any counterexample produces a point $(u,w) \in \mathbb{R}(x)^2$ with $w \neq 0$ on the split elliptic curve
+  Setting $u = 2\langle a,c\rangle$ and proving $w \neq 0$ via real specializations (\code{specialize_nonneg}, \code{cross_rep}, \code{det_ne_zero}) gives \code{OMA.cep_of_point_classification}: any counterexample produces a point $(u,w) \in \R(x)^2$ with $w \neq 0$ on
   \begin{equation}\label{eq:cep-curve}
     E \;:\; w^2 \;=\; (u - 2x)(u + 2x)\bigl(u - x^2(x^2 - 3)\bigr).
   \end{equation}
 \end{itemize}
 
-\subsection{Stage 2: Galois Reflection, Quadratic Twist, and Quadrupled Section}
+\subsection{Stage 2: Descent to a Quadratic Twist and Quadrupled Section}
 
-Lines 491--2330 perform arithmetic and birational descent from $E/\mathbb{R}(x)$ to its quadratic twist over $s = x^2$:
+Declarations in lines 491--2330 (interleaved with parts of Stages~3 and~4) pass from $E/\R(x)$ to a quadratic twist over $s = x^2$:
 \begin{itemize}
-  \item \textbf{Polynomial denominators and invariants:} Passing to univariate \texttt{RatFunc $\mathbb{R}$} (\texttt{univRat}, \texttt{curve\_denominators}, \texttt{cleared\_real\_bounds}, \texttt{degree\_bound}, \texttt{denominator\_degree}), \texttt{OMA.cep\_polynomial\_witness} produces coprime polynomials $P,S,W \in \mathbb{R}[x]$ with $S(t)\neq 0$ for all $t\in\mathbb{R}$ and $W^2 = (P-2xS^2)(P+2xS^2)(P-x^2(x^2-3)S^2)$. The Weierstrass invariants $\Delta$ and $c_4$ are certified on both finite and infinite charts (\texttt{OMA.cepCurve}, \texttt{OMA.cep\_finite\_chart}, \texttt{OMA.cep\_infinite\_chart}).
-  \item \textbf{Even/odd descent to the twist:} Decomposing polynomials under $x \mapsto -x$ (\texttt{quadExpand}, \texttt{cep\_even\_odd}, \texttt{cep\_split\_witness}) and ruling out fixed sections and 2-torsion translates (\texttt{cep\_no\_bounded\_fixed\_section}, \texttt{cep\_no\_torsion\_translate}), \texttt{cep\_trace\_free\_descent} and \texttt{cep\_twist\_witness} extract a non-torsion rational section on the quadratic twist curve over $\mathbb{R}(s)$:
+  \item \textbf{Polynomial denominators:} Passing to univariate \code{RatFunc}~$\R$ (\code{univRat}, \code{curve_denominators}, \code{cleared_real_bounds}, \code{degree_bound}, \code{denominator_degree}), \code{OMA.cep_polynomial_witness} produces coprime $P,S$ and $W \neq 0$ in $\R[x]$ with $S(t)\neq 0$ for all $t\in\R$ and $W^2 = (P-2xS^2)(P+2xS^2)(P-x^2(x^2-3)S^2)$. A Weierstrass model \code{OMA.cepCurve} with its invariants $\Delta$ and $c_4$ is checked on a finite and an infinite chart (\code{OMA.cep_finite_chart}, \code{OMA.cep_infinite_chart}).
+  \item \textbf{Even/odd descent to the twist:} Decomposing under $x \mapsto -x$ (\code{quadExpand}, \code{cep_even_odd}, \code{cep_split_witness}) and ruling out fixed sections and 2-torsion translates (\code{cep_no_bounded_fixed_section}, \code{cep_no_torsion_translate}), \code{cep_trace_free_descent} and \code{cep_twist_witness} produce a rational point with $w \neq 0$ on the twisted curve over $\R(s)$:
   \begin{equation}\label{eq:twist}
-    E^{\mathrm{tw}} \;:\; w^2 \;=\; \bigl(u^2 - 4s^3\bigr)\bigl(u - s^2(s-3)\bigr) \;=\; \texttt{cepTwistCubic s u}.
+    E^{\mathrm{tw}} \;:\; w^2 \;=\; \bigl(u^2 - 4s^3\bigr)\bigl(u - s^2(s-3)\bigr) \;=\; \text{\code{cepTwistCubic s u}}.
   \end{equation}
-  \item \textbf{Doubling and quadrupling:} Applying the tangent duplication formula twice (\texttt{cep\_tangent\_square}, \texttt{cep\_twist\_double\_avoids\_roots}, \texttt{cep\_twist\_double\_witness}, \texttt{cep\_twist\_square\_polynomials}, \texttt{cep\_quadruple\_degree}) yields a quadrupled witness (\texttt{cep\_quadrupled\_twist\_witness}, \texttt{cep\_polynomial\_twist\_witness}) in square coordinates $u = s^2(s-3) + (P/Z)^2$ with coprime $P, Z \in \mathbb{R}[s]$, $\deg Z + 2 \le \deg P$, $P(0), P(1), P(4) \neq 0$ (\texttt{cep\_twist\_finite\_bad\_fibers}, \texttt{cep\_twist\_infinite\_bad\_fiber}), and
+  \item \textbf{Doubling twice:} Two applications of the tangent duplication formula (\code{cep_tangent_square}, \code{cep_twist_double_avoids_roots}, \code{cep_twist_double_witness}, \code{cep_twist_square_polynomials}, \code{cep_quadruple_degree}) give a quadrupled point (\code{cep_quadrupled_twist_witness}, \code{cep_polynomial_twist_witness}) with $u = s^2(s-3) + (P/Z)^2$, where $P, Z \in \R[s]$ are coprime, $\deg Z + 2 \le \deg P$, $P(0), P(1), P(4) \neq 0$ (\code{cep_twist_finite_bad_fibers}, \code{cep_twist_infinite_bad_fiber}), and
   \begin{equation}\label{eq:quartic-twist}
     B^2 \;=\; P^4 + 2 s^2(s-3) Z^2 P^2 + s^3(s-4)(s-1)^2 Z^4.
   \end{equation}
 \end{itemize}
 
-\subsection{Stage 3: Formal Picard--Fuchs Operator and Manin Constancy}
+\subsection{Stage 3: Formal Picard--Fuchs Operator and Manin Constant}
 
-Lines 795--1647 and 2332--2764 construct the Gauss--Manin / Picard--Fuchs differential operator purely algebraically over polynomial rings and fields of characteristic zero:
+Declarations in lines 795--1647 and 2332--2764 handle the Picard--Fuchs operator algebraically, over polynomial rings and fields of characteristic zero:
 \begin{itemize}
-  \item \textbf{Exact Picard--Fuchs identity:} For the second-order operator
+  \item \textbf{Picard--Fuchs identity:} For the second-order operator
   \[
-    \mathcal{L}(f) \;=\; \frac{d}{ds}\!\bigl(A(s)\,f'(s)\bigr) + C(s)\,f(s),
+    \mathcal{L}(f) \;=\; \frac{d}{ds}\bigl(A(s)\,f'(s)\bigr) + C(s)\,f(s),
     \quad A(s) = 4s^2(s-4)(s-1), \quad C(s) = 3(3s^2 - 7s + 1),
   \]
-  \texttt{cep\_twist\_picard\_fuchs} proves using Mathlib's \texttt{Derivation $\mathbb{Q}$ K K} that applying $\mathcal{L}$ to the algebraic period integrand $F^{-1/2}$ produces an exact $u$-derivative $\partial_u(H / F^{3/2})$ with explicit polynomial numerator \texttt{cepTwistPrimitiveNumerator}.
-  \item \textbf{Chart gluing and cancellation:} On the two finite charts (at poles of $u$ and vertical tangents $w = 0$) and the chart at $s = \infty$, the algebraic identities \texttt{cep\_period\_regular\_chart}, \texttt{cep\_vertical\_chart}, \texttt{cep\_base\_infinity\_chart}, \texttt{cep\_vertical\_manin\_numerator}, \texttt{cep\_manin\_denominator\_cancellation}, and \texttt{cep\_weighted\_curve\_derivatives} prove that all apparent denominators cancel when $\mathcal{L}$ acts on the moving-endpoint Abelian integral along the rational section!
-  \item \textbf{Nonzero constant forcing:} Gluing both finite charts (\texttt{cep\_finite\_chart\_coprime}, \texttt{cep\_manin\_polynomial}) with the degree bound at infinity (\texttt{cep\_constant\_of\_chart\_bounds}, \texttt{cep\_manin\_constant}) forces the cleared Manin numerator \texttt{cepClearedManin P Z B} to collapse to a constant multiple $v \in \mathbb{R}$:
+  \code{cep_twist_picard_fuchs} proves, for derivations $\partial_s, \partial_u$ in the sense of Mathlib's \code{Derivation}~$\Q$~\code{K K}, that $\mathcal{L}$ applied to $F^{-1/2}$, $F = {}$\code{cepTwistCubic s u}, equals the $u$-derivative $\partial_u(H / F^{3/2})$ with the explicit polynomial $H = {}$\code{cepTwistPrimitiveNumerator} (stated after clearing denominators).
+  \item \textbf{Charts and cancellation:} On the finite charts and the chart at $s = \infty$, the identities \code{cep_period_regular_chart}, \code{cep_vertical_chart}, \code{cep_base_infinity_chart}, \code{cep_vertical_manin_numerator}, \code{cep_manin_denominator_cancellation} and \code{cep_weighted_curve_derivatives} show that the apparent denominators cancel when $\mathcal{L}$ is applied to the integral with moving endpoint along the section, in the manner of Manin's construction~\cite{Manin1963}.
+  \item \textbf{Nonzero constant:} Gluing the finite charts (\code{cep_finite_chart_coprime}, \code{cep_manin_polynomial}) with the degree bound at infinity (\code{cep_constant_of_chart_bounds}, \code{cep_manin_constant}) shows that the cleared numerator is a constant multiple: there is $v \in \R$ with
   \[
-    \texttt{cepClearedManin P Z B} \;=\; Z \cdot (P B)^3 \cdot C(v).
+    \text{\code{cepClearedManin P Z B}} \;=\; v \cdot Z\,(P B)^3 .
   \]
-  Evaluating at $s = 0$ via \texttt{cep\_polynomial\_manin\_at\_zero} rules out $v = 0$ and establishes \texttt{cep\_nonzero\_manin\_witness}: every counterexample produces $(P, Z, B, v)$ with $v \neq 0$ and $P(0)Z(0) \neq 0$.
+  Evaluation at $s = 0$ (\code{cep_polynomial_manin_at_zero}) gives $P(0)^2 v^2 = 144\,Z(0)^2$, hence $v \neq 0$; this is \code{cep_nonzero_manin_witness}.
 \end{itemize}
 
-\subsection{Stage 4: Real Period Integral and Sturm--Liouville Endpoint Decay}
+\subsection{Stage 4: Real Period and Behaviour at the Endpoints}
 
-Lines 1207--1425 and 2765--3058 develop the real-analytic half-period on the negative real axis $s < 0$, where the cubic \texttt{cepTwistCubic} has positive discriminant and the compactified density \texttt{cepDensity s t = 2 / $\sqrt{\texttt{cepCompactH s t}}$} is strictly positive and smooth on $t \in [0,1]$:
+Declarations in lines 1207--1425 and 2765--3058 study the real period for $s < 0$. There $u^2 - 4s^3 > 0$, so the cubic \code{cepTwistCubic s u} has the single real root $u = s^2(s-3)$; after the substitution $u = s^2(s-3) + \tau^2$ and a compactification of $\tau$ to $t\in[0,1]$, the density \code{cepDensity s t} $= 2/\sqrt{\text{\code{cepCompactH s t}}}$ is positive and continuous on $[0,1]$:
 \begin{itemize}
-  \item \textbf{Homogeneous period ODE:} Defining \texttt{cepTwistPeriod s := $\int_0^1 \texttt{cepDensity s t}\,dt$}, differentiation under the integral sign (\texttt{cep\_integral\_deriv}, \texttt{cep\_compact\_identity}, \texttt{cep\_flux\_deriv}) proves \texttt{cep\_positive\_period}: $f(s) = \texttt{cepTwistPeriod s}$ is strictly positive on $(-\infty, 0)$ and satisfies $(A(s) f'(s))' + C(s) f(s) = 0$.
-  \item \textbf{Compactification and oscillatory decay:} Under the M\"{o}bius compactification $s = -t/(1-t)$ ($t \in (0,1)$) and rescaling $z(t) = -s\cdot f(s)$, \texttt{cep\_period\_compact\_ode} transforms the homogeneous equation into Sturm--Liouville form $(p(t) z'(t))' = -q(t) z(t)$ with $0 < p(t) \le 16$ and $q(t) \ge 1/t^2$ near $t = 0$ (and symmetrically near $t = 1$). Because the singular potential $1/t^2$ exceeds the critical Euler threshold $1/(4t^2)$, any strictly positive solution cannot stay bounded away from zero: \texttt{cep\_period\_small\_near\_endpoint}, \texttt{cep\_period\_flux\_small}, and \texttt{cep\_period\_compact\_endpoints} prove without elliptic-function asymptotics that along sequences approaching both $t \to 0^+$ and $t \to 1^-$, both $z(t)$ and its scaled flux $|t h(t)|$ (resp.\ $|(1-t)h(t)|$) tend simultaneously to $0$.
+  \item \textbf{Homogeneous equation:} With \code{cepTwistPeriod s} $:= \int_0^1 \text{\code{cepDensity s t}}\,dt$, differentiation under the integral sign (\code{cep_integral_deriv}, \code{cep_compact_identity}, \code{cep_flux_deriv}) proves \code{cep_positive_period}: $f(s) = {}$\code{cepTwistPeriod s} is positive on $(-\infty, 0)$ and satisfies $(A f')' + C f = 0$ there.
+  \item \textbf{Compactified equation and endpoints:} Under $s = -t/(1-t)$, $t \in (0,1)$, the function $z(t) = -s\, f(s)$ satisfies (\code{cep_period_compact_ode}) $z > 0$ and $(p z')' = -q z$ with $p(t) = 4(4-3t) \in (0,16]$ and $q(t) = (1-t)^{-2} + (t(1-t))^{-1} + 3t^{-2} \ge \max(t^{-2}, (1-t)^{-2})$. If $z \ge \varepsilon > 0$ near $t=0$, then $\varepsilon/t - p z'$ is nondecreasing, so $p z' \ge \varepsilon/t - O(1)$ and $z$ would decrease without bound as $t \to 0^+$; this contradiction is \code{cep_period_small_near_endpoint}. Together with \code{cep_period_flux_small}, \code{cep_period_compact_endpoints} shows that for every $\delta>0$ there are points $t$ near $0$ with $z(t) < \delta$ and $|t\, h(t)| < \delta$, and points near $1$ with $z(t) < \delta$ and $|(1-t)\, h(t)| < \delta$, where $h = p z'$.
 \end{itemize}
 
-\subsection{Stage 5: Incomplete Period, Global Wronskian, and Green's Identity Contradiction}
+\subsection{Stage 5: Incomplete Period, Global Wronskian and Contradiction}
 
 Lines 3059--3889 close the proof:
 \begin{itemize}
-  \item \textbf{Incomplete period along the section:} Using the projective coordinate $r(s) = P(s)/(P(s)+Z(s))$ (\texttt{cepSectionCoord}) and its reflection $-P/(-P+Z)$ across poles of $P+Z$, \texttt{cep\_variable\_endpoint\_deriv}, \texttt{cep\_projective\_manin\_chart}, and \texttt{cep\_section\_incomplete\_ode} prove that the incomplete Abelian integral \texttt{cepIncompletePeriod} solves the inhomogeneous Picard--Fuchs ODE with constant right-hand side proportional to $v \neq 0$.
-  \item \textbf{Chart transition invariance:} \texttt{cep\_projective\_transition} proves that switching between the two projective charts $P/(P+Z)$ and $-P/(-P+Z)$ shifts the incomplete period by a constant integer multiple ($0$ or $2$) of the homogeneous period \texttt{cepTwistPeriod}, so the weighted Wronskian \texttt{cepGlobalW} agrees across both charts (\texttt{cep\_chart\_wronskian\_agrees}) and defines a globally smooth function on $(-\infty, 0)$ with strictly signed derivative $W'(s) = c \cdot \texttt{cepTwistPeriod s}$ ($c \neq 0$, \texttt{cep\_global\_wronskian}).
-  \item \textbf{Boundary bounds and contradiction:} Near $t = 0$ and $t = 1$ (after orienting $P(0)Z(0) > 0$ via \texttt{cep\_reflect\_chart}), \texttt{cep\_projective\_at\_zero}, \texttt{cep\_projective\_at\_infinity}, \texttt{cep\_chart\_boundary\_bounds}, and \texttt{cep\_scaled\_wronskian\_bound} bound $|W(t)| \le K (z(t) + |t h(t)|)$ at $t \to 0^+$ and $|W(t)| \le K(z(t) + |(1-t)h(t)|)$ at $t \to 1^-$. Applying \texttt{cep\_compact\_green\_obstruction} forces $c = 0$, contradicting $v \neq 0$ in \texttt{cep\_no\_oriented\_section} and concluding \texttt{OMA.solution}.
+  \item \textbf{Incomplete period along the section:} With the projective coordinate $r(s) = P(s)/(P(s)+Z(s))$ (\code{cepSectionCoord}), and $-P/(-P+Z)$ near zeros of $P+Z$, \code{cep_variable_endpoint_deriv}, \code{cep_projective_manin_chart} and \code{cep_section_incomplete_ode} show that the incomplete integral \code{cepIncompletePeriod} satisfies the inhomogeneous Picard--Fuchs equation with a constant right-hand side proportional to $v \neq 0$.
+  \item \textbf{Chart transition:} \code{cep_projective_transition} shows that the two charts differ by $0$ or $2$ times the period \code{cepTwistPeriod}, so the Wronskian-type function \code{cepGlobalW} is consistent across charts (\code{cep_chart_wronskian_agrees}) and, by \code{cep_global_wronskian}, satisfies $W'(s) = c \cdot {}$\code{cepTwistPeriod s} on $(-\infty,0)$ for some $c \neq 0$.
+  \item \textbf{Boundary bounds and contradiction:} After normalizing to $P(0)Z(0) > 0$ (\code{cep_reflect_chart}), \code{cep_projective_at_zero}, \code{cep_projective_at_infinity}, \code{cep_chart_boundary_bounds} and \code{cep_scaled_wronskian_bound} give $|W(t)| \le K (z(t) + |t\, h(t)|)$ as $t \to 0^+$ and $|W(t)| \le K(z(t) + |(1-t)\,h(t)|)$ as $t \to 1^-$. Since $cW$ is strictly increasing, these bounds and Stage~4 force $c = 0$ (\code{cep_compact_green_obstruction}), contradicting $v \neq 0$ in \code{cep_no_oriented_section}; \code{OMA.solution} follows.
 \end{itemize}
 
-\section{Verification Audit \& Artifact Ledger}
+\section{Provenance}\label{sec:provenance}
+The Lean proof was produced with AI coding agents operated by the author; the PR body records the agent as t3-code with model gpt-6.2-astra, and the Left to Solve solution record for \code{R1.H1} lists the same agent and model. The mathematics is due to Cassels, Ellison and Pfister~\cite{CEP1971}; the analytic route of Stages~3--5 uses Picard--Fuchs equations and Manin's moving-endpoint construction~\cite{Manin1963}. The file header states:
+\begin{quote}\small
+``The denominator descent and common denominator construction adapt the R1.H2 proof by @luciusacarr. The Gram determinant produces the curve without choosing a basis.''
+\end{quote}
+The adapted R1.H2 proof is luciusacarr's PR~\#10556 (merged 2026-11-28). By a line comparison, 159 of the 2{,}670 lines longer than 25 characters in the \code{R1.H1} file occur verbatim in that proof, all within lines 1--339; the 3{,}889-line count includes them. The statement \code{R1.H1} was defined in mvanhorn's reduction \code{R1}. The PR body (``Lease: none / Agent: t3-code / Model: gpt-6.2-astra'', plus ``Checked locally with tools/oma.sh check.'') records no other contributors.
 
-Table~\ref{tab:ledger27} records the exact verification ledger from \texttt{manifest.json}.
+\section{Verification Evidence}
 
-\begin{table}[h]
+Table~\ref{tab:ledger27} summarizes the artifact.
+
+\begin{table}[ht]
 \centering
-\small
-\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xcccrr@{}}
-\toprule
-PR & Target Problem ID & Role & Status & Date & Lines & Decls \\
-\midrule
-\href{https://github.com/lefttosolve2/open-math-agents/pull/42928}{\#42928} & \texttt{...lower\_bound.R1.H1} & Core leaf & Merged & 2026-11-28 & 3,889 & 163 \\
-\bottomrule
-\end{tabularx}
-\caption{Artifact ledger for Cluster~27 (\texttt{27-pfister-pythagoras-number}).}
+\caption{Artifact ledger for \code{27-pfister-pythagoras-number}.}
 \label{tab:ledger27}
+\begin{tabular}{@{}llrl@{}}
+\toprule
+PR & Target Problem ID & Lean Lines & Status \\
+\midrule
+\href{https://github.com/lefttosolve2/open-math-agents/pull/42928}{\#42928} & \code{...lower_bound.R1.H1} & 3{,}889 & Merged (one reduction step) \\
+\bottomrule
+\end{tabular}
 \end{table}
 
 \begin{itemize}
-  \item \textbf{Soundness audit:} Zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms; verified by the Lean~4 kernel under \texttt{[propext, Classical.choice, Quot.sound]} and merged into \texttt{lefttosolve2/open-math-agents}.
-  \item \textbf{Attribution and scope:} The mathematical theorem is due to Cassels, Ellison, and Pfister~\cite{CEP1971} (building on Motzkin~\cite{Motzkin1967}) and feeds Pfister's lower bound~\cite{Pfister1995}. The initial Cassels denominator descent adapts \texttt{@luciusacarr}'s \texttt{R1.H2} construction as credited in the file header. Ali Uyar's merged PR~\#42928 proves the complete bivariate Motzkin obstruction \texttt{R1.H1} via the Picard--Fuchs and Green's identity obstruction; the outer inductive wrapper \texttt{R1} and \texttt{R1.H2} reside in separate repository nodes.
+  \item \textbf{Status:} PR~\#42928 was accepted by the Left to Solve Lean checker and merged on 2026-11-28; the Left to Solve record credits step \code{R1.H1} to aliuyar1234. The checker compiles the submitted file and audits the axioms of \code{OMA.solution}; submissions may not use \code{sorry}, added axioms or \code{native_decide}.
+  \item \textbf{Static scan:} The archived file \code{lean/PfisterPythagorasNumber.pfister_problem.variants.lower_bound.R1.H1.lean} (byte-identical to the author's local copy of the submitted file) contains no occurrences of \code{sorry}, \code{admit}, \code{native_decide} or \code{axiom} declarations. A line-start scan counts 175 top-level declarations (96 theorems, 35 lemmas, 39 definitions, 5 abbreviations).
+  \item \textbf{Axioms:} No saved local build log or axiom report exists for this file. The evidence for the final version is the Left to Solve checker's acceptance.
+  \item \textbf{Archive:} \url{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/27-pfister-pythagoras-number}.
 \end{itemize}
 
 \begin{thebibliography}{9}
 
-\bibitem{Motzkin1967}
-T.~S.~Motzkin,
-\emph{The arithmetic-geometric inequality},
-in \emph{Inequalities} (Proc.\ Sympos.\ Wright-Patterson Air Force Base, Ohio, 1965), Academic Press, New York, 1967, pp.~205--224.
-
-\bibitem{Pfister1970}
-A.~Pfister,
-\emph{Sums of squares in real function fields},
-Actes du Congr\`{e}s International des Math\'{e}maticiens (Nice, 1970), Tome~1, Gauthier-Villars, Paris, 1971, pp.~297--300.
+\bibitem{Cassels1964}
+J.~W.~S.~Cassels, \emph{On the representation of rational functions as sums of squares}, Acta Arith.\ \textbf{9} (1964), no.~1, 79--82, \href{https://doi.org/10.4064/aa-9-1-79-82}{doi:10.4064/aa-9-1-79-82}.
 
 \bibitem{CEP1971}
-J.~W.~S.~Cassels, W.~J.~Ellison, and A.~Pfister,
-\emph{On sums of squares and on elliptic curves over function fields},
-J.\ Number Theory \textbf{3} (1971), 125--149.
-
-\bibitem{Pfister1995}
-A.~Pfister,
-\emph{Quadratic Forms with Applications to Algebraic Geometry and Topology},
-London Mathematical Society Lecture Note Series, Vol.~217, Cambridge University Press, 1995.
+J.~W.~S.~Cassels, W.~J.~Ellison and A.~Pfister, \emph{On sums of squares and on elliptic curves over function fields}, J.\ Number Theory \textbf{3} (1971), 125--149, \href{https://doi.org/10.1016/0022-314X(71)90030-8}{doi:10.1016/0022-314X(71)90030-8}.
 
 \bibitem{Manin1963}
-Yu.~I.~Manin,
-\emph{Rational points of algebraic curves over function fields},
-Izv.\ Akad.\ Nauk SSSR Ser.\ Mat.\ \textbf{27} (1963), 1395--1440.
+Yu.~I.~Manin, \emph{Rational points of algebraic curves over function fields}, in \emph{Selected Papers of Yu.~I.~Manin}, World Scientific Series in 20th Century Mathematics, World Scientific, 1996, pp.~23--68, \href{https://doi.org/10.1142/9789812830517_0002}{doi:10.1142/9789812830517\_0002}; originally published in Izv.\ Akad.\ Nauk SSSR Ser.\ Mat.\ (1963).
+
+\bibitem{Pfister1967}
+A.~Pfister, \emph{Zur Darstellung definiter Funktionen als Summe von Quadraten}, Invent.\ Math.\ \textbf{4} (1967), no.~4, 229--237, \href{https://doi.org/10.1007/BF01425382}{doi:10.1007/BF01425382}.
+
+\bibitem{Pfister1995}
+A.~Pfister, \emph{Quadratic Forms with Applications to Algebraic Geometry and Topology}, London Math.\ Soc.\ Lecture Note Ser.\ 217, Cambridge University Press, 1995, \href{https://doi.org/10.1017/CBO9780511526077}{doi:10.1017/CBO9780511526077}.
 
 \end{thebibliography}
 

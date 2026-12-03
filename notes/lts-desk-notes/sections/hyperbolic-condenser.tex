@@ -1,0 +1,28 @@
+\section{Condenser capacity of hyperbolic triangles: the equilateral minimiser near the ideal triangle}
+\label{sec:hyperbolic-condenser}
+
+\paragraph{Source.}
+Nasser and Vuorinen~\cite{hyperbolic-condenser:NV} study the capacity $\mathrm{cap}(\mathbb D,E)$ of condensers formed by the unit disk $\mathbb D$ and a compact set $E\subset\mathbb D$. From numerical experiments they state Conjecture~3.4: among all hyperbolic triangles of the same hyperbolic area, the equilateral triangle has the least capacity. Left to Solve lists the conjecture as \code{arxiv-2010.09704} (\url{https://lefttosolve.com/p/arxiv-2010.09704}). Its Lean statement \code{OMA.S_arxiv_2010_09704.main}, contributed by another participant (Open Math Agents PR~\#122841, statement only), describes triangles by Klein-model vertices mapped to the Poincar\'e disk, area by the density $4/(1-|z|^2)^2$, and capacity as the Dirichlet infimum over $C^1$ functions with compact support in $\mathbb D$ and $u\ge1$ on $E$; a full reading found it faithful to Conjecture~3.4 for all areas in $(0,\pi)$.
+
+\paragraph{What was established.} The equilateral triangle is the unique capacity minimiser for all areas close to $\pi$, and at every area a two-sided perimeter bound decides the conjecture for all triangles of large enough perimeter.
+Write $A_1,A_2,A_3$ for the angles, $P$ for the hyperbolic perimeter, $\alpha=\pi-\sum A_i$ for the area and $H=\pi/2$.
+\begin{enumerate}
+\item \emph{The conjecture near the ideal triangle.} There is $\varepsilon_0>0$ such that for every area in $(\pi-\varepsilon_0,\pi)$ the equilateral triangle is the unique minimiser of capacity up to isometry. The proof establishes the expansion
+\[
+\mathrm{cap}(T)=-\frac4\pi\sum_{i=1}^3\log A_i+R(A_1,A_2,A_3)
+\]
+with $R$ symmetric and real-analytic up to the origin: it eliminates the rectangle interiors of the decomposition in item~2 by Fourier series, puts the vertex problems on fixed half-strips, and shows analytic dependence of the inverse of a coercive operator on the parameters $q_i=e^{-2L_i}$ and the exterior angles. Capacity is therefore strictly convex in the angles near the origin. The argument does not produce a numerical value of $\varepsilon_0$.
+\item \emph{A two-sided perimeter bound at every area.} Decomposing $\mathbb D\setminus T$ by nearest-point projection onto $T$ into three side regions, conformal to rectangles $(0,L_i)\times(0,H)$, and three vertex sectors gives
+\[
+\frac{P}{H}\;\le\;\mathrm{cap}(T)\;\le\;\frac{P}{H}+\frac{2\pi+\alpha}{H^2}.
+\]
+Hence the conjectured inequality holds for every triangle with $P(T)\ge P(T_{\mathrm{eq}})+(2\pi+\alpha)/H$, and since $P\to\infty$ at the boundary of the angle simplex a minimising triangle exists at every area.
+\item \emph{A reduction.} By the hyperbolic L'Huilier formula, the conjecture at a given area follows from a one-parameter comparison: along each locus of equal-area triangles on a fixed base, capacity is least at the isosceles triangle.
+\item \emph{Numerical confirmation.} A boundary-integral solver built on the disk Green function, which reproduces the first value in Table~2 of~\cite{hyperbolic-condenser:NV} to about $10^{-8}$, computed capacities for five shapes at six areas between $0.05$ and $3.0$, and at each area for the $26$ non-equilateral triangles whose angles are proportional to positive integers summing to $18$. In every case the equilateral triangle had the least capacity.
+\end{enumerate}
+
+\paragraph{Status.}
+Items~1--3 are argued on paper, not machine-checked. Item~4 is a double-precision computation without rigorous error bounds; its main table was re-run for this volume and reproduced.
+
+\paragraph{What remains open.}
+The conjecture at areas outside an unquantified neighbourhood of $\pi$, where only triangles meeting the perimeter criterion of item~2 are decided, and the fixed-base comparison of item~3. \paragraph{Working folder.} \code{115-lts-hyperbolic-condenser}.

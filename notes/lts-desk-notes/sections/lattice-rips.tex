@@ -1,0 +1,19 @@
+\section{Vietoris--Rips complexes of $\mathbb Z^6$ are contractible for every $r\ge 6$}
+\label{sec:lattice-rips}
+
+\paragraph{Source.} \v{Z}iga Virk \cite{lattice-rips-Virk}, arXiv:2405.09134. Left to Solve problem \code{arxiv-2405.09134} (\url{https://lefttosolve.com/p/arxiv-2405.09134}).
+
+\paragraph{Statement.} Equip $\Z^n$ with the $\ell_1$ metric. Is the Vietoris--Rips complex $\mathrm{VR}(\Z^n;r)$ (simplices: finite sets of diameter at most $r$) contractible for every $r\ge n$? The Lean statement asks for contractibility of the geometric realization with the weak topology, for all $n\ge1$ and real $r\ge n$. Virk proved this for $r\ge n^2(2n-1)$ and for $n\le 3$; Zaremsky \cite{lattice-rips-Zaremsky} for $r\ge n^2+n-1$; Gupta, Sarkar and Shukla \cite{lattice-rips-GSS} for $n\le 5$ (all $r\ge n$) and for $n=6$, $r\ge 10$ (their Theorems~1.2 and~1.3).
+
+\paragraph{What was established.} $\mathrm{VR}(\Z^6;r)$ is contractible for every $r\ge6$ (radii $6$--$9$ below, $r\ge10$ by \cite[Theorem~1.3]{lattice-rips-GSS}), which settles dimension six.
+\begin{enumerate}
+\item \emph{A finite criterion for all boxes.} Delete the vertices of a finite lattice box in lexicographic order. Local crushability at each step (Virk's Definition~3.1) depends only on which of at most $n$ coordinates are at their upper wall, so there are $2^n-1$ profiles, independent of the box size. A coordinate-clamping argument shows that a dominating simplex found in the unbounded profile model also works in every actual box.
+\item \emph{Dimension six, radii $6$--$9$.} For $n=6$ and each $r\in\{6,7,8,9\}$, the lattice part of an $\ell_1$-ball of radius $r/2$ (suitably centred) is a valid dominating simplex in all $63$ profiles. This was checked by an exhaustive branching search in two independent implementations. Together with the box-to-lattice gluing argument (contractible links, prism homotopies, local finiteness of the weak topology), this gives a computer-assisted proof that $\mathrm{VR}(\Z^6;r)$ is contractible for $6\le r<10$; with \cite[Theorem~1.3]{lattice-rips-GSS} the case $n=6$ is complete. Real $r$ reduces to $\lfloor r\rfloor$ because all distances are integers.
+\item \emph{Obstructions.} The same ball rule fails at $(n,r)=(7,7)$: an explicit set of $11$ points defeats all $664$ candidates. No single Euclidean-order dominator exists for $n\ge3$, and rounding Euclidean barycentres can leave the common neighbourhood of a simplex.
+\end{enumerate}
+
+\paragraph{Status.} Item 1 and the gluing argument are argued on paper, not machine-checked. The dimension-six check is a local computation (two Python implementations), not checked in Lean.
+
+\paragraph{What remains open.} The question for every $n\ge 7$ and $n\le r<n^2+n-1$ (beyond the ranges of \cite{lattice-rips-GSS}); the ball rule used for $n=6$ does not extend as is.
+
+\paragraph{Working folder.} \code{66-lts-bh-fdr-gaussian/target_2405_09134}.

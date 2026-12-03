@@ -1,0 +1,21 @@
+\section{Prefix--suffix overlaps of D0L iterates: decidability for constant-length substitutions}
+\label{sec:d0l-prefix-suffix-overlap}
+
+\paragraph{Source.} MathOverflow question 250290 (\url{https://mathoverflow.net/questions/250290}), asked in connection with Thompson's group $F$. Left to Solve problem \code{mo-250290} (\url{https://lefttosolve.com/p/mo-250290}).
+
+\paragraph{Statement.} Let $h$ be a substitution on a finite alphabet $\{0,\dots,n-1\}$, $n\ge2$. Is there an algorithm deciding whether some nonempty word is both a prefix of $h^m(0)$ and a suffix of $h^k(1)$ for some $m,k\ge0$ (chosen independently)? The Lean statement asks for \code{ComputablePred HasOverlap}, a single algorithm for all valid rule tables.
+
+\paragraph{What was established.} The overlap problem is decidable for all constant-length substitutions and for two variable-length classes, and erasing rules reduce exactly to the non-erasing case.
+All items are \emph{argued on paper, not machine-checked}; the procedures are implemented and tested in \code{phase1_overlap.py}.
+\begin{enumerate}
+\item \emph{All constant-length substitutions are decidable.} For $|h(a)|=q\ge2$ for all $a$, a witness at depths $m,k$ can be compared at equal depth from the first-letter and last-letter orbits of the seeds; the letter at a position is read off its base-$q$ digits, and a carry automaton on triples $(x,y,c)$ detects mismatches for $i+j=T$. A breadth-first search over sets of triples (at most $2^{2n^2}$ states per endpoint pair) decides the problem and returns the shortest overlap.
+\item \emph{Erasing rules are removed exactly.} Mortal letters are computable in $n$ steps; overlaps consisting of mortal letters have length at most $D^n$ ($D$ the longest rule) and are decided by a bounded search, and the remaining overlaps correspond exactly to overlaps of the projected non-erasing substitution. Hence a decider for non-erasing substitutions decides the full Lean predicate. Factorizations $h=gf$ through smaller alphabets are decidable and reduce the problem further, down to elementary morphisms with word seeds.
+\item \emph{Two variable-length classes are decidable.} If one seed has a bounded orbit (decidable via $|h^n(a)|=|h^{2n}(a)|$), its maximal length bounds the search. If distinct rules begin with distinct letters and end with distinct letters, a shortest witness has length at most $H^2$ with $H=1+\sum_a(|h(a)|-1)$, by a product-walk argument.
+\item \emph{Positive instances are semidecidable in general}, via a bounded-length search whose truncated letter images form a finite orbit.
+\item \emph{Limits of natural shortcuts.} Phase subsequences of the iterates need not nest, and the prefix and suffix limits can miss overlaps that exist at every positive depth ($0,1\mapsto xy$). The substitution $0\mapsto xxy$, $1\mapsto xyy$, $x\mapsto xxx$, $y\mapsto yyy$ has disjoint prefix and suffix languages with no regular separator, although item~1 decides it. A binary-uniform family with linearly many letters has shortest overlap exactly $2^h$, so no polynomial bound on witness length exists.
+\end{enumerate}
+The test suite checks the implementations against explicit word expansion on all $49$ small rule tables and $100{,}000$ random length-two systems.
+
+\paragraph{What remains open.} Non-erasing, variable-length elementary morphisms in which first or last letters repeat: digit addressing breaks when child blocks have different lengths, and the product walk can branch. Neither a general algorithm nor a reduction from an undecidable problem is known.
+
+\paragraph{Working folder.} \code{66-lts-bh-fdr-gaussian/target_mo_250290} (\code{phase1_overlap.py}, \code{test_phase1_overlap.py}).

@@ -1,0 +1,197 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{Records of Quadratic Rotation Walks Are Ostrowski-Automatic: A Lean~4 Proof of the Bruin--Fokkink Conjecture}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a Lean~4 proof of Conjecture~7 of Bruin and Fokkink \cite{BF2025} for every real quadratic irrational $\xi$: the record times of the deterministic random walk $S_n(2\xi)=\sum_{j=1}^{n}(-1)^{\lfloor 2j\xi\rfloor}$ are $\xi$-Ostrowski automatic, i.e.\ recognized by a finite automaton reading Ostrowski digits. Bruin and Fokkink proved this when $\xi$ is a BR-number. The proof is a single 2{,}998-line file in two parts. Part~A shows that a colored digit machine whose block words have uniformly bounded totals and boundedly different prefix maxima has a regular language of strict upper and lower records. Part~B builds such a machine for every real quadratic irrational from Lagrange's theorem, a finite step automaton on bounded residual coordinates, and a comparison of aligned blocks with the rational grid of the convergents, which bounds block totals by $27$. The Left to Solve statement matches the conjecture and in addition covers negative $\xi$. The file was submitted to Left to Solve as Open Math Agents PR~\#183034 and compiles in a local Lean build (Lean~4.33.1) against the verbatim statement with only the axioms \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+\end{abstract}
+
+\section{Problem and source}
+
+For a real number $\xi$ Bruin and Fokkink \cite{BF2025} study the deterministic random walk
+\[
+S_n(\xi)=\sum_{j=1}^{n}(-1)^{\lfloor j\xi\rfloor},\qquad S_0(\xi)=0,
+\]
+and call $n$ a \emph{record} if none of the previous partial sums (including zero) equals $S_n(\xi)$. For $\xi=\sqrt2$ the walk $S_n(2\sqrt2)$ encodes Kimberling's OEIS sequences A120243 and A120749; Bruin and Fokkink answer two of Kimberling's questions about them and show that the records of $S_n(2\sqrt2)$ are the half-Pell numbers $P_{2n}/2$ \cite[Theorem~5]{BF2025}.
+
+Ostrowski numeration is taken from \cite[Definition~6]{BF2025} (see also \cite[Chapter~3]{AS2003}): for a positive irrational $\xi=[a_0;a_1,a_2,\dots]$ with convergent denominators $q_0=1,q_1,q_2,\dots$, every integer $N\ge0$ has a unique representation $N=\sum_{0\le i\le j}b_iq_i$ with
+(a) $0\le b_0<a_1$; (b) $0\le b_i\le a_{i+1}$ for $i\ge1$; (c) for $i\ge1$, if $b_i=a_{i+1}$ then $b_{i-1}=0$.
+A sequence is \emph{$\xi$-Ostrowski automatic} if a finite automaton decides from these digits whether a number belongs to it.
+
+\begin{conjecture}[Bruin--Fokkink {\cite[Conjecture~7]{BF2025}}]
+The records of $S_n(2\xi)$ are $\xi$-Ostrowski automatic for quadratic irrational $\xi$.
+\end{conjecture}
+
+Bruin and Fokkink describe it as a variation of a conjecture of van de Lune and Arias de Reyna on these walks \cite{BF2025}. They prove it for BR-numbers, i.e.\ for $\xi$ whose odd partial quotients $a_{2n+1}$ are all even \cite[Theorem~11 and Corollary~12]{BF2025}; for these the walk is one-sided, and the records have an explicit digit description. The general case is listed as open on Left to Solve (\url{https://lefttosolve.com/p/arxiv-2503.11734}). An arXiv search in December 2026 found no proof of the general statement; this search does not establish priority.
+
+\section{The formal statement}
+
+The Left to Solve statement \code{OMA.S_arxiv_2503_11734.main} (module \code{OMAStatements.S_arxiv_2503_11734}) reads as follows; the three definitions are \code{private} in the statement file.
+\begin{leancode}
+noncomputable def walk ($\xi$ : $\mathbb{R}$) (n : $\mathbb{N}$) : $\mathbb{Z}$ :=
+  $\sum$ j $\in$ Finset.Icc 1 n, if Even ($\lfloor$2 * (j : $\mathbb{R}$) * $\xi\rfloor$ : $\mathbb{Z}$) then 1 else -1
+
+def isRecord ($\xi$ : $\mathbb{R}$) (n : $\mathbb{N}$) : Prop :=
+  $\forall$ m < n, walk $\xi$ m $\ne$ walk $\xi$ n
+
+def represents ($\xi$ : $\mathbb{R}$) (digits : List $\mathbb{N}$) (n : $\mathbb{N}$) : Prop :=
+  let frac := GenContFract.of $\xi$
+  digits.getLast? $\ne$ some 0 $\wedge$
+    ($\sum$ i : Fin digits.length, (digits.get i : $\mathbb{R}$) * frac.dens i.val) = (n : $\mathbb{R}$) $\wedge$
+    $\forall$ i : Fin digits.length,
+      let digit := (digits.get i : $\mathbb{R}$)
+      let bound := (frac.partDens.get? i.val).getD 0
+      if i.val = 0 then digit < bound
+      else digit $\le$ bound $\wedge$
+        (digit = bound $\to$ digits[i.val - 1]? = some 0)
+
+theorem main :
+    $\forall$ $\xi$ : $\mathbb{R}$, Irrational $\xi$ $\to$ (minpoly $\mathbb{Q}$ $\xi$).natDegree = 2 $\to$
+      $\exists$ alphabet states : $\mathbb{N}$, $\exists$ M : DFA (Fin alphabet) (Fin states),
+        ($\forall$ n : $\mathbb{N}$, $\exists$ w : List (Fin alphabet), represents $\xi$ (w.map Fin.val) n) $\wedge$
+        ($\forall$ (n : $\mathbb{N}$) (w : List (Fin alphabet)), represents $\xi$ (w.map Fin.val) n $\to$
+          (w $\in$ M.accepts $\leftrightarrow$ isRecord $\xi$ n))
+\end{leancode}
+
+\paragraph{Relation to Conjecture~7.} The formal statement is a faithful formalization, with one harmless extension.
+\begin{itemize}
+  \item \emph{Walk and records.} \code{walk}~$\xi$~$n$ is $\sum_{j\le n}(-1)^{\lfloor 2j\xi\rfloor}=S_n(2\xi)$, and \code{isRecord} is exactly the paper's definition, including the comparison with $S_0=0$ (so $n=0$ is a record).
+  \item \emph{Digits.} \code{represents} lists digits least significant first. Mathlib's \code{GenContFract.of}~$\xi$ stores $a_0$ separately, so \code{dens i} is $q_i$ (with $q_0=1$) and \code{partDens.get? i} is $a_{i+1}$; the three digit conditions are (a)--(c) above. The condition \code{getLast?}~$\ne$~\code{some 0} forbids leading zeros, so the empty list represents $0$.
+  \item \emph{Automaton.} Mathlib's \code{DFA.accepts} reads a list from its head, i.e.\ from the least significant digit. Regular languages are closed under reversal, so this is equivalent to reading most significant digit first, as in the paper's figures. The first conjunct asserts that every $n$ has a canonical representation; the second requires correct answers only on canonical representations, which is what ``decides whether a number belongs to the sequence'' requires.
+  \item \emph{Range of $\xi$.} The hypotheses \code{Irrational}~$\xi$ and \code{natDegree = 2} describe exactly the real quadratic irrationals. Definition~6 of \cite{BF2025} is stated for positive $\xi$; the Lean statement also covers negative $\xi$, using Mathlib's floor-based continued fraction (whose partial quotients from $a_1$ on are those of the fractional part). Since $\lfloor 2j(\xi+m)\rfloor=\lfloor 2j\xi\rfloor+2jm$ for $m\in\Z$, the walk depends only on the fractional part of $\xi$, so nothing is lost or gained mathematically.
+\end{itemize}
+The statement was written by Left to Solve (the problem page marks it as formalized there), not by the author.
+
+\section{Proof outline}
+
+The proof is the single file \code{proofs/arxiv-2503.11734.lean} (2{,}998 lines, 245 top-level declarations). It imports only the statement module, and through it Mathlib \cite{Mathlib2020}. Its final declaration combines two theorems:
+\begin{leancode}
+theorem OMA.solution : type_of% @OMA.S_arxiv_2503_11734.main := by
+  intro $\xi$ h$\xi$ hdeg
+  obtain $\langle$A, Q, hA, D, hcov, hroot, htot, hspread, hrec$\rangle$ :=
+    OMA.P_arxiv_2503_11734.quadratic_colored_machine_exists $\xi$ h$\xi$ hdeg
+  obtain $\langle$states, M, hM$\rangle$ :=
+    OMA.P_arxiv_2503_11734.record_dfa_of_bounded_colored_machine hA D hroot htot hspread
+  ...
+\end{leancode}
+
+\subsection{Part A: an abstract record automaton}
+
+A \code{ColoredMachine A Q} is a deterministic machine on $Q$ states over the alphabet \code{Fin A}, read most significant digit first, whose states carry a colour in $\{-1,0,1\}$ (colour $0$ marks an invalid word). For a state $s$ and depth $k$, \code{blockWord D k s} lists the colours of all valid length-$k$ continuations from $s$ in lexicographic order; \code{maxPref} is the largest nonempty prefix sum. A word $u$ is a strict $\sigma$-record (\code{isStrictSigmaRecord}, $\sigma=\pm1$) if $\sigma$ times its inclusive prefix sum exceeds that of every lexicographically smaller valid word of the same length.
+
+\code{record_dfa_of_bounded_colored_machine} states: if the root block words are nonempty at every depth, all block-word totals are uniformly bounded, and the prefix maxima of any two nonempty block words of the same depth (and of their negations) differ by a uniformly bounded amount, then some DFA reading least significant digit first accepts, among valid words, exactly the strict upper or lower records. For each sign, \code{regular_sign} assigns to a suffix $u$ and every state a cell of bounded data: the block total, a liveness flag, the prefix maximum normalized by that of the root at the same depth, a record flag, and the distance between the endpoint and the block maximum, capped at a constant \code{margin}. \code{regular_from_code} shows that a language described by a finite-valued code that is stable under prepending a digit is regular. The two signs are combined by a union. Because the walk moves by $\pm1$, a first visit to a value is a strict new maximum or minimum (\code{isRecord_iff_strict_upper_or_lower}). This part uses no number theory.
+
+\subsection{Part B: the colored machine for a quadratic irrational}
+
+\code{quadratic_colored_machine_exists} supplies, for a real quadratic irrational $\xi$, a machine over the alphabet \code{Fin (M+1)}, where $M$ bounds the partial quotients, with the three bounds above (totals at most $27$, prefix-maximum spread at most $3\cdot120+61M$) and with the link to the walk. Its ingredients, in the order of the file:
+\begin{enumerate}
+  \item \emph{Continued fractions and Lagrange's theorem} (\code{PartB1}--\code{PartB4}). After replacing $\xi$ by its fractional part (\code{walk_fract}, \code{represents_fract}), the file works with the Gauss map, convergents and errors $\varepsilon_i=q_i\xi-p_i$, and proves that the complete quotients form a finite set (\code{tail_finite}): they satisfy integer quadratic equations with bounded coefficients (\code{bounded_form}, \code{quadratic_roots_finite}). Hence the partial quotients are bounded (\code{digit_bounded}) and eventually periodic (\code{digit_repeats}).
+  \item \emph{A finite machine for a single step} (\code{PartB5}, \code{PartB6}). For a legal digit word, $n\xi$ is congruent modulo $1$ to a bounded error sum $E=\sum_i b_i\varepsilon_i$, and the sign $(-1)^{\lfloor 2n\xi\rfloor}$ is read off from the seven comparisons of $2E$ with $-3,\dots,3$ (\code{sevenColor}). For each threshold, \code{finite_languages} shows that the digit language has finitely many left quotients: the residual is described by a complete quotient (finitely many), a direction bit, and either a saturated sign or a pair of integer coordinates bounded by $12$ (\code{retained_bounds}, via Cramer's rule and the convergent determinant identity). Combined with a finite legality checker, \code{exists_step_machine} yields a machine reading least significant digit first whose colour is the step sign of the represented number on legal words and $0$ otherwise.
+  \item \emph{Reversal} (\code{PartB7}). \code{exists_reversed_machine} turns it into a most-significant-first machine whose states are the finitely many state transformations induced by reversed words.
+  \item \emph{Block words are aligned intervals} (\code{PartB9}). \code{blockWord_interval}: every nonempty block word at depth $k$ from a reachable state is the sequence of step signs on $[h,h+q_j)$ with $j\in\{k,k-1\}$, where $h=\sum_{i\ge k}c_iq_i$ with admissible coefficients (\code{Grid.ValidStart}).
+  \item \emph{Grid comparison} (\code{PartB_Helper_Grid}). For such $h$, $\lVert h\xi\rVert<2/q_k$ (\code{ostrowski_phase_bound}). The block is compared with the rational grid word $r\mapsto\pm1$ according to whether $2(rp_k\bmod q_k)<q_k$; disagreements occur only near the two discontinuities (\code{grid_mismatch_bound}) and the grid word sums to $q_k\bmod 2$ (\code{gridSign_sum}). This gives total at most $27$ (\code{blockList_sum_bound_sharp}) and prefix maxima within $120$ of the unshifted block (\code{blockList_maxPref_close}).
+  \item \emph{Different lengths} (\code{PartB10_Spread}). \code{compare_aligned} compares blocks of lengths $q_k$ and $q_{k-1}$ by splitting the longer one into at most $M+1$ aligned pieces.
+  \item \emph{Records and representations} (\code{PartB8}, greedy helper). Lexicographic order on valid words of equal length is numerical order (\code{msdLt_reverse_iff}, \code{valLSD_injective}); inclusive sums are $1+$\code{walk} (\code{sum_stepSign_eq_one_add_walk}); \code{records_for_representations} translates strict $\sigma$-records of block words into strict upper and lower records of the walk; \code{canonical_coverage} gives existence of canonical representations.
+\end{enumerate}
+The Lean proof does not use the eventual periodicity of the normalized depth tables that the prose construction (Section~\ref{sec:supp}) relies on; finiteness of the cell code in Part~A suffices.
+
+\section{Verification and status}
+
+\begin{table}[ht]
+\centering
+\caption{Artifact ledger for \code{35-bruin-fokkink-ostrowski-records}.}
+\label{tab:ledger-35}
+\begin{tabular}{@{}llrl@{}}
+\toprule
+PR & Target problem ID & Lean lines & Status \\
+\midrule
+\href{https://github.com/lefttosolve2/open-math-agents/pull/183034}{\#183034} & \code{arxiv-2503.11734} & 2{,}998 & submitted; see status page \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Status.} Submitted to Left to Solve as PR~\#183034 (opened 2 December 2026, head commit \code{ae91c49f}); the current status is tracked at \url{https://aliuyar.dev/math/bruin-fokkink-ostrowski-records-lean4/}.
+  \item \textbf{Static scan.} The archived file \code{lean/arxiv-2503.11734.lean} has SHA-256 \code{4b270438...6804e4422}, identical to the file in the PR head commit. It contains no \code{sorry}, \code{admit}, \code{native_decide} or \code{axiom} declarations.
+  \item \textbf{Author's pre-submission check.} The PR body records: ``Checked locally with tools/lint.py (ok: true) and Lean 4.33.1 kernel against OMAStatements.S\_arxiv\_2503\_11734 (axioms: propext, Classical.choice, Quot.sound).'' No log of this run was saved.
+  \item \textbf{Local replay (saved log).} On 2 December 2026 the unmodified PR file was compiled again in a separate directory against the verbatim statement module, with Lean~4.33.1 and Mathlib at commit \code{0df444a3}. The saved log shows the expected \code{sorry} warning for the statement module only, the type of \code{OMA.solution} equal to the target, and \code{'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]}. This is a local Lean build only; the proof has not been independently reviewed.
+\end{itemize}
+
+\section{Supplementary results}\label{sec:supp}
+
+The following material was produced alongside the Lean proof. None of it is needed for the formal result, and none of it is machine-checked in Lean.
+
+\paragraph{Prose construction (argued on paper only, not machine-checked, not reviewed).} Two write-ups give the mathematical argument in prose: the construction that the Lean file follows (step automaton via bounded residual coordinates, aligned-block comparison with the rational grid, bounded normalized prefix maxima, capped gaps), and a later, separately written variant that recognizes the first visit to each new level by following bounded child deficits through an eventually periodic table.
+
+\paragraph{Computations (exact integer arithmetic in Python; not machine-checked, not reviewed).} For 44 quadratic irrationals (among them $\sqrt d$ for non-square $d\le41$, $\varphi$, $\sqrt3/2$, $-\sqrt2$ and $\sqrt2/29$), the record automata were constructed by the bounded recursion with exact repeat detection, minimized, and compared with a direct enumeration of the records over all indices $0\le n\le 200{,}000$. All 44 agreed. Some minimal sizes (complete DFAs for the canonical record language, with non-canonical words rejected, which the Lean statement does not require):
+\begin{center}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+$\xi$ & $\sqrt2$ & $-\sqrt2$ & $\sqrt3$ & $\varphi$ & $\sqrt3/2$ & $\sqrt{19}$ & $\sqrt{31}$ \\
+\midrule
+states (lsd / msd) & 4 / 4 & 3 / 3 & 7 / 6 & 9 / 8 & 8 / 9 & 27 / 36 & 36 / 54 \\
+\bottomrule
+\end{tabular}
+\end{center}
+An earlier, independent program for 36 inputs obtained the same sizes on every input the two runs share. For $\xi=\sqrt2$ the computed least-significant-first record language is $\{\varepsilon\}\cup 1(01)^*$, matching the half-Pell description of \cite[Theorem~5]{BF2025} (most significant first: $(10)^*1$).
+
+\paragraph{A negative remark (argued on paper only, not machine-checked, not reviewed).} The record predicate is regular although the heights are not: for $\xi=\sqrt2$ the synchronized comparison of the heights of two inputs is non-regular, by a Myhill--Nerode argument on Pell words supported on even positions that uses Rules A and C of \cite{BF2025}. A proof therefore has to work with the record predicate itself rather than with an automaton comparing heights.
+
+\section{Provenance and credits}
+
+The conjecture, the BR-number case and the $\sqrt2$ case are due to Bruin and Fokkink \cite{BF2025}. The Lean statement is Left to Solve's. The Lean proof was produced with AI coding agents operated by the author; the PR body records the agent as antigravity with model gpt-6.2-astra. The file header contains no credits for adapted code, the file builds only on Mathlib \cite{Mathlib2020}, and the PR body records no third-party contributions. The local replay and the supplementary computations were also carried out with AI coding agents operated by the author. Source archive: \url{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/35-bruin-fokkink-ostrowski-records}.
+
+\begin{thebibliography}{9}
+
+\bibitem{AS2003}
+J.-P.~Allouche and J.~Shallit, \emph{Automatic Sequences: Theory, Applications, Generalizations}, Cambridge University Press, 2003, \href{https://doi.org/10.1017/CBO9780511546563}{doi:10.1017/CBO9780511546563}.
+
+\bibitem{BF2025}
+H.~Bruin and R.~Fokkink, \emph{On the records and zeros of a deterministic random walk}, preprint, 2025, \href{https://arxiv.org/abs/2503.11734}{arXiv:2503.11734} (v2, 28 March 2025).
+
+\bibitem{Mathlib2020}
+The mathlib Community, \emph{The Lean mathematical library}, in Proc.\ 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), 2020, pp.~367--381, \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\end{thebibliography}
+
+\end{document}

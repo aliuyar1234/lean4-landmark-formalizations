@@ -1,0 +1,545 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{longtable}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+\Urlmuskip=0mu plus 2mu
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\pdfstringdefDisableCommands{\def\code#1{#1}}
+
+\title{\textbf{Fifty-Nine Open Problems from the Left to Solve Catalogue:\\ Proofs of Special Cases, Counterexamples and Certified Computations}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This volume reports new results on fifty-nine open problems from the Left to Solve catalogue, worked out in local folders and not submitted there. It constructs an explicit, interval-certified counterexample in type $A_{68}$ to the Left to Solve form of Malkoun's Weyl-rank conjecture, whose refutation is due to Eickhoff. It proves that the based loop series of every simply connected space with finite total rational homology diverges at its radius of convergence, which answers Question~4.3 of Yamaguchi and Yokura positively, and it gives a proof of the Fouli--Monta\~no--Polini--Ulrich formula for the core of lex-segment ideals generated in one degree. It proves that the Vietoris--Rips complexes of $\mathbb Z^6$ are contractible at every scale $r\ge 6$, completing dimension six; that Lisi and Sabatini's Conjecture~A holds for every finite metanilpotent group and every group of order at most $2000$; that moment matrix extension is efficient for all blocks $c\le 11$, which gives the full Left to Solve statement for every $n\le 20$; that Jerison's two hyperplane conjecture holds for every centrally symmetric planar convex body with $c=1/8$ and for all ellipsoids and boxes in every dimension with the optimal $c=1/2$; and that rainbow Tur\'an densities of forests with edge multiplicities are algebraic. It extends Gui's equivariant log-concavity theorem for the coinvariant ring of $S_n$ from degree $3$ to degree $12$ for all $n$, and Homan's $\mathrm{FI}^\sharp$ conjecture from total degree $19$ to $21$; shows that the regular $320$-point core of the Jenrich--Brouwer configuration cannot be extended to a two-distance Borsuk counterexample in $\mathbb R^{63}$; and certifies isolated minima of the $n$-Lagrange spectrum at $180$ levels and for four infinite families. Three sections contain Lean~4 developments, about $4{,}000$ lines in total, checked by a local Lean build: the $116$--$123$ edge range of an open Erd\H{o}s Problem~23 reduction step, four special cases of Thomass\'e's $2k$-path conjecture together with a correction to a published path length, and counting criteria for the dense-vertex steps of Erd\H{o}s Problem~827. All other results are argued on paper or certified by exact computation; none has been refereed. A status table lists every section.
+\end{abstract}
+
+
+
+\section{Introduction}
+\label{sec:intro}
+
+Left to Solve (\url{https://lefttosolve.com}) collects open problems from papers, problem lists and MathOverflow, each with a Lean statement and a Lean checker for submitted proofs. The fifty-nine sections below report work on problems from that catalogue that was carried out in local working folders and never submitted. Each section is self-contained and follows the same pattern: the source and the exact statement (with the Left to Solve identifier and, where it matters, how the Lean statement differs from the paper), what was established, what remains open, and the working folder that holds the arguments, scripts and logs.
+
+\paragraph{Status conventions.} Every result carries one of four labels, stated once, in place:
+\begin{itemize}
+\item \textbf{L}, \emph{checked by a local Lean build}: the Lean files compile locally against the Left to Solve definitions, and \code{\#print axioms} lists only \code{propext}, \code{Classical.choice} and \code{Quot.sound}. None of these files was submitted to the Left to Solve Lean checker.
+\item \textbf{P}, \emph{argued on paper, not machine-checked}.
+\item \textbf{C}, \emph{exact computation}: a computer calculation in exact integer or rational arithmetic (or interval arithmetic with outward rounding), outside Lean, with saved scripts and logs.
+\item \textbf{N}, \emph{numerical}: floating-point computation, sampling or local search without rigorous error bounds.
+\end{itemize}
+Scripts described as ``re-run for this volume'' were executed again on 2~December~2026 and reproduced their stored output.
+
+\paragraph{Scope, stated once.} All arguments, scripts and Lean files were produced with AI coding agents operated by the author; the working folders do not record which agent or model was used. Nothing in this volume has been refereed or independently reviewed, and nothing was submitted to Left to Solve. Unless a section says otherwise, Left to Solve listed the problem as open with no recorded solution on 2~December~2026. Literature searches were limited to the works cited; where a result overlaps known work, or relies on a contribution by another Left to Solve participant, the section says so.
+
+Table~\ref{tab:overview} lists all sections by area with their headline result and status labels.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}l@{}}
+\caption{All sections, by area. Status: L = checked by a local Lean build; P = argued on paper, not machine-checked; C = exact computation; N = numerical.}\label{tab:overview}\\
+\toprule
+\S & Problem & Headline result & Status\\
+\midrule
+\endfirsthead
+\toprule
+\S & Problem & Headline result & Status\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{4}{@{}l}{\textit{Graph theory and hypergraphs}}\\
+\ref{sec:chordal-min-toughness} & Minimally tough chordal graphs & No minimally $t$-tough chordal graph for integer $t\ge2$, for $t\in\{7/3,5/2\}$ and further ranges & P, C\\
+\ref{sec:cycle-conformal-braces} & Cycle-conformal braces (Gorsky--Kuske) & Both conjectures through 14 vertices (regular: 18), for dense braces and prime-power circulants & P, C\\
+\ref{sec:doubled-edge-irregularity} & Locally irregular doubled graphs (Grzelec--Wo\'zniak) & All graphs on at most 9 vertices; no universal vertex in a minimal counterexample & P, C\\
+\ref{sec:erdos23-n25-dense} & Erd\H{o}s~23 at $n=25$, step R1.H2 & The 116--123 edge range of step R1.H2; reduction of the rest & L, C, P\\
+\ref{sec:erdos778-clique-game} & Erd\H{o}s~778, the clique game & Mirror and reserve strategies lose on $K_{10}$; 34{,}040 endgames solved & P, C\\
+\ref{sec:faber-digraph-factor} & Faber's Problem~6.6 & All 2{,}201 digraphs on at most 60 vertices; infinite families & C, P\\
+\ref{sec:gao-mixed-arborescences} & Mixed arborescence packing (Gao) & Full conclusion for $d=2$, $d\mid n-1$, $n=2d$, and $k=1$ on at most 8 vertices & P, C\\
+\ref{sec:hall-path-covers} & Path covers (Lavrov--Vandenbussche) & The conjecture for $|X|\le 8$, new at $|X|=8$ & C, P\\
+\ref{sec:kempe-reed} & Kempe version of Reed's conjecture & No counterexample below 14 (triangle-free: 17) vertices; independence number $\le2$ & P, C\\
+\ref{sec:rainbow-turan-algebraic} & Rainbow Tur\'an densities (Im--Kim--Lee--Seo) & Algebraic densities for all forests with multiplicities & P\\
+\ref{sec:simultaneous-hypergraph-partition} & Simultaneous hypergraph partition (K\"uhn--Osthus) & Error-free bound under a split condition; reduction to a finite core lemma & P, C\\
+\ref{sec:thomasse-2k-path} & Thomass\'e's $2k$-path conjecture & Lean proofs of four special cases; correction to a published path length & L, P, C\\
+\ref{sec:transposition-cayley} & Integral transposition Cayley graphs & The converse through 13 vertices and for modular width $\le 9$ & P, C\\
+\addlinespace
+\multicolumn{4}{@{}l}{\textit{Discrete and convex geometry}}\\
+\ref{sec:borsuk-two-distance} & Borsuk for two-distance sets (Musin) & The regular 320-point core does not extend to a counterexample in $\mathbb R^{63}$ & P, C\\
+\ref{sec:erdos827-dense-vertex} & Erd\H{o}s~827, $n_5\le 37$, steps H1 and H2 & Lean criteria for both dense-vertex steps; the hyperbola subcase & L, P, C\\
+\ref{sec:pseudoline-triangles} & Triangles in pseudoline arrangements (Parpalak--Utkin) & Proofs of reduction steps H1 and H2; H3 on two subclasses & P, C\\
+\ref{sec:pseudoline-one-line-extensions} & The same problem, one-line extensions & All one-line extensions of perfect odd arrangements; extremal examples up to $n=38$ & P, C\\
+\ref{sec:k33-stiffness} & Algebraic connectivity of $K_{3,3}$ (Jung--Lew) & $a_2(K_{3,3})\le 0.80926$; the conjectured value is sharp on the authors' family & P, C, N\\
+\ref{sec:tran-morley-tetrahedron} & Converse Morley tetrahedron (Tran) & Compactness of the counterexample region; a fourth certified real root & P, C, N\\
+\ref{sec:two-hyperplane} & Two hyperplane conjecture (Jerison) & Planar bodies with $c=1/8$; ellipsoids and boxes in every dimension with $c=1/2$ & P\\
+\ref{sec:projection-cube-distance} & Projection constants (Der\k{e}gowska--Lewandowska) & The conjecture whenever $D\le 3/2$, in every codimension & P, C\\
+\ref{sec:hyperbolic-condenser} & Condenser capacity (Nasser--Vuorinen) & Equilateral minimiser for areas near $\pi$; a perimeter criterion at every area & P, N\\
+\ref{sec:komlos-signed-prefixes} & Bounded signed prefixes (Hollom) & Height $O(\log n)$ for every family; bounded height for three infinite families & P, C\\
+\addlinespace
+\multicolumn{4}{@{}l}{\textit{Algebraic and enumerative combinatorics}}\\
+\ref{sec:bollobas-leader-zn2} & Bollob\'as--Leader conjecture & Two-entry sequences at every modulus; exhaustive census for $n\le 6$ & P, C\\
+\ref{sec:flag-log-concavity} & Equivariant log-concavity (Gui) & All $n$ in degrees and codegrees $\le 12$; all degrees for $n\le 20$ & P, C\\
+\ref{sec:homan-fi-logconcavity} & $\mathrm{FI}^\sharp$ log-concavity (Homan) & Total degree $\le 21$; all degrees for $n\le 18$ & P, C\\
+\ref{sec:jack-lr-hooks} & Jack LR hook formula (Stanley) & All multiplicity-one triples with $|\lambda|\le 14$ & C, P\\
+\ref{sec:shifted-stanley} & Shifted strong Stanley (Alexandersson--Mickler) & All cases with $|s|+|t|\le 10$; two infinite families & C, P\\
+\ref{sec:q-binomial-powers} & Powers of Gaussian binomials (MO 330620) & The case $a=1$, $j=2$; all sufficiently large $b$ & P, C\\
+\ref{sec:torus-knot-rr} & Torus-knot Rogers--Ramanujan (Huang--Jiang--Oblomkov) & Explicit label; constant and linear coefficients proved; 9{,}422 coefficients checked & P, C\\
+\ref{sec:rank2-chern} & Rank-two Chern coefficients (B\'erczi--Feh\'er) & Imbalance $\le 17$ and the last 55 centres, with the strict margin & P, C\\
+\ref{sec:unimodular-fiber-counts} & Unimodular fiber counts (Leake--Mohammadi Yekta) & Rank $\le 2$ and nullity $\le 2$ & P, C\\
+\ref{sec:unimodular-log-concavity} & The same problem, finite domains & Reduction to finite data; certificates on three finite domains & P, C\\
+\ref{sec:manin-matrix-counts} & Manin matrix point counts (MO 468145) & Polynomial counts for $n\le 3$ over every finite field; exact $X_4(2)$, $X_4(3)$ & P, C\\
+\ref{sec:thick-te-interlaces} & Thick te-interlaces (Chervet--Grappe--Vall\'ee) & The Lean characterization, derived from the Choi--Vall\'ee classification & P, C\\
+\ref{sec:flag-accurate-mat} & Flag-accuracy of MAT-free arrangements & At most three blocks in every rank and field; all ranks over $\mathbb F_2,\mathbb F_3,\mathbb F_4$ & P, C\\
+\ref{sec:frame-matroids-mso} & MSO definability of frame matroids & Quantifier rank at least four; bounded slices are definable & P, C\\
+\ref{sec:d0l-prefix-suffix-overlap} & D0L prefix--suffix overlaps (MO 250290) & Decidable for constant-length substitutions and two further classes & P, C\\
+\addlinespace
+\multicolumn{4}{@{}l}{\textit{Group theory}}\\
+\ref{sec:ambitable-group} & Precompact or ambitable (Pachl) & The dichotomy for groups with a base of open subgroups & P\\
+\ref{sec:codegree-taketa} & Codegrees and Taketa's inequality & A counterexample has derived length $\ge 4$ and order $>2000$ & P, C\\
+\ref{sec:lisi-sabatini-sylow} & Sylow intersections (Lisi--Sabatini) & All metanilpotent groups; all groups of order $\le 2000$ & P, C\\
+\ref{sec:sambale-pbase} & Two-element $p$-bases (Sambale) & Closure under wreath products; all groups of order $\le 1000$ & P, C\\
+\ref{sec:fournier-scl-qgroups} & scl on free $\mathbb Q$-groups (Fournier-Facio) & Rationality on an infinite family; exact values and unit balls & P, C\\
+\ref{sec:free-discrete-sl2-products} & Free discrete subgroups of $\mathrm{SL}_2(\mathbb R)^2$ (MO 450079) & Structure of a witness; a candidate meeting three of four conditions & P, C\\
+\addlinespace
+\multicolumn{4}{@{}l}{\textit{Commutative algebra, algebraic geometry and Lie theory}}\\
+\ref{sec:core-monomial-ideals} & Core of lex-segment ideals & Proof of Conjecture~6.1 (claimed, awaiting specialist check) & P\\
+\ref{sec:full-perazzo} & Minimal Gorenstein Hilbert functions & The range $m\le 2d-4$; monomial-linear forms; a gap in a claimed general proof & P, C\\
+\ref{sec:hypersurface-intersections} & Largest intersections of hypersurfaces (Lin--Singhal) & Attainment in every characteristic; $(m,d)=(3,4),(3,5),(4,3)$ & P, C\\
+\ref{sec:wlp-height4-ci} & WLP for height-four complete intersections & An infinite family in every degree; 36 systems in degrees 6--8 & P, C\\
+\ref{sec:small-squares-rr} & Small squares and Riemann--Roch (Tan{\i}sal{\i}--Wessel) & The extremal case $e=0$ in every characteristic; two sharp families & P, C\\
+\ref{sec:moment-matrix-tensor} & Moment matrix extension (Shi--Lindberg--Kileel) & Part~2 in full; Part~1 for $c\le 11$; the full statement for $n\le 20$ & P, C\\
+\ref{sec:rational-critical-points} & Rational critical points (MO 486998) & Witnesses in degrees 1--6 and a new degree-8 construction & C, P\\
+\ref{sec:malkoun-weyl-rank} & Malkoun's rank conjecture & An interval-certified counterexample in type $A_{68}$ & P, C\\
+\addlinespace
+\multicolumn{4}{@{}l}{\textit{Topology, analysis, probability and number theory}}\\
+\ref{sec:hilali-radius} & Relative Hilali, Question~4.3 & Loop series diverge at their radius; Question~4.3 answered positively & P\\
+\ref{sec:chromatic-two-torsion} & Chromatic symmetric homology and planarity & Exact $H_{1,0}$ of $K_5$ and $K_{3,3}$; order-two certificates; a spanning criterion & C, P\\
+\ref{sec:lattice-rips} & Rips complexes of $\mathbb Z^n$ (Virk) & $\mathrm{VR}(\mathbb Z^6;r)$ contractible for every $r\ge 6$ & P, C\\
+\ref{sec:repeated-diff-zeros} & Zeros under repeated differentiation & Tightness for every law; radial laws without moment conditions & P, N\\
+\ref{sec:mtp2-tent-mle} & Totally positive log-concave MLE & Tent form under a common gap ordering; every two-point sample & P, N\\
+\ref{sec:burdzy-twin-peaks} & Twin peaks on the grid (Burdzy) & Separated peaks with probability $\ge 1/641$; exact law through $n=6$ & P, C, N\\
+\ref{sec:p-lagrange-spectrum} & Lowest point of the $n$-Lagrange spectrum & Certified isolated minima at 180 levels; four infinite families & P, C\\
+\addlinespace
+\end{longtable}
+}
+
+\part{Graph theory and hypergraphs}
+
+\input{sections/chordal-min-toughness}
+\input{sections/cycle-conformal-braces}
+\input{sections/doubled-edge-irregularity}
+\input{sections/erdos23-n25-dense}
+\input{sections/erdos778-clique-game}
+\input{sections/faber-digraph-factor}
+\input{sections/gao-mixed-arborescences}
+\input{sections/hall-path-covers}
+\input{sections/kempe-reed}
+\input{sections/rainbow-turan-algebraic}
+\input{sections/simultaneous-hypergraph-partition}
+\input{sections/thomasse-2k-path}
+\input{sections/transposition-cayley}
+
+\part{Discrete and convex geometry}
+
+\input{sections/borsuk-two-distance}
+\input{sections/erdos827-dense-vertex}
+\input{sections/pseudoline-triangles}
+\input{sections/pseudoline-one-line-extensions}
+\input{sections/k33-stiffness}
+\input{sections/tran-morley-tetrahedron}
+\input{sections/two-hyperplane}
+\input{sections/projection-cube-distance}
+\input{sections/hyperbolic-condenser}
+\input{sections/komlos-signed-prefixes}
+
+\part{Algebraic and enumerative combinatorics}
+
+\input{sections/bollobas-leader-zn2}
+\input{sections/flag-log-concavity}
+\input{sections/homan-fi-logconcavity}
+\input{sections/jack-lr-hooks}
+\input{sections/shifted-stanley}
+\input{sections/q-binomial-powers}
+\input{sections/torus-knot-rr}
+\input{sections/rank2-chern}
+\input{sections/unimodular-fiber-counts}
+\input{sections/unimodular-log-concavity}
+\input{sections/manin-matrix-counts}
+\input{sections/thick-te-interlaces}
+\input{sections/flag-accurate-mat}
+\input{sections/frame-matroids-mso}
+\input{sections/d0l-prefix-suffix-overlap}
+
+\part{Group theory}
+
+\input{sections/ambitable-group}
+\input{sections/codegree-taketa}
+\input{sections/lisi-sabatini-sylow}
+\input{sections/sambale-pbase}
+\input{sections/fournier-scl-qgroups}
+\input{sections/free-discrete-sl2-products}
+
+\part{Commutative algebra, algebraic geometry and Lie theory}
+
+\input{sections/core-monomial-ideals}
+\input{sections/full-perazzo}
+\input{sections/hypersurface-intersections}
+\input{sections/wlp-height4-ci}
+\input{sections/small-squares-rr}
+\input{sections/moment-matrix-tensor}
+\input{sections/rational-critical-points}
+\input{sections/malkoun-weyl-rank}
+
+\part{Topology, analysis, probability and number theory}
+
+\input{sections/hilali-radius}
+\input{sections/chromatic-two-torsion}
+\input{sections/lattice-rips}
+\input{sections/repeated-diff-zeros}
+\input{sections/mtp2-tent-mle}
+\input{sections/burdzy-twin-peaks}
+\input{sections/p-lagrange-spectrum}
+
+\begin{thebibliography}{999}
+
+\bibitem{chordal-min-toughness-DFKMV} C.~Dallard, B.~Fern\'andez, G.~Y.~Katona, M.~Milani\v{c} and K.~Varga, On minimally tough chordal graphs, preprint (2022). \href{https://arxiv.org/abs/2210.00383}{arXiv:2210.00383}.
+
+\bibitem{chordal-min-toughness-GMO} J.~P.~Gollin, M.~Milani\v{c} and L.~Ogrin, Minimal toughness in subclasses of weakly chordal graphs, preprint (2026). \href{https://arxiv.org/abs/2603.05100}{arXiv:2603.05100}.
+
+\bibitem{cycle-conformal-braces-GK} M.~Gorsky and C.~Kuske, \emph{On non-planar, cycle-conformal graphs}, preprint (2026), \href{https://arxiv.org/abs/2602.07331}{arXiv:2602.07331}.
+
+\bibitem{cycle-conformal-braces-nauty} B.~D.~McKay and A.~Piperno, \emph{Practical graph isomorphism, II}, J. Symbolic Comput. \textbf{60} (2014), 94--112, \href{https://doi.org/10.1016/j.jsc.2013.09.003}{doi:10.1016/j.jsc.2013.09.003}, \href{https://arxiv.org/abs/1301.1493}{arXiv:1301.1493}.
+
+\bibitem{doubled-edge-irregularity-GW} I.~Grzelec and M.~Wo\'zniak, \emph{On decomposing multigraphs into locally irregular submultigraphs}, Appl. Math. Comput. \textbf{452} (2023), 128049, \href{https://doi.org/10.1016/j.amc.2023.128049}{doi:10.1016/j.amc.2023.128049}, \href{https://arxiv.org/abs/2208.08809}{arXiv:2208.08809}.
+
+\bibitem{doubled-edge-irregularity-cacti} I.~Grzelec and M.~Wo\'zniak, \emph{Local irregularity conjecture for 2-multigraphs versus cacti}, Opuscula Math. \textbf{44} (2024), no.~1, 49--65, \href{https://doi.org/10.7494/OpMath.2024.44.1.49}{doi:10.7494/OpMath.2024.44.1.49}.
+
+\bibitem{doubled-edge-irregularity-SS} J.~Sedlar and R.~\v{S}krekovski, \emph{Local irregularity conjecture vs.\ cacti}, Discrete Appl. Math. \textbf{343} (2024), 115--133, \href{https://doi.org/10.1016/j.dam.2023.10.005}{doi:10.1016/j.dam.2023.10.005}, \href{https://arxiv.org/abs/2207.03941}{arXiv:2207.03941}.
+
+\bibitem{doubled-edge-irregularity-Keusch} R.~Keusch, \emph{A solution to the 1-2-3 conjecture}, J. Combin. Theory Ser. B \textbf{166} (2024), 183--202, \href{https://doi.org/10.1016/j.jctb.2024.01.002}{doi:10.1016/j.jctb.2024.01.002}, \href{https://arxiv.org/abs/2303.02611}{arXiv:2303.02611}.
+
+\bibitem{erdos23-n25-dense-EFPS} P.~Erd\H{o}s, R.~Faudree, J.~Pach and J.~Spencer, \emph{How to make a graph bipartite}, J. Combin. Theory Ser. B \textbf{45} (1988), 86--98, \href{https://doi.org/10.1016/0095-8956(88)90057-3}{doi:10.1016/0095-8956(88)90057-3}.
+
+\bibitem{erdos23-n25-dense-BCL} J.~Balogh, F.~C.~Clemen and B.~Lidick\'y, \emph{Max cuts in triangle-free graphs}, in: Extended Abstracts EuroComb 2021, Trends in Mathematics, 2021, 509--514, \href{https://doi.org/10.1007/978-3-030-83823-2_82}{doi:10.1007/978-3-030-83823-2\_82}, \href{https://arxiv.org/abs/2103.14179}{arXiv:2103.14179}.
+
+\bibitem{erdos23-n25-dense-Fer} A.~Ferudun, \emph{The Erd\H{o}s $n^2/25$ max-cut conjecture for small multiples of five, via a per-root-MaxCut envelope and blow-up integrality}, preprint (2026), \href{https://arxiv.org/abs/2606.28041}{arXiv:2606.28041}.
+
+\bibitem{erdos778-clique-game-CP} S.~Cambie and M.~Provoost, \emph{On edge-colouring-games by Erd\H{o}s, and Bensmail and Mc Inerney}, preprint (2025), \href{https://arxiv.org/abs/2505.03497}{arXiv:2505.03497}.
+
+\bibitem{erdos778-clique-game-MS} A.~Malekshahian and S.~Spiro, \emph{On a clique-building game of Erd\H{o}s}, preprint (2024), \href{https://arxiv.org/abs/2410.18304}{arXiv:2410.18304}.
+
+\bibitem{faber-digraph-factor-F} V.~Faber, \emph{Spanning factorizations in vertex-transitive digraphs of degree 2}, preprint (2025), \href{https://arxiv.org/abs/2509.13432}{arXiv:2509.13432}.
+
+\bibitem{faber-digraph-factor-PSV} P.~Poto\v{c}nik, P.~Spiga and G.~Verret, \emph{A census of 4-valent half-arc-transitive graphs and arc-transitive digraphs of valence two}, Ars Math. Contemp. \textbf{8} (2014), 133--148, \href{https://doi.org/10.26493/1855-3974.559.c6c}{doi:10.26493/1855-3974.559.c6c}, \href{https://arxiv.org/abs/1310.6543}{arXiv:1310.6543}.
+
+\bibitem{gao-mixed-arborescences-Gao} H.~Gao, Packing spanning arborescences with extra large one, preprint (2025). \href{https://arxiv.org/abs/2511.18952}{arXiv:2511.18952}.
+
+\bibitem{gao-mixed-arborescences-GY} H.~Gao and D.~Yang, Packing of spanning mixed arborescences, \emph{J. Graph Theory} \textbf{98} (2021), 367--377. \href{https://doi.org/10.1002/jgt.22702}{doi:10.1002/jgt.22702}; \href{https://arxiv.org/abs/2005.03218}{arXiv:2005.03218}.
+
+\bibitem{gao-mixed-arborescences-HS} P.~Hoppenot and Z.~Szigeti, On arborescence packing augmentation in hypergraphs, \emph{Discrete Math.} \textbf{349} (2026), 114837. \href{https://doi.org/10.1016/j.disc.2025.114837}{doi:10.1016/j.disc.2025.114837}; \href{https://arxiv.org/abs/2412.03357}{arXiv:2412.03357}.
+
+\bibitem{hall-path-covers-LV} M.~Lavrov and J.~Vandenbussche, \emph{A Hall-type condition for path covers in bipartite graphs}, Electron. J. Combin. \textbf{31} (2024), no.~3, P3.1, \href{https://doi.org/10.37236/12462}{doi:10.37236/12462}, \href{https://arxiv.org/abs/2310.05248}{arXiv:2310.05248}.
+
+\bibitem{hall-path-covers-CLMSV} G.~Chen, M.~Lavrov, Y.~Ma, Y.~Su and J.~Vandenbussche, \emph{Bipartite graphs with the double Hall property}, Front. Comb. Number Theory \textbf{1} (2026), 38--59, \href{https://doi.org/10.3934/fcnt.2026005}{doi:10.3934/fcnt.2026005}, \href{https://arxiv.org/abs/2502.10903}{arXiv:2502.10903}.
+
+\bibitem{kempe-reed-DLLPT} L.~De Meyer, C.~Legrand-Duchesne, J.~Le\'on, T.~Planken and Y.~Tamitegama, \emph{A recolouring version of a conjecture of Reed}, preprint (2025), \href{https://arxiv.org/abs/2502.10147}{arXiv:2502.10147}.
+
+\bibitem{kempe-reed-BBFJ} M.~Bonamy, N.~Bousquet, C.~Feghali and M.~Johnson, \emph{On a conjecture of Mohar concerning Kempe equivalence of regular graphs}, J. Combin. Theory Ser. B \textbf{135} (2019), 179--199, \href{https://doi.org/10.1016/j.jctb.2018.08.002}{doi:10.1016/j.jctb.2018.08.002}, \href{https://arxiv.org/abs/1510.06964}{arXiv:1510.06964}.
+
+\bibitem{kempe-reed-Rabern} L.~Rabern, \emph{A note on Reed's conjecture}, SIAM J. Discrete Math. \textbf{22} (2008), no.~2, 820--827, \href{https://doi.org/10.1137/060659193}{doi:10.1137/060659193}.
+
+\bibitem{kempe-reed-Merkel} O.~Merkel, \emph{Recolouring weakly chordal graphs and the complement of triangle-free graphs}, Discrete Math. \textbf{345} (2022), no.~3, 112708, \href{https://doi.org/10.1016/j.disc.2021.112708}{doi:10.1016/j.disc.2021.112708}.
+
+\bibitem{rainbow-turan-algebraic:IKLS} S.~Im, J.~Kim, H.~Lee and H.~Seo, \emph{On rainbow Tur\'an densities of trees}, Random Structures Algorithms \textbf{66}(3) (2025), e70005, \href{https://doi.org/10.1002/rsa.70005}{doi:10.1002/rsa.70005}, \href{https://arxiv.org/abs/2312.15956}{arXiv:2312.15956}.
+
+\bibitem{rainbow-turan-algebraic:ADMMS} R.~Aharoni, M.~DeVos, S.~Gonz\'alez Hermosillo de la Maza, A.~Montejano and R.~\v{S}\'amal, \emph{A rainbow version of Mantel's theorem}, Adv. Comb. (2020), \href{https://doi.org/10.19086/aic.12043}{doi:10.19086/aic.12043}, \href{https://arxiv.org/abs/1812.11872}{arXiv:1812.11872}.
+
+\bibitem{rainbow-turan-algebraic:NT} J.~Ne\v{s}et\v{r}il and C.~Tardif, \emph{Duality theorems for finite structures (characterising gaps and good characterisations)}, J. Combin. Theory Ser.~B \textbf{80} (2000), 80--97, \href{https://doi.org/10.1006/jctb.2000.1970}{doi:10.1006/jctb.2000.1970}.
+
+\bibitem{simultaneous-hypergraph-partition-KO} D.~K\"uhn and D.~Osthus, \emph{Maximizing several cuts simultaneously}, Combin. Probab. Comput. \textbf{16} (2007), 277--283, \href{https://doi.org/10.1017/S0963548306007863}{doi:10.1017/S0963548306007863}.
+
+\bibitem{thomasse-2k-path-CK} Y.~Cheng and P.~Keevash, \emph{On the length of directed paths in digraphs}, SIAM J. Discrete Math. \textbf{38} (2024), no.~4, 3134--3139, \href{https://doi.org/10.1137/24M1648375}{doi:10.1137/24M1648375}.
+
+\bibitem{thomasse-2k-path-RXY} X.~Ren, Y.~Xue and A.~Yang, \emph{An asymptotic form of Thomass\'e's directed path conjecture}, preprint (2026), \href{https://arxiv.org/abs/2611.29486}{arXiv:2611.29486}.
+
+\bibitem{transposition-cayley-AAE} A.~Abdollahi, M.~Arezoomand and M.~Ebrahimi, \emph{Integral Cayley graphs of symmetric groups on transpositions}, Discrete Math. \textbf{349} (2026), no.~10, 115205, \href{https://doi.org/10.1016/j.disc.2026.115205}{doi:10.1016/j.disc.2026.115205}, \href{https://arxiv.org/abs/2305.00279}{arXiv:2305.00279}.
+
+\bibitem{transposition-cayley-JPV} N.~Johnston, S.~Plosker and L.~M.~B.~Varona, \emph{Enumeration of Laplacian integral and $\{-1,0,1\}$-diagonalizable graphs}, preprint (2026), \href{https://arxiv.org/abs/2607.06336}{arXiv:2607.06336}.
+
+\bibitem{transposition-cayley-tokens} C.~Dalf\'o, F.~Duque, R.~Fabila-Monroy, M.~A.~Fiol, C.~Huemer, A.~L.~Trujillo-Negrete and F.~J.~Zaragoza Mart\'inez, \emph{On the Laplacian spectra of token graphs}, Linear Algebra Appl. \textbf{625} (2021), 322--348, \href{https://doi.org/10.1016/j.laa.2021.05.005}{doi:10.1016/j.laa.2021.05.005}, \href{https://arxiv.org/abs/2012.00808}{arXiv:2012.00808}.
+
+\bibitem{transposition-cayley-Verma} P.~Verma, \emph{Laplacian spectral radius and integrality of token graphs}, Electron. J. Linear Algebra \textbf{42} (2026), 27--38, \href{https://doi.org/10.13001/ela.2026.10053}{doi:10.13001/ela.2026.10053}.
+
+\bibitem{borsuk-two-distance-M} O.~R.~Musin, \emph{Borsuk's conjecture for two-distance sets and its equivalent formulation for graphs}, preprint (2025), \href{https://arxiv.org/abs/2511.03668}{arXiv:2511.03668}.
+
+\bibitem{borsuk-two-distance-B} A.~Bondarenko, \emph{On Borsuk's conjecture for two-distance sets}, Discrete Comput. Geom. \textbf{51} (2014), 509--515, \href{https://doi.org/10.1007/s00454-014-9579-4}{doi:10.1007/s00454-014-9579-4}, \href{https://arxiv.org/abs/1305.2584}{arXiv:1305.2584}.
+
+\bibitem{borsuk-two-distance-J} T.~Jenrich, \emph{A 64-dimensional two-distance counterexample to Borsuk's conjecture}, preprint (2013), \href{https://arxiv.org/abs/1308.0206}{arXiv:1308.0206}.
+
+\bibitem{borsuk-two-distance-JB} T.~Jenrich and A.~E.~Brouwer, \emph{A 64-dimensional counterexample to Borsuk's conjecture}, Electron. J. Combin. \textbf{21}(4) (2014), P4.29, \href{https://doi.org/10.37236/4069}{doi:10.37236/4069}.
+
+\bibitem{erdos827-dense-vertex-MR} L.~Mart\'inez and E.~Rold\'an-Pensado, \emph{Points defining triangles with distinct circumradii}, Acta Math. Hungar. \textbf{145} (2015), 136--141, \href{https://doi.org/10.1007/s10474-014-0443-z}{doi:10.1007/s10474-014-0443-z}, \href{https://arxiv.org/abs/1402.6276}{arXiv:1402.6276}.
+
+\bibitem{pseudoline-triangles-PU} R.~Parpalak and D.~Utkin, \emph{Non-simple arrangements of lines and pseudolines with many triangles}, preprint (2026), \href{https://arxiv.org/abs/2611.03096}{arXiv:2611.03096}.
+
+\bibitem{k33-stiffness-JL} Y.~Jung and A.~Lew, \emph{Stiffness matrices of graph blow-ups and the $d$-dimensional algebraic connectivity of complete bipartite graphs}, preprint (2025), \href{https://arxiv.org/abs/2504.01181}{arXiv:2504.01181}.
+
+\bibitem{tran-morley-tetrahedron-Tran} Q.~H.~Tran, The converse problem for the Morley tetrahedron: counterexamples, conjectures, and partial results, preprint (2026). \href{https://arxiv.org/abs/2609.06553}{arXiv:2609.06553}.
+
+\bibitem{two-hyperplane-jerison} D.~Jerison, \emph{The two hyperplane conjecture}, Acta Math. Sin. (Engl. Ser.) \textbf{35} (2019), 728--748, \href{https://doi.org/10.1007/s10114-019-8241-8}{doi:10.1007/s10114-019-8241-8}, \href{https://arxiv.org/abs/1809.10759}{arXiv:1809.10759}.
+
+\bibitem{two-hyperplane-efknt} L.~Esposito, V.~Ferone, B.~Kawohl, C.~Nitsch and C.~Trombetti, \emph{The longest shortest fence and sharp Poincar\'e--Sobolev inequalities}, Arch. Ration. Mech. Anal. \textbf{206} (2012), 821--851, \href{https://doi.org/10.1007/s00205-012-0545-0}{doi:10.1007/s00205-012-0545-0}.
+
+\bibitem{two-hyperplane-glaudo} F.~Glaudo, \emph{On the isoperimetric profile of the hypercube}, Math. Ann. \textbf{390} (2024), 477--492, \href{https://doi.org/10.1007/s00208-023-02765-w}{doi:10.1007/s00208-023-02765-w}, \href{https://arxiv.org/abs/2305.20051}{arXiv:2305.20051}.
+
+\bibitem{projection-cube-distance-DL} B.~Der\k{e}gowska and B.~Lewandowska, \emph{Projection constants and Banach--Mazur distance in codimension two}, preprint (2026), \href{https://arxiv.org/abs/2610.06141}{arXiv:2610.06141}.
+
+\bibitem{projection-cube-distance-Lassak} M.~Lassak, \emph{Banach--Mazur distance from the parallelogram to the affine-regular hexagon and other affine-regular even-gons}, Results Math. \textbf{76} (2021), Paper No.~62, \href{https://doi.org/10.1007/s00025-021-01368-8}{doi:10.1007/s00025-021-01368-8}.
+
+\bibitem{projection-cube-distance-Zippin} M.~Zippin, \emph{The finite-dimensional $P_\lambda$ spaces with small $\lambda$}, Israel J. Math. \textbf{39} (1981), 359--364, \href{https://doi.org/10.1007/BF02761680}{doi:10.1007/BF02761680}.
+
+\bibitem{projection-cube-distance-Kobos} T.~Kobos, \emph{A simple proof of the characterization of $\ell_\infty^n$ by norm-one projections and a stability estimate}, preprint (2026), \href{https://arxiv.org/abs/2611.19902}{arXiv:2611.19902}.
+
+\bibitem{hyperbolic-condenser:NV} M.~M.~S.~Nasser and M.~Vuorinen, \emph{Isoperimetric properties of condenser capacity}, J. Math. Anal. Appl. \textbf{499} (2021), 125050, \href{https://doi.org/10.1016/j.jmaa.2021.125050}{doi:10.1016/j.jmaa.2021.125050}, \href{https://arxiv.org/abs/2010.09704}{arXiv:2010.09704}.
+
+\bibitem{komlos-signed-prefixes-Hollom} L.~Hollom, \emph{Proving the Koml\'os conjecture slowly}, preprint (2026), \href{https://arxiv.org/abs/2611.03427}{arXiv:2611.03427}.
+
+\bibitem{komlos-signed-prefixes-Banaszczyk} W.~Banaszczyk, \emph{On series of signed vectors and their rearrangements}, Random Structures Algorithms \textbf{40} (2012), 301--316, \href{https://doi.org/10.1002/rsa.20373}{doi:10.1002/rsa.20373}.
+
+\bibitem{bollobas-leader-zn2-BL} B.~Bollob\'as and I.~Leader, \emph{The number of $k$-sums modulo $k$}, J. Number Theory \textbf{78} (1999), 27--35, \href{https://doi.org/10.1006/jnth.1999.2405}{doi:10.1006/jnth.1999.2405}.
+
+\bibitem{bollobas-leader-zn2-Sun} F.~Sun, \emph{On subsequence sums of a zero-sum free sequence}, Electron. J. Combin. \textbf{14} (2007), R52, \href{https://doi.org/10.37236/970}{doi:10.37236/970}.
+
+\bibitem{bollobas-leader-zn2-GLPS} W.~Gao, Y.~Li, J.~Peng and F.~Sun, \emph{On subsequence sums of a zero-sum free sequence II}, Electron. J. Combin. \textbf{15} (2008), R117, \href{https://doi.org/10.37236/841}{doi:10.37236/841}.
+
+\bibitem{bollobas-leader-zn2-Yuan} P.~Yuan, \emph{Subsequence sums of zero-sum-free sequences}, Electron. J. Combin. \textbf{16} (2009), R97, \href{https://doi.org/10.37236/186}{doi:10.37236/186}.
+
+\bibitem{bollobas-leader-zn2-PLLH} J.~Peng, Y.~Li, C.~Liu and M.~Huang, \emph{On subsequence sums of a zero-sum free sequence over finite abelian groups}, J. Number Theory \textbf{217} (2020), 193--217, \href{https://doi.org/10.1016/j.jnt.2020.04.024}{doi:10.1016/j.jnt.2020.04.024}.
+
+\bibitem{bollobas-leader-zn2-PH} J.~Peng and W.~Hui, \emph{On subsequence sums of zero-sum free sequences in abelian groups of rank two}, JP J. Algebra Number Theory Appl. \textbf{48} (2020), 133--153, \href{https://doi.org/10.17654/NT048020133}{doi:10.17654/NT048020133}.
+
+\bibitem{bollobas-leader-zn2-PQL} J.~Peng, Y.~Qu and Y.~Li, \emph{Inverse problems associated with subsequence sums in $C_p\oplus C_p$}, Front. Math. China \textbf{15} (2020), 985--1000, \href{https://doi.org/10.1007/s11464-020-0869-2}{doi:10.1007/s11464-020-0869-2}.
+
+\bibitem{bollobas-leader-zn2-PP} J.~Peng and Y.~Peng, \emph{On subsequence sums of zero-sum free sequences over $C_8\oplus C_8$}, JP J. Algebra Number Theory Appl. \textbf{55} (2022), 73--77, \href{https://doi.org/10.17654/0972555522020}{doi:10.17654/0972555522020}.
+
+\bibitem{flag-log-concavity-gui} T.~Gui, \emph{On the equivariant log-concavity for the cohomology of the flag varieties}, preprint, 2022, \href{https://arxiv.org/abs/2205.05408}{arXiv:2205.05408}.
+
+\bibitem{flag-log-concavity-guixiong} T.~Gui and R.~Xiong, \emph{Equivariant log-concavity and equivariant K\"ahler packages}, J.~Algebra \textbf{657} (2024), 379--401, \href{https://doi.org/10.1016/j.jalgebra.2024.05.018}{doi:10.1016/j.jalgebra.2024.05.018}, \href{https://arxiv.org/abs/2205.05420}{arXiv:2205.05420}.
+
+\bibitem{homan-fi-logconcavity-homan} B.~Homan, \emph{Equivariant log concavity and the $\mathrm{FI}^\sharp$-module structure on $H^i(\mathrm{Conf}(n,\mathbb R^d))$}, Experimental Mathematics (2026), 1--8, \href{https://doi.org/10.1080/10586458.2026.2727478}{doi:10.1080/10586458.2026.2727478}, \href{https://arxiv.org/abs/2602.21578}{arXiv:2602.21578}.
+
+\bibitem{homan-fi-logconcavity-mmpr} J.~P.~Matherne, D.~Miyata, N.~Proudfoot and E.~Ramos, \emph{Equivariant log concavity and representation stability}, Int. Math. Res. Not. IMRN \textbf{2023}, 3885--3906, \href{https://doi.org/10.1093/imrn/rnab352}{doi:10.1093/imrn/rnab352}, \href{https://arxiv.org/abs/2104.00715}{arXiv:2104.00715}.
+
+\bibitem{homan-fi-logconcavity-hersh-reiner} P.~Hersh and V.~Reiner, \emph{Representation stability for cohomology of configuration spaces in $\mathbb R^d$}, Int. Math. Res. Not. IMRN (2016), \href{https://doi.org/10.1093/imrn/rnw060}{doi:10.1093/imrn/rnw060}, \href{https://arxiv.org/abs/1505.04196}{arXiv:1505.04196}.
+
+\bibitem{homan-fi-logconcavity-hyde} T.~Hyde, \emph{Polynomial factorization statistics and point configurations in $\mathbb R^3$}, Int. Math. Res. Not. IMRN \textbf{2020}, 10154--10179, \href{https://doi.org/10.1093/imrn/rny271}{doi:10.1093/imrn/rny271}, \href{https://arxiv.org/abs/1802.00305}{arXiv:1802.00305}.
+
+\bibitem{jack-lr-hooks-Mickler26} R.~Mickler, \emph{Hidden structure of Jack Littlewood--Richardson coefficients}, preprint (2026), \href{https://arxiv.org/abs/2605.10608}{arXiv:2605.10608}.
+
+\bibitem{jack-lr-hooks-Stanley} R.~P.~Stanley, \emph{Some combinatorial properties of Jack symmetric functions}, Adv. Math. \textbf{77} (1989), 76--115, \href{https://doi.org/10.1016/0001-8708(89)90015-7}{doi:10.1016/0001-8708(89)90015-7}.
+
+\bibitem{jack-lr-hooks-Naqvi} Y.~Naqvi, \emph{A product formula for certain Littlewood--Richardson coefficients for Jack and Macdonald polynomials}, preprint (2014), \href{https://arxiv.org/abs/1406.3391}{arXiv:1406.3391}.
+
+\bibitem{jack-lr-hooks-BG} P.~Bravi and J.~Gandini, \emph{Some combinatorial properties of skew Jack symmetric functions}, preprint (2021), \href{https://arxiv.org/abs/2107.00453}{arXiv:2107.00453}.
+
+\bibitem{jack-lr-hooks-AM} P.~Alexandersson and R.~Mickler, \emph{New cases of the Strong Stanley Conjecture}, preprint (2023), \href{https://arxiv.org/abs/2309.13870}{arXiv:2309.13870}.
+
+\bibitem{jack-lr-hooks-Mickler24} R.~Mickler, \emph{The Stanley conjecture revisited}, preprint (2024), \href{https://arxiv.org/abs/2401.01582}{arXiv:2401.01582}.
+
+\bibitem{jack-lr-hooks-Mickler26b} R.~Mickler, \emph{Congruences of shifted Jack Littlewood--Richardson coefficients}, preprint (2026), \href{https://arxiv.org/abs/2606.17822}{arXiv:2606.17822}.
+
+\bibitem{shifted-stanley-knopsahi} F.~Knop and S.~Sahi, \emph{Difference equations and symmetric polynomials defined by their zeros}, Internat.\ Math.\ Res.\ Notices \textbf{1996}, no.~10, 473--486, \href{https://arxiv.org/abs/q-alg/9610017}{arXiv:q-alg/9610017}.
+
+\bibitem{shifted-stanley-oo} A.~Okounkov and G.~Olshanski, \emph{Shifted Jack polynomials, binomial formula, and applications}, Math.\ Res.\ Lett.\ \textbf{4} (1997), no.~1, 67--78, \href{https://doi.org/10.4310/MRL.1997.v4.n1.a7}{doi:10.4310/MRL.1997.v4.n1.a7}, \href{https://arxiv.org/abs/q-alg/9608020}{arXiv:q-alg/9608020}.
+
+\bibitem{shifted-stanley-af} P.~Alexandersson and V.~F\'eray, \emph{A positivity conjecture on the structure constants of shifted Jack functions}, in: Open Problems in Algebraic Combinatorics, Proc.\ Sympos.\ Pure Math.\ \textbf{110}, Amer.\ Math.\ Soc., 2024, \href{https://arxiv.org/abs/1912.05203}{arXiv:1912.05203}.
+
+\bibitem{torus-knot-rr-hjo} Y.~Huang, R.~Jiang and A.~Oblomkov, \emph{Quot scheme of points on torus knot singularities}, preprint, 2026, \href{https://arxiv.org/abs/2608.16086}{arXiv:2608.16086}.
+
+\bibitem{torus-knot-rr-hlo} Y.~Huang, K.~Lau and K.~Ono, \emph{Rogers--Ramanujan identities from the geometry of $X^a=Y^b$}, preprint, 2026, \href{https://arxiv.org/abs/2609.20567}{arXiv:2609.20567} (version~2).
+
+\bibitem{torus-knot-rr-huang} Y.~Huang, \emph{A quadratic form generalization of rational dinv}, preprint, 2026, \href{https://arxiv.org/abs/2604.13238}{arXiv:2604.13238}.
+
+\bibitem{torus-knot-rr-andrews} G.~E.~Andrews, \emph{An analytic generalization of the Rogers--Ramanujan identities for odd moduli}, Proc.\ Natl.\ Acad.\ Sci.\ USA \textbf{71} (1974), no.~10, 4082--4085, \href{https://doi.org/10.1073/pnas.71.10.4082}{doi:10.1073/pnas.71.10.4082}.
+
+\bibitem{rank2-chern-DZ} H.-C.~Dong and C.~Zhao, \emph{Positivity and uniform log-concavity for rank-two Chern coefficients}, preprint (2026), \href{https://arxiv.org/abs/2611.24563}{arXiv:2611.24563}.
+
+\bibitem{rank2-chern-BF} G.~B\'erczi and L.~M.~Feh\'er, \emph{Positivity in classical enumerative geometry: a case study in synchronized AI-assisted mathematics}, preprint (2026), \href{https://arxiv.org/abs/2605.25271}{arXiv:2605.25271}.
+
+\bibitem{unimodular-fiber-counts-LMY} J.~Leake and M.~Mohammadi Yekta, \emph{Log-concavity and approximate counting for totally unimodular polytopes}, preprint (2026), \href{https://arxiv.org/abs/2609.39917}{arXiv:2609.39917}.
+
+\bibitem{thick-te-interlaces-CGV} P.~Chervet, R.~Grappe and M.~Vall\'ee, \emph{Totally equimodular matrices: decomposition and triangulation}, Math. Program. (2026), \href{https://doi.org/10.1007/s10107-026-02347-z}{doi:10.1007/s10107-026-02347-z}, \href{https://arxiv.org/abs/2504.05930}{arXiv:2504.05930}.
+
+\bibitem{thick-te-interlaces-CV} S.~Choi and M.~Vall\'ee, \emph{Complement minimally non-totally unimodular matrices}, preprint (2026), \href{https://arxiv.org/abs/2608.08334}{arXiv:2608.08334}.
+
+\bibitem{thick-te-interlaces-MOOW} D.~Mayhew, B.~Oporowski, J.~Oxley and G.~Whittle, \emph{The excluded minors for the class of matroids that are binary or ternary}, European J. Combin. \textbf{32} (2011), no.~6, 891--930, \href{https://doi.org/10.1016/j.ejc.2011.01.017}{doi:10.1016/j.ejc.2011.01.017}.
+
+\bibitem{flag-accurate-mat-MRT} P.~M\"ucksch, G.~R\"ohrle and T.~N.~Tran, \emph{Flag-accurate arrangements}, Innov. Incidence Geom. \textbf{21} (2024), 57--116, \href{https://doi.org/10.2140/iig.2024.21.57}{doi:10.2140/iig.2024.21.57}, \href{https://arxiv.org/abs/2302.00343}{arXiv:2302.00343}.
+
+\bibitem{flag-accurate-mat-MR} P.~M\"ucksch and G.~R\"ohrle, \emph{Accurate arrangements}, Adv. Math. \textbf{383} (2021), 107702, \href{https://doi.org/10.1016/j.aim.2021.107702}{doi:10.1016/j.aim.2021.107702}, \href{https://arxiv.org/abs/2003.01435}{arXiv:2003.01435}.
+
+\bibitem{flag-accurate-mat-Abe} T.~Abe, \emph{Divisionally free arrangements of hyperplanes}, Invent. Math. \textbf{204} (2016), 317--346, \href{https://doi.org/10.1007/s00222-015-0615-7}{doi:10.1007/s00222-015-0615-7}, \href{https://arxiv.org/abs/1502.07520}{arXiv:1502.07520}.
+
+\bibitem{flag-accurate-mat-CM} M.~Cuntz and P.~M\"ucksch, \emph{MAT-free reflection arrangements}, Electron. J. Combin. \textbf{27}(1) (2020), P1.28, \href{https://doi.org/10.37236/8820}{doi:10.37236/8820}, \href{https://arxiv.org/abs/1904.06171}{arXiv:1904.06171}.
+
+\bibitem{frame-matroids-mso-FMN} D.~Funk, D.~Mayhew and M.~Newman, Defining bicircular matroids in monadic logic, \emph{Q. J. Math.} \textbf{73} (2022), 65--92. \href{https://doi.org/10.1093/qmath/haab020}{doi:10.1093/qmath/haab020}; \href{https://arxiv.org/abs/2005.04526}{arXiv:2005.04526}.
+
+\bibitem{frame-matroids-mso-Zas} T.~Zaslavsky, Frame matroids and biased graphs, \emph{European J. Combin.} \textbf{15} (1994), 303--307. \href{https://doi.org/10.1006/eujc.1994.1034}{doi:10.1006/eujc.1994.1034}.
+
+\bibitem{frame-matroids-mso-FM} D.~Funk and D.~Mayhew, On excluded minors for classes of graphical matroids, \emph{Discrete Math.} \textbf{341} (2018), 1509--1522. \href{https://doi.org/10.1016/j.disc.2018.02.022}{doi:10.1016/j.disc.2018.02.022}; \href{https://arxiv.org/abs/1706.06265}{arXiv:1706.06265}.
+
+\bibitem{frame-matroids-mso-DFP} M.~DeVos, D.~Funk and I.~Pivotto, On excluded minors of connectivity~2 for the class of frame matroids, \emph{European J. Combin.} \textbf{61} (2017), 167--196. \href{https://doi.org/10.1016/j.ejc.2016.11.001}{doi:10.1016/j.ejc.2016.11.001}; \href{https://arxiv.org/abs/1502.06896}{arXiv:1502.06896}.
+
+\bibitem{ambitable-group-P09} J.~Pachl, \emph{Ambitable topological groups}, Topology Appl. \textbf{156} (2009), 2200--2208, \href{https://doi.org/10.1016/j.topol.2009.05.001}{doi:10.1016/j.topol.2009.05.001}, \href{https://arxiv.org/abs/0803.3405}{arXiv:0803.3405}.
+
+\bibitem{ambitable-group-P13} J.~Pachl, \emph{Uniform Spaces and Measures}, Fields Institute Monographs, Springer (2013), \href{https://doi.org/10.1007/978-1-4614-5058-0}{doi:10.1007/978-1-4614-5058-0}.
+
+\bibitem{ambitable-group-P26} J.~Pachl, \emph{Another ambitable group}, preprint (2026), \href{https://arxiv.org/abs/2606.06000}{arXiv:2606.06000}.
+
+\bibitem{codegree-taketa-DGH} M.~Delfani, M.~Ghasemi and S.~Hekmatara, \emph{A note on codegrees and Taketa's inequality}, preprint (2021), withdrawn by the authors, \href{https://arxiv.org/abs/2107.00735}{arXiv:2107.00735}.
+
+\bibitem{codegree-taketa-QZ} G.~Qian and Y.~Zeng, \emph{Character codegrees, kernels, and Fitting heights of solvable groups}, preprint (2025), \href{https://arxiv.org/abs/2502.01950}{arXiv:2502.01950}.
+
+\bibitem{codegree-taketa-Mann} A.~Mann, \emph{Some questions about $p$-groups}, J. Austral. Math. Soc. Ser.~A \textbf{67} (1999), 356--379, \href{https://doi.org/10.1017/S1446788700002068}{doi:10.1017/S1446788700002068}.
+
+\bibitem{codegree-taketa-Glasby} S.~P.~Glasby, \emph{Solvable groups with a given solvable length, and minimal composition length}, J. Group Theory \textbf{8} (2005), 339--350, \href{https://arxiv.org/abs/math/0309313}{arXiv:math/0309313}.
+
+\bibitem{lisi-sabatini-sylow-LS} F.~Lisi and L.~Sabatini, \emph{Sylow subgroups for distinct primes and intersection of nilpotent subgroups}, J. Algebra \textbf{693} (2026), 824--837, \href{https://doi.org/10.1016/j.jalgebra.2025.12.028}{doi:10.1016/j.jalgebra.2025.12.028}, \href{https://arxiv.org/abs/2505.21222}{arXiv:2505.21222}.
+
+\bibitem{lisi-sabatini-sylow-BH} T.~C.~Burness and H.~Y.~Huang, \emph{On the intersections of nilpotent subgroups in simple groups}, Proc. Lond. Math. Soc. \textbf{132} (2026), \href{https://doi.org/10.1112/plms.70134}{doi:10.1112/plms.70134}, \href{https://arxiv.org/abs/2508.03479}{arXiv:2508.03479}.
+
+\bibitem{lisi-sabatini-sylow-HLRS} H.~Y.~Huang, F.~Lisi, A.~Rizzoli and L.~Sabatini, \emph{Sylow synchronization in finite groups: the good case}, preprint (2026), \href{https://arxiv.org/abs/2609.28403}{arXiv:2609.28403}.
+
+\bibitem{sambale-pbase-Sambale} B.~Sambale, \emph{Generalized bases of finite groups}, Arch. Math. (Basel) \textbf{117} (2021), 9--18, \href{https://doi.org/10.1007/s00013-021-01589-x}{doi:10.1007/s00013-021-01589-x}, \href{https://arxiv.org/abs/2103.04040}{arXiv:2103.04040}.
+
+\bibitem{sambale-pbase-HP} Z.~Halasi and K.~Podoski, \emph{Every coprime linear group admits a base of size two}, Trans. Amer. Math. Soc. \textbf{368} (2016), 5857--5887, \href{https://doi.org/10.1090/tran/6544}{doi:10.1090/tran/6544}, \href{https://arxiv.org/abs/1212.0199}{arXiv:1212.0199}.
+
+\bibitem{sambale-pbase-HM} Z.~Halasi and A.~Mar\'oti, \emph{The minimal base size for a $p$-solvable linear group}, Proc. Amer. Math. Soc. \textbf{144} (2016), 3231--3242, \href{https://doi.org/10.1090/proc/12974}{doi:10.1090/proc/12974}, \href{https://arxiv.org/abs/1310.5454}{arXiv:1310.5454}.
+
+\bibitem{fournier-scl-qgroups-FF} F.~Fournier-Facio, Stable commutator length on free $\mathbb{Q}$-groups, preprint (2025). \href{https://arxiv.org/abs/2507.14009}{arXiv:2507.14009}.
+
+\bibitem{fournier-scl-qgroups-Cal} D.~Calegari, \emph{scl}, MSJ Memoirs \textbf{20}, Mathematical Society of Japan, Tokyo, 2009. \href{https://doi.org/10.2969/msjmemoirs/020010000}{doi:10.2969/msjmemoirs/020010000}.
+
+\bibitem{free-discrete-sl2-products-DH} S.~Dey and S.~Hurtado, \emph{Irreducible groups and ergodicity in the boundary}, preprint (2025), \href{https://arxiv.org/abs/2512.12141}{arXiv:2512.12141}.
+
+\bibitem{core-monomial-ideals-FMPU} L.~Fouli, J.~Monta\~no, C.~Polini and B.~Ulrich, \emph{The core of monomial ideals}, Algebra Number Theory \textbf{19} (2025), 1463--1494, \href{https://doi.org/10.2140/ant.2025.19.1463}{doi:10.2140/ant.2025.19.1463}, \href{https://arxiv.org/abs/2303.10486}{arXiv:2303.10486}.
+
+\bibitem{core-monomial-ideals-CEU} M.~Chardin, D.~Eisenbud and B.~Ulrich, \emph{Hilbert functions, residual intersections, and residually $S_2$ ideals}, Compositio Math. \textbf{125} (2001), 193--219, \href{https://doi.org/10.1023/A:1002442111114}{doi:10.1023/A:1002442111114}.
+
+\bibitem{full-perazzo-bgiz} L.~Bezerra, R.~Gondim, G.~Ilardi and G.~Zappal\`a, \emph{On minimal Gorenstein Hilbert functions}, Rev.\ R.\ Acad.\ Cienc.\ Exactas F\'is.\ Nat.\ Ser.\ A Mat.\ RACSAM \textbf{118} (2024), no.~1, Paper No.~29, \href{https://doi.org/10.1007/s13398-023-01523-6}{doi:10.1007/s13398-023-01523-6}, \href{https://arxiv.org/abs/2206.05572}{arXiv:2206.05572}.
+
+\bibitem{full-perazzo-cgiz} A.~Cerminara, R.~Gondim, G.~Ilardi and G.~Zappal\`a, \emph{On the Hilbert function of Gorenstein algebras of socle degree four}, J.~Pure Appl.\ Algebra \textbf{224} (2020), no.~12, 106434, \href{https://doi.org/10.1016/j.jpaa.2020.106434}{doi:10.1016/j.jpaa.2020.106434}.
+
+\bibitem{full-perazzo-capasso} A.~Capasso, \emph{CW-complexes and minimal Hilbert vector of graded Artinian Gorenstein algebras}, preprint, 2025, \href{https://arxiv.org/abs/2502.13276}{arXiv:2502.13276} (version~3).
+
+\bibitem{full-perazzo-green} M.~Green, \emph{Restrictions of linear series to hyperplanes, and some results of Macaulay and Gotzmann}, in: Algebraic Curves and Projective Geometry, Lecture Notes in Math.\ \textbf{1389}, Springer, 1989, 76--86, \href{https://doi.org/10.1007/BFb0085925}{doi:10.1007/BFb0085925}.
+
+\bibitem{hypersurface-intersections-LS} Y.~Lin and D.~Singhal, \emph{Largest zero-dimensional intersection of $r$ degree $d$ hypersurfaces}, J. Pure Appl. Algebra \textbf{230} (2026), 108316, \href{https://doi.org/10.1016/j.jpaa.2026.108316}{doi:10.1016/j.jpaa.2026.108316}, \href{https://arxiv.org/abs/2507.05732}{arXiv:2507.05732}.
+
+\bibitem{hypersurface-intersections-Lin1} Y.~Lin, \emph{A $k$-dimensional version of the largest intersection problem}, preprint (2026), \href{https://arxiv.org/abs/2608.17771}{arXiv:2608.17771}.
+
+\bibitem{hypersurface-intersections-Lin2} Y.~Lin, \emph{Artinian reduction applied to the largest intersection problem}, preprint (2026), \href{https://arxiv.org/abs/2611.01273}{arXiv:2611.01273}.
+
+\bibitem{hypersurface-intersections-CDS} G.~Caviglia and A.~De Stefani, \emph{The Eisenbud--Green--Harris conjecture for fast-growing degree sequences}, Ann. Sc. Norm. Super. Pisa Cl. Sci. (2024), 1753--1762, \href{https://doi.org/10.2422/2036-2145.202203_025}{doi:10.2422/2036-2145.202203\_025}, \href{https://arxiv.org/abs/2007.15467}{arXiv:2007.15467}.
+
+\bibitem{hypersurface-intersections-GH} S.~G\"unt\"urk\"un and M.~Hochster, \emph{The Eisenbud--Green--Harris conjecture for defect two quadratic ideals}, Math. Res. Lett. \textbf{27} (2020), no.~5, 1341--1365, \href{https://doi.org/10.4310/MRL.2020.v27.n5.a4}{doi:10.4310/MRL.2020.v27.n5.a4}, \href{https://arxiv.org/abs/1812.07539}{arXiv:1812.07539}.
+
+\bibitem{wlp-height4-ci:BMMN} M.~Boij, J.~Migliore, R.~M.~Mir\'o-Roig and U.~Nagel, \emph{On the weak Lefschetz property for height four equigenerated complete intersections}, Trans. Amer. Math. Soc. Ser.~B \textbf{10} (2023), 1254--1286, \href{https://doi.org/10.1090/btran/163}{doi:10.1090/btran/163}, \href{https://arxiv.org/abs/2212.09890}{arXiv:2212.09890}.
+
+\bibitem{wlp-height4-ci:MN} J.~Migliore and U.~Nagel, \emph{Gorenstein algebras presented by quadrics}, Collect. Math. \textbf{64} (2013), 211--233, \href{https://doi.org/10.1007/s13348-012-0076-x}{doi:10.1007/s13348-012-0076-x}, \href{https://arxiv.org/abs/1106.2825}{arXiv:1106.2825}.
+
+\bibitem{wlp-height4-ci:Stanley} R.~P.~Stanley, \emph{Weyl groups, the hard Lefschetz theorem, and the Sperner property}, SIAM J. Algebraic Discrete Methods \textbf{1} (1980), 168--184, \href{https://doi.org/10.1137/0601021}{doi:10.1137/0601021}.
+
+\bibitem{small-squares-rr-TW} N.~Tan{\i}sal{\i} and M.~Wessel, \emph{High dimensional Riemann--Roch spaces in linear spaces with small squares}, preprint (2026), \href{https://arxiv.org/abs/2609.06822}{arXiv:2609.06822}.
+
+\bibitem{small-squares-rr-CZ} A.~Couvreur and G.~Z\'emor, \emph{Freiman's $3k-4$ theorem for function fields}, preprint (2024), \href{https://arxiv.org/abs/2408.00183}{arXiv:2408.00183}.
+
+\bibitem{small-squares-rr-BM} E.~Ballico and C.~Miyazaki, \emph{Generic hyperplane section of curves and an application to regularity bounds in positive characteristic}, J. Pure Appl. Algebra \textbf{155} (2001), 93--103, \href{https://doi.org/10.1016/S0022-4049(99)00113-9}{doi:10.1016/S0022-4049(99)00113-9}.
+
+\bibitem{moment-matrix-tensor-slk} B.~Shi, J.~Lindberg and J.~Kileel, \emph{Efficient tensor decomposition via moment matrix extension}, J. Symbolic Comput. \textbf{139} (2027), 102612, \href{https://doi.org/10.1016/j.jsc.2026.102612}{doi:10.1016/j.jsc.2026.102612}, \href{https://arxiv.org/abs/2506.22564}{arXiv:2506.22564}.
+
+\bibitem{moment-matrix-tensor-bcmt} J.~Brachat, P.~Comon, B.~Mourrain and E.~Tsigaridas, \emph{Symmetric tensor decomposition}, Linear Algebra Appl. \textbf{433} (2010), 1851--1872, \href{https://doi.org/10.1016/j.laa.2010.06.046}{doi:10.1016/j.laa.2010.06.046}, \href{https://arxiv.org/abs/0901.3706}{arXiv:0901.3706}.
+
+\bibitem{malkoun-weyl-rank-Mal} J.~Malkoun, \emph{Weights, Weyl-equivariant maps and a rank conjecture}, Experimental Mathematics \textbf{31} (2022), no.~3, 843--846, \href{https://doi.org/10.1080/10586458.2020.1712272}{doi:10.1080/10586458.2020.1712272}, \href{https://arxiv.org/abs/1904.06426}{arXiv:1904.06426}.
+
+\bibitem{malkoun-weyl-rank-Eic} J.~Eickhoff, \emph{Singular Atiyah configurations}, preprint (2026), \href{https://arxiv.org/abs/2610.33090}{arXiv:2610.33090}.
+
+\bibitem{malkoun-weyl-rank-Ati} M.~Atiyah, \emph{Configurations of points}, Phil. Trans. R. Soc. Lond. A \textbf{359} (2001), 1375--1387, \href{https://doi.org/10.1098/rsta.2001.0840}{doi:10.1098/rsta.2001.0840}.
+
+\bibitem{hilali-radius-yy} T.~Yamaguchi and S.~Yokura, \emph{Poincar\'e polynomials of a map and a relative Hilali conjecture}, Adv. Stud. Euro-Tbil. Math. J. \textbf{13} (2020), 33--47, \href{https://doi.org/10.32513/tbilisi/1608606048}{doi:10.32513/tbilisi/1608606048}, \href{https://arxiv.org/abs/2007.01490}{arXiv:2007.01490}.
+
+\bibitem{hilali-radius-milnor-moore} J.~W.~Milnor and J.~C.~Moore, \emph{On the structure of Hopf algebras}, Ann. of Math. \textbf{81} (1965), 211--264, \href{https://doi.org/10.2307/1970615}{doi:10.2307/1970615}.
+
+\bibitem{hilali-radius-fht} Y.~F\'elix, S.~Halperin and J.-C.~Thomas, \emph{On the growth of the homology of a free loop space II}, Ann. Inst. Fourier \textbf{67} (2017), 2519--2531, \href{https://doi.org/10.5802/aif.3141}{doi:10.5802/aif.3141}.
+
+\bibitem{chromatic-two-torsion:CSSY} A.~Chandler, R.~Sazdanovic, S.~Stella and M.~Yip, \emph{On the strength of chromatic symmetric homology for graphs}, Adv. in Appl. Math. \textbf{150} (2023), 102559, \href{https://doi.org/10.1016/j.aam.2023.102559}{doi:10.1016/j.aam.2023.102559}, \href{https://arxiv.org/abs/1911.13297}{arXiv:1911.13297}.
+
+\bibitem{chromatic-two-torsion:CM} A.~Ciliberti and L.~Moci, \emph{On chromatic symmetric homology and planarity of graphs}, Electron. J. Combin. \textbf{30}(1) (2023), P1.15, \href{https://doi.org/10.37236/11397}{doi:10.37236/11397}, \href{https://arxiv.org/abs/2103.01543}{arXiv:2103.01543}.
+
+\bibitem{chromatic-two-torsion:graphicahedron} G.~Araujo-Pardo, M.~Del R\'io-Francos, M.~L\'opez-Dudet, D.~Oliveros and E.~Schulte, \emph{The graphicahedron}, European J. Combin. \textbf{31} (2010), 1868--1879, \href{https://doi.org/10.1016/j.ejc.2010.03.004}{doi:10.1016/j.ejc.2010.03.004}, \href{https://arxiv.org/abs/0910.3908}{arXiv:0910.3908}.
+
+\bibitem{chromatic-two-torsion:BR} E.~Babson and V.~Reiner, \emph{Coxeter-like complexes}, Discrete Math. Theor. Comput. Sci. \textbf{6}(2) (2004), \href{https://doi.org/10.46298/dmtcs.312}{doi:10.46298/dmtcs.312}.
+
+\bibitem{chromatic-two-torsion:KP} K.~H.~Ko and H.~W.~Park, \emph{Characteristics of graph braid groups}, Discrete Comput. Geom. (2012), \href{https://doi.org/10.1007/s00454-012-9459-8}{doi:10.1007/s00454-012-9459-8}, \href{https://arxiv.org/abs/1101.2648}{arXiv:1101.2648}.
+
+\bibitem{lattice-rips-Virk} \v{Z}.~Virk, \emph{Contractibility of the Rips complexes of integer lattices via local domination}, Trans. Amer. Math. Soc. \textbf{378} (2025), no.~3, 1755--1770, \href{https://doi.org/10.1090/tran/9308}{doi:10.1090/tran/9308}, \href{https://arxiv.org/abs/2405.09134}{arXiv:2405.09134}.
+
+\bibitem{lattice-rips-Zaremsky} M.~C.~B.~Zaremsky, \emph{Contractible Vietoris--Rips complexes of $\mathbb{Z}^n$}, Proc. Amer. Math. Soc. \textbf{154} (2026), no.~2, 503--508, \href{https://doi.org/10.1090/proc/17468}{doi:10.1090/proc/17468}, \href{https://arxiv.org/abs/2410.11993}{arXiv:2410.11993}.
+
+\bibitem{lattice-rips-GSS} R.~K.~Gupta, S.~Sarkar and S.~Shukla, \emph{On the Vietoris--Rips complexes of integer lattices}, preprint (2025), \href{https://arxiv.org/abs/2511.04238}{arXiv:2511.04238}.
+
+\bibitem{repeated-diff-zeros-hk} J.~Hoskins and Z.~Kabluchko, \emph{Dynamics of zeroes under repeated differentiation}, Experiment.\ Math.\ \textbf{32} (2023), no.~4, 573--599, \href{https://doi.org/10.1080/10586458.2021.1980752}{doi:10.1080/10586458.2021.1980752}, \href{https://arxiv.org/abs/2010.14320}{arXiv:2010.14320}.
+
+\bibitem{repeated-diff-zeros-orourke} S.~O'Rourke, \emph{Repeated differentiation of random polynomials with i.i.d.\ rotationally invariant roots}, preprint, 2026, \href{https://arxiv.org/abs/2609.23909}{arXiv:2609.23909}.
+
+\bibitem{repeated-diff-zeros-jalowy} J.~Jalowy, \emph{Heat flow and repeated differentiation of polynomials with i.i.d.\ roots}, preprint, 2026, \href{https://arxiv.org/abs/2609.24867}{arXiv:2609.24867}.
+
+\bibitem{repeated-diff-zeros-zhu} H.~Zhu, \emph{Convergence for small-order derivatives of random polynomials with independent roots}, preprint, 2026, \href{https://arxiv.org/abs/2609.15984}{arXiv:2609.15984}.
+
+\bibitem{repeated-diff-zeros-haggshapiro} C.~H\"agg and B.~Shapiro, \emph{The full shadow of a polynomial II. Vanishing root masses and holes}, preprint, 2026, \href{https://arxiv.org/abs/2610.40842}{arXiv:2610.40842}.
+
+\bibitem{mtp2-tent-mle:RSTU} E.~Robeva, B.~Sturmfels, N.~Tran and C.~Uhler, \emph{Maximum likelihood estimation for totally positive log-concave densities}, Scand. J. Stat. \textbf{48} (2021), 817--844, \href{https://doi.org/10.1111/sjos.12462}{doi:10.1111/sjos.12462}, \href{https://arxiv.org/abs/1806.10120}{arXiv:1806.10120}.
+
+\bibitem{mtp2-tent-mle:Murota} K.~Murota, \emph{Discrete Convex Analysis}, SIAM, Philadelphia, 2003, \href{https://doi.org/10.1137/1.9780898718508}{doi:10.1137/1.9780898718508}.
+
+\bibitem{burdzy-twin-peaks-BP} K.~Burdzy and S.~Pal, \emph{Twin peaks}, Random Structures Algorithms \textbf{56} (2020), 432--460, \href{https://doi.org/10.1002/rsa.20883}{doi:10.1002/rsa.20883}, \href{https://arxiv.org/abs/1606.08025}{arXiv:1606.08025}.
+
+\bibitem{p-lagrange-spectrum-ddow} B.~Dong, S.~Dupont, E.~M.~O'Dorney and W.~T.~Waitkus, \emph{Raney transducers and the lowest point of the $p$-Lagrange spectrum}, Integers \textbf{25} (2025), Paper~A47, \url{https://math.colgate.edu/~integers/z47/z47.pdf}, \href{https://arxiv.org/abs/2409.15480}{arXiv:2409.15480}.
+
+\end{thebibliography}
+
+\end{document}

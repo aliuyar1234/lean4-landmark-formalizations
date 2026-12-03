@@ -1,0 +1,21 @@
+\section{Twin peaks on the square grid: a uniform bound for separated peaks}
+\label{sec:burdzy-twin-peaks}
+
+\paragraph{Source.} Krzysztof Burdzy, open problem~9 (\url{https://sites.math.washington.edu/~burdzy/open_mathjax.php}); the torus analogue is the conjecture of Burdzy and Pal \cite{burdzy-twin-peaks-BP}. Left to Solve problem \code{burdzy-twin-peaks-grid} (\url{https://lefttosolve.com/p/burdzy-twin-peaks-grid}), formalized there by @SulkBash.
+
+\paragraph{Statement.} Label the $m=n^2$ vertices of the $n\times n$ grid (with boundary) by a uniformly random bijection to $\{1,\dots,m\}$; a vertex is a peak if all its neighbours have smaller labels. Conditional on exactly two peaks, let $\rho_n$ be their graph distance. Does $\rho_n/n\to0$ in distribution? The Lean statement \code{main} is the affirmative answer; a disproof needs some $\varepsilon>0$ with $P(\rho_n>\varepsilon n)\not\to0$.
+
+\paragraph{What was established.} Conditional on exactly two peaks, the peaks are at distance greater than $2$ with probability at least $1/641$, uniformly in $n\ge 8$, and two-peak labelings with peaks more than $n/4$ apart are abundant.
+Write $U$, $Z$ for the numbers of labelings with one and with exactly two peaks, $F_r$ for two-peak labelings at distance $>r$, and $C_2$ for those at distance exactly $2$.
+\begin{itemize}
+\item \emph{Far peaks are abundant.} For $n\ge6$, $F_{\lfloor n/4\rfloor}\ge\frac{n^2}{80}\,U$. The proof reads a labeling as a decreasing order (a vertex is a peak iff no neighbour precedes it) and moves a far vertex $q$ to just after a short prefix of a one-peak order; the map is injective up to a factor $m$. The underlying inequality $mF_r\ge\sum_pU_p\sum_t\max\{0,m-|B(p,r)|-(\Delta+1)t\}$ holds on every finite connected graph.
+\item \emph{Close pairs are rare.} Moving a common neighbour of two peaks at distance $2$ next to the first peak gives $C_2\le8(m-2)U$. Hence for $n\ge8$, $Z\le641\,F_2$: conditional on two peaks, the distance exceeds $2$ with probability at least $1/641$, uniformly in $n$.
+\item \emph{Exact law through $n=6$.} Two independent exact methods (a descending-prefix recursion and an inclusion--exclusion over independent sets) give every pair count for $n\le6$; they agree for $n\le4$, and direct enumeration of all $9!$ orders confirms $n=3$. At $n=6$, $U$ and $Z$ are $34$- and $36$-digit integers, the exact mean distance is $4.499$ (mean $\rho_n/n=0.7498$), and $P(\rho_n>n/2)=0.772$; peaks avoid the corners and favour the interior.
+\item \emph{Simulation through $n=12$.} Irreducible Metropolis chains on two-peak orders (eight chains per size, $120{,}000$ retained sweeps each) give mean $\rho_n/n$ decreasing slowly from $0.75$ at $n=6$ to $0.70$ at $n=12$, with $P(\rho_n>n/2)\approx0.84$ at $n=12$.
+\item \emph{Failed monotonicity.} Moving one peak farther away can decrease the pair count ($16$ of $68$ comparisons on the $3\times3$ grid, $220$ of $804$ on $4\times4$), which rules out the simplest coupling proofs.
+\end{itemize}
+\emph{Status:} the first two items and the last are \emph{argued on paper, not machine-checked}; the exact counts are computer calculations in exact integer arithmetic (C++ with Boost, cross-checked in Python), and the simulations are Monte Carlo estimates with no mixing-time bound.
+
+\paragraph{What remains open.} With $r=\lfloor n/4\rfloor$ and $I$ the number of two-peak labelings at distances $3,\dots,r$, the bounds give $Z\le641F_r+I$ for $n\ge8$. A bound $I\le KF_r$ along an unbounded sequence of $n$ would give $P(\rho_n>n/4)\ge1/(641+K)$ and refute \code{main}; conversely, the affirmative answer would force $I/Z\to1$. Neither is proved.
+
+\paragraph{Working folder.} \code{66-lts-bh-fdr-gaussian/target_burdzy_twin_peaks} (\code{exact.cpp}, \code{check_prefix.py}, \code{check_surgery.py}, \code{sampler.cpp}, \code{pair_sampler.cpp} and the pair files \code{pairs-2.txt}--\code{pairs-6.txt}). Earlier Left to Solve desk notes by other participants record a matching side-$5$ total.

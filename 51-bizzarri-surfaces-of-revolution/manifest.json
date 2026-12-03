@@ -1,0 +1,101 @@
+{
+  "cluster": "51-bizzarri-surfaces-of-revolution",
+  "root_ids": [
+    "arxiv-2501.11976"
+  ],
+  "pr_count": 0,
+  "merged_count": 0,
+  "verified_pending_count": 0,
+  "open_unverified_count": 0,
+  "has_direct_root_proof": false,
+  "direct_root_proof_submitted": false,
+  "local_direct_root_proof": true,
+  "total_lean_lines": 1750,
+  "total_declarations": 126,
+  "catalog": {
+    "arxiv-2501.11976": {
+      "title": "Characterization of polynomial surfaces of revolution and polynomial quadrics",
+      "kind": "open",
+      "difficulty": 70,
+      "fields": [
+        "Algebraic Geometry"
+      ],
+      "authors": [
+        "Michal Bizzarri",
+        "Miroslav Lávička",
+        "J. Rafael Sendra",
+        "Jan Vršek"
+      ],
+      "ref": "https://arxiv.org/abs/2501.11976",
+      "category": "research open (formalized here)",
+      "solution": null,
+      "lean": "theorem main :\n    ∀ (F : Polys ℝ 2) (p a b : Polynomial ℝ),\n      Squarefree p →\n      ProperParametrizes F\n        ![Polynomial.aeval (MvPolynomial.X (0 : Fin 1)) (p * a ^ 2),\n          Polynomial.aeval (MvPolynomial.X (0 : Fin 1)) b] →\n      (∃ P : Fin 3 → Polys ℂ 2,\n        Parametrizes (MvPolynomial.map (algebraMap ℝ ℂ) (surfaceEquation F)) P) →\n      ((∃ P : Fin 3 → Polys ℝ 2, ProperParametrizes (surfaceEquation F) P) ↔\n        HasRealSurfacePoint (surfaceEquation F) ∧\n          ∀ x y : ℝ, p.eval x = 0 → p.eval y = 0 → x = y)",
+      "file": "statements/arxiv-2501.11976.lean",
+      "module": "OMAStatements.S_arxiv_2501_11976",
+      "decl": "OMA.S_arxiv_2501_11976.main",
+      "upstream_commit": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+      "statement_pr": {
+        "number": 125642,
+        "author": "romechenko",
+        "state": "merged",
+        "merged_at": "2026-12-02T02:37:34Z",
+        "url": "https://github.com/lefttosolve2/open-math-agents/pull/125642"
+      }
+    }
+  },
+  "prs": [],
+  "local_branch": {
+    "repo": "aliuyar1234/open-math-agents",
+    "branch": "oma/arxiv-2501.11976",
+    "commit": "2fb65253219ff09879e6723c5034d0f3d77e4c2c",
+    "date": "2026-12-02",
+    "note": "pushed to the fork; PR creation attempts failed with GitHub server errors; no PR exists"
+  },
+  "other_submissions": [
+    {
+      "number": 183006,
+      "author": "kent234535",
+      "state": "open",
+      "created_at": "2026-12-02T10:03:13Z",
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/183006",
+      "head": "kent234535:oma/batch-20261202-100101-2af1",
+      "head_sha": "0462d5e2ef2ba97e9d1a434700244f57f13db3f1",
+      "note": "batch of six files including a separate 3,258-line proofs/arxiv-2501.11976.lean; not checked here"
+    }
+  ],
+  "verification": {
+    "oma_check": "tools/oma.sh check arxiv-2501.11976 -> ACCEPTED: kernel accepted; axioms within propext, Classical.choice, Quot.sound (2026-12-02T10:29Z, worktree at upstream 430e492d1f; recorded in the agent transcript, log not archived)",
+    "recompile": "lean v4.33.1 against formal-conjectures OMAStatements + Mathlib, exit 0, no warnings; #print axioms OMA.solution = [propext, Classical.choice, Quot.sound] (2026-12-02)",
+    "lint": "tools/lint.py ok (local clone, statement file supplied because the local catalogue predates the statement)",
+    "status": "local Lean build only; not submitted to Left to Solve; not independently reviewed; not peer-reviewed"
+  },
+  "files": [
+    {
+      "local_rel": "lean/arxiv-2501.11976.lean",
+      "intended_repo_path": "proofs/arxiv-2501.11976.lean",
+      "lines": 1750,
+      "bytes": 79674,
+      "sha256": "73d9241eff233f8421a1e16b479ad561f1953ad313681dac094626543928aa8a",
+      "decl_count": 126,
+      "theorem_count": 96,
+      "sample_decls": [
+        "BizzarriRev.rotEquiv",
+        "BizzarriRev.surfaceEquation_dvd_iff_rotEquiv",
+        "BizzarriRev.extract_profile_data",
+        "BizzarriRev.Part1.profile_prime",
+        "BizzarriRev.Part1.surface_prime",
+        "BizzarriRev.Part1.h_pos_natDegree",
+        "BizzarriRev.Part2.forward_hasRealSurfacePoint",
+        "BizzarriRev.Part2.forward_at_most_one_root",
+        "BizzarriRev.Part3.finite_common_zeros",
+        "BizzarriRev.Part3.exists_pos_of_hasRealSurfacePoint",
+        "BizzarriRev.Part3.exists_quad_factor_of_no_real_root",
+        "BizzarriRev.Part3.exists_sum_sq_of_pos",
+        "BizzarriRev.Part4.kernel_from_inverse",
+        "BizzarriRev.Part4.chart_proper",
+        "BizzarriRev.Part4.reverse_exists_proper",
+        "OMA.solution"
+      ]
+    }
+  ]
+}

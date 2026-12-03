@@ -32,33 +32,33 @@
   \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
 }{}
 
-\title{\textbf{Machine-Checked Formalization of the Kwan--Sah--Sauermann--Sawhney Proof of the Erd\H{o}s--McKay Conjecture (Erd\H{o}s Problem 88) in Lean 4}}
+\title{\textbf{The Kwan--Sah--Sauermann--Sawhney Theorem on Induced Subgraphs of Ramsey Graphs (a Variant of Erd\H{o}s Problem 88): A Machine-Checked Proof in Lean~4}}
 \author{Ali Uyar\\
 \small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
-\date{November 2026}
+\date{November 2026\\ \small Revised December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We present a complete, machine-checked Lean~4 formalization of the landmark theorem of Matthew Kwan, Ashwin Sah, Lisa Sauermann, and Mehtaab Sawhney (2022/2023) resolving the Erd\H{o}s--McKay conjecture (Erd\H{o}s Problem~88) in its full $(1-\eta)e(G)$ strength. A graph $G$ on $n$ vertices is $C$-Ramsey if it contains neither a clique nor an independent set of size at least $C \log_2 n$. Kwan, Sah, Sauermann, and Sawhney proved that for any fixed $C, \eta > 0$ and all sufficiently large $n$, every $C$-Ramsey graph $G$ on $n$ vertices contains an induced subgraph with exactly $m$ edges for every integer $0 \le m \le (1-\eta)e(G)$. Our Lean~4 formalization directly proves \code{Erdos88.erdos_88.variants.kwan_sah_sauermann_sawhney} from \code{FormalConjectures} in 10{,}386 lines and 340 cataloged declarations (merged as Open Math Agents PR~\#56342), with zero \code{sorry}, zero \code{native_decide}, and only the standard Lean~4 axioms \code{[propext, Classical.choice, Quot.sound]}. This companion paper documents the mathematical context, the formalization of counting pools, degree bucketing, Gaussian quadratic invariance, and Fourier anticoncentration over balanced slices, together with the verification audit.
+We prove Theorem~1.1 of Matthew Kwan, Ashwin Sah, Lisa Sauermann, and Mehtaab Sawhney \cite{KSSS2023} in Lean~4. A graph $G$ on $n$ vertices is $C$-Ramsey if it contains neither a clique nor an independent set of size at least $C \log_2 n$. Kwan, Sah, Sauermann, and Sawhney proved that for any fixed $C, \eta > 0$ and all sufficiently large $n$, every $C$-Ramsey graph $G$ on $n$ vertices contains an induced subgraph with exactly $m$ edges for every integer $0 \le m \le (1-\eta)e(G)$; combined with an edge-count lower bound of Erd\H{o}s and Szemer\'edi \cite{ErdosSzemeredi1972}, this implies the Erd\H{o}s--McKay conjecture (Erd\H{o}s Problem~88). The 10{,}386-line Lean file proves the \code{FormalConjectures} declaration \code{Erdos88.erdos_88.variants.kwan_sah_sauermann_sawhney}, which states KSSS Theorem~1.1, with no \code{sorry}, \code{admit}, \code{native_decide}, or \code{axiom} declarations. It was accepted by the Left to Solve Lean checker and merged as Open Math Agents PR~\#56342 (29 November 2026). The main declaration \code{Erdos88.erdos_88} additionally needs the Erd\H{o}s--Szemer\'edi step, which is not formalized here. The formalization follows the KSSS argument in three layers: counting pools, degree bucketing with a Fourier support criterion, and Gaussian invariance for quadratic forms with high-frequency anticoncentration over balanced slices.
 \end{abstract}
 
 \section{Mathematical Background and Formalized Statement}
 
 \subsection{The Erd\H{o}s--McKay Conjecture and Ramsey Anticoncentration}
-A graph $G$ on $n$ vertices is called \emph{$C$-Ramsey} if $\omega(G) < C \log_2 n$ and $\alpha(G) < C \log_2 n$, where $\omega(G)$ and $\alpha(G)$ denote the clique number and independence number of $G$, respectively. Motivated by the pseudorandomness of Ramsey graphs (which behave qualitatively like Erd\H{o}s--R\'enyi random graphs $G(n, 1/2)$), Erd\H{o}s and McKay (1992; listed as Erd\H{o}s Problem~88) conjectured that there exists a constant $\delta(C) > 0$ such that every $n$-vertex $C$-Ramsey graph contains an induced subgraph with exactly $m$ edges for every integer $0 \le m \le \delta n^2$.
+A graph $G$ on $n$ vertices is called \emph{$C$-Ramsey} if $\omega(G) < C \log_2 n$ and $\alpha(G) < C \log_2 n$, where $\omega(G)$ and $\alpha(G)$ denote the clique number and independence number of $G$, respectively. Motivated by the pseudorandomness of Ramsey graphs, Erd\H{o}s and McKay (see \cite{KSSS2023} for the history; listed as Erd\H{o}s Problem~88, \url{https://www.erdosproblems.com/88}) conjectured that there exists a constant $\delta(C) > 0$ such that every $n$-vertex $C$-Ramsey graph contains an induced subgraph with exactly $m$ edges for every integer $0 \le m \le \delta n^2$.
 
-Alon, Krivelevich, and Sudakov \cite{AKS2003} made the first major advance by showing that $C$-Ramsey graphs realize all edge counts up to $n^{c}$ for a small constant $c > 0$, introducing sparse ``counting pool'' techniques, and later work by Kwan and Sudakov \cite{KwanSudakov2021} pushed the threshold to $\Omega(n^2)$ up to sparse gaps. In 2022, Matthew Kwan, Ashwin Sah, Lisa Sauermann, and Mehtaab Sawhney \cite{KSSS2023} settled the conjecture in an essentially optimal form, reaching all the way up to $(1-\eta)e(G)$.
+Improving on initial bounds of Erd\H{o}s and McKay, Alon, Krivelevich, and Sudakov \cite{AKS2003} showed that there is $\alpha_C > 0$ such that $C$-Ramsey graphs on $n$ vertices contain induced subgraphs with every number of edges up to $n^{\alpha_C}$. Kwan and Sudakov \cite{KwanSudakov2020} showed that $C$-Ramsey graphs contain induced subgraphs with $\Omega_C(n^2)$ distinct numbers of edges, without control over which numbers occur. Kwan, Sah, Sauermann, and Sawhney \cite{KSSS2023} (arXiv 2022, published 2023) proved the conjecture in the following stronger form.
 
 \begin{theorem}[Kwan--Sah--Sauermann--Sawhney {\cite[Theorem~1.1]{KSSS2023}}]
 Fix $C > 0$ and $\eta > 0$. For all sufficiently large $n \in \N$ (depending on $C$ and $\eta$), if $G$ is a graph on $n$ vertices with $\omega(G) < C \log_2 n$ and $\alpha(G) < C \log_2 n$, then for every integer $m$ with $0 \le m \le (1-\eta)e(G)$, there exists a vertex subset $S \subseteq V(G)$ such that $e(G[S]) = m$.
 \end{theorem}
 
-The proof combines three ingredients: (i) an Alon--Krivelevich--Sudakov counting pool that fills any constant-length gap in edge counts, (ii) a degree-bucketing decomposition that isolates a random balanced subset slice whose edge count is a quadratic form in uniform fixed-weight Boolean variables, and (iii) a Fourier-analytic local limit theorem combining Gaussian Lindeberg invariance at low frequencies with Ramsey decoupling anticoncentration at high frequencies.
+The deduction of the Erd\H{o}s--McKay conjecture from this theorem uses the result of Erd\H{o}s and Szemer\'edi \cite{ErdosSzemeredi1972} that $C$-Ramsey graphs have at least $\varepsilon_C\binom{n}{2}$ edges \cite[footnote to Theorem~1.1]{KSSS2023}. The proof of Theorem~1.1 in \cite{KSSS2023} combines three ingredients, which the formalization follows: (i) an Alon--Krivelevich--Sudakov counting pool that fills any constant-length gap in edge counts, (ii) a degree-bucketing decomposition that isolates a random balanced subset slice whose edge count is a quadratic form in uniform fixed-weight Boolean variables, and (iii) a Fourier-analytic local limit theorem combining Gaussian Lindeberg invariance at low frequencies with Ramsey decoupling anticoncentration at high frequencies.
 
 \subsection{Formalized Target Statement}
-In \code{FormalConjectures/ErdosProblems/88.lean}, the theorem is formalized directly over \code{SimpleGraph (Fin n)}:
+The target declaration, stated over \code{SimpleGraph (Fin n)}, is the following one from the file \code{FormalConjectures/ErdosProblems/88.lean}:
 \begin{leancode}
 theorem erdos_88.variants.kwan_sah_sauermann_sawhney :
     $\forall$ C > (0 : $\R$), $\forall$ $\eta$ > (0 : $\R$), $\forall^{\mathsf{f}}$ n : $\N$ in atTop, $\forall$ G : SimpleGraph (Fin n),
@@ -67,13 +67,17 @@ theorem erdos_88.variants.kwan_sah_sauermann_sawhney :
       $\forall$ m : $\N$, (m : $\R$) $\le$ (1 - $\eta$) * G.edgeSet.ncard $\to$
         $\exists$ S : Finset (Fin n), (G.induce (S : Set (Fin n))).edgeSet.ncard = m
 \end{leancode}
-Our formalization proves this target directly via the three-layer composition:
+This declaration states KSSS Theorem~1.1, with ``no clique or independent set of size $\ge C\log_2 n$'' rendered as the strict bounds $\omega(G), \alpha(G) < C\log_2 n$. The formalization proves this target directly via the three-layer composition:
 \begin{leancode}
 theorem OMA.solution :
     type_of% @Erdos88.erdos_88.variants.kwan_sah_sauermann_sawhney :=
   KSSS.solution_of_short_interval
     (KSSS.short_interval_of_bucketed KSSS.bucketed_window)
 \end{leancode}
+
+\begin{remark}[Relation to the other Erd\H{o}s~88 declarations]
+The same \code{FormalConjectures} file also contains the main declaration \code{Erdos88.erdos_88} (the Erd\H{o}s--McKay statement with clique and independence bounds $\varepsilon \log n$ and target range $m \le \delta n^2$) and the weaker variant \code{erdos_88.variants.erdos_mckay}. Neither is proved in the file described here: passing from the KSSS variant to \code{erdos_88} needs the Erd\H{o}s--Szemer\'edi edge bound, which is not formalized in this file. \code{FormalConjectures} links a separate Lean proof of \code{erdos_88} by another author (\url{https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/latest/ErdosProblems/Erdos88.lean}). On Left to Solve, the KSSS variant is listed as a known (research-solved) result; the site also lists a reduction \code{R1} of this root submitted by picasso250 (PR~\#21750), which the proof described here does not import or use.
+\end{remark}
 
 \section{Formalization Architecture and Proof Engineering}
 
@@ -95,7 +99,7 @@ Layer & Key Lean Declarations & Mathematical Role \\
 \end{table}
 
 \subsection{Layer 1: Counting Pools and Reduction to Constant-Width Windows}
-The first ~2{,}500 lines formalize the combinatorial gap-filling framework of Alon--Krivelevich--Sudakov \cite{AKS2003} and Kwan--Sah--Sauermann--Sawhney \cite{KSSS2023}.
+The first ${\sim}2{,}500$ lines formalize the combinatorial gap-filling part of the argument, following the deduction of Theorem~1.1 in \cite{KSSS2023}, which builds on Alon--Krivelevich--Sudakov \cite{AKS2003}.
 \begin{itemize}
   \item \textbf{Core graph predicates (\code{RamseyGraph}, \code{Realizes}, \code{iso_edges}, \code{realizes_up}, \code{crossing}):} \code{RamseyGraph G C n} packages the clique and independence bounds, and \code{Realizes G m} asserts the existence of an induced subgraph with exactly $m$ edges. Basic edge-counting identities relate crossing edges and induced subgraphs.
   \item \textbf{Low-degree blocks and counting pools (\code{Blocks}, \code{CountPool}):} The structure \code{Blocks} certifies disjoint vertex sets $L, U$ with $e(G[L]) \le |L|s + \gamma |L|^2$ and bounded degrees into $L$ from $U$. The structure \code{CountPool} certifies disjoint sets $A, P$ such that $G$ realizes every edge count $m \le e(G[A])$, and moreover for every $T \subseteq P$ and every offset $0 \le d \le 2|A|$, $G$ realizes $e(G[A \cup T]) + d$.
@@ -106,7 +110,7 @@ The first ~2{,}500 lines formalize the combinatorial gap-filling framework of Al
 The middle section (lines 2{,}500--7{,}450) transforms arbitrary weighted Ramsey graphs into bucketed configurations and constructs the analytic Fourier-inversion interface.
 \begin{itemize}
   \item \textbf{Bucketed degree conditioning (\code{BucketedDegrees}, \code{short_interval_of_bucketed}):} Vertices are grouped into buckets of comparable weighted degree so that an induced slice choosing a prescribed quota $q_i$ of vertices from each bucket $i \in \operatorname{Fin} m$ (each of size $k$) keeps linear and quadratic variances tightly balanced. Conditioning on the garbage vertices outside the buckets (\code{condition_garbage}, \code{residual_graph_data}, \code{extract_buckets}, \code{bucket_dimensions}) leaves a structured product space $S = \prod_{i \in \operatorname{Fin} m} \binom{\operatorname{Fin} k}{q_i}$.
-  \item \textbf{Fourier first-moment support principle (\code{support_from_fourier_first_moment}):} A key engineering decision in the formalization is to avoid fragile pointwise local-limit inversion in favor of an explicit integrable test-function principle. Theorem \code{support_from_fourier_first_moment} shows that for any frequency cutoff $\nu > 0$, there exist constants $B \in \N$ and $M, L \ge 0$ such that if a probability-weighted discrete random variable $X : S \to \R$ has characteristic function close in $L^1([-\nu, \nu])$ to a continuous integrable profile $\varphi$ satisfying $\int \varphi = \rho > 0$ and
+  \item \textbf{Fourier first-moment support principle (\code{support_from_fourier_first_moment}):} A key engineering decision in the formalization is to avoid pointwise local-limit inversion in favor of an explicit integrable test-function principle. Theorem \code{support_from_fourier_first_moment} shows that for any frequency cutoff $\nu > 0$, there exist constants $B \in \N$ and $M, L \ge 0$ such that if a probability-weighted discrete random variable $X : S \to \R$ has characteristic function close in $L^1([-\nu, \nu])$ to a continuous integrable profile $\varphi$ satisfying $\int \varphi = \rho > 0$ and
   \[
   M \int_{-\nu}^{\nu} \left\| \sum_{o \in S} p(o) e^{-2\pi i t(X(o)-x)} - \varphi(t) \right\| dt + L \int_{\R} |t| \|\varphi(t)\|\,dt < \rho,
   \]
@@ -114,7 +118,7 @@ The middle section (lines 2{,}500--7{,}450) transforms arbitrary weighted Ramsey
 \end{itemize}
 
 \subsection{Layer 3: Gaussian Quadratic Invariance and High-Frequency Decay}
-The final ~3{,}000 lines prove \code{bucketed_window} by controlling the characteristic function of the balanced-slice edge count across both frequency regimes.
+The final ${\sim}3{,}000$ lines prove \code{bucketed_window} by controlling the characteristic function of the balanced-slice edge count across both frequency regimes.
 \begin{itemize}
   \item \textbf{Quadratic representation of balanced slices (\code{graph_slice_value}, \code{quota_center_expansion}, \code{weighted_slice_coordinates}):} Encoding a bucket selection $u \in S$ via $\pm 1$ indicator coordinates $z'(u) \in \{\pm 1\}^{\operatorname{Fin} m \times \operatorname{Fin} k}$, theorem \code{graph_slice_value} rewrites the edge statistic exactly as
   \[
@@ -125,7 +129,7 @@ The final ~3{,}000 lines prove \code{bucketed_window} by controlling the charact
   \[
   16 t^4 \sum_i \left( w_i^4 + 15 \left( \sum_{j \neq i} (M_{ij} + M_{ji})^2 \right)^2 \right).
   \]
-  Diagonalizing $F$ via \code{Mathlib}'s spectral theorem (\code{hF.eigenvectorBasis}, \code{hF.eigenvalues}), the exact Gaussian quadratic characteristic function has variance $V = \sum_i (a_i^2 + 2 \lambda_i^2)$ with $\sigma = \sqrt{V} \ge c n$, controlled by \code{blockAverage_mul}, \code{gaussian_signed_unit_ball}, and \code{standard_deviation_budget}.
+  Diagonalizing $F$ via \code{Mathlib}'s spectral theorem (\code{hF.eigenvectorBasis}, \code{hF.eigenvalues}), the resulting Gaussian quadratic form $\sum_i (a_i Z_i + \lambda_i (Z_i^2-1))$ has variance $V = \sum_i (a_i^2 + 2 \lambda_i^2)$; its small-ball probabilities and the size of $\sigma = \sqrt{V}$ are handled by \code{blockAverage_mul}, \code{gaussian_signed_unit_ball}, and \code{standard_deviation_budget}.
   \item \textbf{High-frequency decoupling via quota flips (\code{QuotaFlip}, \code{canonical_flip_sample}, \code{increasing_quota_flip}, \code{graph_slice_high}):} On the range $n^{-31/32} \le |t| \le \nu$, the structure \code{QuotaFlip} couples fixed-quota slices with independent vertex swaps inside each bucket (\code{centered_block_sign_sum}). Combining Ramsey-theoretic degree spread with Cauchy--Schwarz decoupling, \code{graph_slice_high} establishes the uniform decay bound
   \[
   \left\| \frac{1}{|S|} \sum_{u \in S} e^{-2\pi i t(X(u)-x)} \right\| \le n^{-2}.
@@ -133,51 +137,51 @@ The final ~3{,}000 lines prove \code{bucketed_window} by controlling the charact
   Feeding both the low-frequency Gaussian approximation and high-frequency $n^{-2}$ bound into \code{support_from_fourier_first_moment} (packaged in \code{structured_support_from_slice_decay}) yields \code{bucketed_window} and concludes the proof of \code{OMA.solution}.
 \end{itemize}
 
-\section{Verification Audit and Artifact Ledger}
+\section{Verification Status and Artifact Ledger}
 
-Table~\ref{tab:ledger-11} summarizes the verification status and metrics for Cluster~11.
+Table~\ref{tab:ledger-11} summarizes the submission.
 
 \begin{table}[ht]
 \centering
-\caption{Verification audit and artifact ledger for Cluster~11 (\code{11-erdos-88-ksss-ramsey}).}
+\caption{Artifact ledger for \code{11-erdos-88-ksss-ramsey}.}
 \label{tab:ledger-11}
-\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{6.6cm} rrl@{}}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{6.6cm} r >{\raggedright\arraybackslash}p{3.6cm}@{}}
 \toprule
-PR & Target Problem ID & Lean Lines & Decls & Status \\
+PR & Target Problem ID & Lean Lines & Status \\
 \midrule
-\href{https://github.com/lefttosolve2/open-math-agents/pull/56342}{\#56342} & \code{Erdos88.erdos_88.variants.kwan_sah_sauermann_sawhney} & 10{,}386 & 340 & Merged (Direct Root) \\
+\href{https://github.com/lefttosolve2/open-math-agents/pull/56342}{\#56342} & \code{Erdos88.erdos_88.variants.kwan_sah_sauermann_sawhney} & 10{,}386 & Accepted by the Left to Solve Lean checker and merged (direct root proof) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Soundness and Axiom Audit.}
-Automated auditing and Lean~4 kernel verification of \code{lean/Erdos88.erdos_88.variants.kwan_sah_sauermann_sawhney.lean} confirm:
+\paragraph{Evidence.}
 \begin{itemize}
-  \item \textbf{Direct root proof:} \code{has_direct_root_proof = true}; \code{OMA.solution} has type definitionally equal to \code{Erdos88.erdos_88.variants.kwan_sah_sauermann_sawhney}.
-  \item \textbf{Zero gaps or unsafe shortcuts:} 0 occurrences of \code{sorry}, 0 occurrences of \code{admit}, 0 occurrences of \code{native_decide}, and 0 custom \code{axiom} declarations.
-  \item \textbf{Standard logical foundation:} Depends only on the standard Lean~4 + \code{Mathlib} axioms \code{[propext, Classical.choice, Quot.sound]}.
-  \item \textbf{Repository status:} Merged in PR~\#56342 (2026-11-29) and archived in \code{11-erdos-88-ksss-ramsey}.
+  \item \textbf{Left to Solve checker:} PR~\#56342 was accepted by the Left to Solve Lean checker and merged on 29 November 2026; Left to Solve lists the author (\code{aliuyar1234}) as the solver of this root. The checker compiles the submitted file against the pinned \code{FormalConjectures} revision, checks that \code{OMA.solution} has exactly the type of the target declaration, and rejects any proof whose axioms are not among \code{propext}, \code{Classical.choice}, \code{Quot.sound}. The PR body also states that the file was checked locally with the repository's \code{tools/oma.sh check}; no separate local build log of the final file is archived.
+  \item \textbf{Source inspection:} the archived file \code{lean/Erdos88.erdos_88.variants.kwan_sah_sauermann_sawhney.lean} (identical to the submitted file) has 10{,}386 lines and 367 top-level declarations (theorem, lemma, def, structure, abbrev, instance; counted by a line-based search), and contains no occurrence of \code{sorry}, \code{admit}, \code{native_decide}, or \code{axiom}. It imports only \code{FormalConjectures.ErdosProblems.«88»} and \code{Mathlib.Combinatorics.SimpleGraph.DeleteEdges}.
 \end{itemize}
+
+\paragraph{Provenance.}
+The Lean proof was produced with AI coding agents operated by the author; the PR body records the agent as t3-code with model gpt-6.2-astra. The file header credits the mathematics to Kwan, Sah, Sauermann and Sawhney (2023) and Alon, Krivelevich and Sudakov (2003). Neither the file header nor the PR body records any adapted third-party Lean code or third-party contributors. The formalization builds on Lean~4 \cite{Lean4}, Mathlib \cite{Mathlib}, and the target statement from the \code{FormalConjectures} project (\url{https://github.com/google-deepmind/formal-conjectures}). The current status is tracked at \url{https://aliuyar.dev/math/erdos-88-ksss-ramsey-lean4/}.
 
 \begin{thebibliography}{9}
 
 \bibitem{KSSS2023}
-M.~Kwan, A.~Sah, L.~Sauermann, and M.~Sawhney, \emph{Anticoncentration in Ramsey graphs and a proof of the Erd\H{o}s--McKay conjecture}, Forum Math.\ Pi \textbf{11} (2023), e21, arXiv:2208.09582.
+M.~Kwan, A.~Sah, L.~Sauermann, and M.~Sawhney, \emph{Anticoncentration in Ramsey graphs and a proof of the Erd\H{o}s--McKay conjecture}, Forum Math.\ Pi \textbf{11} (2023), e21, doi:10.1017/fmp.2023.17, arXiv:2208.02874.
 
 \bibitem{AKS2003}
-N.~Alon, M.~Krivelevich, and B.~Sudakov, \emph{Induced subgraphs of prescribed size}, J.\ Graph Theory \textbf{43} (2003), no.~4, 239--251.
+N.~Alon, M.~Krivelevich, and B.~Sudakov, \emph{Induced subgraphs of prescribed size}, J.\ Graph Theory \textbf{43} (2003), no.~4, 239--251, doi:10.1002/jgt.10117.
 
-\bibitem{KwanSudakov2021}
-M.~Kwan and B.~Sudakov, \emph{Induced subgraphs of Ramsey graphs with many distinct edge counts}, Geom.\ Funct.\ Anal.\ \textbf{31} (2021), 1552--1579.
+\bibitem{KwanSudakov2020}
+M.~Kwan and B.~Sudakov, \emph{Ramsey graphs induce subgraphs of quadratically many sizes}, Int.\ Math.\ Res.\ Not.\ IMRN \textbf{2020} (2020), no.~6, 1621--1638, doi:10.1093/imrn/rny064.
 
-\bibitem{Erdos88}
-T.~F.~Bloom (ed.), \emph{Erd\H{o}s Problem \#88}, \url{https://www.erdosproblems.com/88}.
+\bibitem{ErdosSzemeredi1972}
+P.~Erd\H{o}s and A.~Szemer\'edi, \emph{On a Ramsey type theorem}, Period.\ Math.\ Hungar.\ \textbf{2} (1972), 295--299, doi:10.1007/BF02018669.
 
 \bibitem{Lean4}
-L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in CADE-28, LNCS 12699, Springer, 2021, pp.~625--635.
+L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in Automated Deduction -- CADE 28, LNCS 12699, Springer, 2021, pp.~625--635, doi:10.1007/978-3-030-79876-5\_37.
 
 \bibitem{Mathlib}
-The mathlib Community, \emph{The Lean mathematical library}, in CPP 2020, ACM, 2020, pp.~367--381.
+The mathlib Community, \emph{The Lean mathematical library}, in Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), ACM, 2020, pp.~367--381, doi:10.1145/3372885.3373824.
 
 \end{thebibliography}
 

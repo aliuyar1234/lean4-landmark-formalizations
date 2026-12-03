@@ -1,0 +1,21 @@
+\section{Equivariant log-concavity of the coinvariant ring of $S_n$ in degrees up to 12}\label{sec:flag-log-concavity}
+
+\paragraph{Source.} Tao Gui, \emph{On the equivariant log-concavity for the cohomology of the flag varieties}, arXiv:2205.05408, Conjecture~1~\cite{flag-log-concavity-gui}. The conjecture is restated as open by Gui and Xiong~\cite{flag-log-concavity-guixiong} (Conjecture~22 in the arXiv version we consulted). Left to Solve problem \code{arxiv-2205.05408} (\url{https://lefttosolve.com/p/arxiv-2205.05408}).
+
+\paragraph{Statement.} Let $A=\Q[x_1,\dots,x_n]/(e_1,\dots,e_n)$ be the coinvariant algebra of $S_n$, the rational cohomology of the complete flag variety with degrees halved. Let $H_j$ be its degree-$j$ piece and $N=\binom n2$ its top degree. The conjecture asserts that for every $n$ and every $1\le i\le N-1$ there is an $S_n$-equivariant injection
+\[
+H_{i-1}\otimes H_{i+1}\hookrightarrow H_i\otimes H_i
+\]
+for the diagonal action. By Maschke's theorem this is equivalent to $d_{i,\lambda}=\langle\chi^\lambda,\,T_i^2-T_{i-1}T_{i+1}\rangle\ge 0$ for every partition $\lambda\vdash n$, where $T_j$ is the character of $H_j$ and the product is pointwise. The Left to Solve Lean statement \code{OMA.S_arxiv_2205_05408.main} encodes exactly this over $\Q$, for all $n$ and all $i\ge1$; the extra boundary degrees are trivial. Gui proved the conjecture for all $n$ in degrees $i\le3$ and codegrees $N-i\le3$~\cite[Theorem~6]{flag-log-concavity-gui}, using representation stability and a computer check for $n\le12$.
+
+\paragraph{What was established.} The conjecture holds for every $n$ in all degrees $i\le 12$ and codegrees $N-i\le 12$, extending Gui's range $i\le 3$, and in all degrees for every $n\le 20$.
+\begin{enumerate}
+\item \emph{All degrees for $n\le20$.} The graded character of $A$ at an element of cycle type $c$ is $\prod_{r=1}^n(1-q^r)/\prod_{a\in c}(1-q^a)$, and reciprocity gives $d_{N-i,\lambda}=d_{i,\lambda}$. An exact integer computation of $n!\,d_{i,\lambda}$ over all conjugacy classes, with characters from the Murnaghan--Nakayama rule cross-checked against the fake-degree polynomials, found $d_{i,\lambda}\ge0$ for every $n\le20$, every $\lambda$ and every degree (189{,}802 triples before reflection, 21{,}680 of them zero, none negative). For $n=21,24,28$ the same holds for all hook and two-row shapes (16{,}023 triples).
+\item \emph{Degrees and codegrees up to 12 for every $n$.} A stabilization argument shows that, for fixed $i$, the inequality for all $n$ follows from the inequality for $n\le4i$: writing $[H_a]$ as a signed combination of polynomial representations $[P_u]$, decomposing $P_u\otimes P_v$ into permutation modules on orbits of exponent pairs, and expanding with the Pieri rule, the multiplicity of $\lambda=(n-|\nu|,\nu)$ is independent of $n$ once $n\ge4i$. An exact orbit-and-Pieri computation for $i\le12$ and $n\le4i$ found no negative coefficient. Together with reciprocity this gives the conjecture for every $n$ whenever $1\le i\le12$ or $1\le N-i\le12$, extending Gui's range $i\le3$.
+\item \emph{An explicit map for $n\le5$.} Multiplication by the invariant $\Omega=\sum_j x_j\otimes x_j$ gives an equivariant map $A_{i-1}\otimes A_{N-i-1}\to A_i\otimes A_{N-i}$, which becomes a map of the required shape after a sign twist and the duality $A_j\cong A_{N-j}\otimes\mathrm{sgn}$. Its matrices in the Artin monomial basis have integer entries and full column rank modulo $1{,}000{,}003$ (hence over $\Q$) for $n\le5$ in every interior degree (nine matrices, the largest $484\times400$).
+\end{enumerate}
+\emph{Status:} argued on paper, not machine-checked. The finite parts of items~1--3 rest on exact-arithmetic Python computations recorded in the local working folder.
+
+\paragraph{What remains open.} The degrees $13\le i\le N-13$ for $n\ge21$. The stable range $n\le4i$ grows with $i$, so the method cannot cover all degrees; a uniform injectivity statement for $\Omega$ or a positivity proof for the Pieri coefficients would be needed. No counterexample was found.
+
+\paragraph{Working folder.} \code{100-lts-flag-equiv-log-concavity}.

@@ -1,0 +1,21 @@
+\section{Weak Lefschetz property for height-four complete intersections: an infinite family in every degree}
+\label{sec:wlp-height4-ci}
+
+\paragraph{Source.}
+Boij, Migliore, Mir\'o-Roig and Nagel~\cite{wlp-height4-ci:BMMN} conjecture that every Artinian complete intersection $A=k[x,y,z,w]/(F_1,\dots,F_4)$ with $\deg F_i=d$ for all $i$, over a field of characteristic zero, has the Weak Lefschetz Property (WLP): some linear form $\ell$ makes every multiplication map $\times\ell\colon A_t\to A_{t+1}$ of maximal rank. They prove it for $d=3,4,5$; the case $d=2$ is due to Migliore and Nagel~\cite[Corollary~4.4]{wlp-height4-ci:MN}, and $d=1$ is trivial. Left to Solve lists the conjecture as \code{arxiv-2212.09890} (\url{https://lefttosolve.com/p/arxiv-2212.09890}). Its Lean statement \code{OMA.S_arxiv_2212_09890.main}, contributed by another participant (Open Math Agents PR~\#129579, statement only), states the full conjecture over every algebraically closed field of characteristic zero and every $d\ge1$; a line-by-line audit found it faithful, including the edge cases $d=1,2$.
+
+\paragraph{Reduction used.}
+By Gorenstein duality and Lemmas~2.3 and~3.4 of~\cite{wlp-height4-ci:BMMN}, WLP for a given $\ell$ follows from injectivity of the single middle map $A_{2d-3}\to A_{2d-2}$, of size $140\to146$ for $d=6$, $224\to231$ for $d=7$ and $336\to344$ for $d=8$. Restricted to the plane $\ell=0$ this is a full-row-rank condition on a $4\binom d2\times\binom{2d}2$ coefficient matrix, so a counterexample must make all maximal minors vanish identically in the plane parameters; a single deficient plane is not enough.
+
+\paragraph{What was established.} Every ideal $(x^d,y^d,z^d,w^d+H)$ has the WLP in every degree $d$, one sextic failure profile is excluded, and $36$ explicit systems in degrees $6$--$8$ have the WLP.
+\begin{enumerate}
+\item \emph{An infinite family in every degree.} Every ideal $(x^d,y^d,z^d,w^d+H(x,y,z))$, for every $d$ and every form $H$ of degree $d$, has WLP. Restricting to $w=c(x+y+z)$, the leading coefficient in $c$ of the relevant map is multiplication by $(x+y+z)^d$ on $k[x,y,z]/(x^d,y^d,z^d)$ from degree $d-2$ to $2d-2$, which is injective by the strong Lefschetz property of monomial complete intersections in characteristic zero (Stanley~\cite{wlp-height4-ci:Stanley}). In particular no choice of $H$ produces a counterexample.
+\item \emph{One sextic failure profile excluded.} For $d=6$ the numerical constraints of~\cite{wlp-height4-ci:BMMN} (Theorem~4.9, Lemmas~4.3 and~4.7, Proposition~4.8), applied to the Hilbert function of a general plane section of two linked curves, leave six failure profiles $(a,b)$, with kernel dimension $a$ into degree~$9$ and $a+b$ into degree~$10$: $(0,1),(0,2),(0,3),(0,4),(1,4),(2,4)$. A Cayley--Bacharach argument for the two plane $(6,6)$ complete intersections, combined with the Socle Lemma, rules out $(2,4)$.
+\item \emph{WLP for 36 explicit systems in degrees $6,7,8$.} Twelve presented systems per degree (pure powers, a loop Jacobian, signed cyclic, dihedral, symmetric and alternating-group-equivariant families, and two systems engineered to have a bad special plane) were tested in 75 plane evaluations. The plane $w=x+2y+3z$ gives full row rank in all 36 cases, both modulo $65521$ and over $\Q$ by exact fraction-free elimination, so all 36 systems have WLP; the complete-intersection property of each family has a short hand proof. The engineered systems have rank deficiency exactly one at their special plane ($59/60$, $83/84$, $111/112$) and full rank at the generic plane.
+\end{enumerate}
+
+\paragraph{Status.}
+Items~1 and~2 and the complete-intersection proofs are argued on paper, not machine-checked. Item~3 is an exact integer and rational computation (\code{experiment.py}) that was re-run for this volume and reproduced the stored rank table; it is not a Lean proof.
+
+\paragraph{What remains open.}
+WLP for every $d\ge6$. For sextics five failure profiles survive, $(0,1),(0,2),(0,3),(0,4),(1,4)$, including failure by exactly one; the general strategy of~\cite[\S6]{wlp-height4-ci:BMMN} rests on their Conjectures~6.1 and~6.5. \paragraph{Working folder.} \code{111-lts-wlp-height4-ci} (\code{experiment.py} and its rank table).

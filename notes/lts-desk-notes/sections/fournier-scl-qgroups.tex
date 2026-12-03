@@ -1,0 +1,74 @@
+\section{Stable commutator length in free $\mathbb{Q}$-groups: a rational family and exact unit balls}
+\label{sec:fournier-scl-qgroups}
+
+\paragraph{Source.} Fournier-Facio proves that every non-identity element of a free
+$\mathbb{Q}$-group has positive stable commutator length (scl), that the free group
+embeds isometrically, and conjectures that scl is rational on free $\mathbb{Q}$-groups
+\cite[Conjecture~D]{fournier-scl-qgroups-FF}. Left to Solve lists the problem as
+\code{arxiv-2507.14009} (\url{https://lefttosolve.com/p/arxiv-2507.14009}).
+
+\paragraph{Lean statement.} The registry statement quantifies over all free rational
+groups (characterised by a universal property) and all finite lists of elements some
+positive power of whose product is a product of commutators, and asserts that a
+quantity \code{stableCommutatorLength} is rational: the infimum of $k/n$ over
+expressions of the conjugated $n$-th powers as a product of $k$ commutators. For
+lists of three or more terms this is \emph{not} scl of the chain, whose standard
+formula needs the correction $(k+m-1)/n$ for $m$ terms
+\cite[Lemma~2.73]{fournier-scl-qgroups-Cal}; for instance $a+b-ab$ in a free group
+of rank two has scl $1/2$ while the Lean infimum is $0$. We prove that
+the universally quantified Lean statement is nevertheless equivalent to
+Conjecture~D, because a disproof for any chain transfers to a single element in a
+free product with additional free generators: the two numerical functions differ,
+but the two universal statements have the same truth value.
+
+\paragraph{What was established.} We prove that scl is rational on an infinite family of chains and compute it exactly, with certificates, in finite root extensions that embed isometrically into free $\mathbb{Q}$-groups, mostly
+in $K_3$, the fundamental group of the closed nonorientable surface of genus three
+(presented as $\langle a,b,t\mid [a,b]=t^2\rangle$ or
+$\langle a,b,t\mid a^2b^2=t^2\rangle$), and in the depth-two extension
+$E_2=\langle a,b,t,s\mid t^2=[a,b],\ s^2=atbt^{-1}\rangle$.
+\begin{itemize}
+\item \emph{Closed formulas, with proofs:}
+  $\operatorname{scl}(az^i+(ba^{-1}b^{-1})z^j)=|f(i)+f(j)|/2$ for $z=[a,b]$ in the free
+  group, where $f(n)=n+1$ for $n<0$ and $f(n)=n$ otherwise; and
+  $\operatorname{scl}(at^n-at^{n-p})=1/2$ for $n\ne0$ in $\langle a,b,t\mid t^p=[a,b]\rangle$,
+  $p\ge2$.
+\item \emph{A rationality theorem for a family of chains.} For $K_3$ with
+  $a^2b^2=t^2$ and chains $c=\sum_i n_i[b,t^{q_i}]$,
+  $\operatorname{scl}(c)=\tfrac12\sum_i n_i-D(n)$, where $D(n)$ is the value of a
+  finite packing linear program over minimal zero-sum vectors of the exponents
+  $q_i$; so scl is rational on the whole family. The compact winding-cutoff linear
+  program attains this value at every cutoff $K$ with
+  $2(K+1)>(\max_i|q_i|-1)\sum_i|q_i|$, uniformly in the multiplicities. A further
+  theorem proves finite stabilisation for a larger class of marked chains (ordered
+  marker words), including markings in $K_3$ whose free blocks lie in
+  $\langle b,a^2b^2\rangle$.
+\item \emph{Exact values}, each with a rational lower certificate (a dual price vector
+  of a finite linear program) and an explicit admissible surface:
+  $\operatorname{scl}([a,t][b,t])=9/10$ for $[a,b]=t^2$; $15/17$ for the word
+  \code{BTbTBtAtbTat} and $47/29$ for \code{bTaTTTataTatbTTTatbtbtbTbTaT} with
+  $a^2b^2=t^2$ (capitals denote inverses); and $\operatorname{scl}(c_1)=19/14$,
+  $\operatorname{scl}(c_2)=13/10$ in $E_2$ for $c_1=[a,s][b,s][t,s]$ and
+  $c_2=[a,s][t,s][b,s]$.
+\item \emph{Complete scl unit balls.} On the plane spanned by $c_1,c_2$ in $E_2$ the
+  scl unit ball is a polygon with $30$ rational vertices (for example
+  $\operatorname{scl}(2c_1+5c_2)=3516/401$); on a plane spanned by a filling word and
+  its pseudo-Anosov image in the genus-two surface group (the orientation double
+  cover of $K_3$) it has $32$ vertices. Two-root subgroups of a free
+  $\mathbb{Q}$-group with no one-relator presentation are also computed: one has a
+  $14$-vertex ball on a mixed plane, another has words of scl $51/44$ and $11/12$.
+\item \emph{A non-example.} An abstract finite ``tile system'' has infimum
+  $2-\sqrt3$; it is not a group, and no chain in a free $\mathbb{Q}$-group realising it
+  was found.
+\end{itemize}
+
+\paragraph{Status.} The formulas, the equivalence of the Lean statement with
+Conjecture~D and the stabilisation theorems are argued on paper, not
+machine-checked. The numerical values and unit balls are certified by local Python
+replay scripts that check the rational primal and dual linear-programming
+certificates in exact arithmetic; they are not Lean proofs.
+
+\paragraph{What remains open.} Conjecture~D itself, rationality of scl for arbitrary
+chains already in $K_3$, and whether every chain's winding linear program stabilises
+at a finite cutoff.
+
+\paragraph{Working folder.} \code{67-lts-fournier-scl-qgroups}.

@@ -1,0 +1,97 @@
+{
+  "cluster": "43-q8-genus4-superspecial-descent",
+  "root_ids": [
+    "arxiv-2505.00241"
+  ],
+  "pr_count": 1,
+  "merged_count": 0,
+  "verified_pending_count": 1,
+  "has_direct_root_proof": true,
+  "known_result": "Implied by R. Ohashi, arXiv:2606.10414, Theorem 1.3 (June 2026); formalization of a known result with a different (polynomial/block-determinant) proof route.",
+  "total_lean_lines": 900,
+  "total_declarations": 51,
+  "catalog": {
+    "arxiv-2505.00241": {
+      "title": "Enumeration Algorithm for Genus-4 Superspecial Hyperelliptic Curves with Automorphism Group $Q_8$",
+      "authors": [
+        "Takara Taniguchi",
+        "Ryo Ohashi",
+        "Tsuyoshi Takagi"
+      ],
+      "kind": "open",
+      "category": "research open (formalized here)",
+      "fields": [
+        "Algebraic Geometry"
+      ],
+      "ref": "https://arxiv.org/abs/2505.00241",
+      "statement_note": "The Lean statement (quadratic descent of superspecial parameters a) is a variant formulated by Left to Solve; it is not the paper's counting conjecture ([p/48] classes for p = 1,7 mod 8; none for p = 3,5 mod 8).",
+      "lean": "theorem main :\n    ∀ (p : ℕ) [Fact p.Prime], 7 ≤ p →\n      ∀ a : AlgebraicClosure (ZMod p), a ^ 2 ≠ 4 →\n        HasZeroCartierManin p a → a ^ (p ^ 2) = a",
+      "decl": "OMA.S_arxiv_2505_00241.main",
+      "file": "statements/arxiv-2505.00241.lean",
+      "upstreamCommit": "9097e2f90e66d2f6244209cb1c07f7120d17ec53"
+    }
+  },
+  "prs": [
+    {
+      "number": 184015,
+      "problem_id": "arxiv-2505.00241",
+      "root_id": "arxiv-2505.00241",
+      "cluster": "43-q8-genus4-superspecial-descent",
+      "status": "verified_pending_merge",
+      "state": "OPEN",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/184015",
+      "head": "f5a9e55c79df1366e5051885d74afecd275525f5",
+      "head_ref": "oma/arxiv-2505.00241",
+      "date": "2026-12-02",
+      "additions": 900,
+      "agent": "codex",
+      "model": "gpt-6.2-astra",
+      "files": [
+        {
+          "repo_path": "proofs/arxiv-2505.00241.lean",
+          "local_rel": "lean/arxiv-2505.00241.lean",
+          "lines": 900,
+          "decl_count": 51,
+          "md5": "e1b832987a15c6808ac0e13445ce2afa",
+          "sample_decls": [
+            "seven_impossible",
+            "quartic_root_descent",
+            "exists_moving_root",
+            "taylor_gap",
+            "curve_gaps",
+            "quotient_gaps",
+            "odd_approx",
+            "approximation_data",
+            "newton",
+            "newton_package",
+            "local_relation",
+            "block",
+            "block_top",
+            "block_eval",
+            "det_dvd_from_kernel",
+            "local_det_dvd",
+            "global_block",
+            "fixed_product",
+            "root_fixed",
+            "curve_split"
+          ]
+        }
+      ]
+    }
+  ],
+  "local_audit": {
+    "date": "2026-12-02",
+    "lean": "v4.33.1",
+    "mathlib_rev": "0df444a360eaa60ab8c11dca51a86af692955474",
+    "formal_conjectures_commit": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+    "type_check": "example : type_of% @OMA.S_arxiv_2505_00241.main := OMA.solution  -- ok",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "linter": "not re-run locally; PR body reports tools/lint.py {\"ok\": true, \"errors\": []}"
+  }
+}

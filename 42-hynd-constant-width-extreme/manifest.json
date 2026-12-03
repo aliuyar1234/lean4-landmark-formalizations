@@ -1,0 +1,76 @@
+{
+  "cluster": "42-hynd-constant-width-extreme",
+  "root_ids": [
+    "arxiv-2501.16940"
+  ],
+  "pr_count": 1,
+  "merged_count": 0,
+  "verified_pending_count": 1,
+  "has_direct_root_proof": true,
+  "polarity": "disproof",
+  "total_lean_lines": 2212,
+  "total_declarations": 149,
+  "catalog": {
+    "arxiv-2501.16940": {
+      "title": "On extreme constant width bodies in $\\mathbb{R}^3$",
+      "authors": ["Ryan Hynd"],
+      "kind": "open",
+      "fields": ["Convex & Discrete Geometry"],
+      "difficulty": 70,
+      "ref": "https://arxiv.org/abs/2501.16940",
+      "decl": "OMA.S_arxiv_2501_16940.main",
+      "file": "statements/arxiv-2501.16940.lean",
+      "statement_pr": 123747,
+      "lean": "theorem main :\n    ∀ K : Set Space, widthOne K →\n      (extreme K ↔\n        ∀ᵐ x ∂(volume.restrict (Metric.ball (0 : Space) 1)),\n          x ≠ 0 ∧ boundaryRadius K (‖x‖⁻¹ • x))"
+    }
+  },
+  "prs": [
+    {
+      "number": 184006,
+      "problem_id": "arxiv-2501.16940",
+      "root_id": "arxiv-2501.16940",
+      "cluster": "42-hynd-constant-width-extreme",
+      "status": "open",
+      "state": "OPEN",
+      "head": "c68dbd314f208b6c22c3461830ffb9b4da31d25b",
+      "head_ref": "oma/batch-20261202-1338-hynd",
+      "title": "[batch] 1 files: arxiv-2501.16940",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "polarity": "disproof",
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/184006",
+      "date": "2026-12-02",
+      "additions": 2212,
+      "agent": "antigravity",
+      "model": "gpt-6.2-astra",
+      "files": [
+        {
+          "repo_path": "proofs/arxiv-2501.16940.lean",
+          "local_rel": "lean/arxiv-2501.16940.lean",
+          "lines": 2212,
+          "decl_count": 149,
+          "git_blob_sha": "969f068afcf4ac4ccb4bd9d8cba91bdcf065b53a",
+          "sample_decls": [
+            "OMA.disproof",
+            "Hynd.CapParams",
+            "Hynd.bump",
+            "Hynd.correction",
+            "Hynd.realize_support",
+            "Hynd.Edge",
+            "Hynd.summand_additivity",
+            "Hynd.extreme_of_dense_edges",
+            "Hynd.reachable_meridian",
+            "Hynd.cap_connected",
+            "Hynd.disk_chain",
+            "Hynd.exists_dense_packing",
+            "Hynd.residual_obstruction",
+            "Hynd.counterexample_of_profile",
+            "Hynd.PackingFamily.counterexample",
+            "Hynd.PackingFamily.reachable_dense"
+          ]
+        }
+      ]
+    }
+  ],
+  "local_verification": "Rebuilt 2026-12-02 with Lean v4.33.1 against the formal-conjectures Mathlib used by tools/oma.sh: no errors; #print axioms OMA.disproof = [propext, Classical.choice, Quot.sound]."
+}

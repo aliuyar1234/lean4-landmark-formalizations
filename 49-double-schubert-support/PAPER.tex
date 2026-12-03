@@ -1,0 +1,208 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{A Lean 4 Proof of the Chen--Fan--Xiong--Yao Conjecture on Double Schubert Support}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove in Lean~4, in both directions and for every $n$, the conjecture of Chen, Fan, Xiong and Yao that the nonvanishing of a double (torus-equivariant) Schubert structure constant $c^w_{u,v}(t)$ is determined by ordinary Schubert structure constants: $c^w_{u,v}(t)\neq 0$ if and only if there are length-additive factorizations $u=u_1u_2$ and $v=v_1v_2$ with $c^w_{u,v_2}\neq 0$ and $c^w_{u_2,v}\neq 0$ (their Conjecture~A). The 8{,}060-line file proves the Left to Solve formalization of the conjecture, a finite-rank statement in which the structure constants are defined through Billey's localization formula, and is submitted to Left to Solve as Open Math Agents PR~\#184801; a local run of the Left to Solve checker script compiles it with the standard axioms only. Chen, Fan, Xiong and Yao proved one inclusion and three special cases of the other \cite{CFXY2026}, and Zeng, Hasan, Yang, Meng and Kvinge posted a proof of the full conjecture on 25 November 2026 \cite{PatternMiner2026}, one week before the submission. The Lean proof takes a different, commutative-algebra route: nonvanishing is equivalent to the image of an explicit rational chart having the smallest possible codimension, which is computed with weighted Hilbert series and moved along left covers by one-parameter sweeps.
+\end{abstract}
+
+\section{Problem and source}
+
+Let $\mathfrak S_w(x;t)$ denote the double Schubert polynomials and $\mathfrak S_w(x)$ the ordinary ones. For $u,v$ in the finitary symmetric group $S_\infty$, the double and ordinary Schubert structure constants are defined by
+\[
+\mathfrak S_u(x;t)\,\mathfrak S_v(x;t)=\sum_{w} c^w_{u,v}(t)\,\mathfrak S_w(x;t),\qquad
+\mathfrak S_u(x)\,\mathfrak S_v(x)=\sum_{w} c^w_{u,v}\,\mathfrak S_w(x),
+\]
+and $c^w_{u,v}=c^w_{u,v}(0)$. By Graham's theorem \cite{Graham2001}, $c^w_{u,v}(t)$ is a polynomial in the simple roots $t_{i+1}-t_i$ with nonnegative integer coefficients. Chen, Fan, Xiong and Yao \cite{CFXY2026} define the single and double supports
+$\mathrm{Supp}_1(u,v)=\{w: c^w_{u,v}\neq 0\}$ and $\mathrm{Supp}_2(u,v)=\{w: c^w_{u,v}(t)\neq 0\}$ and state:
+
+\begin{quote}
+\textbf{Conjecture A} \cite[eq.~(1.1)]{CFXY2026}. For any $u,v\in S_\infty$,
+\[
+\mathrm{Supp}_2(u,v)=\bigcup_{\substack{\text{reduced } u=u_1\cdot u_2\\ \text{reduced } v=v_1\cdot v_2}} \mathrm{Supp}_1(u,v_2)\cap\mathrm{Supp}_1(u_2,v).
+\]
+\end{quote}
+Here ``reduced'' means that the lengths add. Their Theorem~1.1 shows that Conjecture~A is equivalent to a statement about triple Schubert coefficients (their Conjecture~B) and proves the inclusion ``$\subseteq$''. Their Theorem~1.3 proves ``$\supseteq$'' in the Pieri case, the separated-descents case and the inverse-Grassmannian case.
+
+\paragraph{Prior proof.} Zeng, Hasan, Yang, Meng and Kvinge \cite{PatternMiner2026} (arXiv preprint, posted 25 November 2026) prove, in their Appendix~B.1.8, an inequality for a left step: if $s_iu<u\le w$ in Bruhat order, then $c^w_{u,v}(t)-\alpha_i\,c^w_{s_iu,v}(t)$ is a nonnegative integer combination of products of positive roots (their Theorem~B.1.5). Combined with Theorem~2.2 of \cite{CFXY2026}, this gives Conjectures~A and~B (their Corollary~B.1.6). The preprint labels Theorem~B.1.5 and Corollary~B.1.6 as LLM-generated. The author's own literature checks on 2 December 2026, made before PR~\#184801 was opened, identified this proof; the PR body does not mention it. The Lean file described below is therefore a machine-checked proof, by a different argument, of a statement already proved in the literature (in preprint form).
+
+\section{The formal statement}
+
+The Left to Solve problem \code{arxiv-2608.17378} (\url{https://lefttosolve.com/p/arxiv-2608.17378}) is listed there as an open research problem. Its Lean statement was contributed in Open Math Agents PR~\#125802 (\url{https://github.com/lefttosolve2/open-math-agents/pull/125802}, opened by the GitHub user romechenko, merged 2 December 2026). The registry file \code{statements/arxiv-2608.17378.lean} reads, after its module docstring and \code{import Mathlib} (the final \code{sorry} is the placeholder to be replaced):
+\begin{leancode}
+namespace OMA.S_arxiv_2608_17378
+
+abbrev Perm (n : $\mathbb{N}$) := Equiv.Perm (Fin n)
+abbrev Coeff (n : $\mathbb{N}$) := MvPolynomial (Fin n) $\mathbb{Q}$
+
+def adjacentPositions {n : $\mathbb{N}$} (i : Fin (n - 1)) : Fin n $\times$ Fin n :=
+  ($\langle$i.val, by have h := i.isLt; omega$\rangle$, $\langle$i.val + 1, by have h := i.isLt; omega$\rangle$)
+
+def wordProduct {n : $\mathbb{N}$} (word : List (Fin (n - 1))) : Perm n :=
+  (word.map fun i =>
+    let (a, b) := adjacentPositions i
+    Equiv.swap a b).prod
+
+def inversionLength {n : $\mathbb{N}$} (w : Perm n) : $\mathbb{N}$ :=
+  ((Finset.univ : Finset (Fin n $\times$ Fin n)).filter fun (a, b) => a < b $\wedge$ w b < w a).card
+
+def IsReducedWordFor {n : $\mathbb{N}$} (word : List (Fin (n - 1))) (w : Perm n) : Prop :=
+  wordProduct word = w $\wedge$ word.length = inversionLength w
+
+def selectedWord {n : $\mathbb{N}$} (word : List (Fin (n - 1)))
+    (S : Finset (Fin word.length)) : List (Fin (n - 1)) :=
+  (List.ofFn fun j : Fin word.length => j).filterMap fun j =>
+    if j $\in$ S then some (word.get j) else none
+
+/-- Weight at one position, obtained by applying the preceding simple
+transpositions to the difference of the two variables being swapped. -/
+noncomputable def rootWeight {n : $\mathbb{N}$} (word : List (Fin (n - 1)))
+    (j : Fin word.length) : Coeff n :=
+  let initialProduct := wordProduct (word.take j.val)
+  let (a, b) := adjacentPositions (word.get j)
+  MvPolynomial.X (initialProduct b) - MvPolynomial.X (initialProduct a)
+
+/-- The double Schubert polynomial indexed by `w`, evaluated at the
+fixed point given by the reduced word `word`. -/
+noncomputable def localization {n : $\mathbb{N}$} (w : Perm n)
+    (word : List (Fin (n - 1))) : Coeff n := by
+  classical
+  exact $\sum$ S $\in$ (Finset.univ : Finset (Fin word.length)).powerset,
+    if IsReducedWordFor (selectedWord word S) w then $\prod$ j $\in$ S, rootWeight word j else 0
+
+def IsProductExpansion {n : $\mathbb{N}$} (u v : Perm n) (c : Perm n $\to$ Coeff n) : Prop :=
+  $\forall$ (p : Perm n) (word : List (Fin (n - 1))), IsReducedWordFor word p $\to$
+    localization u word * localization v word = $\sum$ w : Perm n, c w * localization w word
+
+def doubleSupport {n : $\mathbb{N}$} (u v w : Perm n) : Prop :=
+  $\exists$ c, IsProductExpansion u v c $\wedge$ c w $\neq$ 0
+
+/-- Ordinary coefficients are obtained by setting all equivariant
+parameters to zero in the coefficient polynomials. -/
+def singleSupport {n : $\mathbb{N}$} (u v w : Perm n) : Prop :=
+  $\exists$ c, IsProductExpansion u v c $\wedge$ MvPolynomial.constantCoeff (c w) $\neq$ 0
+
+def IsReducedProduct {n : $\mathbb{N}$} (a b w : Perm n) : Prop :=
+  a * b = w $\wedge$ inversionLength a + inversionLength b = inversionLength w
+
+theorem main :
+    $\forall$ (n : $\mathbb{N}$) (u v w : Perm n),
+      doubleSupport u v w $\leftrightarrow$
+        $\exists$ a b c d : Perm n,
+          IsReducedProduct a b u $\wedge$ IsReducedProduct c d v $\wedge$
+            singleSupport u d w $\wedge$ singleSupport b v w := by
+  sorry
+
+end OMA.S_arxiv_2608_17378
+\end{leancode}
+
+\paragraph{Relation to Conjecture A.} Indices are zero-based, permutations act on positions, and \code{wordProduct [i, j]} is $s_i s_j$. The definitions encode the conjecture as follows.
+\begin{itemize}
+  \item \emph{Coefficients via localization.} The formal statement never defines Schubert polynomials. \code{localization w word} is Billey's subword formula \cite[Theorem~2]{Billey1997} for the restriction of the equivariant Schubert class of $w$ to the torus-fixed point represented by a reduced word, with roots $t_{q(i+1)}-t_{q(i)}$ in $\Q[t_0,\dots,t_{n-1}]$. A coefficient table $c$ is an \code{IsProductExpansion} if it satisfies the product equations at every fixed point and every reduced word. \code{doubleSupport u v w} and \code{singleSupport u v w} say that some such table has $c(w)\ne 0$, respectively constant term of $c(w)$ nonzero. The Lean proof shows that such a table exists and is unique (\code{expansion_unique}), so both predicates refer to one well-defined table. That this table equals $(c^w_{u,v}(t))_w$ in the convention of \cite{CFXY2026} is the classical fact that localization is injective on equivariant cohomology of the flag variety, together with Billey's formula; this identification is not formalized.
+  \item \emph{Finite rank.} The theorem is stated for permutations of \code{Fin n}, for every $n$, rather than for $S_\infty$. Since double Schubert structure constants are stable under the embeddings $S_n\subset S_{n+1}$, and every length-additive factor of an element of $S_n$ lies in $S_n$, the statement for all $n$ is equivalent to the stable statement; this argument (also given in the statement's docstring) is on paper only.
+  \item \emph{Nonzero versus positive.} Ordinary coefficients are nonnegative integers, so ``constant term nonzero'' is the same as $c^w_{u,v}>0$. Working over $\Q$ instead of $\Z$ does not change nonvanishing.
+  \item \emph{Factorizations.} \code{IsReducedProduct a b u} is $u=ab$ with $\ell(a)+\ell(b)=\ell(u)$. The right-hand side asks for $u=ab$, $v=cd$ with $c^w_{u,d}\ne0$ and $c^w_{b,v}\ne 0$, i.e.\ $w\in\mathrm{Supp}_1(u,v_2)\cap\mathrm{Supp}_1(u_2,v)$ with $u_2=b$, $v_2=d$. This is exactly the union in Conjecture~A.
+\end{itemize}
+The author's local audits (December 2026) checked index, sign and side conventions against \cite{CFXY2026} by hand and with a Python implementation of the formal definitions for $n\le 4$; for example that implementation reproduces Example~1.2 of \cite{CFXY2026} in $S_3$ and $S_4$. Within these identifications, the formal theorem is Conjecture~A itself, including the inclusion already proved in \cite{CFXY2026}, and not a special case or a variant. Both directions are proved in Lean.
+
+\section{Proof outline}
+
+The Lean proof does not use triple Schubert calculus, Graham positivity, or equivariant intersection theory, and it does not formalize the argument of \cite{PatternMiner2026}. It works with explicit polynomial and rational-function algebra over $\Q$, building only on Mathlib. The submitted file was generated mechanically from a 15-module development (15{,}073 lines; archived in \code{lean/development/}) by flattening, pruning unused declarations and shortening identifiers so that it fits the 512~KiB limit of the submission format; the submitted file therefore contains no comments and many short names. The declaration names below are those of the development. The top-level declaration of the submitted file is
+\begin{leancode}
+theorem OMA.solution : type_of% @OMA.S_arxiv_2608_17378.main :=
+ OMA.S_arxiv_2608_17378.SW.main_of_divisorStep
+   OMA.S_arxiv_2608_17378.RC.sweepDensity_proved
+   (fun n=>OMA.S_arxiv_2608_17378.SW.divisorStep_of_topPrimes
+     (OMA.S_arxiv_2608_17378.CP.incidencePatchContains_proved n)
+     (OMA.S_arxiv_2608_17378.SW.topPrimeCover_proved n))
+\end{leancode}
+(\code{SW}, \code{RC}, \code{CP} abbreviate the development namespaces \code{Sweep}, \code{RichardsonComplete}, \code{CoverPatch}). The argument has four layers.
+
+\paragraph{1. Words, Bruhat order and the localization matrix (\code{SchubertAlg.Words}, \code{SchubertAlg.Localization}).} Bruhat order is defined as the reflexive-transitive closure of covers $z=v\cdot(a\,b)$ with $\ell(z)=\ell(v)+1$; left covers and reduced suffix chains are developed for the length function \code{inversionLength}. For the literal \code{localization} the file proves independence of the reduced word, vanishing unless $v\le p$, the diagonal value (product of the inversion roots, nonzero), and divisibility along edges $p\to(a\,b)p$ by $t_b-t_a$. Triangular elimination then gives existence and uniqueness of an integral product expansion (\code{expansion_unique}), so that \code{doubleSupport} and \code{singleSupport} become statements about a single coefficient table \code{structCoeff}; homogeneity, symmetry in $u,v$, and vanishing unless $u,v\le w$ follow.
+
+\paragraph{2. A Chevalley-type recurrence and a uniqueness principle (\code{SchubertAlg.Chevalley}).} With $H(p)=\sum_j (n-1-j)\,t_{p(j)}$, multiplication by the corresponding point function yields, for $v\ne w$,
+\[
+\bigl(H(w)-H(v)\bigr)\,c^w_{u,v}=\sum_{v\lessdot v'} h(v,v')\,c^w_{u,v'}-\sum_{z\lessdot w} h(z,w)\,c^z_{u,v},
+\]
+where $h$ is the width $b-a$ of the transposition in a cover. A rational-valued table that vanishes outside the Bruhat intervals, is symmetric in $u,v$, has the correct diagonal values $c^w_{w,w}$ and satisfies this recurrence at an integer point $t_0<\dots<t_{n-1}$ is unique (\code{divisor_table_unique}). This lemma transfers the problem from structure constants to any other quantity satisfying the same recurrence.
+
+\paragraph{3. A numerical invariant from an explicit chart (\code{SchubertGeom.*}).} Informally, for $u,v\le w$ consider the incidence of pairs $(g,x)$ with $g$ upper unitriangular and $x$ a flag in the Richardson variety $X_w\cap X^v$ with $g^{-1}x\in X^u$, and the image of its projection to $g$. In Lean this is encoded algebraically: \code{chartMap u v w} sends the coordinate ring of the unitriangular group to the fraction field of a polynomial ring in $\binom n2+\ell(w)-\ell(u)-\ell(v)$ variables via an explicit transporter built from echelon charts of the two Richardson cells and the stabilizer. Its image has codimension \code{codimImage u v w}, defined through transcendence degree, and the file proves the dimension bound $\ell(u)+\ell(v)\le \mathrm{codim}+\ell(w)$. The number \code{M_geom} is the product of the coordinate weights $t_j-t_i$, the normalized leading coefficient of the weighted Hilbert series of the image (\code{SchubertGeom.GradedDegree}, with Hilbert series handled as rational functions) and the generic field degree of the chart; it is positive exactly when the dimension bound is an equality (``tight''). The bulk of the file proves that \code{M_geom} satisfies the recurrence of layer~2: two Pl\"ucker-type linear forms on a bigraded Segre coordinate ring are compared (\code{SchubertGeom.SegreSlice}, \code{IncidenceCore}); the top-dimensional primes of their zero loci are identified with the incidences of the covers (\code{topPrimeCover_proved}, using irreducibility and density results for Richardson charts in \code{RichardsonIrred} and \code{RichardsonComplete}); and their multiplicities are computed as the widths $b-a$ (\code{incidencePatchContains_proved}). The diagonal value and the $u\leftrightarrow v$ symmetry are proved in \code{StabilizerDiag} and \code{TorusSwap}. By layer~2, $c^w_{u,v}(t)$ and \code{M_geom} agree at every strictly increasing integer point, which gives
+\[
+c^w_{u,v}(t)\neq 0 \iff u\le w,\ v\le w,\ \mathrm{codim}(u,v;w)+\ell(w)=\ell(u)+\ell(v)
+\]
+(\code{support_iff_tight_of_table}); in degree zero this also characterizes ordinary support.
+
+\paragraph{4. Sweeps and assembly (\code{SchubertGeom.Sweep}, \code{PhaseTwo.assemble}).} Density statements for the Richardson charts (\code{sweepDensity_proved}) show that right multiplication of the image by the one-parameter subgroup $1+sE_{i,i+1}$ relates the chart kernels for $u$ and $s_iu$ (\code{chartSweepKernels_of_density}). Consequently the codimension rises by at most one along a left cover $b\lessdot_L u$ (\code{codim_up_le}), and whenever the codimension is positive some left descent lowers it by exactly one (\code{exists_growing_descent}, using that the adjacent elementary subgroups generate the unitriangular group). For ``$\supseteq$'': an ordinary witness $c^w_{u,d}\neq0$ gives $u\le w$, and $c^w_{b,v}\neq0$ gives a tight triple $(b,v,w)$; tightness propagates up the reduced chain from $b$ to $u$, so $c^w_{u,v}(t)\neq0$. For ``$\subseteq$'': starting from a tight triple $(u,v,w)$, repeatedly stripping a growing left descent reaches a reduced suffix $b$ with codimension $0$, i.e.\ $c^w_{b,v}\ne 0$; symmetry gives the suffix $d$ of $v$. These steps are combined in \code{main_of_divisorStep}.
+
+The mathematical route was worked out in agent sessions before formalization (incidence variety, codimension test, sweeps). It has not been reviewed by experts; its correctness as a proof of the formal statement rests on the Lean kernel check. No claim is made about its novelty relative to the literature on Richardson varieties and equivariant Schubert calculus.
+
+\section{Verification and status}
+
+\begin{itemize}
+  \item \textbf{Submission.} Open Math Agents PR~\#184801 (\url{https://github.com/lefttosolve2/open-math-agents/pull/184801}), head commit \code{272942e62a33216c17fad8ae834f6ac1cdf2f21f}, adds the single file \code{proofs/arxiv-2608.17378.lean} (8{,}060 lines, 519{,}694 bytes, 1{,}056 top-level declarations by a line-based count). The current status of the submission is tracked at \url{https://aliuyar.dev/math/double-schubert-support-lean4/}.
+  \item \textbf{Local check.} The Left to Solve checker script \code{tools/check.sh}, run locally with Lean~4.33.1 against \code{OMAStatements.S_arxiv_2608_17378}, recorded verdict \code{accepted} (``kernel accepted; axioms within propext, Classical.choice, Quot.sound''); its axiom audit printed \code{'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]}. The checked file is byte-identical to the submitted file, and the local copy of the statement is byte-identical to the registry statement. A local check is not an independent review.
+  \item \textbf{Static scan.} The submitted file contains no \code{sorry}, \code{admit}, \code{native_decide} or \code{axiom} declarations; it imports only the statement module, which imports Mathlib.
+  \item \textbf{Computations (supplementary, not machine-checked).} Exact computer searches by the author compared double and ordinary support for all comparable triples in $S_n$, $n\le 6$, and for full principal Bruhat ideals and samples in $S_7$ and $S_8$, finding no mismatch with Conjecture~A. These computations are not part of the Lean proof.
+  \item \textbf{Archive.} \url{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/49-double-schubert-support} contains the submitted file (\code{lean/arxiv-2608.17378.lean}), the uncompacted development (\code{lean/development/}) and a copy of the registry statement.
+\end{itemize}
+
+\section{Provenance and credits}
+
+The conjecture is due to Chen, Fan, Xiong and Yao \cite{CFXY2026}; the first proof of the full conjecture known to the author is that of Zeng, Hasan, Yang, Meng and Kvinge \cite{PatternMiner2026}. The localization formula used in the statement is Billey's \cite{Billey1997}. The Lean statement was contributed to Left to Solve by the GitHub user romechenko (PR~\#125802). The Lean proof was produced with AI coding agents operated by the author; the PR body records ``Agent: antigravity+codex'' and ``Model: gemini-4-neon+gpt-6.2-astra''. The file contains no header recording adapted code, and the development imports only Mathlib and the statement module. The PR body records no other contributors.
+
+\begin{thebibliography}{9}
+
+\bibitem{Billey1997}
+S.~C.~Billey, \emph{Kostant polynomials and the cohomology ring for $G/B$}, Proc.\ Natl.\ Acad.\ Sci.\ USA \textbf{94} (1997), no.~1, 29--32, \href{https://doi.org/10.1073/pnas.94.1.29}{doi:10.1073/pnas.94.1.29}.
+
+\bibitem{CFXY2026}
+Y.~Chen, N.~J.~Y.~Fan, R.~Xiong and M.~Yao, \emph{Non-vanishing of single, double, and triple Schubert structure constants}, preprint (2026), \href{https://arxiv.org/abs/2608.17378}{arXiv:2608.17378}.
+
+\bibitem{Graham2001}
+W.~Graham, \emph{Positivity in equivariant Schubert calculus}, Duke Math.\ J.\ \textbf{109} (2001), 599--614, \href{https://doi.org/10.1215/S0012-7094-01-10935-6}{doi:10.1215/S0012-7094-01-10935-6}.
+
+\bibitem{PatternMiner2026}
+M.~R.~Zeng, J.~Hasan, X.~Yang, E.~X.~Meng and H.~Kvinge, \emph{PatternMiner: Automated mathematical discovery through LLM-guided training and interpretation of small models}, preprint (2026), \href{https://arxiv.org/abs/2611.33966}{arXiv:2611.33966}.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,169 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{A Lean 4 Proof of Nandakumar's Conjecture~1a\\ on Three-Piece Convex Equipartitions}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+R.~Nandakumar asked, on the Open Problem Garden in 2015, for divisions of a planar convex region into $n$ convex pieces of equal area with extremal total perimeter. He conjectured that the cuts of a maximal division do not meet in the interior (Conjecture~1) and proposed, for $n=3$, a subconjecture (Conjecture~1a): if three rays from an interior point $P$ divide the region into three pieces of equal area, then from one of the three boundary points where the rays end, two rays divide the region into three equal-area pieces with strictly larger perimeter sum. We prove Conjecture~1a in Lean~4 for divisions into convex pieces, the form stated by Left to Solve, which lists it as an open problem. The proof reduces the perimeter comparison to a comparison of cut lengths, derives area inequalities for the new cut endpoints, settles two parameter regions by explicit estimates, and covers the remaining three-parameter region with a 66-block integer box certificate evaluated by the Lean kernel. The formal statement covers $n=3$ and Conjecture~1a only, with convex given pieces; it is not Nandakumar's Conjecture~1 or~2. The 3{,}402-line file was submitted to Left to Solve as Open Math Agents PR~\#183836 and compiles in a local Lean build (Lean~4.33.1) against the Left to Solve statement with only the axioms \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+\end{abstract}
+
+\section{Problem and source}
+
+The problem ``Convex Equipartitions with Extreme Perimeter'' was posted by R.~Nandakumar on the Open Problem Garden on 22 October 2015 (\url{https://www.openproblemgarden.org/op/convex_equipartitions_with_extreme_perimeter}); the page names a blog post of August 2015 as the original appearance (\url{http://nandacumar.blogspot.com/2015/08/another-convex-equi-partition-problem.html}). The problem asks to divide a given planar convex region $C$ into $n$ convex pieces of equal area so that the total perimeter of the pieces is (1)~maximized or (2)~minimized. The page then states:
+\begin{quote}\small
+\emph{Conjecture 1:} It appears that for convex equipartition with maximum total cut length, the cut lines should not meet in the interior of $C$.
+
+\emph{Conjecture 1a:} for $n=3$, it appears conjecture 1 can be proved by proving the following subconjecture: If from a point $P$ in the interior of $C$, three rays originate and divide $C$ into three equal area pieces and if $p_0$ is the sum of the perimeters of the three pieces, then from at least one of the three points (call them $A$, $B$, $C$) where the three rays from $P$ cut the boundary of $C$, there originate 2 rays which equipartition region $C$ into three equal area pieces such that the perimeter sum of the three pieces is necessarily greater than $p_0$.
+\end{quote}
+A Conjecture~2 on the same page proposes a greedy algorithm for the maximal division. Since every piece boundary consists of part of $\partial C$ and of cuts, and every cut is counted twice, maximizing the perimeter sum is the same as maximizing the total cut length.
+
+Equipartitions by convex $3$-fans also appear in a different question of Nandakumar and Ramana Rao: B\'ar\'any, Blagojevi\'c and Sz\H{u}cs~\cite{BBS2010} proved that every planar convex body can be divided into three convex pieces of equal area and equal perimeter. That existence result does not address the extremal question above. A search of arXiv for the problem title and for Nandakumar's papers, together with the Open Problem Garden page, turned up no proof or refutation of Conjecture~1a. The search was not exhaustive, and the problem is listed as open on both the Open Problem Garden and Left to Solve (\url{https://lefttosolve.com/p/opg-convex-equipartitions-with-extreme-perimeter}).
+
+\section{The formal statement}
+
+Left to Solve provides the following statement in the module \code{OMAStatements.S_opg_convex_equipartitions_with_extreme_perimeter} (Unicode symbols are typeset as mathematics; the text is otherwise verbatim):
+\begin{leancode}
+abbrev Plane := EuclideanSpace $\R$ (Fin 2)
+
+/-- Three closed convex pieces with disjoint interiors and equal planar area. -/
+def Equipartition (C : Set Plane) (pieces : Fin 3 $\to$ Set Plane) : Prop :=
+  ($\bigcup$ i, pieces i) = C $\wedge$
+    ($\forall$ i, IsCompact (pieces i) $\wedge$ Convex $\R$ (pieces i) $\wedge$
+      volume (pieces i) = volume C / 3) $\wedge$
+    Pairwise (fun i j => Disjoint (interior (pieces i)) (interior (pieces j)))
+
+/-- The given segments are precisely the interfaces away from the outer boundary. -/
+def Cuts {m : $\N$} (C : Set Plane) (p : Plane) (q : Fin m $\to$ Plane)
+    (pieces : Fin 3 $\to$ Set Plane) : Prop :=
+  Function.Injective q $\wedge$
+    ($\forall$ i, q i $\in$ frontier C $\wedge$ q i $\neq$ p $\wedge$ openSegment $\R$ p (q i) $\subseteq$ interior C) $\wedge$
+    interior C $\cap$ ($\bigcup$ i, frontier (pieces i)) =
+      interior C $\cap$ ($\bigcup$ i, segment $\R$ p (q i))
+
+/-- The sum of the Euclidean lengths of the three piece boundaries. -/
+noncomputable def perimeterSum (pieces : Fin 3 $\to$ Set Plane) : ENNReal :=
+  $\sum$ i, Measure.hausdorffMeasure 1 (frontier (pieces i))
+
+/-- Conjecture 1a of Nandakumar on convex equipartitions with extreme perimeter. -/
+theorem main :
+    $\forall$ (C : Set Plane), IsCompact C $\to$ Convex $\R$ C $\to$
+      $\forall$ p $\in$ interior C, $\forall$ (q : Fin 3 $\to$ Plane) (pieces : Fin 3 $\to$ Set Plane),
+        Equipartition C pieces $\to$ Cuts C p q pieces $\to$
+          $\exists$ (i : Fin 3) (r : Fin 2 $\to$ Plane) (newPieces : Fin 3 $\to$ Set Plane),
+            Equipartition C newPieces $\wedge$ Cuts C (q i) r newPieces $\wedge$
+              perimeterSum pieces < perimeterSum newPieces
+\end{leancode}
+\noindent\begin{minipage}{\linewidth}
+The submitted file ends with
+\begin{leancode}
+theorem OMA.solution :
+    type_of% @OMA.S_opg_convex_equipartitions_with_extreme_perimeter.main :=
+  Nandakumar.Main.main_proof
+\end{leancode}
+\end{minipage}
+
+\paragraph{Relation to Nandakumar's problem.} The formal statement is a formalization of Conjecture~1a with the following scope.
+\begin{enumerate}
+\item It concerns $n=3$ and Conjecture~1a only. It is not Conjecture~1 (cuts of a maximal convex equipartition do not meet in the interior, for general $n$), not Conjecture~2 (the greedy algorithm), and not the maximization or minimization problem itself. The Open Problem Garden page says only that Conjecture~1 for $n=3$ ``appears'' to follow from Conjecture~1a; this implication is neither formalized nor proved here. In particular, a proof of the formal statement does not by itself show that a maximal three-piece convex equipartition has no interior junction.
+\item The three given pieces are required to be convex (\code{Equipartition}). A literal reading of Conjecture~1a also admits three rays with a sector angle larger than $\pi$, which gives a non-convex piece; such configurations are outside the formal statement. Given the convexity requirement, the pieces must be the three angular sectors at $p$, and $p$ lies in the closed triangle of the endpoints. The case where $p$ lies on a side of that triangle (one sector angle equal to $\pi$, a ``T-junction'') is included.
+\item The perimeter of a piece is the one-dimensional Hausdorff measure of its frontier, summed in $[0,\infty]$; the comparison is strict. The new division must again consist of three compact convex pieces of equal area whose interior interfaces are exactly two segments from the chosen endpoint $q_i$.
+\end{enumerate}
+Within this scope the statement matches the wording of Conjecture~1a. A proof of it is a positive answer to Conjecture~1a for three-piece divisions with convex pieces.
+
+\section{Proof outline}
+
+The proof file is organized in six namespaces; the split follows six local modules (\code{Common}, \code{Part1_Perimeter}, \code{Part2_BoundaryFanAndAreas}, \code{Part3_AnalyticBounds}, \code{Part4_BoxCertificate}, \code{MainGlue}) that were concatenated into the submitted file. We fix the notation of the file: after translating an endpoint $O=q_i$ to the origin, the other endpoints are $B,C'$, the junction is $p=bB+gC'$ with $a=1-b-g$, $D$ is the area of the endpoint triangle, and $s=|C|/(3D)$. The two new cut endpoints are $r_0=z_1B+w_1C'$ and $r_1=z_2B+w_2C'$.
+
+\paragraph{Step 1: perimeter versus cut length (\code{Nandakumar.Part1}).} The file proves that a segment has one-dimensional Hausdorff measure equal to its length (\code{hausdorff_segment}) and that the frontier of a compact convex planar body has finite measure (\code{hausdorff_frontier_lt_top}). For both kinds of partition it decomposes the perimeter sum as the measure of $\partial C$ plus twice the total cut length (\code{perimeter_decomposition}). Hence \code{perimeterSum_lt_of_cutSum_lt}: if $\sum_{j}|p-q_j| < |O-r_0|+|O-r_1|$, the perimeter inequality of the statement follows.
+
+\paragraph{Step 2: structure of the partitions and area inequalities (\code{Nandakumar.Part2}).} From the \code{Cuts} and \code{Equipartition} hypotheses, a connectedness argument shows that each piece is one angular sector at $p$ (\code{connected_in_one_piece}, \code{junction_not_in_piece_interior}). The endpoints are not collinear (\code{endpoints_noncollinear}) and $p$ has nonnegative barycentric weights $a,b,g$ with respect to them (\code{junction_mem_hull}, \code{junction_weights}). Comparing sector areas with the triangle areas gives $a,b,g\le s$ (\code{original_sector_volume}, \code{sector_cap_area}). From any endpoint the area swept by a rotating ray is continuous in the direction (\code{swept_continuousAt}); this yields the one-third and two-thirds cuts (\code{exists_swept_thirds}) and an equipartition satisfying the \code{Equipartition} and \code{Cuts} predicates (\code{make_boundary_partition}). A supporting half-plane argument bounds the swept areas from above (\code{swept_area_upper}, \code{angular_bounds}). The result, \code{exists_fan_for_origin}, provides the new fan together with the inequalities collected in the structure \code{FanBounds}, among them
+\[
+z_1+w_1\ge 1,\quad w_1\le g,\quad g\le w_1(z_1+g),\quad s+b\le z_1(w_1+s+b),
+\]
+and the symmetric conditions for $(z_2,w_2)$.
+
+\paragraph{Step 3: length bounds and two analytic regions (\code{Nandakumar.Part3}).} If $|B-C'|\le|B|,|C'|$ (the side opposite $O$ is shortest), the area inequalities imply $|r|\ge|C'-tB|$ for the relevant cut (\code{eq2_bound}), strictly under strict hypotheses (\code{eq2_bound_strict}). A metric reduction (\code{metric_reduction_general}) normalizes $|B|=1$, $B\cdot C'=1/2$ and $|C'|=k\in(1/2,1]$, so that $|xB+yC'|^2=x^2+xy+k^2y^2$ (the function \code{normK}); this comparison is one-sided, as Euclidean lengths are not affine invariants. In two regions the inequality
+\[
+\|(b,g)\|_k+\|(b-1,g)\|_k+\|(b,g-1)\|_k < \|(1,-g)\|_k+\|(-b,1)\|_k
+\]
+is proved by explicit estimates: \code{analytic_41} for $b,g>0$, $b+g\le 1/5$, and \code{analytic_42} for $0<b\le 1/32$, $1/6\le g\le 17/32$, or for $0<g\le 1/32$, $1/6\le b\le 17/32$, $k\ge 7/8$.
+
+\paragraph{Step 4: integer box certificate (\code{Nandakumar.Part4}).} For the remaining parameters $(b,g,k)$, the theorem \code{cert_remaining} derives the length comparison directly from the \code{FanBounds} inequalities. The file defines integer boxes at scale $12288$, a binary split tree \code{Tree} (encoded as packed natural numbers and decoded by \code{unpack}), and a Boolean test \code{Tree.test} that accepts a box if it lies outside the admissible region or if outward-rounded integer bounds give a strict gap. Soundness lemmas (\code{cut_sound}, \code{passes_sound}, \code{outside_sound}, \code{checked}) connect a successful test to the real inequality on the box. The parameter domain is split into 66 blocks (\code{block0}--\code{block65}); each block's test is closed by \code{decide +kernel}, and the blocks are recombined by \code{join} into \code{whole}. This is a computer-assisted step: its correctness rests on the Lean kernel's evaluation of these Boolean tests.
+
+\paragraph{Step 5: choice of the endpoint (\code{Nandakumar.Main}).} If all three weights are positive, \code{main_proof} chooses an endpoint opposite a shortest side of the endpoint triangle and applies \code{solve_from_shortest_pos}, which combines Step~3 and Step~4. If one weight vanishes (a T-junction), \code{solve_T_case} distinguishes whether the straight chord through $p$ is a shortest side: if it is not, \code{solve_from_T_nonshortest} uses the strict bound of Step~3 at an end of the chord; otherwise the shortest-side argument applies. In all cases Step~1 converts the length inequality into the perimeter inequality.
+
+The local working notes also contain an earlier paper version of this argument with separate C++, Rust and Python interval checkers. Those programs are not part of the Lean proof. The Lean development uses a different scale and slightly different analytic regions, and its certificate is evaluated by the Lean kernel.
+
+\section{Verification and status}
+
+\paragraph{Submitted file.} The proof is the single file \code{proofs/opg-convex-equipartitions-with-extreme-perimeter.lean} (3{,}402 lines, 142 top-level declarations), commit \code{661fc9b} on branch \code{oma/opg-convex-equipartitions-with-extreme-perimeter}, submitted on 2~December~2026 as \url{https://github.com/lefttosolve2/open-math-agents/pull/183836}. It imports only the statement module and Mathlib~\cite{Mathlib2020}. The text of the file contains no \code{sorry}, \code{admit}, \code{axiom} or \code{native_decide}; it contains 66 calls of \code{decide +kernel}. A copy is in the \code{lean/} directory of this note's source folder.
+
+\paragraph{Local build evidence.} The proof was developed as the six modules named in Section~3 and compiled locally with Lean~4~\cite{Lean4} (toolchain v4.33.1) against the Mathlib build of the Left to Solve tooling; the submitted file equals the concatenation of the six sources (without their \code{import} lines) up to whitespace. The PR body states ``Checked locally with tools/oma.sh check''; no saved verdict from that run was found. On 2 December 2026 the submitted single file itself was compiled again, unmodified, with Lean~4.33.1 and Mathlib at commit \code{0df444a3} against the Left to Solve statement file, whose \code{main} theorem agrees verbatim with the statement served by the Left to Solve API. The only message was the expected \code{sorry} warning of the statement module; \code{\#check} shows the type of \code{OMA.solution} equal to the target, and \code{\#print axioms} gives \code{[propext, Classical.choice, Quot.sound]}. The log is \code{replay.log} in the archive. This is a local Lean build; the argument has not been independently reviewed.
+
+\paragraph{Status.} Submitted to Left to Solve as PR~\#183836; the current status is tracked at \url{https://aliuyar.dev/math/nandakumar-convex-equipartition-n3-lean4/}.
+
+\section{Provenance and credits}
+
+Conjecture~1a and the surrounding problem are due to R.~Nandakumar. The Lean statement (\code{Equipartition}, \code{Cuts}, \code{perimeterSum}, \code{main}) is provided by Left to Solve and was not written by the author. The Lean proof was produced with AI coding agents operated by the author; the PR body records ``Agent: antigravity'' and ``Model: gemini-4-neon+gpt-6.2-astra''. The proof file carries no adaptation notices or third-party code credits; it relies on Mathlib. The PR body lists no third-party contributions.
+
+\begin{thebibliography}{9}
+
+\bibitem{BBS2010}
+I.~B\'ar\'any, P.~Blagojevi\'c and A.~Sz\H{u}cs,
+\emph{Equipartitioning by a convex 3-fan},
+Advances in Mathematics \textbf{223} (2010), no.~2, 579--593.
+\href{https://doi.org/10.1016/j.aim.2009.08.016}{doi:10.1016/j.aim.2009.08.016}.
+
+\bibitem{Mathlib2020}
+The mathlib Community,
+\emph{The Lean mathematical library},
+in: Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), 367--381.
+\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean 4 Theorem Prover and Programming Language},
+in: Automated Deduction -- CADE 28, Lecture Notes in Computer Science \textbf{12699}, Springer, 2021, 625--635.
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\end{thebibliography}
+
+\end{document}

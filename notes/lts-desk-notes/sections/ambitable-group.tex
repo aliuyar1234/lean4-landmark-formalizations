@@ -1,0 +1,18 @@
+\section{Groups with a base of open subgroups are precompact or ambitable}
+\label{sec:ambitable-group}
+
+\paragraph{Source.} Pachl \cite[Question~1]{ambitable-group-P09}, restated as open in \cite{ambitable-group-P26}; Left to Solve problem \code{arxiv-2606.06000} (\url{https://lefttosolve.com/p/arxiv-2606.06000}). The Lean statement was written by another participant.
+
+\paragraph{Statement.} A topological group $G$ is \emph{ambitable} if for every continuous right-invariant pseudometric $d$ there is a bounded right uniformly continuous $h\colon G \to \mathbb{R}$ whose right-translate orbit $\{x \mapsto h(xa)\}$ is pointwise dense in the ball of $d$-Lipschitz functions with values in $[-1,1]$. Pachl asks whether every topological group is either precompact or ambitable. The Lean target asks this for every Hausdorff group in Lean's lowest universe, with precompactness as total boundedness for the right uniformity. Known sufficient conditions are collected in \cite[Theorem~3.35]{ambitable-group-P13}; among them, every locally $\aleph_n$-bounded group with $n$ finite is precompact or ambitable (Theorem~4.6 in the arXiv version of \cite{ambitable-group-P09}). Pachl's 2026 note exhibits an ambitable group of finite subsets of $\omega_\omega$ that meets none of these conditions \cite{ambitable-group-P26}.
+
+\paragraph{What was established.} Pachl's dichotomy holds for every Hausdorff group with a base of open subgroups at the identity, in ZFC and in the exact sense of the Lean definition.
+\emph{Argued on paper, not machine-checked.}
+\begin{enumerate}
+\item \emph{Theorem (ZFC).} If every identity neighbourhood of a Hausdorff group $G$ contains an open subgroup, then $G$ is precompact or ambitable, in the exact signed real sense of the Lean definition. This covers every subgroup of $\mathrm{Sym}(I)$ with the pointwise topology and all products and subgroups of discrete groups, with no restriction on the cardinal of a neighbourhood base, on density, or on normality of the subgroups; Pachl's 2026 example is a special case. The proof fixes the target pseudometric, chooses nested open subgroups $H_n$ of infinite index whose cosets have $d$-diameter at most $2^{-n}$, and builds $h$ as a uniform limit of functions $h_n$ constant on right $H_n$-cosets. If the indices $[G:H_n]$ stabilise, a one-scale packing argument applies. If they increase strictly, each finite test pattern receives a translating element, chosen level by level so that translated domains are disjoint and each child pattern agrees with its parent on the parent's cells. A finite avoidance lemma (fewer than $\lambda$ right cosets of finitely many subgroups of index at least $\lambda$ cannot cover a group, for any infinite $\lambda$, singular included) supplies each choice. The resulting $h$ reproduces every test to within $8 \cdot 2^{-n}$.
+\item \emph{Shape of a counterexample.} If the dichotomy fails for a target $d_*$, then every continuous right-invariant pseudometric dominating $d_*$ and a fixed non-precompact scale has density an uncountable cardinal of countable cofinality, hence at least $\aleph_\omega$, with every fixed-scale covering number strictly below it.
+\item \emph{Reformulation.} For a fixed $d$, a witness exists exactly when there are a continuous right-invariant pseudometric $D$ and moves $a_i$ with $|f_i(x) - f_j(y)| \le t_i + t_j + D(xa_i, ya_j)$ for all test triples $(f_i, F_i, t_i)$; both directions are proved.
+\end{enumerate}
+
+\paragraph{What remains open.} Pachl's question for groups without a base of open subgroups. The connected group $\prod_{n<\omega} \ell^2(\aleph_n)$ meets the cardinal profile of item~2 and is decided by neither argument.
+
+\paragraph{Working folder.} \code{80-lts-ambitable-group}.

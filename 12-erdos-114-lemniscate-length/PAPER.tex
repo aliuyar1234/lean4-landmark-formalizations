@@ -32,16 +32,16 @@
   \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
 }{}
 
-\title{\textbf{Machine-Checked Formalization of the High-Degree Rigidity and Shell-Comparison Component of Erd\H{o}s Problem 114 in Lean 4}}
+\title{\textbf{Rigidity of Lemniscate-Length Maximizers for Large Degree (Erd\H{o}s Problem 114) in Lean 4}}
 \author{Ali Uyar\\
 \small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
-\date{November 2026}
+\date{November 2026\\ \small Revised December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We present a machine-checked Lean~4 formalization of the central high-degree rigidity and good-shell comparison component (\code{R1.H2}) in the reduction of Terence Tao's 2025 theorem resolving the Erd\H{o}s--Herzog--Piranian lemniscate length conjecture (Erd\H{o}s Problem~114) for all sufficiently large degrees $n$. For a monic complex polynomial $p \in \C[z]$ of degree $n$, Erd\H{o}s, Herzog, and Piranian (1958) conjectured that the one-dimensional Hausdorff length of the lemniscate $\{z \in \C : |p(z)| = 1\}$ is maximized by $p(z) = z^n - 1$, which Tao proved for all large $n$. To report scope with complete transparency, this artifact does \emph{not} close the top-level root theorem directly (\code{has_direct_root_proof = false}); rather, it provides a complete, zero-\code{sorry} proof of the major modular hypothesis \code{Erdos114.erdos_114.variants.large_n.R1.H2} (verified and pending merge as Open Math Agents PR~\#77986), establishing that every normalized degree-$n$ length-maximizing polynomial with connected lemniscate and critical points on the level set must have vanishing critical mass (forcing rigidity to $z^n - 1$). Spanning 10{,}249 lines and 315 cataloged declarations with zero \code{sorry}, zero \code{native_decide}, and only the standard Lean~4 axioms \code{[propext, Classical.choice, Quot.sound]}, the formalization develops an extensive complex-analytic and geometric measure theory toolkit in Lean~4.
+Tao \cite{Tao2025} proved the Erd\H{o}s--Herzog--Piranian conjecture (Erd\H{o}s Problem~114) for all sufficiently large $n$: the polynomial $z^n-1$ maximizes the length of the lemniscate $\{z \in \C : |p(z)| = 1\}$ among monic complex polynomials of degree $n$. We prove in Lean~4 the rigidity theorem that carries Tao's high-degree analysis: for all sufficiently large $n$, every normalized length maximizer of degree $n$ (monic, vanishing $z^{n-1}$ coefficient, real non-positive constant term, connected lemniscate containing all critical points) equals $z^n-1$. The 10{,}249-line file follows the structure of Tao's argument, from Hausdorff arc-length formulas and inverse-branch charts through dispersion bounds and strict length loss to a good-shell sector comparison averaged with Jensen's formula; it contains no \code{sorry}, \code{admit}, \code{native_decide} or \code{axiom} declarations, and a circle-integral component is adapted from another contributor's Apache-2.0 proof. On Left to Solve the theorem is step \code{R1.H2} of a reduction by \code{luciusacarr} of the large-degree root; the other step \code{R1.H1}, existence of a normalized maximizer, was proved by \code{mattdorman}. The proof was accepted by the Left to Solve Lean checker as Open Math Agents PR~\#77986 on 29 November 2026, and its merge closed the large-degree root, which Left to Solve credits to \code{luciusacarr} with contributors \code{aliuyar1234} and \code{mattdorman}. Erd\H{o}s Problem~114 for every $n \ge 1$ remains open.
 \end{abstract}
 
 \section{Mathematical Background and Formalized Scope}
@@ -51,9 +51,9 @@ Given a monic polynomial $p(z) \in \C[z]$ of degree $n$, its (unit) \emph{lemnis
 \[
 \mathcal{L}(p) := \{ z \in \C : |p(z)| = 1 \},
 \]
-and its length $\ell(p) := \mathcal{H}^1(\mathcal{L}(p))$ is measured by one-dimensional Hausdorff measure in $\C \cong \R^2$. In 1958, Erd\H{o}s, Herzog, and Piranian \cite{EHP1958} (listed as Erd\H{o}s Problem~114) conjectured that among all monic polynomials of degree $n$, the length $\ell(p)$ is maximized by the model polynomial $p_0(z) = z^n - 1$, whose lemniscate is a symmetric $n$-petal rose of length $2n + O(1)$.
+and its length $\ell(p) := \mathcal{H}^1(\mathcal{L}(p))$ is measured by one-dimensional Hausdorff measure in $\C \cong \R^2$. In 1958, Erd\H{o}s, Herzog, and Piranian \cite{EHP1958} conjectured that among all monic polynomials of degree $n$, the length $\ell(p)$ is maximized by $p_0(z) = z^n - 1$, whose lemniscate has length $2n + 4\log 2 + o(1)$ \cite{Tao2025}. The conjecture is listed as Erd\H{o}s Problem~114 (\url{https://www.erdosproblems.com/114}).
 
-For decades, progress focused on upper bounds of order $O(n)$ (Pommerenke, Borwein, Eremenko--Hayman) and asymptotic constants (Fryntov--Nazarov \cite{FryntovNazarov2009}, who proved local maximality of $z^n - 1$ and the asymptotic bound $\ell(p) \le (2 + o(1))n$). In 2025, Terence Tao \cite{Tao2025} established the exact conjecture for all sufficiently large $n$.
+Upper bounds of order $n$ were obtained by Borwein, Eremenko and Hayman \cite{EremenkoHayman1999} (who also proved the case $n = 2$) and Danchenko, after an earlier quadratic bound of Pommerenke; Fryntov and Nazarov \cite{FryntovNazarov2009} proved that $z^n - 1$ is a local maximizer and that $\ell(p) \le 2n + O(n^{7/8})$. Tao's paper \cite{Tao2025} tabulates this history. In 2025 Tao proved the conjecture for all sufficiently large $n$.
 
 \begin{theorem}[Tao {\cite{Tao2025}}]
 There exists $n_0 \in \N$ such that for every $n \ge n_0$ and every monic polynomial $p \in \C[z]$ of degree $n$,
@@ -62,22 +62,36 @@ There exists $n_0 \in \N$ such that for every $n \ge n_0$ and every monic polyno
 \]
 \end{theorem}
 
-\subsection{Root Target vs.\ Formalized Modular Component (R1.H2)}
-In \code{FormalConjectures/ErdosProblems/114.lean}, the asymptotic root theorem is stated as:
+\subsection{Root Target vs.\ Formalized Step (R1.H2)}
+In \code{FormalConjectures/ErdosProblems/114.lean}, the large-degree root theorem is stated as:
 \begin{leancode}
 theorem erdos_114.variants.large_n :
     $\forall^{\mathsf{f}}$ n in atTop, $\forall$ p : $\C$[X], p.Monic $\to$ p.natDegree = n $\to$
       lemniscateLength p $\le$ lemniscateLength (X ^ n - 1)
 \end{leancode}
-In the Open Math Agents decomposition \code{R_Erdos114_erdos_114_variants_large_n_R1}, proving \code{erdos_114.variants.large_n} reduces via compactness, translation/rotation normalization ($p_{n-1} = 0$, $\operatorname{Im} p(0) = 0$, $\operatorname{Re} p(0) \le 0$), and variational properties of maximizers (connectedness of $\mathcal{L}(p)$ and placement of all critical points of $p'$ on $\mathcal{L}(p)$) to the high-degree rigidity hypothesis \code{H2}.
+This statement matches Tao's theorem (no explicit $n_0$). The general problem \code{Erdos114.erdos_114} (all $n \ge 1$) is listed as open on Left to Solve and is not addressed here.
 
-Our artifact \code{Erdos114.erdos_114.variants.large_n.R1.H2.lean} proves \code{H2} directly:
+The reduction \code{R_Erdos114_erdos_114_variants_large_n_R1}, contributed by \code{luciusacarr} (Open Math Agents PR~\#17811), splits the root into two hypotheses, following Tao's use of a result of Eremenko and Hayman \cite{EremenkoHayman1999}:
+\begin{itemize}
+  \item \code{H1}: for every $n \ge 1$ there is a monic degree-$n$ polynomial $q$ with $q_{n-1} = 0$, $\operatorname{Im} q(0) = 0$, $\operatorname{Re} q(0) \le 0$, connected lemniscate, all zeros of $q'$ on the lemniscate, and maximal lemniscate length (a \emph{normalized maximizer});
+  \item \code{H2}: for all sufficiently large $n$, every normalized maximizer of degree $n$ equals $X^n - 1$.
+\end{itemize}
+The reduction itself only combines the two: for large $n$, the maximizer supplied by \code{H1} equals $X^n-1$ by \code{H2}. On Left to Solve, \code{H1} was proved by \code{mattdorman} (PR~\#30199). This note concerns \code{H2}, whose Lean statement is
+\begin{leancode}
+$\forall^{\mathsf{f}}$ n : $\N$ in atTop, $\forall$ q : $\C$[X],
+  q.Monic $\to$ q.natDegree = n $\to$ q.coeff (n - 1) = 0 $\to$
+  (q.eval 0).im = 0 $\to$ (q.eval 0).re $\le$ 0 $\to$ IsConnected (lemniscate q) $\to$
+  ($\forall$ z : $\C$, q.derivative.eval z = 0 $\to$ z $\in$ lemniscate q) $\to$
+  ($\forall$ p : $\C$[X], p.Monic $\to$ p.natDegree = n $\to$ lemniscateLength p $\le$ lemniscateLength q) $\to$
+  q = X ^ n - 1
+\end{leancode}
+The file \code{Erdos114.erdos_114.variants.large_n.R1.H2.lean} ends with
 \begin{leancode}
 theorem OMA.solution : OMA.R_Erdos114_erdos_114_variants_large_n_R1.H2 :=
   OMA.Erdos114HighDegree.rigidity_of_good_shell_comparison
     OMA.Erdos114HighDegree.good_shell_comparison
 \end{leancode}
-Crucially, as recorded in \code{manifest.json}, \code{has_direct_root_proof} is \code{false} for this cluster, and PR~\#77986 currently carries status \code{verified_pending_merge}. The formalization discharges the deep analytic core (\code{R1.H2}) with zero \code{sorry}, while leaving the outer variational reduction assembly outside this artifact's scope.
+When PR~\#77986 was merged on 29 November 2026, Left to Solve marked \code{Erdos114.erdos_114.variants.large_n} as solved; the solution record credits \code{luciusacarr} (via the reduction) and lists \code{aliuyar1234} and \code{mattdorman} as contributors.\footnote{\url{https://lefttosolve.com/p/Erdos114.erdos_114.variants.large_n}. Left to Solve also lists a further sub-reduction \code{R1.H2.R1} of this step by \code{luciusacarr}; the proof described here proves \code{R1.H2} directly and does not use it.}
 
 \section{Formalization Architecture and Proof Engineering}
 
@@ -95,7 +109,7 @@ Layer & Key Lean Declarations & Mathematical Role \\
 2. Radial Charts \& Potential Theory & \code{RadialChart}, \code{transverse_radial_arclength}, \code{summed_riesz_bound}, \code{laurent_exterior_displacement} & Controls radial arc-length projections, Riesz potentials, and exterior conformal error \\
 3. Area, Flux \& Dispersion & \code{polynomial_band_area}, \code{weighted_normal_divergence_across_zeros}, \code{local_main_dispersion}, \code{uniform_normalized_size} & Proves uniform $O(1)$ bounds on critical mass $M(p)$ and $n|1+p(0)|^{1/n}$ \\
 4. Small-Mass Strict Comparison & \code{criticalFactor}, \code{criticalFactor_mean}, \code{strict_of_positive_small_mass}, \code{rigidity_of_vanishing_mass} & Rules out $0 < M(p) \le v$ via strict length loss relative to $z^n - 1$ \\
-5. Good-Shell Sector Budgeting & \code{ShellGrid}, \code{good_sector_budget}, \code{shell_cell_estimate}, \code{good_shell_comparison}, \code{rigidity_of_good_shell_comparison} & Partitions the thin annulus $||z|-1| \le \sigma$ into log-convex sectors averaged via Jensen/Mahler bounds \\
+5. Good-Shell Sector Budgeting & \code{ShellGrid}, \code{good_sector_budget}, \code{shell_cell_estimate}, \code{good_shell_comparison}, \code{rigidity_of_good_shell_comparison} & Partitions the thin annulus $||z|-1| \le \sigma$ into sectors that are convex in logarithmic coordinates and averages the sector bounds using Jensen's formula \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -108,18 +122,18 @@ To bridge Mathlib's abstract one-dimensional Hausdorff measure (abbreviated \cod
 \end{itemize}
 
 \subsection{Critical Mass, Flux Identities, and Uniform Bootstrap Bounds}
-A central quantitative invariant in Tao's proof is the \emph{critical mass} (\code{mass p}),
+A central quantity in Tao's proof is the dispersion $\|p\|_1$ of the critical points \cite{Tao2025}, called \code{mass p} in the Lean source and written $M(p)$ here:
 \[
 M(p) := \sum_{c \in \mathrm{roots}(p')} |c|,
 \]
-counted with multiplicity. Note that $p(z) = z^n + c_0$ if and only if $M(p) = 0$.
+counted with multiplicity. Note that $p(z) = z^n + c_0$ if and only if $M(p) = 0$. Tao's origin repulsion $\|p\|_0 = n|1+p(0)|^{1/n}$ also appears below.
 \begin{itemize}
   \item \textbf{Radial charts and sublevel areas (\code{RadialChart}, \code{transverse_radial_arclength}, \code{polynomial_inverse_area}, \code{polynomial_band_area}):} The structure \code{RadialChart p} parameterizes lemniscate arcs by radius $\|\gamma(r)\| = r$, allowing direct area-to-length comparisons via \code{connected_tube_area}, \code{log_derivative_area_bound}, and \code{quasismooth_cutoff_flux}.
   \item \textbf{Divergence and dispersion (\code{weighted_normal_divergence_across_zeros}, \code{paired_pole_loss}, \code{local_main_dispersion}):} Integrating $|p''(z)/p'(z)|$ over disks of radius $r$ against the root dispersion of $p'$ yields \code{local_main_dispersion}: for $4 M(p) \le (n-1)r$,
   \[
   \frac{1}{\pi} \int_{D(0, r)} \left|\frac{p''(z)}{p'(z)}\right| dA(z) + l \cdot \mathrm{rootDispersion}\!\bigl(\{c \in \mathrm{roots}(p') : |c| < 10r\}\bigr) \le 2(n-1)r.
   \]
-  \item \textbf{Uniform normalized size (\code{uniform_normalized_size}):} Combining dispersion with exterior radius comparisons (\code{exterior_radius_comparison}, \code{reflectedLevelPolynomial_intersections}, \code{dyadicCostSmall}) establishes a uniform constant $B \ge 0$ such that every normalized maximizer with $\ell(p) \ge \ell(z^n-1)$ satisfies
+  \item \textbf{Uniform normalized size (\code{uniform_normalized_size}):} Combining dispersion with exterior radius comparisons (\code{exterior_radius_comparison}, \code{reflectedLevelPolynomial_intersections}, \code{dyadicCostSmall}) establishes a uniform constant $B \ge 0$ such that, for all large $n$, every normalized $p$ (vanishing $z^{n-1}$ coefficient, $p(0)$ real and non-positive) whose critical points lie on $\mathcal{L}(p)$ and with $\ell(p) \ge \ell(z^n-1)$ satisfies
   \[
   M(p) + n |1 + p(0)|^{1/n} \le B.
   \]
@@ -132,27 +146,30 @@ Once $M(p)$ is uniformly bounded, the proof splits into a perturbative regime ($
 \end{itemize}
 
 \subsection{Good-Shell Comparison via Log-Convex Sector Budgeting}
-The culminating 1{,}600 lines (lines 8{,}690--10{,}249) rule out $0 < v \le M(p) \le A$ by excising a thin annulus of half-width $\sigma = H \log n / n$ around the unit circle, minus the exceptional set $E_{p, n, H}$ (\code{exceptionalShell p n H}) lying within distance $(8 (\log n)^2)^{-1}$ of a critical point of $p'$.
+The last part of the file treats the range $v < M(p) \le A$. It works in a thin annulus of half-width $\sigma = H \log n / n$ around the unit circle, minus the exceptional set $E_{p, n, H}$ (\code{exceptionalShell p n H}) of points $\rho e^{ix}$ of the annulus whose direction $e^{ix}$ lies within distance $(8 (\log n)^2)^{-1}$ of a zero of $p'$.
 \begin{itemize}
-  \item \textbf{Reduction to the good shell (\code{middle_outer_annulus_length}, \code{rigidity_of_good_shell_comparison}):} Outside the good shell, length loss from critical points forces a uniform deficit unless the good-shell length exceeds the model budget. Thus \code{rigidity_of_good_shell_comparison} reduces \code{H2} to \code{good_shell_comparison}:
+  \item \textbf{Reduction to the good shell (\code{middle_outer_annulus_length}, \code{rigidity_of_good_shell_comparison}):} Outside the good shell, length loss from critical points forces a uniform deficit unless the good-shell length exceeds the model budget. Thus \code{rigidity_of_good_shell_comparison} reduces \code{H2} to \code{good_shell_comparison}: for $A \ge 1$, $H \ge 4$, $\eta > 0$, all large $n$, and every normalized $p$ with $0 < M(p) \le A$ and $n|1+p(0)|^{1/n} \le A$,
   \[
   \mathcal{H}^1\!\Bigl(\mathcal{L}(p) \cap \bigl(\{z : ||z|-1| \le \sigma\} \setminus E_{p, n, H}\bigr)\Bigr) + 2n(1-\sigma) \le \ell(z^n-1) + \eta
   \]
-  for arbitrarily small $\eta > 0$ and large $n$.
-  \item \textbf{Logarithmic sector grid and Mahler-measure averaging (\code{ShellGrid}, \code{good_sector_budget}, \code{shell_cell_estimate}, \code{average_sector_budgets}):} The structure \code{ShellGrid n A H} (with tolerance $\eta$) partitions the annulus in logarithmic coordinates into $m$ convex strips \code{logSector} (\code{logSector_convex}, \code{cover_log_sectors}). On each cell hitting the good shell, \code{grid_power_approximation} approximates $p(z) + 1 \approx z^n g$ and $p'(z) \approx n z^{n-1} g$, where $g$ is the local value of $g_p$ evaluated on the unit circle. Theorem \code{good_sector_budget} and \code{shell_cell_estimate} bound each cell's length by
+  Here $\ell(z^n - 1)$ is the model length.
+  \item \textbf{Logarithmic sector grid and Mahler-measure averaging (\code{ShellGrid}, \code{good_sector_budget}, \code{shell_cell_estimate}, \code{average_sector_budgets}):} The structure \code{ShellGrid n A H} (with tolerance $\eta$) partitions the annulus in logarithmic coordinates into $m$ convex strips \code{logSector} (\code{logSector_convex}, \code{cover_log_sectors}). On each cell hitting the good shell, \code{grid_power_approximation} approximates $p(z) + 1 \approx z^n g$ and $p'(z) \approx n z^{n-1} g$, where $g$ is the local value of $g_p$ evaluated on the unit circle. Theorem \code{good_sector_budget} and \code{shell_cell_estimate} bound the length $L_j$ of the lemniscate in each cell by
   \[
-  m L_j \le \bigl(M + \eta - 2n(1-\sigma)\bigr) - \frac{M}{n} \log |g_p(e^{it})|.
+  m L_j + 2n(1-\sigma) \le M_n - \frac{M_n}{n} \log |g_p(e^{it})| + \eta,
   \]
-  Averaging over $t \in [0, 2\pi]$ via \code{average_sector_budgets} invokes Jensen's inequality / Mahler measure nonnegativity (\code{criticalFactor_mean}: $0 \le \int_0^{2\pi} \log |g_p(e^{it})|\,dt$), cancelling the perturbation term and establishing \code{good_shell_comparison}.
+  where $m$ is the number of cells, $t$ is an angle in the cell, and $M_n := \min(\ell(z^n-1), 2n + C)$ for an explicit constant $C$ (\code{modelBudget n}). Averaging over $t \in [0, 2\pi]$ via \code{average_sector_budgets} and using \code{criticalFactor_mean} ($0 \le \frac{1}{2\pi}\int_0^{2\pi} \log |g_p(e^{it})|\,dt$, the non-negativity of the logarithmic Mahler measure of a polynomial with constant term $1$, a consequence of Jensen's formula) removes the $\log|g_p|$ term and gives \code{good_shell_comparison}.
 \end{itemize}
 
-\begin{remark}[Upstream Provenance]
-As noted in the module header of \code{Erdos114.erdos_114.variants.large_n.R1.H2.lean}, the opening circle-integral bridge in \code{OMA.Erdos114Lemma4} is adapted under Apache-2.0 from \code{refs/Erdos114.erdos_114.R1.H1.lean} (Lemma~4 component by the Erd\H{o}s~114 Prize Squad, \code{prover-b}). The high-degree dispersion, small-mass strict comparison, and good-shell sector budgeting layers implement Tao's high-degree rigidity argument \cite{Tao2025}.
+\begin{remark}[Mathematical source]
+The dispersion, small-size strict comparison and good-shell layers formalize Tao's high-degree argument \cite{Tao2025}. Declaration names and intermediate statements are the formalization's own and do not correspond one-to-one to statements in Tao's paper.
 \end{remark}
+
+\paragraph{Provenance.}
+The Lean proof was produced with AI coding agents operated by the author; the PR body records the agent \code{t3-code} with model \code{gpt-6.2-astra}, and states that the file was checked locally with the Open Math Agents tool \code{tools/oma.sh check}. The module header of \code{Erdos114.erdos_114.variants.large_n.R1.H2.lean} reads: ``Adapted from \code{refs/Erdos114.erdos_114.R1.H1.lean}, Lemma 4 component, by the Erd\H{o}s 114 Prize Squad (prover-b). Licensed under Apache-2.0 [\ldots]. Only the circle integral bridge is included.'' That source is a proof of the different step \code{Erdos114.erdos_114.R1.H1}, which Left to Solve credits to the handle \code{TheWaler} (Open Math Agents PR~\#7306). The reduction \code{R1} is by \code{luciusacarr} (PR~\#17811), and the companion step \code{R1.H1} by \code{mattdorman} (PR~\#30199).
 
 \section{Verification Audit and Artifact Ledger}
 
-Table~\ref{tab:ledger-12} records the exact verification status and artifact scope for Cluster~12.
+Table~\ref{tab:ledger-12} records the verification status and artifact scope for Cluster~12.
 
 \begin{table}[ht]
 \centering
@@ -162,39 +179,38 @@ Table~\ref{tab:ledger-12} records the exact verification status and artifact sco
 \toprule
 PR & Target Problem ID & Lean Lines & Decls & Status \\
 \midrule
-\href{https://github.com/lefttosolve2/open-math-agents/pull/77986}{\#77986} & \code{Erdos114.erdos_114.variants.large_n.R1.H2} & 10{,}249 & 315 & Verified (Pending Merge) \\
+\href{https://github.com/lefttosolve2/open-math-agents/pull/77986}{\#77986} & \code{Erdos114.erdos_114.variants.large_n.R1.H2} & 10{,}249 & 315 & Merged \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{Soundness, Scope, and Axiom Audit.}
-Automated inspection of \code{lean/Erdos114.erdos_114.variants.large_n.R1.H2.lean} and \code{manifest.json} confirms:
 \begin{itemize}
-  \item \textbf{Modular component scope:} \code{has_direct_root_proof = false}. The artifact proves the modular high-degree rigidity hypothesis \code{OMA.R_Erdos114_erdos_114_variants_large_n_R1.H2} in the reduction of \code{Erdos114.erdos_114.variants.large_n}, rather than the full top-level root theorem directly.
-  \item \textbf{Zero gaps or unsafe shortcuts:} 0 occurrences of \code{sorry}, 0 occurrences of \code{admit}, 0 occurrences of \code{native_decide}, and 0 custom \code{axiom} declarations.
-  \item \textbf{Standard logical foundation:} Checked strictly under the standard Lean~4 + \code{Mathlib} kernel axioms \code{[propext, Classical.choice, Quot.sound]}.
-  \item \textbf{Repository status:} Verified by CI and pending merge as PR~\#77986 (2026-11-29); archived in \code{12-erdos-114-lemniscate-length}.
+  \item \textbf{Scope:} \code{has_direct_root_proof = false}: the file proves the step \code{OMA.R_Erdos114_erdos_114_variants_large_n_R1.H2}; the root follows through \code{luciusacarr}'s reduction together with \code{mattdorman}'s \code{R1.H1}.
+  \item \textbf{Source scan:} a text search of \code{lean/Erdos114.erdos_114.variants.large_n.R1.H2.lean} finds no occurrence of \code{sorry}, \code{admit} or \code{native_decide} and no \code{axiom} declaration. The file is compiled against Lean~4 \cite{Lean4} and \code{Mathlib} \cite{Mathlib}.
+  \item \textbf{Axioms:} the working notes record local kernel audits of the intermediate public theorems, each reporting exactly \code{[propext, Classical.choice, Quot.sound]}. No separate local axiom report for the final \code{OMA.solution} is archived; the acceptance evidence for the final theorem is the Left to Solve Lean checker.
+  \item \textbf{Status:} accepted by the Left to Solve Lean checker and merged as Open Math Agents PR~\#77986 (29 November 2026); archived in \code{12-erdos-114-lemniscate-length}.
 \end{itemize}
 
 \begin{thebibliography}{9}
 
 \bibitem{Tao2025}
-T.~Tao, \emph{The Erd\H{o}s--Herzog--Piranian lemniscate length conjecture for large degrees}, preprint (2025).
+T.~Tao, \emph{The maximal length of the Erd\H{o}s--Herzog--Piranian lemniscate in high degree}, preprint (2025), \href{https://arxiv.org/abs/2512.12455}{arXiv:2512.12455}.
 
 \bibitem{EHP1958}
-P.~Erd\H{o}s, F.~Herzog, and G.~Piranian, \emph{Metric properties of polynomials}, J.\ Analyse Math.\ \textbf{6} (1958), 125--148.
+P.~Erd\H{o}s, F.~Herzog, and G.~Piranian, \emph{Metric properties of polynomials}, J.\ Analyse Math.\ \textbf{6} (1958), 125--148, \href{https://doi.org/10.1007/BF02790232}{doi:10.1007/BF02790232}.
+
+\bibitem{EremenkoHayman1999}
+A.~Eremenko and W.~Hayman, \emph{On the length of lemniscates}, Michigan Math.\ J.\ \textbf{46} (1999), 409--415, \href{https://doi.org/10.1307/mmj/1030132418}{doi:10.1307/mmj/1030132418}.
 
 \bibitem{FryntovNazarov2009}
-A.~Fryntov and F.~Nazarov, \emph{New estimates for the length of the Erd\H{o}s--Herzog--Piranian lemniscate}, in Linear and Complex Analysis, Amer.\ Math.\ Soc.\ Transl.\ Ser.~2, vol.~226, AMS, 2009, pp.~49--60.
-
-\bibitem{Erdos114}
-T.~F.~Bloom (ed.), \emph{Erd\H{o}s Problem \#114}, \url{https://www.erdosproblems.com/114}.
+A.~Fryntov and F.~Nazarov, \emph{New estimates for the length of the Erd\H{o}s--Herzog--Piranian lemniscate}, in Linear and Complex Analysis, Amer.\ Math.\ Soc.\ Transl.\ Ser.~2, vol.~226, AMS, 2009, pp.~49--60, \href{https://doi.org/10.1090/trans2/226/05}{doi:10.1090/trans2/226/05}.
 
 \bibitem{Lean4}
-L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in CADE-28, LNCS 12699, Springer, 2021, pp.~625--635.
+L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in CADE-28, LNCS 12699, Springer, 2021, pp.~625--635, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
 
 \bibitem{Mathlib}
-The mathlib Community, \emph{The Lean mathematical library}, in CPP 2020, ACM, 2020, pp.~367--381.
+The mathlib Community, \emph{The Lean mathematical library}, in CPP 2020, ACM, 2020, pp.~367--381, \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
 
 \end{thebibliography}
 

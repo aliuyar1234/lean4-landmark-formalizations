@@ -1,0 +1,60 @@
+\section{Erd\H{o}s Problem 23 on 25 vertices: the 116--123 edge range in Lean}
+\label{sec:erdos23-n25-dense}
+
+\paragraph{Source.} Erd\H{o}s conjectured that every triangle-free graph on $n$
+vertices can be made bipartite by deleting at most $n^2/25$ edges
+\cite{erdos23-n25-dense-EFPS} (Erd\H{o}s Problem~23,
+\url{https://www.erdosproblems.com/23}). Balogh, Clemen and Lidick\'y proved it for
+edge density at most $0.2486$ or at least $0.3197$ \cite{erdos23-n25-dense-BCL}.
+Ferudun's preprint \cite{erdos23-n25-dense-Fer} claims a computer-assisted proof of
+$a(5n)=n^2$ for $n\le 40$, which includes $25$ vertices. Left to Solve lists the
+case $n=25$ (at most $25$ deleted edges) as the \emph{known} result
+\code{Erdos23.erdos_23.variants.n5}
+(\url{https://lefttosolve.com/p/Erdos23.erdos_23.variants.n5}), described there as
+following ``from the high-density range of Balogh-Clemen-Lidicky together with
+McKay's complete catalogue of the 23-vertex extremal graphs''; the target is
+therefore a formalization of a known result. A reduction by @mucoucah leaves the
+step \code{Erdos23.erdos_23.variants.n5.R1.H2}: every maximal triangle-free graph
+$G$ on $25$ vertices with $93\le e(G)\le 123$, maximum degree at most $13$, every
+neighbourhood cut leaving more than $25$ monochromatic edges, and every
+edge-neighbourhood union spanning fewer than $e(G)-51$ edges, has a vertex set $S$
+with at most $25$ edges not crossing $S$. The step is listed as unsolved.
+
+\paragraph{What was established (Lean).} \code{Reduction.lean} proves the
+$116$--$123$ edge range of R1.H2 outright (\code{dense}, \code{dense117},
+\code{dense116}) and proves the theorem \code{main}, which reduces the rest of R1.H2
+to two strengthened hypotheses: H1 for $93$--$99$ edges and H2 for $100$--$115$
+edges. Both keep the original hypotheses and add minimum degree at least $3$, some
+vertex of degree at most $8$, no homomorphism to the Clebsch graph (the folded
+$5$-cube), and several cut inequalities over pairs of independent sets. Status:
+\emph{checked by a local Lean build}; \code{Reduction.lean} compiles with
+\code{lake env lean}, and \code{\#print axioms} for \code{main} lists only
+\code{propext}, \code{Classical.choice} and \code{Quot.sound}. Supporting files
+(\code{MatchingCut}, \code{PatternCover}, \code{FlagSampling},
+\code{FlagObstruction.no_distribution}, \code{IIDEnvelope}) prove sampling
+identities and that no admissible distribution on the $107$ seven-vertex
+triangle-free patterns satisfies the certificate rows for $104$--$116$ edges; of
+these only \code{IIDEnvelope} has a stored axiom log, so the others are not counted
+here.
+
+\paragraph{What was established (computation).} Seventy-seven exact rational
+flag-algebra-type certificates on $7$- and $8$-vertex triangle-free patterns,
+replayed by \code{verify_flags.py} (re-run for this volume), exclude under the
+strengthened hypotheses: $104$--$123$ edges; $101$--$103$ edges with maximum degree
+at most $9$; $93$--$103$ edges with maximum degree $10$, $11$, $12$ or $13$;
+$93$--$101$ edges with minimum degree $3$ and maximum degree at most $9$; and $100$
+edges with maximum degree at most $8$. That these exclusions are statements about
+graphs is \emph{argued on paper, not machine-checked}. We also show that
+rooted-cut averaging cannot close the rest: for each edge count $93$--$100$ an
+explicit $25$-vertex maximal triangle-free graph satisfying the H2 hypotheses
+(degrees $4$--$9$) defeats every conditional-mean cut rule with two, three or four
+roots (exact mean cost above $26$, true minimum between $15$ and $19$), and a
+$94$-edge graph defeats the five- and six-root independent-sampling envelopes.
+
+\paragraph{What remains open.} The cases $93$--$99$ edges with all degrees between
+$4$ and $9$, and $100$ edges with minimum degree at least $4$ and maximum degree
+$9$; a Lean link from the certificates to graphs; hence the step R1.H2 itself.
+Whether Ferudun's claimed proof can be independently replayed was not settled: the
+arXiv source archive omits some state tables used by its full verifier.
+
+\paragraph{Working folder.} \code{19-lts-erdos23-n5-dense} (Lean files, certificates and searches). No adapted code is declared in the Lean file headers.

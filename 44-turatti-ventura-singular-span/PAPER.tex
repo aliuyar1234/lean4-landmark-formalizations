@@ -1,0 +1,215 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\P}{\mathbb{P}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{A Lean~4 Proof of the Turatti--Ventura Conjecture on Singular Spans One Step Beyond the Boundary Format}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Turatti and Ventura \cite{TV2026} conjectured that for a general complex tensor $T$ of format $(a+1)\times(b+1)\times(a+b+2)$ with $a,b\ge 2$, the span $\langle Z_T\rangle$ of the singular vector triples equals the critical space $\P(H_T)$, except in the formats $(3,3,6)$, $(3,4,7)$, $(3,5,8)$, where the codimension is $3$, $3$, $2$ (their Conjecture~7.2). A single 7{,}793-line Lean~4 file proves the Left to Solve formalization of this conjecture, which lists the transposed formats explicitly and expresses ``general'' as the non-vanishing of a nonzero polynomial in the tensor entries. The proof is checked by a local Lean build and submitted to Left to Solve as PR~\#184370. We explain how the statement relates to the conjecture, outline the proof as it is organised in the file (elimination of the third vector, a rank induction with five integer base certificates, generic simplicity of the singular locus, and a \v{C}ech--Koszul gluing argument), and list the verification evidence. The same classification was claimed earlier, with its own Lean formalization, in an AI-assisted Zenodo preprint by C.~Folkerts (November 2026).
+\end{abstract}
+
+\section{Problem and source}
+
+Let $V=\C^{n_1+1}\otimes\cdots\otimes\C^{n_k+1}$. A \emph{singular vector tuple} of $T\in V$ is a tuple $(x_1,\dots,x_k)$ of nonzero vectors such that, for each $i$, the contraction of $T$ against all $x_j$ with $j\ne i$ is proportional to $x_i$ \cite{Lim2005}; the contraction uses a fixed nondegenerate quadric on each factor, without complex conjugation. For general $T$ there are finitely many singular tuples, counted by Friedland and Ottaviani \cite{FO2014}. Let $Z_T\subset\P(V)$ be the set of the corresponding rank-one tensors $[x_1\otimes\cdots\otimes x_k]$. The \emph{critical space} $H_T$ (called the singular space by Ottaviani and Paoletti \cite{OP2015}, and the critical space by Draisma, Ottaviani and Tocino \cite{DOT2018}) is the linear space cut out by the linear equations obtained from the $2\times2$ proportionality minors when the rank-one tensor is replaced by an arbitrary tensor. Always $\langle Z_T\rangle\subseteq\P(H_T)$. Draisma, Ottaviani and Tocino proved equality for general $T$ in sub-boundary and boundary format, and noted that the inclusion can be strict beyond it \cite{DOT2018}. Sodomaco and Turatti \cite{ST2024} studied formats beyond the boundary format.
+
+Turatti and Ventura \cite{TV2026} study the formats one step beyond the boundary format, $(n_1+1,\dots,n_{k-1}+1,n+2)$ with $n=\sum_{j<k}n_j$. They relate the codimension of $\langle Z_T\rangle$ in $\P(H_T)$ to the kernel of a map $\alpha_T$ in cohomology (their Proposition~5.4), prove that for $\C^2\otimes\C^n\otimes\C^{n+2}$ the codimension is $n-1$ (their Theorem~5.2; this is the case $a=1$, outside the range below), and show by a dimension count that the inclusion is strict in the three exceptional formats (their Corollary~6.2). They then state:
+
+\begin{conjecture}[Turatti--Ventura {\cite[Conjecture~7.2]{TV2026}}]\label{conj}
+Let $T$ be a general tensor of format $(a+1,b+1,n+2)$, where $n=a+b$ and $a,b\ge2$. Then $\langle Z_T\rangle=\P(H_T)$, except in the cases $(3,3,6)$, $(3,4,7)$, $(3,5,8)$, where $\langle Z_T\rangle\subsetneq\P(H_T)$ has codimension
+\[
+\binom{a+b-1}{a}\binom{a+b-1}{b}-\binom{a+b-2}{a}\binom{a+b-2}{b}(a+b+2).
+\]
+\end{conjecture}
+
+The formula gives $9-6=3$, $24-21=3$ and $50-48=2$ in the three exceptional formats. The same paper also states Conjecture~7.1 (maximal rank of $\alpha_T$ in general) and Conjecture~7.3 (four or more factors). Neither is addressed by the submission described here.
+
+\paragraph{Earlier claim by another author.} On 12 November 2026, C.~Folkerts posted the preprint \emph{Singular-vector spans beyond boundary format} on Zenodo (\url{https://doi.org/10.5281/zenodo.24167981}). Its Corollary~1.2 claims the full classification one step beyond the boundary format, including the three-factor exceptions $(3,3,6)$, $(3,4,7)$, $(3,5,8)$ with codimensions $3,3,2$ (``Permuting factors gives the same conclusions''), and the four-factor cases of Conjecture~7.3. Its abstract states that AI tools assisted in developing the proofs and that the primary results are formalised in Lean~4; the formalization is at \url{https://github.com/caiusdfolkerts/research/tree/main/singular_vector_spans} (first commit 5 November 2026). As far as we know that preprint has not been peer-reviewed, and we have not checked its proofs or its Lean code. It predates the submission described here by about three weeks. The working notes behind PR~\#184370 do not cite it; we found it only while preparing this note. We know of no other proof or refutation. Left to Solve lists the problem as open (``Open as stated in arXiv 2605.22118 (2026-05-21); not re-checked against later work'').
+
+\section{The formal statement}
+
+The Lean statement \code{OMA.S_arxiv_2605_22118.main} was added to Left to Solve in PR~\#124122 by the GitHub user retiredrats (merged 2 December 2026); its docstring identifies it as Conjecture~7.2 of Turatti and Ventura. The relevant definitions are:
+\begin{leancode}
+abbrev Index (d : Fin 3 $\to$ $\mathbb{N}$) := (i : Fin 3) $\to$ Fin (d i)
+abbrev Tensor (d : Fin 3 $\to$ $\mathbb{N}$) := Index d $\to$ $\mathbb{C}$
+abbrev VectorTuple (d : Fin 3 $\to$ $\mathbb{N}$) := (i : Fin 3) $\to$ Fin (d i) $\to$ $\mathbb{C}$
+
+def decomposable (x : VectorTuple d) : Tensor d := fun I => $\textstyle\prod$ i : Fin 3, x i (I i)
+
+def contraction (T : Tensor d) (x : VectorTuple d) (i : Fin 3) (p : Fin (d i)) : $\mathbb{C}$ :=
+  $\textstyle\sum$ I : Index d, if I i = p then T I * ($\textstyle\prod$ j $\in$ Finset.univ.erase i, x j (I j)) else 0
+
+def IsSingular (T : Tensor d) (x : VectorTuple d) : Prop :=
+  ($\forall$ i, x i $\neq$ 0) $\wedge$ $\forall$ i, $\exists$ c : $\mathbb{C}$, $\forall$ p : Fin (d i), contraction T x i p = c * x i p
+
+def singularSpan (T : Tensor d) : Submodule $\mathbb{C}$ (Tensor d) :=
+  Submodule.span $\mathbb{C}$ {U | $\exists$ x : VectorTuple d, IsSingular T x $\wedge$ decomposable x = U}
+
+def InCriticalSpace (T U : Tensor d) : Prop :=
+  $\forall$ (i : Fin 3) (p q : Fin (d i)), p < q $\to$
+    ($\textstyle\sum$ I : Index d, if I i = p then
+      T I * U (update I i q) - T (update I i q) * U I else 0) = 0
+-- criticalSpace T : Submodule $\mathbb{C}$ (Tensor d), with carrier {U | InCriticalSpace T U}
+
+def format (a b : $\mathbb{N}$) : Fin 3 $\to$ $\mathbb{N}$ := ![a + 1, b + 1, a + b + 2]
+
+def exceptional (a b : $\mathbb{N}$) : Prop :=
+  (a = 2 $\wedge$ (b = 2 $\vee$ b = 3 $\vee$ b = 4)) $\vee$ (b = 2 $\wedge$ (a = 3 $\vee$ a = 4))
+
+def codimensionFormula (a b : $\mathbb{N}$) : $\mathbb{N}$ :=
+  (a + b - 1).choose a * (a + b - 1).choose b -
+    (a + b - 2).choose a * (a + b - 2).choose b * (a + b + 2)
+\end{leancode}
+The target theorem, verbatim from the Left to Solve API:
+\begin{leancode}
+theorem main : $\forall$ a b : $\mathbb{N}$, 2 $\le$ a $\to$ 2 $\le$ b $\to$
+    $\exists$ P : MvPolynomial (Index (format a b)) $\mathbb{C}$, P $\neq$ 0 $\wedge$
+      $\forall$ T : Tensor (format a b), MvPolynomial.eval T P $\neq$ 0 $\to$
+        (exceptional a b $\to$
+          Module.finrank $\mathbb{C}$ (criticalSpace T) =
+            Module.finrank $\mathbb{C}$ (singularSpan T) + codimensionFormula a b) $\wedge$
+        ($\neg$ exceptional a b $\to$ singularSpan T = criticalSpace T)
+\end{leancode}
+
+\paragraph{Relation to Conjecture~\ref{conj}.} We read the formal statement as a faithful formalization of Conjecture~\ref{conj}, with the following points made explicit.
+\begin{itemize}
+  \item \emph{General tensors.} ``General'' is expressed as membership in the principal Zariski-open set $\{P\ne0\}$ for some nonzero polynomial $P$ in the $(a+1)(b+1)(a+b+2)$ entries. This set is nonempty and dense, which is the usual meaning.
+  \item \emph{Projective versus linear.} The conjecture compares projective spaces; the formal statement compares the underlying linear subspaces of $\C^{(a+1)\times(b+1)\times(a+b+2)}$. Projective and linear codimensions agree.
+  \item \emph{Quadrics.} Turatti and Ventura fix on each factor a quadric coming from a positive definite real form. The formal statement uses the standard coordinate form $\sum_p x_p y_p$, which is one such choice; any other choice is related to it by a real linear change of coordinates on each factor.
+  \item \emph{Transposes.} The paper lists only $(3,3,6)$, $(3,4,7)$, $(3,5,8)$; its Corollary~6.2 is stated for $b\ge a$. The formal predicate \code{exceptional} also contains $(a,b)=(3,2),(4,2)$, i.e.\ the formats $(4,3,7)$ and $(5,3,8)$ obtained by exchanging the first two factors. This is the natural reading of the conjecture, and Folkerts' Corollary~1.2 states it the same way.
+  \item \emph{Exceptional branch.} In the exceptional formats, the formal statement asserts only the dimension identity, not the strict inclusion. Strict inclusion follows because the inclusion \code{singularSpan T} $\le$ \code{criticalSpace T} holds for every $T$ (proved in the file as \code{singularSpan_le_criticalSpace}) and the defect is positive. The natural-number subtraction in \code{codimensionFormula} does not truncate in these five cases.
+\end{itemize}
+The formal statement does not cover Conjectures~7.1 or~7.3 of \cite{TV2026}, the case $a=1$ (Theorem~5.2 of \cite{TV2026}), or fields other than $\C$.
+
+\section{Proof outline}
+
+The submitted file \code{proofs/arxiv-2605.22118.lean} imports only the statement module (which imports Mathlib). It concatenates six parts, which were developed as separate modules. The top-level proof is short:
+\begin{leancode}
+theorem OMA.solution : type_of% @OMA.S_arxiv_2605_22118.main := by
+  intro a b ha hb
+  have heq : Arxiv260522118.Generically (fun T : OMA.S_arxiv_2605_22118.Tensor
+      (OMA.S_arxiv_2605_22118.format a b) => Arxiv260522118.ProjectedEquationsComplete T 2) :=
+    Arxiv260522118Geom.generic_complete_of_chart_lifting a b
+      (Arxiv260522118Geom.generic_simpleCharts a b ha hb)
+      (fun T hT => Arxiv260522118Lift.chartLifting_of_eulerDescent T 2
+        (Arxiv260522118Lift.eulerDescent_of_simpleCharts a b ha hb T hT))
+  exact Arxiv260522118.of_projected_equations heq
+    (Arxiv260522118.generic_projectionDefect a b ha hb)
+\end{leancode}
+Here \code{Generically Q} means that there is a nonzero polynomial $P$ with $Q(t)$ for every $t$ such that $P(t)\ne0$. Finite conjunctions of generic properties are generic (\code{Generically.all}), with the product of the polynomials as witness. The mathematical route follows the working notes behind the PR. We summarise it in the notation $V=$ bilinear forms in $x_0,\dots,x_a;y_0,\dots,y_b$, $m=a+b+2$, and $w_1,\dots,w_m\in V$ the third-factor slices of $T$.
+
+\paragraph{Part 1: elimination of the third vector (namespace \code{Arxiv260522118}, lines 1--903).}
+On a decomposable tensor, each critical equation equals the corresponding proportionality minor (\code{critical_equation_decomposable}), which gives \code{singularSpan_le_criticalSpace}. For generic $T$ the slices have no common zero on $\P^a\times\P^b$ (\code{generic_third_contraction}), so the third vector of a singular triple is determined by the first two, $[z]=[w(x,y)]$. Substituting $z=w(x,y)$ turns each linear functional $f$ on tensors into a polynomial in $(x,y)$ (\code{projectedPullback}). By the Nullstellensatz in Mathlib, $f$ annihilates the singular span if and only if this polynomial lies in the radical of the ideal generated by the images of the critical equations (\code{annihilator_iff_projected_radical}). Under the hypothesis \code{ProjectedEquationsComplete T 2}, which says that every such polynomial already has a representative among the linear critical equations, a dimension count identifies the codimension of the singular span in the critical space with a purely linear-algebraic quantity \code{projectionDefect T} (\code{defect_add_intersection}). The theorem \code{of_projected_equations} reduces \code{main} to two generic statements: completeness of the projected equations, and the value of \code{projectionDefect}.
+
+\paragraph{Part 2: the rank classification (namespace \code{Arxiv260522118Rank}, lines 905--2876).}
+The defect is identified with the kernel dimension of the restriction of the $2\times2$ minors of an $(a+1)\times(b+1)$ matrix of linear forms to a general linear subspace $L$ of dimension $ab-1$ (\code{PlaneDimension a b n}, \code{defect_of_planeDimension}). The file also proves the linear independence of the angular derivatives of $f=\tfrac12\sum_s w_s^2$ that enter this identification, using an explicit witness (section \code{AngularWitness}). The values are then obtained in two steps.
+\begin{itemize}
+  \item \emph{Base cases.} For $(a,b)\in\{(2,2),(2,3),(2,4),(2,5),(3,3)\}$, explicit integer parameter matrices are stored as hexadecimal byte strings. For each case the file checks, by \code{decide} on Boolean computations, that the entries of a leading square block agree with stored residues modulo $101$ and that a stored matrix is its inverse modulo $101$ (\code{det_certificate}). A determinant that is a unit modulo $101$ is a nonzero integer, hence nonzero in $\C$, which gives a lower bound on the generic rank (\code{restriction_rank_2_2}, \dots, \code{restriction_rank_3_3}; the largest block is $45\times45$ for $(2,5)$). This yields generic kernel dimensions $3,3,2$ for $(2,2),(2,3),(2,4)$ and $0$ for $(2,5)$ and $(3,3)$. No \code{native_decide} is used.
+  \item \emph{Induction.} \code{plane_add_row} shows that if the kernel is generically zero for $(a,b)$ and a capacity inequality holds, then it is generically zero for $(a+1,b)$. The proof specialises $L$ to $L\oplus B_0$, where the new row ranges over a hyperplane $B_0$, and rules out a mixed linear syzygy by a parameter count on rank strata (sections \code{LinearSyzygies}, \code{RowExtension}; \code{shifted_rows_no_syzygy}). A transposition lemma gives the column step. Section \code{Classification} combines these from the starting points $(3,3)$ and $(2,5)$ (or its transpose) to cover every non-exceptional pair, and it handles the five exceptional pairs directly (\code{dimension_alternatives}, \code{generic_projectionDefect}).
+\end{itemize}
+
+\begin{sloppypar}
+\paragraph{Part 3: charts and simple zeros (lines 2878--4035).}
+This part consists of the namespaces \code{Arxiv260522118Geom} and \code{Arxiv260522118Simplicity}. The projected singular locus is covered by affine charts indexed by a pivot entry. On each chart the equations are explicit polynomials (\code{chartEquations}). \code{SimpleCharts T 2} asserts that the Jacobian determinant of the chart equations is nonzero at every zero. \code{generic_simpleCharts} proves this for generic $T$ by incidence dimension counts, including tuples with isotropic factors ($\sum_p x_p^2=0$), which need a separate deformation argument. At simple zeros, membership in the radical gives honest membership in the chart ideal (\code{chart_membership_of_simple}). \code{generic_complete_of_chart_lifting} then reduces \code{ProjectedEquationsComplete} to a global extension property, \code{ChartLifting}: a bihomogeneous polynomial of bidegree $(2,2)$ that lies in every chart ideal lies in the global projected ideal.
+
+\paragraph{Part 4: Koszul exactness and gluing (lines 4037--7780).}
+This part, the largest in the file, consists of the namespaces \code{Arxiv260522118Lift} and \code{Arxiv260522118Glue}. On each affine chart and each overlap, the Koszul complex of the chart equations is shown to be exact after inverting a Jacobian minor, and then exact on the whole chart by testing at maximal ideals. \code{chartLifting_of_eulerDescent} reduces \code{ChartLifting} to \code{EulerDescent}, the existence of one chart with a global linear ``Euler lift''. \code{Arxiv260522118Glue} constructs that lift: it maps all charts of the product cover into one Laurent polynomial ring, analyses the resulting \v{C}ech double complex weight by weight, and runs a diagonal chase that glues the local Koszul primitives. The final declaration \code{eulerDescent_of_simpleCharts} applies this at a fixed pivot. Mathematically, this part is an explicit, coordinate-level version of the cohomology-vanishing argument for the twisted Koszul complex on $\P^a\times\P^b$ in the working notes.
+\end{sloppypar}
+
+\section{Verification and status}
+
+The proof is submitted to Left to Solve as PR~\#184370 (\url{https://github.com/lefttosolve2/open-math-agents/pull/184370}); the current status is tracked at \url{https://aliuyar.dev/math/turatti-ventura-singular-span-lean4/}.
+
+\begin{table}[ht]
+\centering
+\caption{Artifact ledger for \code{44-turatti-ventura-singular-span}.}
+\label{tab:ledger-44}
+\begin{tabular}{@{}llrl@{}}
+\toprule
+PR & Target problem ID & Lean lines & Head commit \\
+\midrule
+\href{https://github.com/lefttosolve2/open-math-agents/pull/184370}{\#184370} & \code{arxiv-2605.22118} & 7{,}793 & \code{4fe496d8} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The evidence available to us is the following.
+\begin{itemize}
+  \item \textbf{Identity of the file.} The archived file \code{lean/arxiv-2605.22118.lean} has git blob \code{281b1530}, which equals the blob of \code{proofs/arxiv-2605.22118.lean} at the PR head \code{4fe496d8}. The statement file used locally equals \code{statements/arxiv-2605.22118.lean} at that head (blob \code{337a5f50}).
+  \item \textbf{Static scan.} The file uses no \code{sorry}, \code{admit} or \code{native_decide}, declares no axioms, and contains no \code{implemented_by} or \code{unsafe} code. It defines \code{OMA.solution} exactly once, with type \code{type_of\% @OMA.S_arxiv_2605_22118.main}. On 2 December 2026, the Left to Solve static gate \code{tools/lint.py} returned \texttt{\{"ok":~true, "errors":~[]\}}.
+  \item \textbf{Local build.} On 2 December 2026 we recompiled a byte-identical copy with Lean~4.33.1 against the \code{formal-conjectures} checkout at commit \code{9097e2f}, which is the upstream commit reported by the Left to Solve API, with Mathlib at \code{0df444a}. The build finished without errors or warnings. An exact-type check
+\begin{leancode}
+theorem exactCheck : type_of% @OMA.S_arxiv_2605_22118.main := @OMA.solution
+#print axioms OMA.solution
+\end{leancode}
+  then succeeded and printed \code{[propext, Classical.choice, Quot.sound]}. The commands and outputs are recorded in \code{LOCAL_CHECK.txt} in the archive. During development, an object file was also compiled from the byte-identical file shortly before the PR was opened, but its compiler and audit output were not saved. An earlier exact-type audit recorded in the working folder failed because \code{OMA.solution} was not yet defined in that intermediate version.
+  \item \textbf{Scope of the check.} The local build checks the Lean proof against the statement as formalized; it is not the Left to Solve checker, and the correspondence with Conjecture~\ref{conj} in Section~2 is our own reading. No human has independently reviewed the file or the mathematics, and we have not compared it with Folkerts' formalization.
+\end{itemize}
+
+A separate local attempt by the author, which is not part of this submission (29 modules, not submitted), followed a different route. It stopped at a theorem that is conditional on a global generation hypothesis. The submitted file supplies the corresponding step in Part~4.
+
+\section{Provenance and credits}
+
+The Lean proof was produced with AI coding agents operated by the author; the PR body records ``Agent: codex, Model: gpt-6.2-astra''. The file header reads ``Credit: @aliuyar1234''. The file contains no comments that credit adapted third-party Lean code, and the PR body names no other contributors. The conjecture, the critical-space framework and the cohomological reduction are due to Turatti and Ventura \cite{TV2026}, building on \cite{OP2015,DOT2018,ST2024,FO2014}. The Lean statement was written by the GitHub user retiredrats (Left to Solve PR~\#124122). The earlier claim of the same classification by C.~Folkerts (Zenodo, \url{https://doi.org/10.5281/zenodo.24167981}) is described in Section~1.
+
+\begin{thebibliography}{9}
+
+\bibitem{DOT2018}
+J.~Draisma, G.~Ottaviani and A.~Tocino, \emph{Best rank-$k$ approximations for tensors: generalizing Eckart--Young}, Res.\ Math.\ Sci.\ \textbf{5} (2018), no.~2, Paper No.~27, \href{https://doi.org/10.1007/s40687-018-0145-1}{doi:10.1007/s40687-018-0145-1}; arXiv:1711.06443.
+
+\bibitem{FO2014}
+S.~Friedland and G.~Ottaviani, \emph{The number of singular vector tuples and uniqueness of best rank-one approximation of tensors}, Found.\ Comput.\ Math.\ \textbf{14} (2014), no.~6, 1209--1242, \href{https://doi.org/10.1007/s10208-014-9194-z}{doi:10.1007/s10208-014-9194-z}; arXiv:1210.8316.
+
+\bibitem{Lim2005}
+L.-H.~Lim, \emph{Singular values and eigenvalues of tensors: a variational approach}, in 1st IEEE International Workshop on Computational Advances in Multi-Sensor Adaptive Processing, 2005, pp.~129--132, \href{https://doi.org/10.1109/CAMAP.2005.1574201}{doi:10.1109/CAMAP.2005.1574201}.
+
+\bibitem{OP2015}
+G.~Ottaviani and R.~Paoletti, \emph{A geometric perspective on the singular value decomposition}, preprint (2015), arXiv:1503.07054.
+
+\bibitem{ST2024}
+L.~Sodomaco and E.~T.~Turatti, \emph{The span of singular tuples of a tensor beyond the boundary format}, J.\ Symbolic Comput.\ \textbf{120} (2024), Paper No.~102230, \href{https://doi.org/10.1016/j.jsc.2023.102230}{doi:10.1016/j.jsc.2023.102230}; arXiv:2206.08606.
+
+\bibitem{TV2026}
+E.~T.~Turatti and E.~Ventura, \emph{On defective spans of singular vector tuples beyond the boundary format}, preprint (2026), arXiv:2605.22118.
+
+\end{thebibliography}
+
+\end{document}

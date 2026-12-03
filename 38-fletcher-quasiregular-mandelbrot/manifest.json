@@ -1,0 +1,79 @@
+{
+  "cluster": "38-fletcher-quasiregular-mandelbrot",
+  "root_ids": [
+    "arxiv-2609.36377"
+  ],
+  "pr_count": 1,
+  "merged_count": 0,
+  "verified_pending_count": 1,
+  "has_direct_root_proof": true,
+  "polarity": "disproof",
+  "total_lean_lines": 449,
+  "total_declarations": 75,
+  "catalog": {
+    "arxiv-2609.36377": {
+      "title": "Equipotentials and folds for quasiregular Mandelbrot sets",
+      "difficulty": 70,
+      "kind": "open",
+      "fields": [
+        "Dynamical Systems"
+      ],
+      "ref": "https://arxiv.org/abs/2609.36377",
+      "statement": "The connectivity of the quasiregular Mandelbrot sets therefore cannot be established along the Douady-Hubbard route, and remains open.\n\nIt is well-known that Douady and Hubbard proved that the Mandelbrot set is connected by constructing a uniformizing holomorphic map for its complement from the Böttcher coordinates. This strategy has a clear analogue in the setting of quasiregular Mandelbrot sets. In this paper, we show that the natural generalization of the Douady-Hubbard uniformizing map is quasiconformal in a neighbourhood of infinity, as well as, in fact, outside a certain neighbourhood of the quasiregular Mandelbrot set. On the other hand, we also show that this uniformizing map can reverse orientation at some parameters, which forces it to have folds and, in particular, prevents it from being injective. This feature cannot happen in the holomorphic setting. The connectivity of the quasiregular Mandelbrot sets therefore cannot be established along the Douady-Hubbard route, and remains open.",
+      "lean": "theorem main :\n    ∀ (K θ : ℝ), 1 < K → θ ∈ Set.Ioc (-Real.pi / 2) (Real.pi / 2) →\n      IsConnected (mandelbrot K θ)",
+      "file": "statements/arxiv-2609.36377.lean"
+    }
+  },
+  "prs": [
+    {
+      "number": 183552,
+      "title": "[batch] 2 files: arxiv-2511.01436, arxiv-2609.36377",
+      "problem_id": "arxiv-2609.36377",
+      "root_id": "arxiv-2609.36377",
+      "cluster": "38-fletcher-quasiregular-mandelbrot",
+      "status": "verified_pending_merge",
+      "state": "OPEN",
+      "head": "b3e916a05ef5b31fdccc92867bbcc2972a0e6cb7",
+      "head_ref": "oma/batch-20261202-1204-a1b2",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/183552",
+      "date": "2026-12-02",
+      "batch_other_files": [
+        "proofs/arxiv-2511.01436.lean"
+      ],
+      "files": [
+        {
+          "repo_path": "proofs/arxiv-2609.36377.lean",
+          "local_rel": "lean/arxiv-2609.36377.lean",
+          "git_blob": "e6f263c275d94e26b34a17ab33f7b8084aee331f",
+          "lines": 449,
+          "decl_count": 75,
+          "sample_decls": [
+            "OMA.disproof",
+            "excl",
+            "sharpen",
+            "wmem",
+            "wstrong",
+            "walkB",
+            "walkW",
+            "smallV",
+            "signError",
+            "diff",
+            "escape",
+            "allCells",
+            "ends",
+            "witnessOK",
+            "hmul"
+          ]
+        }
+      ]
+    }
+  ],
+  "statement_pr": {
+    "number": 125385,
+    "author": "romechenko",
+    "state": "MERGED",
+    "url": "https://github.com/lefttosolve2/open-math-agents/pull/125385"
+  }
+}

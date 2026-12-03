@@ -1,0 +1,50 @@
+\section{Homan's $\mathrm{FI}^\sharp$ log-concavity conjecture for total degree up to 21}
+\label{sec:homan-fi-logconcavity}
+
+\paragraph{Source.}
+Conjecture~1.1 of Homan~\cite{homan-fi-logconcavity-homan}, which strengthens the equivariant log
+concavity conjecture of Matherne, Miyata, Proudfoot and Ramos~\cite{homan-fi-logconcavity-mmpr} for
+the cohomology of configuration spaces. Left to Solve problem \code{arxiv-2602.21578}
+(\url{https://lefttosolve.com/p/arxiv-2602.21578}).
+
+\paragraph{Statement.}
+Write $H^i_n=H^i(\mathrm{Conf}(n,\mathbb R^d);\mathbb Q)$ for $d\in\{2,3\}$ (degree $i$ in the
+Arnold, respectively Cohen, generators). For $0<i<j\le k<\ell$ with $i+\ell=j+k$, Homan conjectures
+an inclusion of $\mathrm{FI}^\sharp$-modules $H^i\otimes H^\ell\hookrightarrow H^j\otimes H^k$. By
+Homan's Theorem~2.24 this is equivalent to an $S_n$-equivariant injection between the zeroth
+FI-homology groups at every $n$. The Lean statement \code{OMA.S_arxiv_2602_21578.main} asks for these
+injections for both $d=2$ and $d=3$, presenting the rings by generators $x_{ab}$ and the Arnold
+relations and computing zeroth FI-homology by killing word pairs whose labels miss some point. Homan
+proves the conjecture for total degree $m=i+\ell\le19$ and all $n$.
+
+\paragraph{What was established.}
+We prove the conjecture, for both $d=2$ and $d=3$, in three ranges beyond Homan's: total degree
+$m\le21$ for all $n$; all degrees for $n\le18$; and all degrees whenever $2m-n\le20$. A counterexample
+to the Lean statement would therefore need $m\ge22$, $n\ge19$ and $\ell+1\le n\le 2m-21$; at $m=22$
+only $19\le n\le23$ remains. Status: \emph{argued on paper, not machine-checked}, with exact-integer
+character computations in Python.
+\begin{enumerate}
+\item[(a)] \emph{Total degree $m\le21$, and all degrees when $2m-n\le20$.} The full-support space
+  splits over set partitions into tensor products of connected-block spaces $K_{v,e,x}$ ($v$ labels,
+  $e$ edges, $x$ in the first word). If, for each block size and each Specht module, the multiplicities
+  in $K_{v,e,x}$ are nondecreasing for $0\le x\le\lfloor e/2\rfloor$, an $\mathfrak{sl}_2$-action on the
+  multiplicity spaces commuting with $S_n$ yields the required injections. The criterion holds for all
+  $2\le v\le22$, $e\le21$ ($315{,}136$ exact Specht inequalities, both signs), which covers every block
+  occurring when $m\le21$ or $2m-n\le20$.
+\item[(b)] \emph{All degrees for $n\le18$.} The graded characters of the full-support quotient are
+  computed from cycle-type trace formulas (via the polynomial-factorization identities of
+  Hyde~\cite{homan-fi-logconcavity-hyde}), Boolean inclusion--exclusion over invariant supports, and
+  Murnaghan--Nakayama. All $268{,}916$ Specht multiplicity inequalities ($1{,}360$ adjacent comparisons,
+  both signs) hold; since the top nonzero degree is $n-1$, this covers all degrees for $n\le18$.
+\item[(c)] \emph{Statement audit.} Both sign conventions in the Lean relations agree with the
+  presentations of $H^\bullet(\mathrm{Conf}(n,\mathbb R^2))$ and $H^{2\bullet}(\mathrm{Conf}(n,\mathbb R^3))$
+  in~\cite{homan-fi-logconcavity-hersh-reiner}, and the trace algorithms agree with direct
+  straightening of the presentation for $n\le6$.
+\end{enumerate}
+
+\paragraph{What remains open.}
+The conjecture in all degrees. The connected-block criterion of (a) would suffice in general, but it
+still lacks an induction in $e$; the naive raising operator (turning a generator of the second word
+into one of the first) is not well defined on the quotient.
+
+\paragraph{Working folder.} \code{89-lts-homan-fi-logconcavity}. The scripts declare no adapted code; Homan's own verification code is at \url{https://github.com/bhoman-math/ELCandFISharp}.

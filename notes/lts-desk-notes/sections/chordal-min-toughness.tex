@@ -1,0 +1,51 @@
+\section{Minimally tough chordal graphs: no examples at integer toughness $t\ge2$}
+\label{sec:chordal-min-toughness}
+
+\paragraph{Source.} A noncomplete graph $G$ is $t$-tough if $|S|\ge t\,c(G-S)$ for every
+vertex set $S$ whose removal leaves $c(G-S)\ge2$ components; it is minimally $t$-tough
+if its toughness is exactly $t$ and deleting any edge lowers the toughness. Katona and
+Varga showed that no chordal graph is minimally $t$-tough for $t\in(1/2,1]$, and
+Dallard, Fern\'andez, Katona, Milani\v{c} and Varga conjectured that no chordal graph is
+minimally $t$-tough for any $t>1/2$, proving it for several subclasses
+\cite[Theorem~1.1, Conjecture~1.2]{chordal-min-toughness-DFKMV}. Gollin, Milani\v{c}
+and Ogrin record the case $t>1$ as open and note that it is not even known whether the
+toughness of minimally tough chordal graphs is bounded
+\cite{chordal-min-toughness-GMO}. Left to Solve lists the problem as
+\code{arxiv-2603.05100} (\url{https://lefttosolve.com/p/arxiv-2603.05100}). Its Lean
+statement asserts, for every $n$, every noncomplete graph on $\mathrm{Fin}\,n$ with no
+induced cycle of length at least four and every rational $t>1$, that the graph is not
+minimally $t$-tough; since the toughness of a finite noncomplete graph is rational,
+this is exactly the $t>1$ part of Conjecture~1.2.
+
+\paragraph{What was established.} We prove that no noncomplete chordal
+graph is minimally $t$-tough in each of the following cases, with no bound on the
+diameter of the clique tree:
+\begin{itemize}
+\item every integer $t\ge2$;
+\item $t=5/2$ and $t=7/3$;
+\item every rational $t\ge3$ with $\lceil2t\rceil-2t\ge2/3$ (for example the intervals
+  $(3,19/6]$ and $(7/2,11/3]$ and their translates by positive integers);
+\item every real $t>1$, provided some clique tree of $G$ has leaf bags covering all
+  vertices; and, for integer or half-integer $t$ and $t=7/3$, provided every internal
+  bag of some clique tree meets the seam of a leaf.
+\end{itemize}
+The method uses a maximal-clique tree $T$ of $G$, an exact ``separator potential'' on
+subtrees of $T$, and an averaging argument over pairs of vertices in the seams of leaf
+bags. A C++ solver (exact toughness via a separator dynamic programme, validated
+against brute force on small cases) classified about $6.96$ million single-edge
+deletions in random clique-tree models at $t\in\{7/3,5/2,3\}$ and found no minimally
+tough graph. It also produced nine explicit large chordal graphs at
+$t\in\{7/3,5/2,3\}$, with intrinsic reduced clique-tree diameter $5$, $6$ and $7$,
+that pass every structural necessary condition proposed on the problem page while
+every edge deletion preserves toughness $t$ (proved by a uniform cut argument and
+confirmed by the program). These graphs show that those necessary conditions cannot
+certify minimality; they are not counterexamples.
+
+\paragraph{Status.} Argued on paper, not machine-checked; the searches are local C++
+computations.
+
+\paragraph{What remains open.} The conjecture for the remaining rational $t>2$, in
+particular for $t$ approaching an integer from below, where the final charging
+inequalities of the argument fail.
+
+\paragraph{Working folder.} \code{69-lts-chordal-min-toughness}. The case $1<t\le2$ is not the author's result: it is a short argument posted on the Left to Solve problem page by \code{@mattk7} (``a complete 6-line proof for all $1<t\le2$, extending Katona--Varga's $t\le1$ theorem''), which the analysis re-checked and expanded. Several elementary lemmas used here (the bridge criterion for critical edges, the isolated-edge lemma and the disjointness of simplicial neighbourhoods) also appear in that note.

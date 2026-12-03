@@ -1,0 +1,92 @@
+{
+  "cluster": "44-turatti-ventura-singular-span",
+  "root_ids": [
+    "arxiv-2605.22118"
+  ],
+  "pr_count": 1,
+  "merged_count": 0,
+  "verified_pending_count": 1,
+  "has_direct_root_proof": true,
+  "total_lean_lines": 7793,
+  "total_declarations": 654,
+  "catalog": {
+    "arxiv-2605.22118": {
+      "title": "On defective spans of singular vector tuples beyond the boundary format",
+      "difficulty": 70,
+      "kind": "open",
+      "category": "research open (formalized here)",
+      "fields": [
+        "Algebraic Geometry"
+      ],
+      "ref": "https://arxiv.org/abs/2605.22118",
+      "authors": [
+        "Ettore Teixeira Turatti",
+        "Emanuele Ventura"
+      ],
+      "statement": "Conjecture 7.2 of Turatti and Ventura (arXiv:2605.22118). The LTS catalog text is the paper's abstract.",
+      "lean": "theorem main : ∀ a b : ℕ, 2 ≤ a → 2 ≤ b →\n    ∃ P : MvPolynomial (Index (format a b)) ℂ, P ≠ 0 ∧\n      ∀ T : Tensor (format a b), MvPolynomial.eval T P ≠ 0 →\n        (exceptional a b →\n          Module.finrank ℂ (criticalSpace T) =\n            Module.finrank ℂ (singularSpan T) + codimensionFormula a b) ∧\n        (¬ exceptional a b → singularSpan T = criticalSpace T)",
+      "decl": "OMA.S_arxiv_2605_22118.main",
+      "file": "statements/arxiv-2605.22118.lean",
+      "statement_pr": {
+        "number": 124122,
+        "author": "retiredrats",
+        "merged": "2026-12-02"
+      }
+    }
+  },
+  "prs": [
+    {
+      "number": 184370,
+      "problem_id": "arxiv-2605.22118",
+      "root_id": "arxiv-2605.22118",
+      "cluster": "44-turatti-ventura-singular-span",
+      "status": "open",
+      "state": "OPEN",
+      "head": "4fe496d8bf6dbb414c8436de9e38cfca0ae18b40",
+      "branch": "oma/arxiv-2605.22118",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/184370",
+      "date": "2026-12-02",
+      "additions": 7793,
+      "agent": "codex",
+      "model": "gpt-6.2-astra",
+      "files": [
+        {
+          "repo_path": "proofs/arxiv-2605.22118.lean",
+          "local_rel": "lean/arxiv-2605.22118.lean",
+          "git_blob": "281b15309c1ca0a9604cedfd0971cdc0e77c8c0a",
+          "lines": 7793,
+          "decl_count": 654,
+          "sample_decls": [
+            "Arxiv260522118.singularSpan_le_criticalSpace",
+            "Arxiv260522118.generic_third_contraction",
+            "Arxiv260522118.annihilator_iff_projected_radical",
+            "Arxiv260522118.ProjectedEquationsComplete",
+            "Arxiv260522118.projectionDefect",
+            "Arxiv260522118.of_projected_equations",
+            "Arxiv260522118.restriction_rank_2_5",
+            "Arxiv260522118.restriction_rank_3_3",
+            "Arxiv260522118Rank.PlaneDimension",
+            "Arxiv260522118Rank.plane_add_row",
+            "Arxiv260522118Rank.dimension_alternatives",
+            "Arxiv260522118.generic_projectionDefect",
+            "Arxiv260522118Geom.SimpleCharts",
+            "Arxiv260522118Geom.ChartLifting",
+            "Arxiv260522118Geom.generic_complete_of_chart_lifting",
+            "Arxiv260522118Geom.generic_simpleCharts",
+            "Arxiv260522118Lift.EulerDescent",
+            "Arxiv260522118Lift.chartLifting_of_eulerDescent",
+            "Arxiv260522118Lift.eulerDescent_of_simpleCharts",
+            "OMA.solution"
+          ]
+        }
+      ]
+    }
+  ],
+  "local_verification": {
+    "summary": "Local Lean build only (2026-12-02): byte-identical file recompiled with Lean 4.33.1 against formal-conjectures 9097e2f / Mathlib 0df444a, no errors or warnings; exact-type audit passes; axioms [propext, Classical.choice, Quot.sound]; LTS lint ok. Not the LTS checker; not independently reviewed. See LOCAL_CHECK.txt.",
+    "record": "LOCAL_CHECK.txt"
+  },
+  "prior_work": "C. Folkerts, 'Singular-vector spans beyond boundary format', Zenodo preprint doi:10.5281/zenodo.24167981 (2026-11-12), AI-assisted, with a separate Lean 4 formalization at https://github.com/caiusdfolkerts/research/tree/main/singular_vector_spans; its Corollary 1.2 claims the classification that includes Conjecture 7.2. Not reviewed by us."
+}

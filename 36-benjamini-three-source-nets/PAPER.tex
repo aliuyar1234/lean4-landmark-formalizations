@@ -1,0 +1,180 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{Benjamini's Three-Source Question Has a Positive Answer: Planar Graphs on 10-Nets with Additive Error 250, Proved in Lean~4}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Benjamini \cite{Benjamini2026} proved that for any two points $p,q$ of the Euclidean plane there is a bounded-degree graph drawn in the plane whose vertex set is a $10$-net containing $p$ and $q$ and whose graph distances from $p$ and from $q$ agree with Euclidean distance up to a universal additive constant, and asked whether the same holds for three non-collinear sources. We answer this affirmatively, in a uniform form, with a Lean~4 proof: for $D=10^{10}$ and $C=250$, every non-collinear triple $p_1,p_2,p_3$ admits a connected graph of maximum degree at most $D$, drawn in the plane, on a $10$-net containing the three points, with $|d_G(p_i,x)-|p_i-x||\le C$ for every vertex $x$ and $i=1,2,3$. The constants do not depend on the shape or scale of the triple. The graph is a subdivided dual of a chamber-wise arrangement of integer level curves of five half-difference functions built from the three distance functions and the two coordinates; a rounded potential gives the lower bound on graph distance, and walks along rays from each source give the upper bound. The 3{,}735-line file proves the Left to Solve statement \code{arxiv-2606.13271}; it was submitted as Left to Solve PR~\#183230 and compiles in a local Lean build (Lean~4.33.1) with only the axioms \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+\end{abstract}
+
+\section{Problem and source}
+
+Throughout, graph edges have graph length one, and a set $N\subset\R^2$ is a \emph{$10$-net} if every point of $\R^2$ lies within Euclidean distance $10$ of some point of $N$. Benjamini \cite{Benjamini2026} considers a fixed-source version of the comparison between Euclidean and graph metrics studied in \cite{PPS1990,Benjamini2013}: given sources $p_1,\dots,p_m\in\R^2$, find a bounded-degree planar graph $G$, drawn in the plane, whose vertex set $N$ is a $10$-net containing the sources and such that $d_G(p_i,x)=|p_i-x|+O(1)$ for every $x\in N$ and every source, with an additive constant independent of scale. One source is handled by a radial tree. Benjamini's Theorem~1 treats two sources, with universal constants, via confocal coordinates in which both distance functions become linear. He then asks \cite[Question~1]{Benjamini2026}:
+
+\begin{quote}
+Let $p_1,p_2,p_3$ be three non-collinear points in $\R^2$. Does there exist a bounded-degree planar graph $G$, drawn in the plane, whose vertex set is a $10$-net containing $p_1,p_2,p_3$, such that $d_G(p_i,x)=|p_i-x|+O(1)$ for every vertex $x$ and for $i=1,2,3$?
+\end{quote}
+
+The paper also asks, more generally, which finite source sets admit such graphs, and proves a logarithmic obstruction for large ordered source families in a coordinate-planar setting. Neither of these is addressed here. We found no published answer to Question~1: an arXiv search on 2 December 2026 returned no follow-up work, and the Left to Solve problem page (\url{https://lefttosolve.com/p/arxiv-2606.13271}) lists the problem as open and records no solution.
+
+\section{The formal statement}
+
+The Left to Solve statement file \code{statements/arxiv-2606.13271.lean} defines a predicate for a graph drawn in the plane and states the problem as follows (\code{Plane} is the Euclidean plane \code{EuclideanSpace} $\R$ \code{(Fin 2)}, \code{Interval} is $[0,1]$):
+\begin{leancode}
+private def drawnInPlane {N : Set Plane} (G : SimpleGraph N) : Prop :=
+  $\exists$ arc : $\forall$ u v : N, G.Adj u v $\to$ Interval $\to$ Plane,
+    ($\forall$ (u v : N) (h : G.Adj u v),
+      Topology.IsEmbedding (arc u v h) $\wedge$
+      arc u v h $\langle$0, by simp$\rangle$ = u.val $\wedge$ arc u v h $\langle$1, by simp$\rangle$ = v.val $\wedge$
+      Set.range (arc u v h) = Set.range (arc v u h.symm) $\wedge$
+      $\forall$ x : N, x.val $\in$ Set.range (arc u v h) $\to$ x = u $\vee$ x = v) $\wedge$
+    $\forall$ (u v a b : N) (h : G.Adj u v) (h' : G.Adj a b),
+      s(u, v) $\neq$ s(a, b) $\to$
+      $\forall$ z $\in$ Set.range (arc u v h) $\cap$ Set.range (arc a b h'),
+        (z = u.val $\vee$ z = v.val) $\wedge$ (z = a.val $\vee$ z = b.val)
+
+theorem main :
+    $\exists$ D : $\N$, $\exists$ C : $\R$, 0 $\le$ C $\wedge$
+      $\forall$ p : Fin 3 $\to$ Plane, AffineIndependent $\R$ p $\to$
+        $\exists$ (N : Set Plane) (G : SimpleGraph N) (s : Fin 3 $\to$ N),
+          ($\forall$ i, (s i).val = p i) $\wedge$
+          ($\forall$ y : Plane, $\exists$ x : N, dist y x.val $\le$ 10) $\wedge$
+          G.Connected $\wedge$ ($\forall$ x, (G.neighborSet x).encard $\le$ D) $\wedge$ drawnInPlane G $\wedge$
+          $\forall$ (i : Fin 3) (x : N), |(G.dist (s i) x : $\R$) - dist (p i) x.val| $\le$ C
+\end{leancode}
+
+\paragraph{Relation to Benjamini's question.}
+\begin{itemize}
+  \item \emph{Sources and net.} \code{AffineIndependent} $\R$ \code{p} for three points is non-collinearity. The vertex set contains the three sources, and the net radius is the same fixed value $10$ as in \cite{Benjamini2026}.
+  \item \emph{Order of quantifiers (the constants).} In the formal statement $D$ and $C$ are chosen before the triple, so one degree bound and one additive constant must work for every non-collinear triple, independent of the triple's shape and scale. Question~1 is posed for a fixed triple, where the bounded degree and the $O(1)$ could a priori depend on $p_1,p_2,p_3$. The formal statement is therefore the uniform version; it implies an affirmative answer to Question~1 under either reading. The docstring in the statement file calls it ``the uniform analogue of the two-source theorem'', matching Benjamini's statement that the constants in his Theorem~1 are universal. The statement only asks for existence of $D$ and $C$; the proof supplies $D=10^{10}$ and $C=250$, which are not optimized.
+  \item \emph{Graph metric.} \code{G.dist} is the combinatorial distance of the simple graph, so every edge has length one, as in \cite{Benjamini2026}. Connectivity is required explicitly (otherwise \code{G.dist} would be $0$ between components), and the distance bound is required for every vertex, including any auxiliary vertices.
+  \item \emph{Drawing.} \code{drawnInPlane} asks for an embedded arc for each edge with the correct endpoints, the same image for both orientations, no other vertex on the arc, and distinct edges meeting only at common endpoints. This is a planar drawing in the usual sense. It does not require straight edges, bounded Euclidean edge lengths or local finiteness; Question~1 does not ask for these either.
+\end{itemize}
+The formal statement is therefore a faithful, slightly strengthened (uniform) formalization of Question~1. The generalization to arbitrary finite source sets is not formalized here.
+
+\section{Proof outline}
+
+The file \code{proofs/arxiv-2606.13271.lean} works in $\C$ and transports the result to \code{Plane} at the end by the isometry \code{coordinates}. The final theorem is
+\begin{leancode}
+theorem OMA.solution : type_of% @OMA.S_arxiv_2606_13271.main := by
+  refine $\langle$10^10,250,by norm_num,?_$\rangle$
+  ...
+  exact transport D s pts (fun i => coordinates.apply_symm_apply (pts i))
+    (center_net S hp) conn (full_degree p hp) metric
+\end{leancode}
+All auxiliary declarations live in the namespace \code{Benjamini}. Fix distinct sources $p_1,p_2,p_3$ (the proof uses only injectivity of $p$ from affine independence).
+
+\paragraph{Five functions and chambers.}
+The construction uses five 1-Lipschitz functions: the distances $|z-p_i|$ and the two coordinates (\code{SourceAxis}, the sum type of \code{Fin 3} and \code{Bool}; \code{signedFeature}). A point is \emph{regular} if no two of the five gradient directions are parallel (\code{regular}, dense by \code{dense_regular}). A \code{Layout} is an ordering of the five functions together with signs, starting with $+x$; there are at most $5!\cdot 2^5=3840$ of them. Each layout determines an open convex \code{chamber} in which consecutive signed gradients turn counterclockwise (\code{convex_chamber}), and every regular point lies in the chamber of some layout (\code{layout_at}). Writing $h_0=x,h_1,\dots,h_4,h_5=-x$ for the signed functions in that order, the five half-gaps $g_j=(h_{j+1}-h_j)/2$ (\code{halfGap}, \code{Layout.gap}) reconstruct every signed function with signs $\pm1$ (\code{reconstruct}). Replacing each $g_j$ by the midpoint of its unit bin changes the reconstruction by at most $5/2$ (\code{potential_error}).
+
+\paragraph{Faces and the net.}
+For a layout $L$ and integer labels $K$, the bin \code{Layout.bin} is the set of points of the chamber with $g_j\in(K_j,K_j+1)$ for all $j<5$; a \code{Face} is a connected component of a bin. Since $x$ and $y$ are reconstructed from the $g_j$, each coordinate varies by at most $5$ on a face, so faces have diameter at most $8$ (\code{face_diameter}). Points off all walls and seams are dense (\code{dense_ordinary}), so chosen face centres are within Euclidean distance $9\le10$ of every point (\code{face_net}, \code{center_net}).
+
+\paragraph{Local finiteness and degree.}
+Inside a closed ball of radius $16$, each half-gap takes only $35$ possible integer levels (\code{localLevel_covers}). The product of the chamber determinants and the squared wall equations for these levels is a polynomial of degree at most $750$ (\code{barrier}, \code{barrier_degree}) that vanishes on every relevant face boundary and not at ordinary points (\code{barrier_nonzero}). A region-counting lemma (\code{region_bound}, via \code{finite_critical_bound}: perturb the polynomial and count interior maxima as common zeros of a polynomial system) bounds the number of faces of one layout in the ball by $1501^2$ (\code{layout_components}). Hence at most $3840\cdot1501^2=8{,}651{,}523{,}840$ faces lie in such a ball (\code{finite_face_window}). All faces touching a given face lie in the ball of radius $16$ around its centre (\code{adjacent_faces_bound}).
+
+\paragraph{The coarse graph and its drawing.}
+The vertices of \code{coarseGraph} are the three sources and the faces. Two distinct faces are adjacent if they have infinitely many common \emph{ports}, that is, boundary points other than the sources that are accessible by an embedded path from inside each face (\code{Accessible}, \code{ports}); a source is adjacent to a face from which it is accessible. With three possible source neighbours, every vertex has degree at most $8{,}651{,}523{,}843$ (\code{coarse_degree}). Faces are disjoint open sets, hence countably many, so ports can be chosen injectively for all adjacent pairs (\code{distinct_ports}, \code{port_assignment}). Horizontal slices of a face are convex (\code{face_slice}); this gives a band homeomorphic to a disk around any finite set of interior points (\code{face_band}, \code{face_disk}), inside which the centre is joined by embedded spokes to its ports that meet only at the centre (\code{face_spokes}, \code{SpokeSystem}, \code{spokes_exist}). Gluing two spokes at a port gives the drawn edge; \code{drawn} packages these arcs as a \code{PlaneGraph}.
+
+\paragraph{Edge costs and subdivision.}
+Each coarse edge gets a positive integer \code{cost}: the $\ell^1$ distance of the labels (at least $1$) between faces of the same layout, $5$ between faces of different layouts, and $3$ for an edge at a source. Each edge is subdivided into \code{cost} unit edges, with the new vertices placed along the drawn arc (\code{edgeFamily}, \code{family}, \code{EdgeCurves}, \code{draw}); subdivision vertices have degree $2$ (\code{interior_degree}), and the final degree bound $10^{10}$ is \code{full_degree}.
+
+\paragraph{Lower bound.}
+For source $i$, each face gets the rounded potential obtained by reconstructing $|z-p_i|$ from the bin midpoints (\code{facePotential}), and source $p_j$ gets $|p_j-p_i|$ (\code{vertexPotential}). Across any coarse edge the potential changes by at most the cost (\code{cost_lower}); between different layouts this is the $5/2+5/2$ estimate at a common port (\code{seam_step}). Interpolating linearly along subdivisions gives a potential that changes by at most $1$ per unit edge (\code{unit_step}), so graph distance from $p_i$ dominates the potential difference (\code{potential_dist}).
+
+\paragraph{Upper bound by rays from the source.}
+For a face $F$, \code{stable_exists} picks a target point in $F$ and an open set of targets for which the ray from $p_i$ visits the same finite list of faces, with sample times; consecutive visited faces are adjacent in the coarse graph (\code{first_edge}, \code{consecutive_edge}, \code{avoid_finite_ports}). Along a ray leaving $p_i$, within one chamber, every half-gap moves monotonically in the direction calibrated by the reconstruction of $|z-p_i|$ (\code{ray_wall_monotone}, \code{calibrated_labels}), so the cost of a step between faces of the same layout equals the increase of the rounded potential exactly (\code{calibrated_cost}). A change of layout crosses one of at most $20$ seam parameters on the ray (\code{seams_card}, \code{seam_between}) and costs at most $10$ more than the potential increase. Hence $F$ is reached from $p_i$ by a walk of length at most its potential plus $206$ (\code{reach_face}).
+
+\paragraph{Conclusion.}
+Every vertex, including subdivision vertices and sources, is within $10$ graph steps and $8$ Euclidean units of a face centre (\code{close_face}). Combining this with the two bounds and the $5/2$ rounding error gives connectivity, an upper bound $d_G(p_i,x)\le|p_i-x|+230$, and $|d_G(p_i,x)-|p_i-x||\le250$ for all vertices (\code{full_bounds}).
+
+\section{Verification and status}
+
+\begin{table}[h!]
+\centering
+\caption{Artifact ledger for \code{36-benjamini-three-source-nets}.}
+\label{tab:ledger-36}
+\begin{tabular}{@{}llrl@{}}
+\toprule
+PR & Target problem ID & Lean lines & Status \\
+\midrule
+\href{https://github.com/lefttosolve2/open-math-agents/pull/183230}{\#183230} & \code{arxiv-2606.13271} & 3{,}735 & see below \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Submission.} The file \code{proofs/arxiv-2606.13271.lean} was submitted in Left to Solve PR~\#183230 (head commit \code{e549a48}, which adds only this file). The current status is tracked at \url{https://aliuyar.dev/math/benjamini-three-source-nets-lean4/}.
+  \item \textbf{Local check.} The archived file \code{lean/arxiv-2606.13271.lean} is byte-identical to the file in the PR head commit (SHA-256 \code{48a4355d}\ldots, 174{,}702 bytes). The local working folder contains a module consisting of this file followed by the two lines
+\begin{leancode}
+example : type_of% @_root_.OMA.S_arxiv_2606_13271.main := _root_.OMA.solution
+#print axioms _root_.OMA.solution
+\end{leancode}
+compiled with Lean~4.33.1 against a local copy of the statement module that is identical to the published statement file; the compiled \code{.olean} is present, but no log of that build was kept. Loading the compiled module again on 2 December 2026, \code{\#print axioms OMA.solution} printed \code{[propext, Classical.choice, Quot.sound]}, and \code{\#check} confirmed that \code{OMA.solution} has the type of the target statement. The PR body states: ``Checked locally with tools/lint.py (ok: true), Lean 4.33.1 kernel against OMAStatements.S\_arxiv\_2606\_13271, and leanchecker (axioms: propext, Classical.choice, Quot.sound).'' These are checks run by the author, not by the Left to Solve checker.
+  \item \textbf{Static scan.} The file contains no \code{sorry}, \code{admit}, \code{native_decide} or \code{axiom} declarations; one declaration raises \code{maxHeartbeats} to $800{,}000$.
+  \item \textbf{Written notes.} A prose sketch in the author's working notes predates the Lean file and uses the same five-function arrangement, but differs in details (it routes along arbitrary segments rather than rays from the sources and uses other constants). Only the Lean file is claimed to prove the statement.
+  \item \textbf{Review.} No human expert has reviewed the argument or the file.
+\end{itemize}
+
+\section{Provenance and credits}
+
+The problem, the two-source theorem and Question~1 are due to Itai Benjamini \cite{Benjamini2026}; the formal statement is the one published by Left to Solve for problem \code{arxiv-2606.13271}. The construction (five half-difference functions, the chamber-wise arrangement and its subdivided dual, routing along source rays) and the Lean proof were produced with AI coding agents operated by the author; the PR body records ``Agent: antigravity'' and ``Model: gpt-6.2-astra''. The file contains no header or comment crediting adapted code, and the PR body records no other contributors. The proof builds on Lean~4 \cite{Lean4} and Mathlib \cite{Mathlib2020}. The Lean file is archived at \url{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/36-benjamini-three-source-nets}.
+
+\begin{thebibliography}{9}
+
+\bibitem{Benjamini2013}
+I.~Benjamini, \emph{Euclidean vs.\ graph metric}, in Erd\H{o}s Centennial, Bolyai Society Mathematical Studies~25, Springer, 2013, pp.~35--57, \href{https://doi.org/10.1007/978-3-642-39286-3_2}{doi:10.1007/978-3-642-39286-3\_2}.
+
+\bibitem{Benjamini2026}
+I.~Benjamini, \emph{Euclidean vs graph metric: the fixed-source problem}, preprint, 2026, \href{https://arxiv.org/abs/2606.13271}{arXiv:2606.13271}.
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in Automated Deduction -- CADE 28, Lecture Notes in Computer Science~12699, Springer, 2021, pp.~625--635, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{Mathlib2020}
+The mathlib Community, \emph{The Lean mathematical library}, in Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), ACM, 2020, pp.~367--381, \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\bibitem{PPS1990}
+J.~Pach, R.~Pollack and J.~Spencer, \emph{Graph distance and Euclidean distance on the grid}, in Topics in Combinatorics and Graph Theory, Physica-Verlag, Heidelberg, 1990, pp.~555--559, \href{https://doi.org/10.1007/978-3-642-46908-4_63}{doi:10.1007/978-3-642-46908-4\_63}.
+
+\end{thebibliography}
+
+\end{document}

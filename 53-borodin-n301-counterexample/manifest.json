@@ -1,0 +1,97 @@
+{
+  "cluster": "53-borodin-n301-counterexample",
+  "root_ids": [
+    "arxiv-2508.16885"
+  ],
+  "pr_count": 0,
+  "merged_count": 0,
+  "verified_pending_count": 0,
+  "open_unverified_count": 0,
+  "has_direct_root_proof": false,
+  "direct_root_proof_submitted": false,
+  "local_direct_root_proof": true,
+  "total_lean_lines": 216,
+  "total_declarations": 56,
+  "catalog": {
+    "arxiv-2508.16885": {
+      "title": "Hyperelliptic Jacobians in Isogeny Classes of Abelian Threefolds Over Finite Fields",
+      "kind": "open",
+      "difficulty": 70,
+      "fields": [
+        "Number Theory"
+      ],
+      "authors": [
+        "Matvey Borodin",
+        "Liam May"
+      ],
+      "ref": "https://arxiv.org/abs/2508.16885",
+      "category": "research open (formalized here)",
+      "solution": null,
+      "lean": "theorem main :\n    ∀ (F E₂ E₃ : Type) [Field F] [Field E₂] [Field E₃]\n      [Finite F] [Finite E₂] [Finite E₃] [Algebra F E₂] [Algebra F E₃]\n      (p r e : ℕ),\n      p.Prime → Odd p → 0 < r → 0 < e → Nat.card F = p ^ r →\n      Nat.card E₂ = (Nat.card F) ^ 2 → Nat.card E₃ = (Nat.card F) ^ 3 →\n      ∀ (f : F[X]), f.Separable → (f.natDegree = 7 ∨ f.natDegree = 8) →\n      ∀ (w : Fin 3 → ℂ), (∀ i, normSq (w i) = Nat.card F) →\n      powerSum w 1 = (Nat.card F : ℂ) + 1 - (pointCount F F f : ℂ) →\n      powerSum w 2 = (Nat.card F : ℂ) ^ 2 + 1 - (pointCount F E₂ f : ℂ) →\n      powerSum w 3 = (Nat.card F : ℂ) ^ 3 + 1 - (pointCount F E₃ f : ℂ) →\n      ∀ (a : Fin 3 → ℤ), Monotone a →\n      (∀ i, (a i : ℂ) = -(w i ^ e + (conj (w i)) ^ e)) →\n      (∀ i, (p : ℤ) ∣ a i) →\n      let extremal : ℤ := (p : ℤ) * r * e\n      ¬ ((a 0 = -extremal ∧ a 1 = -extremal) ∨ (a 1 = extremal ∧ a 2 = extremal))",
+      "file": "statements/arxiv-2508.16885.lean",
+      "upstream_commit": "9097e2f90e66d2f6244209cb1c07f7120d17ec53"
+    }
+  },
+  "prs": [],
+  "files": [
+    {
+      "local_rel": "lean/arxiv-2508.16885.lean",
+      "intended_repo_path": "proofs/arxiv-2508.16885.lean",
+      "lines": 216,
+      "bytes": 8858,
+      "sha256": "602e112c88c73ed478f7f8416396cbc745a2e34f21e88c7be3b03c1d1c844eb0",
+      "decl_count": 56,
+      "theorem_count": 36,
+      "sample_decls": [
+        "BorodinExample.K",
+        "BorodinExample.E2",
+        "BorodinExample.E3",
+        "BorodinExample.curve",
+        "BorodinExample.curveDegree",
+        "BorodinExample.curveSep",
+        "BorodinExample.countFormula",
+        "BorodinExample.countK",
+        "BorodinExample.count2",
+        "BorodinExample.count3",
+        "BorodinExample.witnesses",
+        "OMA.disproof"
+      ]
+    },
+    {
+      "local_rel": "lean/statement-arxiv-2508.16885.lean",
+      "role": "copy of the Left to Solve statement file statements/arxiv-2508.16885.lean (not the author's work; Credit: @marcusbuffett)",
+      "lines": 53
+    },
+    {
+      "local_rel": "check/point_counts.py",
+      "role": "brute-force point counts in plain Python (sanity check, not Lean)"
+    }
+  ],
+  "local_verification": "Not submitted to Left to Solve (no PR; LTS solution null on 2026-12-02). Local evidence in working folder 84-lts-borodin-hyperelliptic-n301: compile with Lean 4.33.1 against a locally built OMAStatements.S_arxiv_2508_16885 olean and the formal-conjectures Mathlib build used by the LTS tooling; compile.log contains only timing output, olean/Counterexample.olean produced; audit.log: 'OMA.disproof' depends on axioms: [propext, Classical.choice, Quot.sound] (Audit.lean = proof + example type check against type_of% @OMA.S_arxiv_2508_16885.main + #print axioms). Audit re-run on 2026-12-02 with the same output. Static scan: no sorry, admit, native_decide or axiom; two set_option lines (maxRecDepth, maxHeartbeats) for count3. The official tools/oma.sh check was not run. Not independently reviewed.",
+  "prior_disproofs": [
+    {
+      "number": 123496,
+      "author": "marcusbuffett",
+      "state": "open",
+      "created": "2026-11-29T22:45:05Z",
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/123496",
+      "witness": "y^2 = x^8 + 1 over F_7, e = 2 (q = 49), Weil polynomial (T+7)^6",
+      "head": "2ae02e10da1331f1a39c93b044e88102df5835b4"
+    },
+    {
+      "number": 183459,
+      "author": "NOELOO6",
+      "state": "open",
+      "created": "2026-12-02T11:34:13Z",
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/183459",
+      "witness": "y^2 = x^7 + x + 2 over F_3, e = 6 (quadratic twist of this note's curve)",
+      "agent": "Antigravity-Swarm",
+      "model": "gemini-4-neon-high",
+      "head": "be6ac5f6ac6d4c98b97666047fa4ad5034b6694a"
+    }
+  ],
+  "statement_credit": "Lean statement OMA.S_arxiv_2508_16885.main formalized by GitHub user marcusbuffett (open-math-agents PR #123474, merged 2026-12-02; statement header 'Credit: @marcusbuffett').",
+  "agent": null,
+  "model": null,
+  "provenance_note": "Proof produced with AI coding agents operated by the author; agent and model not recorded in the local working folder 84-lts-borodin-hyperelliptic-n301. No adapted third-party Lean code is credited in the file. Written after PRs #123496 and #183459 had been opened; no priority claimed."
+}

@@ -1,0 +1,181 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{Quadratic Descent for the Superspecial Genus-4 Curves $y^2 = x(x^4-1)(x^4+ax^2+1)$: A Lean~4 Proof from the Cartier--Manin Conditions}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Taniguchi, Ohashi and Takagi studied the genus-4 hyperelliptic curves $H_a : y^2 = x(x^4-1)(x^4+ax^2+1)$, $a \neq \pm 2$, whose automorphism group contains the quaternion group $Q_8$, and conjectured from computations for $7 \le p < 10000$ a formula for the number of superspecial ones. The Left to Solve problem \code{arxiv-2505.00241} does not formalize that counting conjecture. It asks for a different property: if $a \in \overline{\F}_p$, $a^2 \neq 4$, and the Cartier--Manin matrix of $H_a$ vanishes (stated as sixteen coefficient conditions on $f_a^{(p-1)/2}$), then $a \in \F_{p^2}$. We prove this statement with a 900-line Lean~4 file, checked by a local Lean build and submitted to Left to Solve as Open Math Agents PR~\#184015. The proof works only with polynomials: Hasse-derivative block determinants, a truncated-exponential recurrence, and the sixteen coefficient conditions themselves. On the way it shows that if a separable monic degree-9 polynomial $f$ with roots $0$ and $1$ satisfies the same coefficient conditions on $f^{(p-1)/2}$, then each of its other roots is a square in $\F_{p^2}$. The descent property itself is known: it follows from Ohashi's 2026 theorem that the Rosenhain coordinates of every superspecial hyperelliptic curve are squares in $\F_{p^2}$, proved via the Frobenius action on the Jacobian, which the Lean proof does not use. The note gives the formal statement and how it relates to the source paper, outlines the structure of the proof file, and records the verification evidence.
+\end{abstract}
+
+\section{Problem and source}
+
+Let $p \ge 7$ be prime and $e = (p-1)/2$. For $a \in \overline{\F}_p$ with $a \neq \pm 2$, put
+\[
+  f_a(x) = x(x^4-1)(x^4+ax^2+1), \qquad H_a : y^2 = f_a(x).
+\]
+$H_a$ is a hyperelliptic curve of genus~4, and its automorphism group contains $Q_8$ \cite[\S3.1]{TOT2025}. A curve is \emph{superspecial} if its Jacobian is isomorphic to a product of supersingular elliptic curves. As recalled in \cite[\S2]{TOT2025}, this holds exactly when the Cartier--Manin matrix vanishes. For $y^2 = f(x)$ of genus $g$, that matrix is $(c_{ip-j})_{1 \le i,j \le g}$, where $f^{(p-1)/2} = \sum_n c_n x^n$ \cite[\S4.1]{Yui1978}.
+
+Taniguchi, Ohashi and Takagi \cite{TOT2025} give an algorithm that lists the parameters $a$ for which $H_a$ is superspecial. The algorithm computes a polynomial $\mathrm{gcd}_{\mathrm{all}} \in \F_p[a]$, whose roots $a_0 \neq \pm 2$ are exactly these parameters \cite[Cor.~3.2]{TOT2025}. They ran it for all primes $7 \le p < 10000$ \cite[Thm.~4.1]{TOT2025}. In that range, the number of isomorphism classes of superspecial genus-4 hyperelliptic curves with automorphism group isomorphic to $Q_8$ is $\lfloor p/48 \rfloor$ for $p \equiv 1,7 \pmod 8$ and $0$ for $p \equiv 3,5 \pmod 8$. The authors conjecture that this holds for all $p \ge 7$ \cite[\S4]{TOT2025}. The arXiv abstract states the same conjecture. Its second clause reads ``such curves exist'', whereas Theorem~4.1 gives the count $0$. The paper's code is public at \url{https://github.com/taniguchitakara/EnmAlgG4Q8}.
+
+\paragraph{Prior proof of the formalized property.} Ohashi \cite[Thm.~1.3]{Ohashi2026} proved the following for $p>2$. If a genus-$g$ hyperelliptic curve $y^2 = x(x-1)\prod_{i=1}^{2g-1}(x-\lambda_i)$ (Rosenhain form) is superspecial, then every $\lambda_i$, $1-\lambda_i$ and $\lambda_i - \lambda_j$ is a square in $\F_{p^2}$. The polynomial $f_a$ has roots $0, \pm 1, \pm i$ together with the four roots $s$ of $x^4+ax^2+1$, and $\deg f_a = 9$ puts a further branch point at $\infty$. So $H_a$ is already in Rosenhain form, and each root $s$ of the quartic is one of the $\lambda_i$. Ohashi's theorem therefore gives $s \in \F_{p^2}$. Since $s \neq 0$, also $a = -(s^4+1)/s^2 \in \F_{p^2}$. The statement formalized here is thus a known result; the contribution of this note is an independent, machine-checked proof of it from the coefficient conditions. It does not prove or disprove the counting conjecture of \cite{TOT2025}.
+
+\section{The formal statement}
+
+The Left to Solve problem \code{arxiv-2505.00241} (\url{https://lefttosolve.com/p/arxiv-2505.00241}) uses the statement file \code{statements/arxiv-2505.00241.lean}, declaration \code{OMA.S_arxiv_2505_00241.main}. Its content, verbatim apart from the import, the namespace lines and the closing \code{sorry}, is:
+\begin{leancode}
+noncomputable def CurvePolynomial {K : Type*} [Field K] (a : K) : Polynomial K :=
+  Polynomial.X * (Polynomial.X ^ 4 - 1) *
+    (Polynomial.X ^ 4 + Polynomial.C a * Polynomial.X ^ 2 + 1)
+
+def HasZeroCartierManin {K : Type*} [Field K] (p : $\N$) (a : K) : Prop :=
+  $\forall$ i j : Fin 4, ((CurvePolynomial a) ^ ((p - 1) / 2)).coeff
+    (p * (i.val + 1) - (j.val + 1)) = 0
+
+/-- Conjecture 5, quadratic descent of the parameter of each superspecial curve. -/
+theorem main :
+    $\forall$ (p : $\N$) [Fact p.Prime], 7 $\le$ p $\to$
+      $\forall$ a : AlgebraicClosure (ZMod p), a ^ 2 $\ne$ 4 $\to$
+        HasZeroCartierManin p a $\to$ a ^ (p ^ 2) = a
+\end{leancode}
+\code{HasZeroCartierManin p a} states that the sixteen entries $c_{ip-j}$ ($1 \le i,j \le 4$) of the Cartier--Manin matrix of $H_a$ vanish, and $a^{p^2} = a$ says that $a \in \F_{p^2}$.
+
+\paragraph{Relation to the source.} The Lean statement is a variant, not the conjecture stated in \cite{TOT2025}:
+\begin{itemize}
+  \item The docstring calls it ``Conjecture 5''. We found no numbered Conjecture~5 in version~2 of the arXiv paper and no explicit statement of this descent property. The conjecture stated in the paper is the counting statement of Section~1. The descent property was formulated for the Left to Solve statement file. The problem's metadata describes it as open ``as stated in arXiv 2505.00241 (2025-05-01)'' and ``not re-checked against later work''.
+  \item The hypothesis is the vanishing of the Cartier--Manin matrix, given as explicit coefficient conditions. The equivalence with superspeciality is classical and is not formalized.
+  \item The statement ranges over all $a$ with $a^2 \neq 4$, not only the parameters whose automorphism group is exactly $Q_8$.
+  \item In terms of \cite{TOT2025}, it says that every root $a_0 \neq \pm 2$ of $\mathrm{gcd}_{\mathrm{all}}$ lies in $\F_{p^2}$. It says nothing about the degree of $\mathrm{gcd}_{\mathrm{all}}$ or about the number of isomorphism classes.
+  \item For $p = 7$ the statement holds vacuously. The entry $(i,j) = (1,4)$ is the coefficient of $x^3$ in $f_a^3$, which equals $-1$.
+\end{itemize}
+
+\section{Proof outline}
+
+The submitted file proves
+\begin{leancode}
+theorem OMA.solution : type_of% @OMA.S_arxiv_2505_00241.main
+\end{leancode}
+All auxiliary lemmas are \code{private} declarations in the namespace \code{Arxiv250500241}. Throughout, $K$ is a field of characteristic $p$, $p \ge 11$, $e = (p-1)/2 \ge 5$, and \code{rootPoly U} denotes $\prod_{u \in U}(x-u)$. The case $p = 7$ is handled separately by \code{seven_impossible} (Section~2).
+
+\paragraph{Step 0: splitting and coefficient gaps.} When $a^2 \neq 4$, $f_a$ is separable (\code{curve_roots_simple}, using \code{disjoint_quartics}), so over $\overline{\F}_p$ it is $\prod_{u \in U}(x-u)$ for a 9-element set $U$ (\code{curve_split}). The lemma \code{curve_gaps} turns the hypothesis into a gap condition: the coefficient of $x^n$ in $f^e$ vanishes whenever $n \bmod p \ge p-4$. For $n < 4p$ this is one of the sixteen hypotheses. For larger $n$ it follows from $\deg f^e = 4p+e-4$.
+
+\paragraph{Step 1: translated gaps.} By Lucas's congruence, the Hasse derivative $D^{(n)}$ kills such polynomials when $n \bmod p$ lies in the gap range. Hence the gaps survive the translation $x \mapsto x+s$ (\code{taylor_gap}). For a root $s \in U$, write $f(x+s) = xJ(x)$ with $J(0) \neq 0$ and $\deg J = 8$. Then the coefficients of $J^e$ vanish at all indices $n$ with $n \bmod p \in [e-3, e]$ (\code{quotient_gaps}).
+
+\paragraph{Step 2: polynomial approximations.} For $1 \le k < p$ and $m = \lceil pk/2 \rceil$, the lemma \code{approximation_data} constructs a polynomial $B_k$ with
+\[
+  J^m \mid B_k, \qquad x^m \mid B_k - 1, \qquad 2\deg B_k \le 9pk.
+\]
+For even $k$, take $J^m$ times a truncation of the power series $J^{-m}$ (\code{even_approx}). For odd $k = 2l+1$, so that $m = pl+e+1$, write $J^{-m} = J^e \cdot (J^{-(l+1)})^p$. By the gaps of Step~1 and the support of $p$-th powers of power series, the truncation of $J^{-m}$ to degrees below $m$ has degree at most $m-5$ (\code{odd_approx}, \code{series_mul_pow_gap}). This saving of four degrees is what makes the degree bound hold.
+
+\paragraph{Step 3: a truncated exponential.} Newton's recurrence $nV_n = -\sum_{i<n} b_{n-i}V_i$ (\code{newton}) computes the coefficients of a truncated exponential. It needs to divide only by $1,\dots,p-1$. The lemma \code{newton_package} applies it to the sequence $B_k - 1$ and takes successive differences. The result is a family $S_0 = 1, S_1, \dots, S_{p-1}$ with
+\[
+  J^{\lceil pn/2\rceil} \mid S_n, \qquad 2\deg S_n \le 9pn, \qquad x^{pe} \;\Big|\; \sum_{n<p} S_n .
+\]
+
+\paragraph{Step 4: a local relation.} Fix a 4-element set $S \subseteq U$ containing $s$. Factor $J = T \cdot L$, where $T$ and $L$ are the translates of the products over $S \setminus \{s\}$ and $U \setminus S$. The degree and divisibility bounds then give the following (\code{even_coords}, \code{odd_coords}, \code{local_relation}):
+\[
+  x^{pe} \;\Big|\; \sum_{n<p} \bigl((xJ)^{\lfloor n/2 \rfloor}\bigr)^p \bigl(P_n + x^eJ^eL \cdot Q_n\bigr),
+  \qquad \deg P_n \le e,\ \deg Q_n < e,\ Q_0 = 0,\ Q_1(0) \neq 0 .
+\]
+Here $x^eJ^eL$ is the translate of $B := f^e \cdot \prod_{u \in U\setminus S}(x-u)$.
+
+\paragraph{Step 5: the block determinant.} Let $M_B$ be the $e \times e$ matrix with entries $D^{(e+1+i-j)}B$ (\code{block}). Since $B$ is monic of degree $4p+e+1$, $\det M_B$ is monic of degree $4pe$ (\code{block_top}, via \code{weighted_det}). Hasse derivatives of order below $p$ treat $p$-th powers as constants. So the relation of Step~4 yields a vector $v$ with $M_B v \equiv 0 \pmod{x^{pe}}$ and $v_0(0) \neq 0$ in translated coordinates. Multiplying by the adjugate gives $x^{pe} \mid \det$ (\code{local_det_dvd}, \code{det_dvd_from_kernel}). Translating back gives $(x-s)^{pe} \mid \det M_B$ for every $s \in S$. Since these factors are coprime and have total degree $4pe$,
+\[
+  \det M_B = \Bigl(\prod_{s \in S}(x-s)\Bigr)^{pe} \qquad\text{(\code{global_block})}.
+\]
+
+\paragraph{Step 6: evaluation at an outside root.} Let $b \in U \setminus S$. Then $B(x+b) = x^{e+1}P(x)$, and $M_B$ evaluated at $b$ is triangular (\code{block_eval}). With $h_S = \prod_{s\in S}(x-s)$, comparing the two evaluations gives
+\[
+  h_S(b)^{e(p+1)} = f'(b)^{e(e+1)} \qquad\text{(\code{fixed_product})}.
+\]
+
+\paragraph{Step 7: squares in $\F_{p^2}$.} Assume $0, 1 \in U$ and $s \in U \setminus \{0,1\}$. Choose three further roots $T_3$, and apply Step~6 with $b = 0$ to $S = \{s\} \cup T_3$ and to $S = \{1\} \cup T_3$. The right-hand sides agree, so $s^{e(p+1)} = 1$, that is $s^{(p^2-1)/2} = 1$. Hence $s^{p^2} = s$ (\code{root_fixed}). The lemma holds for any 9-element set $U \ni 0, 1$ that satisfies the gap condition. Its intermediate identity $s^{(p^2-1)/2} = 1$ says that $s$ is a square in $\F_{p^2}^\times$. This is the genus-4 case of the ``$\lambda_i$ is a square in $\F_{p^2}$'' part of Ohashi's Theorem~1.3, with the coefficient criterion in place of superspeciality. The lemma itself exports only $s^{p^2} = s$.
+
+\paragraph{Step 8: descent of $a$.} Choose a root $s$ of $x^4+ax^2+1$ (\code{exists_moving_root}). Then $s \neq 0$, and $s \neq 1$ because $a^2 \neq 4$. Step~7 gives $s^{p^2} = s$. Applying the $p^2$-power Frobenius to $s^4 + as^2 + 1 = 0$ yields $a^{p^2} = a$ (\code{quartic_root_descent}).
+
+The block-determinant route and the Lean code were worked out with AI coding agents (Section~5). We have not searched the literature for this particular route.
+
+\section{Verification and status}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}llrl@{}}
+\toprule
+PR & Target problem & Lean lines & Head commit \\
+\midrule
+\href{https://github.com/lefttosolve2/open-math-agents/pull/184015}{\#184015} & \code{arxiv-2505.00241} & 900 & \code{f5a9e55} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Status:} Submitted to Left to Solve as PR~\#184015; the current status is tracked at \url{https://aliuyar.dev/math/q8-genus4-superspecial-descent-lean4/}.
+  \item \textbf{Archived file:} \code{lean/arxiv-2505.00241.lean} is byte-identical to \code{proofs/arxiv-2505.00241.lean} at the PR head commit \code{f5a9e55c79df1366e5051885d74afecd275525f5}. It contains no \code{sorry}, \code{admit}, \code{native_decide} or \code{axiom} declarations.
+  \item \textbf{Local re-check (2 December 2026):} the statement module and the proof file were compiled with Lean v4.33.1 against the Mathlib revision pinned by \code{formal-conjectures} commit \code{9097e2f}. This is the upstream commit that Left to Solve lists for this problem. The check \code{example : type_of\% @OMA.S_arxiv_2505_00241.main := OMA.solution} succeeded, and \texttt{\#print axioms OMA.solution} printed \code{[propext, Classical.choice, Quot.sound]}. The statement module's own \code{sorry} in \code{main} does not appear among the dependencies of \code{OMA.solution}.
+  \item \textbf{Reported by the PR body:} zero errors, warnings and sorries at default heartbeats, and the repository linter \code{tools/lint.py} returning \texttt{\{"ok": true, "errors": []\}}. We did not re-run the linter for this note.
+  \item \textbf{Not machine-checked:} the classical equivalence between superspeciality and vanishing of the Cartier--Manin matrix, and the identification of the coefficient indices with the matrix of \cite{Yui1978}. Both concern only how the formal statement is read, not its proof.
+\end{itemize}
+
+\section{Provenance and credits}
+\label{sec:provenance}
+
+The conjectural enumeration and the family $H_a$ are due to Taniguchi, Ohashi and Takagi \cite{TOT2025}. The quadratic-descent property formalized here follows from Ohashi's theorem \cite[Thm.~1.3]{Ohashi2026}. The Lean statement \code{OMA.S_arxiv_2505_00241.main} comes from the Left to Solve statement collection. Left to Solve marks it as formalized there, not taken from the source paper. The author did not write it.
+
+The Lean proof was produced with AI coding agents operated by the author. The PR body records ``Agent: codex'' and ``Model: gpt-6.2-astra''. The mathematical blueprint behind it was also prepared with AI agents. These working notes identified Ohashi's theorem as a prior proof before submission, and the PR body attributes the result to him. The file header credits \code{@aliuyar1234} and names no adapted third-party Lean code. It builds on Mathlib and on the Left to Solve statement module. The PR body contains the following attribution paragraph, quoted verbatim:
+\begin{quote}
+\textbf{Attribution:} Quadratic descent for superspecial Rosenhain hyperelliptic curves was established in Ryo Ohashi, arXiv:2606.10414v1 (Theorem 1.3, June 2026). This PR provides a self-contained, purely algebraic block-determinant proof directly from the 16 Cartier-Manin coefficient conditions via Newton's recurrence, kernel-verified in Lean 4.33.1.
+\end{quote}
+Archive: \url{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/43-q8-genus4-superspecial-descent}.
+
+\begin{thebibliography}{9}
+
+\bibitem{Ohashi2026}
+R.~Ohashi, \emph{On superspecial hyperelliptic curves of Rosenhain forms}, preprint (2026), arXiv:2606.10414.
+
+\bibitem{TOT2025}
+T.~Taniguchi, R.~Ohashi and T.~Takagi, \emph{Enumeration algorithm for genus-4 superspecial hyperelliptic curves with automorphism group $Q_8$}, arXiv:2505.00241 (2025); a version appeared in JSIAM Letters \textbf{17} (2025), 89--92, \href{https://doi.org/10.14495/jsiaml.17.89}{doi:10.14495/jsiaml.17.89}.
+
+\bibitem{Yui1978}
+N.~Yui, \emph{On the Jacobian varieties of hyperelliptic curves over fields of characteristic $p > 2$}, J.\ Algebra \textbf{52} (1978), no.~2, 378--410, \href{https://doi.org/10.1016/0021-8693(78)90247-8}{doi:10.1016/0021-8693(78)90247-8}.
+
+\end{thebibliography}
+
+\end{document}

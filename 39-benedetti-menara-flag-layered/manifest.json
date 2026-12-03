@@ -1,0 +1,92 @@
+{
+  "cluster": "39-benedetti-menara-flag-layered",
+  "root_ids": [
+    "arxiv-2611.08071"
+  ],
+  "pr_count": 1,
+  "merged_count": 0,
+  "verified_pending_count": 0,
+  "open_count": 1,
+  "has_direct_root_proof": true,
+  "polarity": "disproof",
+  "total_lean_lines": 254,
+  "total_declarations": 34,
+  "catalog": {
+    "arxiv-2611.08071": {
+      "title": "Diameter bounds for complexes that are close to flag or close to normal",
+      "authors": [
+        "Bruno Benedetti",
+        "Giuliamaria Menara"
+      ],
+      "kind": "open",
+      "category": "research open (formalized here)",
+      "difficulty": 70,
+      "fields": [
+        "Combinatorics"
+      ],
+      "ref": "https://arxiv.org/abs/2611.08071",
+      "statement": "Conjecture 7.1 of arXiv:2611.08071: a flag 1-layered family of r-subsets of an m-set has at most m - r + 1 layers.",
+      "lean": "theorem main :\n    ∀ m r N : ℕ, 1 ≤ r → r ≤ m → ∀ L : Layers m N,\n      IsOneLayered r L → IsFlagFamily r L → N + 1 ≤ m - r + 1",
+      "file": "statements/arxiv-2611.08071.lean",
+      "lts_solution": null
+    }
+  },
+  "prs": [
+    {
+      "number": 183648,
+      "problem_id": "arxiv-2611.08071",
+      "root_id": "arxiv-2611.08071",
+      "cluster": "39-benedetti-menara-flag-layered",
+      "status": "open",
+      "state": "OPEN",
+      "head": "4fd67b42a7b4380e4d92924b508677dd82b34ab1",
+      "head_ref": "oma/arxiv-2611.08071",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/183648",
+      "date": "2026-12-02",
+      "additions": 254,
+      "agent": "codex",
+      "model": "gpt-6.2-astra",
+      "files": [
+        {
+          "repo_path": "proofs/arxiv-2611.08071.lean",
+          "local_rel": "lean/arxiv-2611.08071.lean",
+          "lines": 254,
+          "decl_count": 34,
+          "sha256": "ca9ef1f2c765463e0d4663ffbf1aa89b4a9fb22aaa3f968078e6b2a5aa1a4803",
+          "sample_decls": [
+            "OMA.disproof",
+            "layers",
+            "facet",
+            "oneLayered",
+            "flagFamily",
+            "within_row",
+            "core_seen",
+            "core_bounds",
+            "shared_vertex",
+            "commonClass",
+            "split_sum",
+            "covers",
+            "separated",
+            "occupied"
+          ]
+        }
+      ]
+    }
+  ],
+  "witness_credit": "30-vertex witness from the IRSI note https://irsi.ai/notes/flag-layered-family/ (last updated 2026-11-08); the PR provides the Lean proof only.",
+  "local_check": {
+    "date": "2026-12-02",
+    "lean": "4.33.1",
+    "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+    "build": "exit 0, no messages",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "lint": "tools/lint.py ok:true, errors:[]",
+    "note": "Local rebuild only; not the Left to Solve checker verdict."
+  }
+}

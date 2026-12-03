@@ -1,0 +1,183 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{The Benedetti--Menara Conjecture on Flag Layered Families Is False: A Lean~4 Disproof}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Benedetti and Menara conjectured that a flag $1$-layered family of $r$-subsets of an $m$-set has at most $m-r+1$ layers (Conjecture~7.1 of arXiv:2611.08071). We give a machine-checked disproof: a 254-line Lean~4 file proves the negation of the Left to Solve statement \code{OMA.S_arxiv_2611_08071.main}, which matches Conjecture~7.1 exactly, by exhibiting a flag $1$-layered family of $216$ triples on $30$ vertices with $29$ nonempty layers, one more than the conjectured bound $m-r+1=28$. The witness was published on 8 November 2026 in a note of the Institute for Recursive Self Improvement (IRSI), which states that its certificate was not formally verified; the Lean proof is the author's. We give the formal statement, compare it with the paper, and outline the proof along the structure of the Lean file: row-wise interpolation and core-vertex blocks for the interval condition, label adjacency for flagness. The counterexample refutes the conjecture as stated. It leaves the open case $r=2$, the Adiprasito--Benedetti theorem for normal flag complexes and the numerical bounds of the paper's conditional Main Theorem~E untouched. The file was submitted as Left to Solve PR~\#183648 and compiles in a local Lean build (Lean~4.33.1) with only the axioms \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+\end{abstract}
+
+\section{Problem and source}
+
+The Hirsch problem asks how large the diameter of the dual graph of a pure simplicial complex can be in terms of its number of vertices. Benedetti and Menara \cite{BM2026} study how the known bounds deteriorate when flagness or normality is weakened. Following Santos \cite[Section~3]{Santos2013}, they work with layered families of sets. We quote their definitions \cite[Sections~2 and~7]{BM2026}.
+
+\begin{definition}
+A \emph{$1$-layered family of $r$-sets} is a set of $r$-subsets of a finite set, partitioned into nonempty layers $L_0,\dots,L_N$, such that for every nonempty $S$ the set of $t$ with $S\subseteq F$ for some $F\in L_t$ is an interval. Its members are called facets. The family is \emph{flag} if no facet lies in an $(r+1)$-clique of the graph whose edges are the pairs of vertices contained in a common facet.
+\end{definition}
+
+\begin{conjecture}[Benedetti--Menara {\cite[Conjecture~7.1]{BM2026}}]\label{conj:bm}
+Let $\mathcal{F}$ be a flag $1$-layered family of $r$-subsets of an $m$-set. Then $\mathcal{F}$ has at most $m-r+1$ layers.
+\end{conjecture}
+
+The authors explain that the theorem of Adiprasito and Benedetti \cite{AB2014} (the Hirsch bound $n-d$ for normal flag complexes) is the case in which $\mathcal{F}$ is the distance layering of a normal flag complex. They note that the conjecture is trivial for $r=1$ and open for $r=2$, and that computer tests on random flag layered families with $r=2,3,4$ found no counterexample. Lemma~7.2 and Main Theorem~E of \cite{BM2026} are stated conditionally on Conjecture~\ref{conj:bm}.
+
+On Left to Solve the problem is listed as \code{arxiv-2611.08071} with category ``research open (formalized here)'' (\url{https://lefttosolve.com/p/arxiv-2611.08071}). On 2 December 2026 the Left to Solve API listed no accepted solution for it. The only arXiv version of \cite{BM2026} is v1 (5 November 2026). An arXiv search on the same day found no other paper on the conjecture.
+
+\paragraph{Prior counterexample.} The note ``A finite counterexample for flag layered families'' of the Institute for Recursive Self Improvement, last updated 8 November 2026 (\url{https://irsi.ai/notes/flag-layered-family/}), gives the witness used below. It states that its certificate is AI-authored and was checked manually, and that these checks are neither human peer review nor formal verification. The note also delimits its scope: it does not refute the normal flag complex diameter theorem or the numerical conclusions of Main Theorem~E. The present note adds the Lean proof of the witness; the construction is IRSI's.
+
+\section{The formal statement}
+
+The Left to Solve statement file \code{statements/arxiv-2611.08071.lean} reads as follows. Unicode symbols are typeset as mathematics, and nothing else is changed.
+\begin{leancode}
+import Mathlib
+
+namespace OMA.S_arxiv_2611_08071
+
+abbrev Layers (m N : $\N$) := Fin (N + 1) $\to$ Finset (Finset (Fin m))
+
+def Seen {m N : $\N$} (L : Layers m N) (S : Finset (Fin m))
+    (i : Fin (N + 1)) : Prop :=
+  $\exists$ F $\in$ L i, S $\subseteq$ F
+
+/-- The layers partition an r-uniform family, and the layers meeting
+the star of any nonempty set form an interval. -/
+def IsOneLayered {m N : $\N$} (r : $\N$) (L : Layers m N) : Prop :=
+  ($\forall$ i, (L i).Nonempty) $\wedge$
+  ($\forall$ i F, F $\in$ L i $\to$ F.card = r) $\wedge$
+  Pairwise (fun i j => Disjoint (L i) (L j)) $\wedge$
+  $\forall$ S : Finset (Fin m), S.Nonempty $\to$
+    $\forall$ i j k, i $\le$ j $\to$ j $\le$ k $\to$ Seen L S i $\to$ Seen L S k $\to$ Seen L S j
+
+/-- Flagness here means that no member of the uniform family lies in
+an (r+1)-clique of its co-occurrence graph. -/
+def IsFlagFamily {m N : $\N$} (r : $\N$) (L : Layers m N) : Prop :=
+  $\forall$ i F, F $\in$ L i $\to$ $\forall$ C : Finset (Fin m), C.card = r + 1 $\to$ F $\subseteq$ C $\to$
+    $\neg$ ($\forall$ x $\in$ C, $\forall$ y $\in$ C, x $\ne$ y $\to$
+      $\exists$ j G, G $\in$ L j $\wedge$ x $\in$ G $\wedge$ y $\in$ G)
+
+/-- Conjecture 7.1. A flag one-layered family has at most m-r+1 layers. -/
+theorem main :
+    $\forall$ m r N : $\N$, 1 $\le$ r $\to$ r $\le$ m $\to$ $\forall$ L : Layers m N,
+      IsOneLayered r L $\to$ IsFlagFamily r L $\to$ N + 1 $\le$ m - r + 1 := by
+  sorry
+
+end OMA.S_arxiv_2611_08071
+\end{leancode}
+
+\paragraph{Relation to the paper.} The formal statement matches Conjecture~\ref{conj:bm} exactly. The ground set is \code{Fin m}, and a layering is a function from \code{Fin (N+1)} to families of subsets. The first three conjuncts of \code{IsOneLayered} say that the layers are nonempty, $r$-uniform and pairwise disjoint, so their union is a set of $r$-subsets partitioned into $N+1$ nonempty layers. The last conjunct says that for every nonempty $S$ the set of indices $t$ with \code{Seen L S t} is order-convex, that is, an interval (possibly empty). \code{IsFlagFamily} is the paper's flag condition with the co-occurrence graph written out. The hypotheses $1\le r\le m$ are the paper's standing assumptions, and the conclusion $N+1\le m-r+1$ is the bound on the number of layers. Natural-number subtraction is harmless because $r\le m$. A disproof of \code{main} therefore refutes Conjecture~\ref{conj:bm} itself, not an artifact of the formalization.
+
+\paragraph{What is not refuted.} The witness has $r=3$ and says nothing about the open case $r=2$. It is not the distance layering of a normal flag complex. Its downward closure is not even a flag complex: any four core vertices $A_i,B_j,C_k,D_l$ from different classes (Section~\ref{sec:proof}) are pairwise adjacent, but no facet contains $\{A_i,B_j,C_k\}$. The Adiprasito--Benedetti theorem \cite{AB2014} is therefore unaffected. Lemma~7.2 and Main Theorem~E of \cite{BM2026} lose the hypothesis their proofs rely on. The counterexample does not show that their conclusions are false.
+
+The submitted file proves
+\begin{leancode}
+theorem OMA.disproof : $\neg$ (type_of% @OMA.S_arxiv_2611_08071.main) := by
+  intro bound
+  have := bound 30 3 28 (by decide) (by decide) _ Arxiv261108071.oneLayered
+    Arxiv261108071.flagFamily
+  omega
+\end{leancode}
+Specialising the bound to $m=30$, $r=3$, $N=28$ and the explicit layering gives $29\le 28$, which \code{omega} refutes.
+
+\section{The counterexample and the structure of the proof}\label{sec:proof}
+
+\paragraph{The witness.} All indices are zero-based, as in the Lean file. There are four core classes $A,B,C,D$ of six vertices each and six label vertices. In \code{Fin 30}, \code{core c i} $=6c+i$ for $c\in\{0,1,2,3\}$ and $i\in\{0,\dots,5\}$, and \code{label r} $=24+r$. The six rows $r$ are the pairs of classes with an offset $b_r$:
+\begin{center}
+\begin{tabular}{lcccccc}
+\toprule
+row $r$ & 0 & 1 & 2 & 3 & 4 & 5\\
+\midrule
+classes $XY$ & $AB$ & $AC$ & $AD$ & $BC$ & $BD$ & $CD$\\
+label $z_r$ & 24 & 25 & 26 & 27 & 28 & 29\\
+offset $b_r$ (\code{offset}) & 0 & 6 & 12 & 12 & 6 & 18\\
+occupied layers & 0--10 & 6--16 & 12--22 & 12--22 & 6--16 & 18--28\\
+\bottomrule
+\end{tabular}
+\end{center}
+The facets are $F_r(i,j)=\{X_i,Y_j,z_r\}$ (\code{facet r i j}) for all rows $r$ and all $i,j\in\{0,\dots,5\}$, and $F_r(i,j)$ is placed in layer $b_r+i+j$. In the file this reads
+\begin{leancode}
+private noncomputable def layers : Layers 30 28 := by
+  classical
+  exact fun t => Finset.univ.filter fun F => $\exists$ r i j : Fin 6,
+    F = facet r i j $\wedge$ t.val = offset r + i.val + j.val
+\end{leancode}
+This gives 216 facets in 29 layers. The layer sizes are $1,2,\dots,11$, then $12$ seven times, then $11,\dots,1$. The IRSI note uses one-based indices and layer $b_r+i+j-2$, which describes the same family.
+
+\paragraph{Basic facts.} Lemmas \code{core_eq}, \code{core_ne_label} and \code{label_eq} show that the encoding is injective. \code{core_mem} and \code{label_mem} describe exactly which vertices lie in a facet. \code{facet_card} gives $|F_r(i,j)|=3$. \code{core_unique} says that a facet contains at most one vertex of each class.
+
+\paragraph{Nonempty and disjoint layers.} \code{covers} (by \code{decide}) shows that every $t\le 28$ lies in some row range $[b_r,b_r+10]$. \code{split_sum} writes $t-b_r$ as $i+j$ with $i,j\le 5$, which gives \code{occupied}. For \code{separated}, a facet determines its row through its label and then its two indices through \code{core_mem}, so it lies in only one layer.
+
+\paragraph{The interval condition.} Let $S$ be nonempty, and let $S\subseteq F\in L_t$ and $S\subseteq G\in L_w$ with $t\le u\le w$. The proof of \code{oneLayered} splits into two cases.
+\begin{itemize}
+\item \emph{Same row} (\code{within_row}). Write $F=F_r(i,j)$ and $G=F_r(p,q)$. Choose $x$ between $\min(i,p)$ and $\max(i,p)$ and $y$ between $\min(j,q)$ and $\max(j,q)$ with $b_r+x+y=u$ (again by \code{split_sum}). Then $F_r(x,y)\supseteq S$, because a core vertex of $S$ in class $X$ forces $i=p$, and hence $x=i$, and likewise for $Y$.
+\item \emph{Different rows.} Labels belong to one row only, so a vertex shared by $F$ and $G$ is a core vertex of a class incident to both rows (\code{shared_vertex}). Two distinct rows share at most one class (\code{commonClass}, by \code{decide}), and \code{core_unique} then gives $S=\{X_h\}$ for a single core vertex. The three rows incident to a class have offsets $f,f+6,f+12$ with $f=0$ for $A,B$ and $f=6$ for $C,D$ (\code{firstOffset}, \code{offset_blocks}). So $X_h$ occurs in every layer of $[f+h,f+h+17]$ (\code{core_seen}), and both $t$ and $w$ lie in this range (\code{core_bounds}).
+\end{itemize}
+
+\paragraph{Flagness.} In \code{flagFamily}, suppose that $C\supseteq F_r(i,j)$ with $|C|=4$ and all pairs of $C$ co-occur in facets. Each $v\in C$ other than $z_r$ co-occurs with $z_r$, so it lies in a facet of row $r$ and is a core vertex of one of the two classes of row $r$. Two distinct vertices of one class never co-occur (\code{core_unique}), so $v$ is the vertex of $F_r(i,j)$ in that class (\code{uniqueInClique}). Hence $C\subseteq F_r(i,j)$, which contradicts $4\le 3$ by \code{Finset.card_le_card}.
+
+The file has 34 top-level declarations. It contains no \code{sorry}, \code{admit}, \code{native_decide}, \code{set_option} or \code{axiom} declarations. All finite case checks use \code{decide} on statements about \code{Fin 4} and \code{Fin 6}. The proof never enumerates \code{Finset (Fin 30)}.
+
+\section{Verification and status}
+
+The file was submitted to Left to Solve as PR~\#183648 (\url{https://github.com/lefttosolve2/open-math-agents/pull/183648}, opened 2 December 2026, head commit \code{4fd67b4}). Its current status is tracked at \url{https://aliuyar.dev/math/benedetti-menara-flag-layered-counterexample-lean4/}.
+
+The local evidence is as follows. The archived file \code{lean/arxiv-2611.08071.lean} (SHA-256 \code{ca9ef1f2...a4803}) is byte-identical to \code{proofs/arxiv-2611.08071.lean} in the PR head commit. During development, compiled \code{.olean} files of this file were produced, but no build log or axiom output was saved then. For this note, the file was compiled again on 2 December 2026 with Lean~4.33.1 and Mathlib commit \code{0df444a3} against an unchanged copy of the statement file. The compilation finished with exit code 0 and no messages. \code{\#print axioms OMA.disproof} reported \code{[propext, Classical.choice, Quot.sound]}. The repository's static gate \code{tools/lint.py} returned \code{"ok": true} with no errors. The development folder also contains a Python script that rebuilds the 29 layers and checks the two hypotheses by direct subset tests. This script passed again on the same day, but it is not part of the formal evidence. This is a local Lean build and has not been independently reviewed; the Left to Solve checker's verdict is not claimed here.
+
+\section{Provenance and credits}
+
+The mathematical counterexample is due to the IRSI note cited above. The PR body attributes it as follows: ``Witness: 30 vertices, 29 nonempty layers, 216 triples (violating $29 \le 28$), attributed to the unverified IRSI note (\url{https://irsi.ai/notes/flag-layered-family/}, Nov 2026)''. The file header records: ``Attribution: Formalizes the 30-vertex, 29-layer, 216-triple witness from the IRSI note (\url{https://irsi.ai/notes/flag-layered-family/}, Nov 2026)''. The PR body and the file header also describe the submission as the first machine-checked disproof. That priority claim has not been checked, and this note does not make it.
+
+The Lean proof was produced with AI coding agents operated by the author. The PR body records the agent as \code{codex} and the model as \code{gpt-6.2-astra}. The file header lists no adapted third-party Lean code. The proof uses Mathlib and the Left to Solve statement file. The conjecture, its definitions and its motivation are due to Benedetti and Menara \cite{BM2026}.
+
+\begin{thebibliography}{9}
+
+\bibitem{AB2014}
+K.~A.~Adiprasito and B.~Benedetti, \emph{The Hirsch conjecture holds for normal flag complexes}, Math.\ Oper.\ Res.\ \textbf{39} (2014), no.~4, 1340--1348, \href{https://doi.org/10.1287/moor.2014.0661}{doi:10.1287/moor.2014.0661}.
+
+\bibitem{BM2026}
+B.~Benedetti and G.~Menara, \emph{Diameter bounds for complexes that are close to flag or close to normal}, \href{https://arxiv.org/abs/2611.08071}{arXiv:2611.08071}, 2026.
+
+\bibitem{Santos2013}
+F.~Santos, \emph{Recent progress on the combinatorial diameter of polytopes and simplicial complexes}, TOP \textbf{21} (2013), no.~3, 426--460, \href{https://doi.org/10.1007/s11750-013-0295-7}{doi:10.1007/s11750-013-0295-7}.
+
+\end{thebibliography}
+
+\end{document}

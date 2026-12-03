@@ -1,0 +1,20 @@
+\section{Bounded signed prefixes: reordering defeats the fixed-order construction}
+\label{sec:komlos-signed-prefixes}
+
+\paragraph{Source.} Question~4.1 of Lawrence Hollom, \emph{Proving the Koml\'os conjecture slowly} \cite{komlos-signed-prefixes-Hollom}. Left to Solve problem \code{arxiv-2611.03427} (\url{https://lefttosolve.com/p/arxiv-2611.03427}).
+
+\paragraph{Statement.} Is there a constant $C$ such that for every $d,n$ and all $v_1,\dots,v_n\in\mathbb R^d$ with $\|v_i\|_2\le1$ there are an ordering and signs $\varepsilon_i\in\{\pm1\}$ for which every prefix of the signed sum has sup norm at most $C$? Write $R(V)$ for the optimal prefix height of a family $V$. Hollom proves the Koml\'os-type endpoint bound $18\sqrt3$ for the final sum and shows, via a recursive construction of Kintali, that no constant works for a \emph{prescribed} order.
+
+\paragraph{What was established.} Reordering defeats Kintali's fixed-order construction, every family has an order of height $O(\log n)$ independent of the dimension, and Hadamard, projective-plane and graph-incidence families have height below $3$.
+Items~1--4 and the hand proof in item~5 are \emph{argued on paper, not machine-checked}.
+\begin{enumerate}
+\item \emph{Reordering defeats the fixed-order construction.} At recursion depth $r$ Kintali's family $V_r$ has exactly one vector type of odd multiplicity and all entries of modulus $2^{-r/2}$, so pairing identical vectors with opposite signs gives $R(V_r)=2^{-r/2}$ exactly, against height $2^{r/2-1}$ in the prescribed order. With private coordinates, $R\big((av_i,be_i)_i\big)=\max\{aR(V),b\}$, which also disposes of the private-coordinate modification.
+\item \emph{A dimension-free logarithmic bound.} Signing first by the endpoint theorem and then splitting each block into two equal halves by the endpoint theorem applied to pair differences yields an order of height at most $(\lceil\log_2n\rceil+1)\cdot18\sqrt3$ for every family. A dyadic sawtooth example shows that the midpoint conditions alone allow this logarithmic accumulation.
+\item \emph{Bounded infinite families.} Normalized Sylvester--Hadamard matrices of every order $2^m$ and the line-incidence matrices of the projective planes over $\mathbb F_{2^m}$ (weights $1/\sqrt{q+1}$) both have $R<3$, by explicit Walsh-character orders and signs; edge-incidence vectors $\pm e_u/\sqrt2\pm e_v/\sqrt2$ of any graph have $R\le\sqrt2$ by Euler-trail signing, expanders included.
+\item \emph{Structure.} $R$ of a disjoint union is the maximum of the parts; families of pairs with small differences satisfy $R(V)\le B+R((p_j-q_j)_j)$, so by Banaszczyk's theorem \cite{komlos-signed-prefixes-Banaszczyk} perturbations of size $\eta$ with $\eta\sqrt{\log 2d}$ bounded cannot diverge. Conversely, a uniform bound for all fixed-amplitude shared perturbations is \emph{equivalent} to the question. A dimension-free Steinitz bound $L$ for zero-sum families in this mixed norm would give $C=L+18\sqrt3$.
+\item \emph{Exact optima.} A memoized recurrence over signed partial states gives exact free-order optima for small families (Walsh order $8$, the regular simplex in $\mathbb R^7$, the Fano plane, $K_4$ incidences, perturbed Kintali level~1); for the Walsh matrix of order $8$ a hand proof shows that every signed order has a prefix of height at least $5/\sqrt8$. \emph{Exact computation, standard-library Python.}
+\end{enumerate}
+
+\paragraph{What remains open.} A universal constant, or a family with unbounded $R$. Equivalently, up to a factor of three in the constant: for some universal $L$, a path of full signings with $\|Ax\|_\infty\le L$ that joins $x$ to $-x$ flipping each coordinate once. The endpoint theorem gives the existence of good antipodes but not a connecting path.
+
+\paragraph{Working folder.} \code{66-lts-bh-fdr-gaussian/target_2611_03427} (\code{phase1_search.py}).

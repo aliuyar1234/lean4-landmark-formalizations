@@ -26,40 +26,43 @@
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
 
 \lstnewenvironment{leancode}{%
   \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
 }{}
 
-\title{\textbf{Machine-Checked Formalization of the Pham--Zakharov $N^{1/4+o(1)}$ Bound for Non-Averaging and Non-Dividing Sets (Erd\H{o}s Problems 186 and 131) in Lean 4}}
+\title{\textbf{Lean 4 Proofs of the Pham--Zakharov $N^{1/4+o(1)}$ Upper Bound for Non-Averaging and Non-Dividing Sets (Variants of Erd\H{o}s Problems 186 and 131)}}
 \author{Ali Uyar\\
 \small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
-\date{November 2026}
+\date{November 2026\\ \small Revised December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We present a complete, machine-checked Lean~4 formalization of the landmark 2024 theorem of Huy Tuan Pham and Dmitrii Zakharov resolving the Erd\H{o}s--Straus non-averaging set problem (Erd\H{o}s Problem~186) and its corollary for non-dividing sets (Erd\H{o}s Problem~131). A subset $A \subseteq \{1, \dots, N\}$ is \emph{non-averaging} if no element $a \in A$ equals the arithmetic mean of two or more other elements of $A$, and \emph{non-dividing} if no element divides the sum of a nonempty subset of other elements. Matching Bosznay's 1989 lower bound $N^{1/4 - o(1)}$ up to the $o(1)$ term in the exponent, Pham and Zakharov proved that every non-averaging subset of $\{1, \dots, N\}$ has cardinality at most $N^{1/4 + o(1)}$. Our Lean~4 suite directly proves both root targets \code{Erdos186.erdos_186.variants.pham_zakharov} (PR~\#38560, merged, 4{,}354 lines) and \code{Erdos131.erdos_131.variants.pham_zakharov} (PR~\#38789, merged, 4{,}384 lines), totaling 8{,}738 lines and 1{,}382 cataloged declarations with zero \code{sorry}, zero \code{native_decide}, and only the standard Lean~4 kernel axioms \code{[propext, Classical.choice, Quot.sound]}. This companion report details the mathematical architecture uniting discrete John's theorem, Bilu-type structural theory, Conlon--Fox--Pham subset-sum progressions, and high-dimensional convex-position dimension descent.
+We prove in Lean~4 two Left to Solve targets from the \code{FormalConjectures} library, \code{Erdos186.erdos_186.variants.pham_zakharov} and \code{Erdos131.erdos_131.variants.pham_zakharov}. Both are formal statements of the 2024 upper bound of Huy Tuan Pham and Dmitrii Zakharov \cite{PhamZakharov2024}: every non-averaging subset of $\{1, \dots, N\}$ has at most $N^{1/4 + o(1)}$ elements. A subset $A \subseteq \{1, \dots, N\}$ is \emph{non-averaging} if no element of $A$ is the arithmetic mean of two or more other elements of $A$, and \emph{non-dividing} if no element divides the sum of a nonempty subset of the other elements; every non-dividing set is non-averaging. For non-averaging sets the bound is sharp in the exponent because of Bosznay's lower bound $F(N) \gg N^{1/4}$ \cite{Bosznay1989}. For non-dividing sets it is not sharp: it answers Erd\H{o}s's question in Problem~131 negatively, but the order of growth there is $N^{1/5 + o(1)}$ (see \url{https://www.erdosproblems.com/131}). Both proofs (PR~\#38560 and PR~\#38789) were accepted by the Left to Solve Lean checker and merged. The two proof files have 4{,}354 and 4{,}384 lines but share the same engine; they contain 4{,}396 distinct lines in total. The engine, which formalizes the Pham--Zakharov and Conlon--Fox--Pham argument (discrete John's theorem, Bilu-type structure, Conlon--Fox--Pham subset sums, convex-position dimension descent), is adapted under Apache-2.0 from Pedro Bessa's (\code{@nijv}) Open Math Agents PR~\#28768; our new code states the bound for subsets of $\{1,\dots,N\}$ and connects it to both variant targets, including the passage from non-dividing to non-averaging sets and an explicit $o(1)$ witness for Problem~131.
 \end{abstract}
 
 \section{Mathematical Background and Formalized Statements}
 
 \subsection{The Erd\H{o}s--Straus Non-Averaging and Non-Dividing Problems}
-A finite set of integers $A \subseteq \{1, \dots, N\}$ is called \emph{non-averaging} (Erd\H{o}s Problem~186, posed by Erd\H{o}s and Straus in 1970 \cite{ErdosStraus1970}) if no $a \in A$ can be written as the average of a subset $T \subseteq A \setminus \{a\}$ with $|T| \ge 2$, i.e.,
+A finite set of integers $A \subseteq \{1, \dots, N\}$ is called \emph{non-averaging} (Erd\H{o}s Problem~186, originally due to Straus; see \url{https://www.erdosproblems.com/186}) if no $a \in A$ can be written as the average of a subset $T \subseteq A \setminus \{a\}$ with $|T| \ge 2$, i.e.,
 \[
 \sum_{x \in T} x \neq |T| \cdot a \qquad \text{for all } a \in A \text{ and } T \subseteq A \setminus \{a\} \text{ with } |T| \ge 2.
 \]
 A closely related notion is a \emph{non-dividing} set (Erd\H{o}s Problem~131), where no element $a \in A$ divides $\sum_{x \in T} x$ for any nonempty subset $T \subseteq A \setminus \{a\}$. Every non-dividing set is immediately non-averaging, because $\sum_{x \in T} x = |T| \cdot a$ implies $a \mid \sum_{x \in T} x$.
 
-Writing $F_{186}(N)$ and $F_{131}(N)$ for the maximum cardinalities of non-averaging and non-dividing subsets of $\{1, \dots, N\}$, respectively, Straus constructed non-averaging sets of size $\exp(c \sqrt{\log N})$, Abbott improved this to $N^{1/10}$, and Bosznay \cite{Bosznay1989} achieved the sharp polynomial lower bound $F_{186}(N) \gg N^{1/4}$ (up to lower-order factors). On the upper-bound side, Erd\H{o}s and S\'ark\"ozy obtained $O(\sqrt{N \log N})$, Erd\H{o}s and Straus conjectured $o(N^{1/2})$, and Conlon, Fox, and Pham \cite{CFP2021} developed powerful additive subset-sum structure theorems to improve the exponent below $1/2$. In October 2024, Huy Tuan Pham and Dmitrii Zakharov \cite{PhamZakharov2024} resolved the exponent completely.
+Write $F_{186}(N)$ and $F_{131}(N)$ for the maximum cardinalities of non-averaging and non-dividing subsets of $\{1, \dots, N\}$, respectively, so that $F_{131}(N) \le F_{186}(N)$. The following summary of earlier bounds follows \url{https://www.erdosproblems.com/186} and \url{https://www.erdosproblems.com/131}. Straus proved $F_{131}(N) > \exp\bigl((\sqrt{2/\log 2}+o(1))\sqrt{\log N}\bigr)$, and Bosznay \cite{Bosznay1989} proved $F_{186}(N) \gg N^{1/4}$. On the upper-bound side, Erd\H{o}s and S\'ark\"ozy obtained $F_{186}(N) \ll (N \log N)^{1/2}$, Conlon, Fox and Pham improved this, and Pham and Zakharov \cite{PhamZakharov2024} proved $F_{186}(N) \le N^{1/4+o(1)}$, so $\log F_{186}(N)/\log N \to 1/4$. Their main tool is the structure theorem for subset sums of Conlon, Fox and Pham \cite{CFP2021}. For non-dividing sets, Erd\H{o}s, Lev, Rauzy, S\'andor and S\'ark\"ozy proved $F_{131}(N) < 3N^{1/2}+1$, and Erd\H{o}s asked whether $F_{131}(N) > N^{1/2-o(1)}$. The Pham--Zakharov bound answers this negatively. It is not sharp for non-dividing sets: Erd\H{o}s credits Csaba with $F_{131}(N) \gg N^{1/5}$, and \url{https://www.erdosproblems.com/131} links a formalised proof of $F_{131}(N) \le N^{1/5+o(1)}$, so the order of growth there is $N^{1/5+o(1)}$. That sharper bound is not part of this work.
 
 \begin{theorem}[Pham--Zakharov {\cite[Theorem~1]{PhamZakharov2024}}]
 Every non-averaging subset $A \subseteq \{1, \dots, N\}$ satisfies $|A| \le N^{1/4 + o(1)}$ as $N \to \infty$. Consequently, both $F_{186}(N) \le N^{1/4 + o(1)}$ and $F_{131}(N) \le N^{1/4 + o(1)}$.
 \end{theorem}
+The second inequality is immediate from the first, since every non-dividing set is non-averaging.
 
 \subsection{Formalized Target Statements}
-Cluster~14 provides direct root proofs of both theorems from \code{FormalConjectures}:
+Cluster~14 contains direct proofs, in Lean~4 \cite{Lean4} with Mathlib \cite{Mathlib}, of the following two Left to Solve targets from \code{FormalConjectures} (\url{https://lefttosolve.com/p/Erdos186.erdos_186.variants.pham_zakharov} and \url{https://lefttosolve.com/p/Erdos131.erdos_131.variants.pham_zakharov}). Both are \code{variants} declarations recording the Pham--Zakharov upper bound; neither is the main statement of the corresponding problem. In particular, the main Left to Solve target \code{Erdos186.erdos_186} (the full statement $\log F(N)/\log N \to 1/4$, which also needs Bosznay's lower bound) is not proved here; Left to Solve records it as closed by \code{steveDOTdigital} via a reduction, with contributors \code{GiridhariPradeep} and \code{nijv}.
 \begin{leancode}
 -- FormalConjectures/ErdosProblems/186.lean
 theorem erdos_186.variants.pham_zakharov :
@@ -78,7 +81,7 @@ to witness the existential $o(1)$ formulation of \code{erdos_131.variants.pham_z
 
 \section{Formalization Architecture and Proof Engineering}
 
-The shared formalization core inside namespace \code{E186} (with inner namespaces \code{M4} and \code{m5}) implements the entire additive-combinatorial and convex-geometric pipeline of Pham--Zakharov \cite{PhamZakharov2024} and Conlon--Fox--Pham \cite{CFP2021} through six clean modular interfaces wired together in \code{pz_nonavg_upper} (Table~\ref{tab:arch-14}).
+The shared formalization core inside namespace \code{E186} (with inner namespaces \code{M4} and \code{m5}) implements the additive-combinatorial and convex-geometric argument of Pham--Zakharov \cite{PhamZakharov2024} and Conlon--Fox--Pham \cite{CFP2021} through six modular interfaces wired together in \code{pz_nonavg_upper} (Table~\ref{tab:arch-14}). This core is Pedro Bessa's (\code{@nijv}) formalization (Remark~\ref{rem:prov-14}), described here as used in our files.
 
 \begin{table}[ht]
 \centering
@@ -115,24 +118,26 @@ Connecting discrete geometry to additive subset sums proceeds through three incr
 \end{itemize}
 
 \subsection{Convex-Position Dichotomy and Dimension Descent}
-The crucial breakthrough of Pham and Zakharov \cite{PhamZakharov2024} converts the non-averaging condition into a discrete convex-position constraint and iterates a dimension-reducing volume gain:
+The key step of Pham and Zakharov \cite{PhamZakharov2024} converts the non-averaging condition into a discrete convex-position constraint and iterates a dimension-reducing volume gain:
 \begin{itemize}
   \item \textbf{$\delta$-convex position (\code{DCP}, \code{M6O}, \code{nd1}):} A finite lattice set $A \subset \Z^d$ satisfies \code{DCP} at parameter $\delta$ if every $a \in A$ admits a nonzero separating functional $u \in \R^d$ placing at most $\delta |A|$ points of $A$ in the half-space $\{x : \langle u, x - a \rangle \ge 0\}$. In dimension $d = 1$, picking the median immediately forbids \code{DCP} whenever $\delta < 1/2$ (\code{nd1} / \code{g_m6_one}).
   \item \textbf{High-dimensional convex concentration (\code{M6L}, \code{lc1}, \code{g_m6_conv}):} For every $d \ge 2$ and $\varepsilon > 0$, theorem \code{lc1} proves that any $\delta$-convex set $A \subset [-1, 1]^d$ of size at least $2/\delta$ admits a scale $\eta \in [\delta, \delta^{\tau}]$, a center $z \in \R^d$, and a bounded symmetric convex body $K$ containing an $r \delta^{1/d}$-box with $\mathrm{vol}(K) \le \eta 2^d$ capturing a disproportionate fraction of $A$:
   \[
   |A \cap (z + K)| \ge \eta^{\frac{d-1}{d+1} + \varepsilon} |A|.
   \]
-  This exponent $(d-1)/(d+1)$ is the geometric engine behind the final $1/4$ exponent (since at $d = 2$ and via box-to-GAP recursion the threshold stabilizes at $1/4$).
+  The descent tracks the exponent function \code{m60}, defined by $\mathrm{m60}(d) = (d-1)/(d+1)$ for $d \ge 2$ and $\mathrm{m60}(d) = 1/4$ for $d \le 1$; the final bound uses the value $1/4$ at $d = 1$.
   \item \textbf{Recursive dimension descent (\code{m69}, \code{m6o}, \code{m6ch}, \code{pz_nonavg_upper}):} Packaging the recursion invariants in structures \code{m69} and \code{m6o}, theorem \code{pz_nonavg_upper} lifts a non-averaging subset $P \subseteq \{1, \dots, N\}$ into structured progressions via \code{cst}, translates non-averaging into \code{DCP} via subset-sum cancellation, and applies \code{g_m6_conv} and \code{g_dj} to shrink the ambient volume-to-cardinality exponent until reaching a $1$-dimensional contradiction with \code{g_m6_one}. This yields $|P| \le N^{1/4 + \varepsilon}$ for every $\varepsilon > 0$ and all large $N$.
 \end{itemize}
 
-\begin{remark}[Upstream Provenance]
-As explicitly stated in the module headers of both \code{Erdos186.erdos_186.variants.pham_zakharov.lean} and \code{Erdos131.erdos_131.variants.pham_zakharov.lean}, the core Pham--Zakharov / Conlon--Fox--Pham formalization (\code{E186}) is adapted under Apache-2.0 from \code{proofs/Erdos186.erdos_186.R1.H2.lean} by Pedro Bessa (\code{@nijv}, Open Math Agents PR~\#28768) and extended to direct root proofs of both \code{Erdos186.erdos_186.variants.pham_zakharov} and \code{Erdos131.erdos_131.variants.pham_zakharov}.
+\begin{remark}[Upstream Provenance]\label{rem:prov-14}
+The module headers of both \code{Erdos186.erdos_186.variants.pham_zakharov.lean} and \code{Erdos131.erdos_131.variants.pham_zakharov.lean} state: ``Core Pham-Zakharov / Conlon-Fox-Pham formalization (\code{E186}) adapted under Apache-2.0 from \code{proofs/Erdos186.erdos_186.R1.H2.lean} by Pedro Bessa (@nijv, PR \#28768).'' Bessa's file (4{,}301 lines) proves step \code{Erdos186.erdos_186.R1.H2} of the reduction for the main problem \code{Erdos186.erdos_186}. A line diff shows that 4{,}289 of the 4{,}354 lines of our Problem~186 file are taken unchanged from it. Our changes are: replacing his final theorem \code{h2h} (stated for the reduction step) by \code{pz_nonavg_upper} (stated for subsets of $\{1,\dots,N\}$, including the case of small sets), and the two \code{OMA.solution} wrappers described in Section~1.2. Together these amount to roughly 100 new lines.
 \end{remark}
+
+\paragraph{Provenance.} The wrapper code was produced with AI coding agents operated by the author; both PR bodies record the agent and model as ``Agent: t3-code / Model: gpt-6.2-astra''. The PR bodies name no further contributors. The adapted engine is credited above.
 
 \section{Verification Audit and Artifact Ledger}
 
-Table~\ref{tab:ledger-14} records both merged PRs in Cluster~14.
+Table~\ref{tab:ledger-14} records both merged PRs in Cluster~14. The two files share the \code{E186} engine, so their line and declaration counts must not be added: they differ only in the import line and in \code{OMA.solution}, and together contain 4{,}396 distinct lines.
 
 \begin{table}[ht]
 \centering
@@ -142,45 +147,40 @@ Table~\ref{tab:ledger-14} records both merged PRs in Cluster~14.
 \toprule
 PR & Target Problem ID & Lean Lines & Decls & Status \\
 \midrule
-\href{https://github.com/lefttosolve2/open-math-agents/pull/38560}{\#38560} & \code{Erdos186.erdos_186.variants.pham_zakharov} & 4{,}354 & 691 & Merged (Direct Root) \\
-\href{https://github.com/lefttosolve2/open-math-agents/pull/38789}{\#38789} & \code{Erdos131.erdos_131.variants.pham_zakharov} & 4{,}384 & 691 & Merged (Direct Root) \\
+\href{https://github.com/lefttosolve2/open-math-agents/pull/38560}{\#38560} & \code{Erdos186.erdos_186.variants.pham_zakharov} & 4{,}354 & 691 & Merged \\
+\href{https://github.com/lefttosolve2/open-math-agents/pull/38789}{\#38789} & \code{Erdos131.erdos_131.variants.pham_zakharov} & 4{,}384 & 691 & Merged \\
 \midrule
-Total & 2 direct root theorems & 8{,}738 & 1{,}382 & All Merged \\
+Distinct & shared engine + two wrappers & 4{,}396 & --- & \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{Soundness and Axiom Audit.}
-Static auditing and Lean~4 kernel verification across both proof files confirm:
+The evidence for both proof files is the following:
 \begin{itemize}
-  \item \textbf{Direct root proofs:} \code{has_direct_root_proof = true}; both \code{Erdos186.erdos_186.variants.pham_zakharov} and \code{Erdos131.erdos_131.variants.pham_zakharov} are directly proved by \code{OMA.solution}.
+  \item \textbf{Direct proofs of the variant targets:} in each file, \code{OMA.solution} proves the corresponding \code{variants.pham_zakharov} statement directly, without a reduction.
   \item \textbf{Zero gaps or unsafe shortcuts:} 0 occurrences of \code{sorry}, 0 occurrences of \code{admit}, 0 occurrences of \code{native_decide}, and 0 custom \code{axiom} declarations in either file.
-  \item \textbf{Standard logical foundation:} Verified strictly within the standard Lean~4 + \code{Mathlib} kernel axioms \code{[propext, Classical.choice, Quot.sound]}.
-  \item \textbf{Repository status:} Both PR~\#38560 and PR~\#38789 were merged on 2026-11-28 and archived in \code{14-pham-zakharov-non-averaging}.
+  \item \textbf{Axioms:} a local \code{\#print axioms} audit of each file reports that \code{OMA.solution} depends only on \code{[propext, Classical.choice, Quot.sound]}.
+  \item \textbf{Status:} both PR~\#38560 and PR~\#38789 were accepted by the Left to Solve Lean checker and merged on 2026-11-28.
+  \item \textbf{Credit on Left to Solve:} Left to Solve records PR~\#38789 as the solution of \code{Erdos131.erdos_131.variants.pham_zakharov}. For \code{Erdos186.erdos_186.variants.pham_zakharov}, its solution record instead names a reduction route by \code{B221393} (PR~\#21133, contributors \code{Albin0903} and \code{dito94}), although PR~\#38560 was merged earlier.
 \end{itemize}
 
 \begin{thebibliography}{9}
 
 \bibitem{PhamZakharov2024}
-H.~T.~Pham and D.~Zakharov, \emph{Sharp bound for the Erd\H{o}s--Straus non-averaging set problem}, arXiv:2410.14624 (2024).
+H.~T.~Pham and D.~Zakharov, \emph{Sharp bound for the Erd\H{o}s--Straus non-averaging set problem}, Geom.\ Funct.\ Anal.\ \textbf{35} (2025), no.~6, 1712--1738, \href{https://doi.org/10.1007/s00039-025-00728-8}{doi:10.1007/s00039-025-00728-8}; arXiv:2410.14624.
 
 \bibitem{CFP2021}
 D.~Conlon, J.~Fox, and H.~T.~Pham, \emph{Subset sums, completeness and colorings}, arXiv:2104.14766 (2021).
 
 \bibitem{Bosznay1989}
-A.~P.~Bosznay, \emph{On the lower estimation of non-averaging sets}, Acta Math.\ Hungar.\ \textbf{53} (1989), 155--157.
-
-\bibitem{ErdosStraus1970}
-P.~Erd\H{o}s and E.~G.~Straus, \emph{Non-averaging sets II}, in Combinatorial Theory and its Applications II, Colloq.\ Math.\ Soc.\ J\'anos Bolyai \textbf{4}, North-Holland, 1970, pp.~405--411.
-
-\bibitem{Erdos186}
-T.~F.~Bloom (ed.), \emph{Erd\H{o}s Problems \#131 and \#186}, \url{https://www.erdosproblems.com/186} and \url{https://www.erdosproblems.com/131}.
+\'A.~P.~Bosznay, \emph{On the lower estimation of non-averaging sets}, Acta Math.\ Hungar.\ \textbf{53} (1989), 155--157, \href{https://doi.org/10.1007/BF02170066}{doi:10.1007/BF02170066}.
 
 \bibitem{Lean4}
-L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in CADE-28, LNCS 12699, Springer, 2021, pp.~625--635.
+L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in CADE-28, LNCS 12699, Springer, 2021, pp.~625--635, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
 
 \bibitem{Mathlib}
-The mathlib Community, \emph{The Lean mathematical library}, in CPP 2020, ACM, 2020, pp.~367--381.
+The mathlib Community, \emph{The Lean mathematical library}, in CPP 2020, ACM, 2020, pp.~367--381, \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
 
 \end{thebibliography}
 

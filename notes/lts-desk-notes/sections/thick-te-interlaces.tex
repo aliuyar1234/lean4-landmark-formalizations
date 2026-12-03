@@ -1,0 +1,20 @@
+\section{Thick te-interlaces: the Lean characterization from the Choi--Vall\'ee classification}
+\label{sec:thick-te-interlaces}
+
+\paragraph{Source.} Patrick Chervet, Roland Grappe and Mathieu Vall\'ee \cite{thick-te-interlaces-CGV}, arXiv:2504.05930, Conjecture~3.8. Left to Solve problem \code{arxiv-2504.05930} (\url{https://lefttosolve.com/p/arxiv-2504.05930}). The mathematics is settled: Choi and Vall\'ee \cite[Corollary~1.2]{thick-te-interlaces-CV} classify these matrices in every dimension.
+
+\paragraph{Statement.} A set of linearly independent $\{0,\pm1\}$ vectors is a \emph{te-interlace} if its matrix is totally equimodular (for every set of independent rows, all nonzero maximal minors have the same absolute value), it is not totally unimodular, and every pair of its vectors is a te-lace. A full-dimensional te-interlace of size $\ell$ is \emph{thick} if $|\det A|=2^\ell$. Conjecture~3.8: up to permuting and resigning rows and columns, the only full-dimensional thick te-interlaces are two explicit matrices $M_4$ and $M_6$. The Lean statement \code{OMA.S_arxiv_2504_05930.main} is the characterization ``$A$ is a full-dimensional thick te-interlace if and only if $A$ is equivalent to $M_4$ or $M_6$'', with the row-wise predicates written out for injective row selections.
+
+\paragraph{What was established.} We derive the exact Lean statement from the Choi--Vall\'ee classification.
+\begin{enumerate}
+\item \emph{From the Lean predicate to the minor profile.} Every full-dimensional thick te-interlace of order $n\ge2$ is a $\pm1$ matrix, $n$ is even with $n\ge4$, and every nonzero $k\times k$ minor with $1\le k<n$ has absolute value exactly $2^{k-1}$. The proof normalises an anchor row and column, so that $\det A=(-2)^{n-1}\det C$ for a binary core $C$ with $|\det C|=2$, and then tracks the unique binary affine relation among the rows, using only Cramer's rule, basis exchange and parity. Conversely this profile implies the full Lean predicate. Jacobi's complementary-minor identity shows that $4A^{-1}$ is again a thick $\pm1$ matrix, and the normalised core is complement minimally non-totally-unimodular.
+\item \emph{Classification.} With these hypotheses in place, Proposition~4.4 of \cite{thick-te-interlaces-CV} (which rests on the excluded minors for binary-or-ternary matroids \cite{thick-te-interlaces-MOOW}) gives $n\in\{4,6\}$. A weight argument shows that the core is equivalent to $I+P_{n-1}$ with $P$ a cyclic permutation matrix, and explicit row orders identify the lifts with the staged $M_4$ and $M_6$ entry for entry.
+\item \emph{Reverse implication.} An exact integer computation checks every row subset of $M_4$ and $M_6$ ($\det M_4=16$, $\det M_6=-64$; numbers of nonzero minors of sizes $0,\dots,n$: $1,16,24,16,1$ and $1,36,120,180,120,36,1$), and invariance under signed permutations extends this to both orbits.
+\item \emph{Inverse conditions are not enough.} For every even $n\ge8$ a block construction gives a $\pm1$ matrix $A$ with $|\det A|=2^n$ and $4A^{-1}\in\{\pm1\}^{n\times n}$ that is not totally equimodular (one row set has maximal minors $16$ and $8$). So the minor condition of item~1 cannot be replaced by the inverse identity.
+\end{enumerate}
+
+\paragraph{Status.} Items 1, 2 and 4 are argued on paper, not machine-checked; item~2 depends on \cite{thick-te-interlaces-CV}. Item~3 is a small exact computation, not checked in Lean. The classification itself is due to Choi and Vall\'ee; the contribution here is the bridge from the exact Left to Solve formulation to their theorem.
+
+\paragraph{What remains open.} Mathematically nothing. A self-contained Lean proof would need the all-orders dimension bound, that is, the excluded-minor theorem used by Choi and Vall\'ee.
+
+\paragraph{Working folder.} \code{66-lts-bh-fdr-gaussian/target_2504_05930} (verification script).

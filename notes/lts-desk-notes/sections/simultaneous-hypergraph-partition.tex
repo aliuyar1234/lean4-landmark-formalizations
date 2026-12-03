@@ -1,0 +1,18 @@
+\section{Simultaneous partitions of hypergraphs: an exact bound and a finite core lemma}
+\label{sec:simultaneous-hypergraph-partition}
+
+\paragraph{Source.} K\"uhn and Osthus \cite{simultaneous-hypergraph-partition-KO}; Open Problem Garden, ``Simultaneous partition of hypergraphs'' (\url{https://www.openproblemgarden.org/op/simultaneous_partition_of_hypergraphs}); Left to Solve problem \code{opg-simultaneous-partition-of-hypergraphs} (\url{https://lefttosolve.com/p/opg-simultaneous-partition-of-hypergraphs}).
+
+\paragraph{Statement.} Let $H_1, H_2$ be $r$-uniform hypergraphs on a common vertex set with $m_1, m_2$ edges. Is there a partition of the vertices into $r$ classes such that, for both $i$, at least $q_r m_i - o(m_i)$ edges of $H_i$ meet every class, where $q_r = r!/r^r$? A uniformly random colouring achieves $q_r m_i$ in expectation for each $i$ separately. K\"uhn and Osthus prove the graph case $r = 2$, for any number of graphs, with error $O(\sqrt{m_i})$ \cite[Theorem~1]{simultaneous-hypergraph-partition-KO}; they report an example of Keevash and Sudakov showing that the analogue fails for six $3$-uniform hypergraphs, and note an affirmative answer when all pair codegrees are $o(m_i)$. The Left to Solve statement fixes, for each $r \ge 2$, one error function $g = o(m)$ independent of the hypergraphs, and allows empty classes.
+
+\paragraph{What was established.} Under a split condition one colouring reaches the random baseline $q_r m_i$ in both hypergraphs with no error term, and the general conjecture reduces to a finite core lemma $(\ast)$, proved in several cases.
+All items are \emph{argued on paper, not machine-checked}.
+\begin{enumerate}
+\item \emph{A class with no error term.} Suppose a fixed vertex set $S$ meets every edge of both hypergraphs in exactly $k$ vertices, $0 < k < r$. Then one colouring makes at least $q_r m_i$ edges rainbow in each family. The proof colours $S$ uniformly with $k$ colours and the rest with the other $r-k$, uses the positive-correlation inequality $\Pr[e, f \text{ rainbow}] \ge \Pr[e \text{ rainbow}]\Pr[f \text{ rainbow}]$ within each palette, and the elementary lemma that $0 \le X, Y \le 1$ with common mean $a$ and $\mathbb{E}[XY] \ge a^2$ admit an outcome with $\min(X,Y) \ge a/(2-a)$; a binomial comparison gives $a/(2-a) > q_r$. Without the split, the same argument gives the weaker unconditional bound $q_r m_i/(2-q_r)$.
+\item \emph{Reduction to a finite core lemma.} Condition on the colours of the vertices of degree greater than $\sqrt{m_i}$; Chebyshev's inequality then shows that the conjecture, with $g(m) = 2\sqrt{r}\, m^{3/4}$, follows from a finite statement $(\ast)$: for any two nonnegative weightings of subsets (``traces'') of a finite core, some colouring of the core gives each weighting at least its uniform-random baseline. A finite failure of $(\ast)$ on traces of size at most $r-2$ would conversely yield a disproof, via a random realization by simple hypergraphs.
+\item \emph{Cases of $(\ast)$.} Proved for cores of at most $r+1$ vertices (all trace sizes), by a spanning-tree argument on the merge choices, and for pair traces on at most $2r$ vertices, by a one-factorization of $K_{2r}$. For $r = 3$ and pair traces on nine core vertices, the 280 partitions into three triples were checked exhaustively for a forbidden two-labelling (840 compatible quadruples, 1{,}725 search nodes, no labelling); the script, \code{affine_check.py}, was re-run for this volume with the same output.
+\end{enumerate}
+
+\paragraph{What remains open.} The conjecture for $r \ge 3$: $(\ast)$ for arbitrary core sizes and mixed trace sizes. No obstruction to $(\ast)$ was found.
+
+\paragraph{Working folder.} \code{75-lts-simultaneous-hypergraph-partition}.

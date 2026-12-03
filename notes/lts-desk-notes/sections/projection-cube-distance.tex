@@ -1,0 +1,19 @@
+\section{Projection constants and cube distance: the conjecture whenever $D\le 3/2$}
+\label{sec:projection-cube-distance}
+
+\paragraph{Source.} Conjecture~1.1 of Beata Der\k{e}gowska and Barbara Lewandowska \cite{projection-cube-distance-DL}. Left to Solve problem \code{arxiv-2610.06141} (\url{https://lefttosolve.com/p/arxiv-2610.06141}).
+
+\paragraph{Statement.} Let $V\subset\ell_\infty^N$ be a nonzero real subspace with absolute projection constant $\lambda=\lambda(V)<4/3$, and let $D=d(V,\ell_\infty^{\dim V})$ be its Banach--Mazur distance to the cube. Then $D\le\lambda/(4-3\lambda)$. The authors prove this when $V$ has codimension one or two in $\ell_\infty^N$; the Lean statement asks for every $N$ and every $V$, with both quantities defined as infima over projections and isomorphisms.
+
+\paragraph{What was established.} The conjecture holds whenever $D\le 3/2$, in every codimension; in particular for every two-dimensional subspace and for all $\lambda$ close to $1$.
+All items are \emph{argued on paper, not machine-checked}.
+\begin{enumerate}
+\item \emph{Fractional lemma.} If $v_1,\dots,v_d\in V$ have sup norm one and every coordinate $j$ satisfies $\sum_i(2|v_i(j)|-1)_+\le1$, then every projection onto $V$ of norm $L<4/3$ yields $D\le L/(4-3L)$. With $B_{ji}=(2|v_i(j)|-1)_+\operatorname{sgn}(p_{k_ij})$ at peak rows $k_i$, the map $S=PB:\ell_\infty^d\to V$ has $\|S\|\le L$ and $\|Sa\|_\infty\ge(4-3L)\|a\|_\infty$.
+\item \emph{The conjecture holds whenever $D\le3/2$, in every codimension.} Normalizing the columns of an extremal isomorphism $\ell_\infty^d\to V$ produces vectors that satisfy the hypothesis of the lemma.
+\item \emph{Consequences.} (a) Every two-dimensional $V$ satisfies the conjecture in arbitrary codimension, since the largest distance from a planar normed space to $\ell_\infty^2$ is $3/2$ (Lassak \cite{projection-cube-distance-Lassak}). (b) By Zippin's theorem \cite{projection-cube-distance-Zippin} there is a dimension-free $\varepsilon_0>0$ such that the conjecture holds whenever $\lambda<1+\varepsilon_0$; a fixed-dimensional explicit range follows from Kobos's estimate \cite{projection-cube-distance-Kobos}. (c) A refined weight choice gives $(D-1)(2-D)\le(\lambda-1)(D^2-D+2)$ whenever $1<D<2$ and $2-D-(\lambda-1)D>0$, hence $D-1\le(2+o(1))(\lambda-1)$ uniformly in dimension as $\lambda\to1$. (d) The lemma also applies when $\sum_i|v_i(j)|^2\le1$, which covers polyhedral models of $\ell_p^d$, $2\le p<\infty$, and their limits.
+\item \emph{Closed families.} For the spaces with norm $\max(\|x\|_\infty,t\|x\|_1)$, symmetry averaging proves $\lambda<4/3\Rightarrow dt<4/3\Rightarrow D<4/3$, so item~2 settles the whole family in every dimension. For the signed-permutation orbit spaces with norm $(1-t)\|x\|_\infty+t\|x\|_1$ the minimal projection is computed exactly; all $137$ of $998$ rational parameter pairs ($d\le24$) with $\lambda<4/3$ satisfy the conjecture (exact computation, standard-library Python). Sup direct sums of spaces satisfying the conjecture satisfy it, and injective tensor products of eligible polyhedral examples cannot produce a counterexample while their product constant stays below $4/3$, because $F(x)=x/(4-3x)$ satisfies $F(x)F(y)\le F(xy)$.
+\end{enumerate}
+
+\paragraph{What remains open.} A counterexample must have $\dim V\ge3$, codimension at least three, $D>3/2$ and $\lambda<4D/(3D+1)$; since $D\le\dim V$, also $\lambda<4d/(3d+1)$ (for $d=3$, $\lambda<6/5$). Neither the authors' disjoint-witness argument nor the truncation construction above produces the required row-mass witnesses when $D>3/2$.
+
+\paragraph{Working folder.} \code{66-lts-bh-fdr-gaussian/target_2610_06141} (\code{orbit_check.py}). The fractional relaxation in item~1 was suggested in earlier Left to Solve desk notes on this problem; the choice of weights from unit vectors and items~2--4 are new here.

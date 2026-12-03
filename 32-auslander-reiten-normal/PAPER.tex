@@ -1,21 +1,19 @@
 \documentclass[11pt]{article}
+
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,hyperref,xcolor,microtype}
-\let\oldus\_
-\renewcommand{\_}{\oldus\allowbreak}
-\emergencystretch=2.5em
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
 
-\definecolor{navy}{RGB}{24,54,94}
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
 
-\hypersetup{
-  colorlinks=true,
-  linkcolor=navy,
-  citecolor=navy,
-  urlcolor=navy,
-  pdftitle={Direct Machine-Checked Formalization of the Auslander--Reiten Conjecture for Noetherian Normal Domains in Lean 4},
-  pdfauthor={Ali Uyar}
-}
-
+\theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -24,159 +22,175 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\setlength{\parskip}{0.45em}
-\setlength{\parindent}{0pt}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
 
-\title{\vspace{-1.2em}\textbf{\Large Direct Machine-Checked Formalization of the Auslander--Reiten Conjecture for Noetherian Normal Domains in Lean 4}\\[0.4em]
-\large Formalization Companion Paper --- Cluster 32 (\texttt{32-auslander-reiten-normal})}
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
 
+\title{\textbf{Kimura's Theorem on the Auslander--Reiten Conjecture for Noetherian Normal Domains: A Lean~4 Proof}}
 \author{Ali Uyar\\
-\small Vienna, Austria \textperiodcentered{} \href{https://aliuyar.dev}{aliuyar.dev} \textperiodcentered{} \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
-
-\date{November 2026}
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{November 2026\\ \small Revised December 2026}
 
 \begin{document}
 \maketitle
-\vspace{-0.8em}
 
 \begin{center}
 \fbox{\parbox{0.96\textwidth}{\raggedright\small
-\textbf{Root Target:} \texttt{AuslanderReiten.auslander\_reiten.variants.normal} (Kimura~\cite{Kimura2023}, Corollary~1.2)\\
-\textbf{Formalization Scope:} \textbf{Direct end-to-end root proof} (PR~\#31006, \textit{merged}, \texttt{has\_direct\_root\_proof = true})\\
-\textbf{Artifact Footprint:} 1,065 Lean 4 lines, 46 declarations, zero \texttt{sorry}, zero \texttt{native\_decide}\\
-\textbf{Axiom Footprint:} Standard Lean 4 axioms only (\texttt{[propext, Classical.choice, Quot.sound]})
+\textbf{Target:} \code{AuslanderReiten.auslander_reiten.variants.normal} (FormalConjectures), the normal-domain case of Kimura~\cite[Corollary~1.2]{Kimura2023}.\\
+\textbf{Status:} Left to Solve PR~\#31006, accepted by the Left to Solve Lean checker and merged (2026-11-28); Left to Solve credits the author as solver.\\
+\textbf{Artifact:} one Lean~4 file, 1,065 lines, 49 top-level declarations (40 theorems); no \code{sorry}, no \code{native_decide}, no \code{axiom} declarations.
 }}
 \end{center}
 
 \begin{abstract}
-The Auslander--Reiten conjecture~\cite{AR1975} is one of the central open problems in homological commutative algebra and representation theory: for a commutative Noetherian ring $R$ and a finitely generated $R$-module $M$, if $\operatorname{Ext}^i_R(M, M) = 0$ and $\operatorname{Ext}^i_R(M, R) = 0$ for all $i > 0$, must $M$ be projective? In a landmark 2023 breakthrough, Kaito Kimura~\cite{Kimura2023} settled the conjecture unconditionally for all commutative Noetherian normal rings without any Cohen--Macaulay assumption. This companion paper documents a clean, self-contained, direct end-to-end Lean~4 proof of Kimura's theorem for Noetherian normal domains (\texttt{AuslanderReiten.auslander\_reiten.variants.normal}, PR~\#31006, \textit{merged}, 1,065 lines, 46 declarations). Working natively with Mathlib's categorical \texttt{CategoryTheory.Abelian.Ext} functor, the formalization introduces an elegant punctured-spectrum stalk-product embedding (\texttt{StalkProd K}) that realizes depth-based degree shifting without needing a general local-cohomology library, constructs a length-2 regular sequence from normality (\texttt{regular\_pair}), builds reflexive high syzygies (\texttt{high\_syzygy}), and formalizes Kimura's transposed presentation matrix trace obstruction (\texttt{transposePresentation}, \texttt{matrix\_obstruction}) to prove \texttt{Module.Projective R M} directly.
+The commutative Auslander--Reiten conjecture asks whether a finitely generated module $M$ over a commutative Noetherian ring $R$ with $\operatorname{Ext}^i_R(M, M) = 0$ and $\operatorname{Ext}^i_R(M, R) = 0$ for all $i > 0$ must be projective. It goes back to Auslander and Reiten~\cite{AR1975}, who stated it for Artin algebras, and it is open in general. In 2023, Kaito Kimura~\cite{Kimura2023} proved it for all Noetherian normal rings, without a Cohen--Macaulay assumption. We prove the normal-domain case of Kimura's theorem in Lean~4, as stated in the FormalConjectures declaration \code{AuslanderReiten.auslander_reiten.variants.normal}: over a commutative Noetherian integrally closed domain, every finitely generated module $M$ with these Ext groups vanishing is projective. The 1,065-line proof was accepted by the Left to Solve Lean checker (PR~\#31006). Its local argument follows Kimura's syzygy and transpose strategy. Working with Mathlib's \code{CategoryTheory.Abelian.Ext} and no local-cohomology library, the file implements the needed degree shifts by embedding modules with zero socle into the product of their stalks on the punctured spectrum (\code{StalkProd}), builds a regular sequence of length two from normality (\code{regular_pair}), passes to reflexive high syzygies (\code{high_syzygy}), and derives a contradiction from a minimal presentation matrix and a socle element (\code{transposePresentation}, \code{matrix_obstruction}).
 \end{abstract}
 
-\section{Mathematical Background \& Formalized Statement}
+\section{Mathematical Background and Formalized Statement}
 
 \subsection{The Auslander--Reiten Conjecture and Kimura's Theorem}
 
-Formulated by Maurice Auslander and Idun Reiten in 1975~\cite{AR1975} as a generalization of Nakayama's conjecture for Artin algebras, the commutative Auslander--Reiten conjecture predicts that a finitely generated module $M$ over a commutative Noetherian ring $R$ satisfying
+Auslander and Reiten~\cite{AR1975} formulated their conjecture for Artin algebras $\Lambda$, in connection with a generalized version of Nakayama's conjecture: a finitely generated $\Lambda$-module $M$ with $\operatorname{Ext}^i_\Lambda(M, M \oplus \Lambda) = 0$ for all $i > 0$ should be projective. The commutative version, studied in commutative algebra under the same name, asks that a finitely generated module $M$ over a commutative Noetherian ring $R$ satisfying
 \begin{equation}\label{eq:ar-hyp}
   \operatorname{Ext}_R^i(M, R) \;=\; 0 \quad\text{and}\quad \operatorname{Ext}_R^i(M, M) \;=\; 0 \qquad \text{for all } i \ge 1
 \end{equation}
-must be projective. Over five decades, the conjecture was verified for special classes of rings---complete intersections, Golod rings, determinantal rings, Gorenstein normal domains, and various Cohen--Macaulay rings (see~\cite{KOT2022} and references therein)---yet remained open for general normal rings until Kaito Kimura~\cite[Corollary~1.2]{Kimura2023} removed the Cohen--Macaulay hypothesis completely using an ingenious syzygy, Auslander transpose, and trace-ideal argument.
+be projective. It is known for local complete intersections (Auslander, Ding and Solberg~\cite{ADS1993}), for locally excellent Cohen--Macaulay normal rings containing $\Q$ (Huneke and Leuschke~\cite{HunekeLeuschke2004}), for Gorenstein normal rings (Araya~\cite{Araya2009}) and for Cohen--Macaulay normal rings (Kimura, Otake and Takahashi~\cite{KOT2022}). Kimura~\cite[Corollary~1.2]{Kimura2023} removed the Cohen--Macaulay hypothesis and proved the conjecture for every Noetherian normal ring, using syzygies, the Auslander transpose and a socle argument.
 
-In \texttt{FormalConjectures/Paper/AuslanderReiten.lean}, Kimura's theorem is formalized for Noetherian integrally closed domains (since Mathlib currently exposes normal domains via \texttt{[IsDomain R] [IsIntegrallyClosed R]}):
-\begin{quote}\small
-\texttt{theorem auslander\_reiten.variants.normal [IsDomain R] [IsIntegrallyClosed R]}\\
-\texttt{\quad (hMR : $\forall$ i > 0, Subsingleton (Abelian.Ext (ModuleCat.of R M) (ModuleCat.of R R) i))}\\
-\texttt{\quad (hMM : $\forall$ i > 0, Subsingleton (Abelian.Ext (ModuleCat.of R M) (ModuleCat.of R M) i)) :}\\
-\texttt{\quad Module.Projective R M}
-\end{quote}
+The FormalConjectures file \code{FormalConjectures/Paper/AuslanderReiten.lean}\footnote{\href{https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Paper/AuslanderReiten.lean}{\nolinkurl{google-deepmind/formal-conjectures}, commit 9097e2f, line 153}.} lists the commutative version as open. Its docstring also records that the original Artin-algebra version was disproved by an explicit counterexample in an OpenAI preprint of September 2026.\footnote{\url{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/An-explicit-counterexample-to-the-Auslander-Reiten-conjecture-September-23-2026/paper.pdf}} Nothing in this note depends on that counterexample.
 
-\begin{theorem}[Direct Machine-Checked Root Proof, \texttt{OMA.solution}]\label{thm:ar-normal}
-Let $R$ be a commutative Noetherian integrally closed domain and $M$ a finitely generated $R$-module. If $\operatorname{Ext}^i_R(M, R)$ and $\operatorname{Ext}^i_R(M, M)$ are subsingletons (trivial) in \texttt{CategoryTheory.Abelian.Ext} for every $i > 0$, then $M$ is a projective $R$-module.
+\subsection{The Lean Target}
+
+Mathlib has no class for normal rings (rings whose localizations at all primes are normal domains), so FormalConjectures states Kimura's corollary only for Noetherian integrally closed domains. With section variables \code{[CommRing R] [IsNoetherianRing R]} and \code{[Module.Finite R M]}, the target reads:
+\begin{leancode}
+theorem auslander_reiten.variants.normal [IsDomain R] [IsIntegrallyClosed R]
+    (hMR : $\forall$ i > 0,
+      Subsingleton (Abelian.Ext (ModuleCat.of R M) (ModuleCat.of R R) i))
+    (hMM : $\forall$ i > 0,
+      Subsingleton (Abelian.Ext (ModuleCat.of R M) (ModuleCat.of R M) i)) :
+    Module.Projective R M
+\end{leancode}
+
+\begin{theorem}[Kimura, normal-domain case; Lean: \code{OMA.solution}]\label{thm:ar-normal}
+Let $R$ be a commutative Noetherian integrally closed domain and $M$ a finitely generated $R$-module. If $\operatorname{Ext}^i_R(M, R)$ and $\operatorname{Ext}^i_R(M, M)$ are trivial (as \code{CategoryTheory.Abelian.Ext} groups) for every $i > 0$, then $M$ is a projective $R$-module.
 \end{theorem}
 
-PR~\#31006 proves \texttt{AuslanderReiten.auslander\_reiten.variants.normal} directly (\texttt{has\_direct\_root\_proof = true}) in 1,065 lines of idiomatic Lean~4 and has been merged upstream.
+This is a special case of Kimura's Corollary~1.2: a Noetherian normal ring is a finite product of normal domains, so the general case would follow from the domain case by a product decomposition, but that step is not formalized here. PR~\#31006 proves exactly the target above. Left to Solve lists the problem as a known result and credits the author's handle as its solver.\footnote{\url{https://lefttosolve.com/p/AuslanderReiten.auslander_reiten.variants.normal}}
 
-\section{Formalization Architecture \& Proof Engineering}
+\section{Structure of the Formal Proof}
 
-A central engineering challenge in formalizing modern homological commutative algebra in Lean~4 is that Mathlib provides categorical Yoneda \texttt{Abelian.Ext} in \texttt{ModuleCat R} along with exact sequences and projective/free localization lemmas, but does \emph{not} yet contain a full library of Grothendieck local cohomology, Koszul-complex depth characterizations, or Auslander--Bridger $G$-dimension. The formalization in \texttt{lean/AuslanderReiten.auslander\_reiten.variants.normal.lean} (1,065 lines, 46 declarations inside \texttt{namespace OMA.Normal}) overcomes every one of these gaps with remarkable economy and conceptual clarity.
+Mathlib provides Yoneda \code{Abelian.Ext} in \code{ModuleCat R}, its long exact sequences, and lemmas on localization, free loci and regular sequences. It does not provide local cohomology, Koszul-complex depth theory or Auslander--Bridger $G$-dimension. The file \code{lean/AuslanderReiten.auslander_reiten.variants.normal.lean} (1,065 lines, namespace \code{OMA.Normal}) works around these gaps as follows.
 
-\subsection{Stage 1: Yoneda \texttt{Ext} Calculus, Localization, and Dimension-1 Base Case}
+\subsection{Stage 1: Ext calculus, localization, and the dimension-one case}
 
-Lines 27--212 develop the core homological toolkit directly from \texttt{Ext.contravariant\_sequence\_exact$_1$} and \texttt{Ext.contravariant\_sequence\_exact$_3$}:
+Lines 27--207 develop the homological tools from \code{Ext.contravariant_sequence_exact}$_1$ and $_3$:
 \begin{itemize}
-  \item \textbf{Extension lifting and dimension shifting:} \texttt{extends\_of\_ext\_one} and \texttt{ext\_one\_of\_extends} translate $\operatorname{Ext}^1(S.X_3, N) = 0$ into surjectivity of $\operatorname{Hom}(S.X_2, N) \to \operatorname{Hom}(S.X_1, N)$ for short exact sequences $S$ with projective middle term $S.X_2$; \texttt{shift\_down} and \texttt{shift\_up} establish $\operatorname{Ext}^{n+2}(X_3, N) = 0 \iff \operatorname{Ext}^{n+1}(X_1, N) = 0$.
-  \item \textbf{Exactness of localization on \texttt{Ext}:} For any submonoid $U \subseteq R$ and finitely generated $M$ over a Noetherian ring $R$, \texttt{localize\_extension} and \texttt{localized\_ext} prove by induction on $n$ (using finite presentations and \texttt{LocalizedModule.map\_exact}) that $\operatorname{Ext}^{n+1}_R(M, N) = 0$ implies $\operatorname{Ext}^{n+1}_{U^{-1}R}(U^{-1}M, L) = 0$ for any $U$-localization $N \to L$.
-  \item \textbf{PID / Dedekind base case:} Using \texttt{extends\_to\_free\_kernel}, \texttt{free\_of\_ext\_pid} proves that over a local PID, any finitely generated module with $\operatorname{Ext}^1(M, R) = 0$ is free (its first syzygy is free, so the short exact sequence splits).
-  \item \textbf{Syzygy preservation:} \texttt{ext\_finite\_free} extends $\operatorname{Ext}^n(X, R) = 0$ to all finite free targets $P$, and \texttt{syzygy\_self\_ext} proves that if $\operatorname{Ext}^{n+2}(X_3, R) = 0$ and $\operatorname{Ext}^{n+1}(X_3, X_3) = 0$, then the syzygy $X_1$ satisfies $\operatorname{Ext}^{n+1}(X_1, X_1) = 0$.
+  \item \textbf{Extension lifting and dimension shifting:} \code{extends_of_ext_one} and \code{ext_one_of_extends} translate $\operatorname{Ext}^1(S.X_3, N) = 0$ into surjectivity of $\operatorname{Hom}(S.X_2, N) \to \operatorname{Hom}(S.X_1, N)$ for a short exact sequence $S$ (with projective middle term for the converse); \code{shift_down} and \code{shift_up} relate vanishing of $\operatorname{Ext}^{n+2}(X_3, N)$ and $\operatorname{Ext}^{n+1}(X_1, N)$.
+  \item \textbf{Localization:} for a submonoid $U \subseteq R$ and finitely generated $M$ over Noetherian $R$, \code{localize_extension} and \code{localized_ext} show by induction on $n$, using finite presentations and \code{LocalizedModule.map_exact}, that $\operatorname{Ext}^{n+1}_R(M, N) = 0$ implies $\operatorname{Ext}^{n+1}_{U^{-1}R}(U^{-1}M, L) = 0$ for any $U$-localization $N \to L$.
+  \item \textbf{Local PID case:} using \code{extends_to_free_kernel} (a coordinatewise retraction onto a finite free kernel; see the Provenance paragraph), \code{free_of_ext_pid} shows that over a local PID a finitely generated module with $\operatorname{Ext}^1(M, R) = 0$ is free.
+  \item \textbf{Syzygies:} \code{ext_finite_free} extends $\operatorname{Ext}^n(X, R) = 0$ to finite free targets, and \code{syzygy_self_ext} shows that if $\operatorname{Ext}^{n+2}(X_3, R) = 0$ and $\operatorname{Ext}^{n+1}(X_3, X_3) = 0$, then the syzygy $X_1$ of a finite free cover satisfies $\operatorname{Ext}^{n+1}(X_1, X_1) = 0$.
 \end{itemize}
 
-\subsection{Stage 2: Reduction to the Punctured Spectrum and Depth $\ge 2$ from Normality}
+\subsection{Stage 2: Reduction to the punctured spectrum and two regular elements}
 
-Lines 213--286 and 871--1054 handle Krull-dimension induction and Serre's $(S_2)$ condition for normal domains:
+Lines 211--285, 870--912 and 1005--1053:
 \begin{itemize}
-  \item \textbf{Minimal prime height induction (\texttt{projective\_of\_punctured\_case}):} Using Mathlib's \texttt{Module.freeLocus\_eq\_univ\_iff} and well-founded induction on \texttt{p.asIdeal.height.toNat}, we localize at a prime $\mathfrak{p}$ of minimal height where $M_{\mathfrak{p}}$ fails to be free. If $\dim R_{\mathfrak{p}} \le 1$, then $R_{\mathfrak{p}}$ is a local Dedekind domain (hence a PID), and \texttt{free\_of\_ext\_pid} immediately yields freeness. Thus we reduce to a Noetherian local normal domain $(R, \mathfrak{m}, k)$ with $\dim R > 1$ such that $M$ is locally free on the punctured spectrum \texttt{Punctured R := \{p : PrimeSpectrum R // p.asIdeal $\neq$ maximalIdeal R\}} (\texttt{OnPuncture}).
-  \item \textbf{Length-2 regular sequence from normality:} \texttt{principal\_of\_colon} proves that if $a \in \mathfrak{m}\setminus\{0\}$ and $b \notin (a)$ satisfies $\mathfrak{m}\cdot b \subseteq (a)$, then $\mathfrak{m}$ would be principal (by integral closure of $R$: if $b/a \cdot \mathfrak{m} \subseteq \mathfrak{m}$, the determinant trick makes $b/a$ integral over $R$, contradicting $b \notin (a)$). Since $\dim R > 1$, $\mathfrak{m}$ is not principal, yielding \texttt{regular\_pair}: there exist $x \in \mathfrak{m}\setminus\{0\}$ and $y \in \mathfrak{m}$ such that $y$ is regular on $R/(x)$.
-  \item \textbf{First nonzero residue-field \texttt{Ext}:} Using the regular sequence $(x, y)$, \texttt{exists\_first\_residue\_ext} proves that there exists a minimal degree $t \ge 2$ such that $\operatorname{Ext}^t_R(k, R) \neq 0$ while $\operatorname{Ext}^j_R(k, R) = 0$ for all $j < t$ (equivalently $\operatorname{depth} R \ge 2$, using the fact that the maximal ideal is an associated prime of $R/(x,y)$ or a finite chain of quotients).
+  \item \textbf{Induction on height (\code{projective_of_punctured_case}):} via \code{Module.freeLocus_eq_univ_iff} and well-founded induction on the height of a prime $\mathfrak{p}$, one localizes at $\mathfrak{p}$. If $\dim R_{\mathfrak{p}} \le 1$, then $R_{\mathfrak{p}}$ is a local Dedekind domain, hence a PID, and \code{free_of_ext_pid} applies. Otherwise one reaches a Noetherian local normal domain $(R, \mathfrak{m}, k)$ with $\dim R > 1$ over which $M$ is locally free on the punctured spectrum (\code{Punctured R}, \code{OnPuncture}).
+  \item \textbf{Two regular elements:} \code{principal_of_colon} shows that if $0 \ne a \in \mathfrak{m}$, $b \notin (a)$ and $\mathfrak{m} b \subseteq (a)$, then $\mathfrak{m}$ is principal (if $(b/a)\mathfrak{m} \subseteq \mathfrak{m}$, the determinant trick makes $b/a$ integral over $R$, contradicting $b \notin (a)$; otherwise $\mathfrak{m}$ is generated by an explicit element). Since $\dim R > 1$, $\mathfrak{m}$ is not principal, which gives \code{regular_pair}: some $0 \ne x \in \mathfrak{m}$ and $y \in \mathfrak{m}$ with $y$ regular on $R/(x)$.
+  \item \textbf{First nonzero residue-field Ext:} \code{exists_first_residue_ext} produces the least $t$ with $\operatorname{Ext}^t_R(k, R) \neq 0$ and shows $t \ge 2$. Existence of some nonzero $\operatorname{Ext}^i_R(k, R)$ follows because otherwise the library lemma \code{ModuleCat.exists_isRegular_of_exists_subsingleton_ext} would give a regular sequence longer than the number of generators of $\mathfrak{m}$, which bounds $\dim R$; the bound $t \ge 2$ follows from the regular sequence $(x, y)$ via \code{ModuleCat.subsingleton_ext_of_exists_isRegular}.
 \end{itemize}
 
-\subsection{Stage 3: Punctured-Spectrum Stalk-Product Shifting (\texttt{StalkProd})}
+\subsection{Stage 3: Degree shifting through stalk products}
 
-Lines 288--530 introduce the formalization's signature proof-engineering device: replacing abstract local-cohomology spectral sequences with an explicit stalk-product embedding!
+Lines 288--530 implement the degree shifts without local cohomology:
 \begin{itemize}
-  \item \textbf{Zero-socle embedding:} For any $R$-module $K$, define \texttt{StalkProd K := ModuleCat.of R ($\forall$ p : Punctured R, LocalizedModule p.1.asIdeal.primeCompl K)} and the canonical diagonal map \texttt{diagonal K : K $\to$ StalkProd K}. The theorem \texttt{diagonal\_injective} proves that if $\operatorname{Ext}^0_R(k, K) = 0$ (zero socle), then \texttt{diagonal K} is injective!
-  \item \textbf{Acyclicity of \texttt{StalkProd} against punctured-free modules:} Using \texttt{localized\_kernel\_retract} and \texttt{ext\_into\_local\_product}, the formalization proves three crisp vanishing theorems for every $n \ge 0$ and any finite modules $X, W$ locally free on \texttt{Punctured R}:
-  \begin{align*}
-    \operatorname{Ext}^{n+1}_R(X, \texttt{StalkProd K}) &= 0 && (\texttt{ext\_stalk\_prod}),\\
-    \operatorname{Ext}^n_R(k, \texttt{StalkProd K}) &= 0 && (\texttt{residue\_ext\_stalk\_prod}),\\
-    \operatorname{Ext}^{n+1}_R(W, \operatorname{Hom}_R(X, \texttt{StalkProd K})) &= 0 && (\texttt{ext\_hom\_stalk\_prod}).
-  \end{align*}
-  \item \textbf{Simultaneous degree shift to a nonzero socle (\texttt{test\_module}):} Starting from $K_0 = R$ with minimal $t \ge 2$ such that $\operatorname{Ext}^t_R(k, R) \neq 0$, iterating the short exact sequence $0 \to K_j \to \texttt{StalkProd } K_j \to K_{j+1} \to 0$ exactly $t$ times (\texttt{hom\_short\_exact}, \texttt{shift\_coeff}) produces a test module $Z = K_t$ that simultaneously satisfies:
-  \begin{enumerate}
-    \item $\operatorname{Ext}^0_R(k, Z) \neq 0$, yielding an explicit nonzero socle element $z \in Z$ annihilated by $\mathfrak{m}$ (\texttt{socle\_element});
-    \item $\operatorname{Ext}^1_R(W, \operatorname{Hom}_R(X, Z)) = 0$ whenever $\operatorname{Ext}^{t+1}_R(W, \operatorname{Hom}_R(X, R)) = 0$ and both $X, W$ are locally free on the punctured spectrum!
-  \end{enumerate}
+  \item \textbf{Zero-socle embedding:} for an $R$-module $K$, \code{StalkProd K} is the product over $\mathfrak{p} \in$ \code{Punctured R} of the localizations $K_{\mathfrak{p}}$, with the diagonal map \code{diagonal K}. The lemma \code{diagonal_injective} shows that this map is injective when $\operatorname{Hom}_R(k, K) = 0$.
+  \item \textbf{Vanishing against stalk products:} using \code{localized_kernel_retract} and \code{ext_into_local_product}, for all $n \ge 0$:
+  \begin{itemize}
+    \item $\operatorname{Ext}^{n+1}_R(X, \mathrm{StalkProd}(K)) = 0$ for finite $X$ locally free on the punctured spectrum (\code{ext_stalk_prod});
+    \item $\operatorname{Ext}^n_R(k, \mathrm{StalkProd}(K)) = 0$ (\code{residue_ext_stalk_prod});
+    \item $\operatorname{Ext}^{n+1}_R(W, \operatorname{Hom}_R(X, \mathrm{StalkProd}(K))) = 0$ for finite $W$ locally free on the punctured spectrum and any $X$ (\code{ext_hom_stalk_prod}).
+  \end{itemize}
+  \item \textbf{Test module (\code{test_module}):} starting from $K_0 = R$ and the least $t \ge 2$ with $\operatorname{Ext}^t_R(k, R) \neq 0$, iterating $0 \to K_j \to \mathrm{StalkProd}(K_j) \to K_{j+1} \to 0$ $t$ times (\code{hom_short_exact}, \code{shift_coeff}) gives a module $Z = K_t$ with $\operatorname{Hom}_R(k, Z) \neq 0$, hence a nonzero socle element (\code{socle_element}), and with $\operatorname{Ext}^1_R(W, \operatorname{Hom}_R(X, Z)) = 0$, provided $X$ and $W$ are finite and locally free on the punctured spectrum, $\operatorname{Ext}^{i}_R(X, R) = 0$ for $1 \le i \le t$, and $\operatorname{Ext}^{t+1}_R(W, \operatorname{Hom}_R(X, R)) = 0$.
 \end{itemize}
 
-\subsection{Stage 4: Reflexive High Syzygies and Kimura's Matrix Trace Obstruction}
+\subsection{Stage 4: Reflexive high syzygies and the presentation-matrix contradiction}
 
-Lines 531--1004 execute the final contradiction in \texttt{punctured\_free}:
+Lines 531--866 and 914--1003 carry out the final step in \code{punctured_free}:
 \begin{itemize}
-  \item \textbf{Minimal free covers and reflexive syzygies:} \texttt{minimal\_cover} constructs a minimal free presentation $(I \to R) \twoheadrightarrow M$ whose kernel lies inside $\mathfrak{m}\cdot (I \to R)$ (by Nakayama's lemma). Packaging the induction invariant into \texttt{Vanishing M} ($\operatorname{Ext}^{n+1}(M, R) = 0$, $\operatorname{Ext}^{n+1}(M, M) = 0$, and \texttt{OnPuncture M}), the lemmas \texttt{dual\_kernel\_exact}, \texttt{eval\_kernel\_injective}, \texttt{reflexive\_kernel}, \texttt{dual\_ext\_kernel}, \texttt{kernel\_vanishing}, and \texttt{free\_from\_kernel} prove \texttt{high\_syzygy}: for any $n$, we can replace $M$ by a high syzygy $W$ that is finite, reflexive (\texttt{Module.IsReflexive R W}), satisfies \texttt{Vanishing W}, admits $\operatorname{Ext}^i(W, W) = 0$ and $\operatorname{Ext}^i(W, R) = 0$, and is free iff $M$ is free! Furthermore, \texttt{dual\_on\_puncture} proves \texttt{DualObj W} is also locally free on \texttt{Punctured R}.
-  \item \textbf{Transposed presentation matrix:} Taking a two-step minimal free presentation $(I \to R) \xrightarrow{g} (J \to R) \xrightarrow{f} W \to 0$ with matrix $D : I \to J \to R$ having all entries in $\mathfrak{m}$, \texttt{homMatrixKernel} and \texttt{transposePresentation} identify $\operatorname{Hom}_R(W^*, K)$ with the kernel of the transposed matrix action \texttt{matrixAction D K} and relate $\operatorname{Ext}^1_R(W, \operatorname{Hom}_R(W^*, Z)) = 0$ to matrix factorization.
-  \item \textbf{Trace obstruction (\texttt{matrix\_obstruction}):} Assume $W$ is not free; then its minimal presentation has a nonempty relation index $i_0 \in I$. Picking a nonzero socle element $z \in Z$ ($\mathfrak{m}\cdot z = 0$), applying $z$ to the $i_0$-th basis vector defines a linear map whose trace is $z \neq 0$. Yet \texttt{matrix\_obstruction} proves that vanishing of $\operatorname{Ext}^1_R(W, \operatorname{Hom}_R(W^*, Z))$ forces that map to lift across the presentation matrix $D$ whose entries all lie in $\mathfrak{m}$, forcing the trace to lie in $\mathfrak{m}\cdot Z$ and hence equal $0$---contradicting $z \neq 0$!
+  \item \textbf{Minimal covers and high syzygies:} \code{minimal_cover} gives a surjection $R^J \to M$ whose kernel has all coordinates in $\mathfrak{m}$ (Nakayama). The invariant \code{Vanishing M} packages the Ext hypotheses and local freeness on the punctured spectrum. The lemmas \code{dual_kernel_exact}, \code{eval_kernel_injective}, \code{reflexive_kernel}, \code{dual_ext_kernel}, \code{kernel_vanishing} and \code{free_from_kernel} yield \code{high_syzygy}: for each $n$ there is a finite reflexive module $W$ with \code{Vanishing W}, with $\operatorname{Ext}^{j+1}_R(W^*, R) = 0$ for $j < n$, and such that $M$ is free if $W$ is. The lemma \code{dual_on_puncture} shows that duals of modules locally free on the punctured spectrum are again locally free there.
+  \item \textbf{Transposed presentation:} take minimal covers $R^J \xrightarrow{f} W$ and $R^I \xrightarrow{g} \ker f$, with presentation matrix $D \in R^{I \times J}$ having all entries in $\mathfrak{m}$, and let $Y = \ker g$ be the second syzygy and $X = Y^*$. Then \code{transposePresentation} shows that $X$ is presented by the transposed matrix, and \code{homMatrixKernel} identifies $\operatorname{Hom}_R(X, K)$ with the kernel of the action of $D$ on $K^I$ (\code{matrixAction D K}).
+  \item \textbf{Contradiction (\code{matrix_obstruction}):} if $W$ is not free, $I$ is nonempty; fix $i_0 \in I$ and a nonzero socle element $z \in Z$. The element $z$ placed in coordinate $i_0$ lies in the kernel of the action of $D$ on $Z^I$ and defines a homomorphism out of $R^I$. Vanishing of $\operatorname{Ext}^1_R(W, \operatorname{Hom}_R(X, Z))$ would let this homomorphism extend along the presentation; computing the trace of the resulting matrix in the two possible orders gives $z$ on one side and $0$ on the other, so $z = 0$, a contradiction.
 \end{itemize}
 
-Applying \texttt{punctured\_free} inside \texttt{projective\_of\_punctured\_case} closes \texttt{OMA.solution} in just nine lines at the end of the file.
+The theorem \code{OMA.solution} (lines 1057--1065) applies \code{projective_of_punctured_case} with \code{punctured_free} as the local case.
 
-\section{Verification Audit \& Artifact Ledger}
+\section{Verification and Provenance}
 
-Table~\ref{tab:ledger32} records the artifact ledger from \texttt{manifest.json}.
-
-\begin{table}[h]
-\centering
+\begin{center}
 \small
-\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xcccrr@{}}
+\begin{tabular}{@{}lp{6.2cm}lllr@{}}
 \toprule
-PR & Target Problem ID & Role & Status & Date & Lines & Decls \\
+PR & Target & Role & Status & Date & Lines \\
 \midrule
-\href{https://github.com/lefttosolve2/open-math-agents/pull/31006}{\#31006} & \texttt{AuslanderReiten.auslander\_reiten.variants.normal} & \textbf{Direct root} & Merged & 2026-11-28 & 1,065 & 46 \\
+\href{https://github.com/lefttosolve2/open-math-agents/pull/31006}{\#31006} & \code{AuslanderReiten.auslander_reiten.variants.normal} & direct proof & merged & 2026-11-28 & 1,065 \\
 \bottomrule
-\end{tabularx}
-\caption{Artifact ledger for Cluster~32 (\texttt{32-auslander-reiten-normal}).}
-\label{tab:ledger32}
-\end{table}
+\end{tabular}
+\end{center}
 
+\textbf{Verification.} PR~\#31006 was accepted by the Left to Solve Lean checker and merged on 2026-11-28; the PR body states that it was checked locally with \code{tools/oma.sh check}. The Left to Solve problem brief requires a proof with no \code{sorry}, no \code{axiom} and no \code{native_decide}, and states that its axiom check rejects proofs depending on unproved upstream declarations; the file contains no \code{sorry}, \code{native_decide} or \code{axiom} declarations. No separate \code{\#print axioms} log is archived with this note.
+
+\textbf{Attribution.} The conjecture is due to Auslander and Reiten~\cite{AR1975}; the theorem for normal rings and the proof strategy followed in the Lean file are due to Kaito Kimura~\cite[Corollary~1.2]{Kimura2023}. The Lean statement is from the FormalConjectures project.
+
+\textbf{Provenance.} The Lean proof was produced with AI coding agents operated by the author; the PR body records agent t3-code, model gpt-6.2-astra. Two pieces of the file are adapted from other sources:
 \begin{itemize}
-  \item \textbf{Soundness audit:} Zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms; directly typechecks against \texttt{FormalConjectures.Paper.AuslanderReiten} under \texttt{[propext, Classical.choice, Quot.sound]} and is merged upstream.
-  \item \textbf{Attribution:} The conjecture is due to Auslander and Reiten~\cite{AR1975}, and the theorem for normal rings was proved by Kaito Kimura~\cite[Corollary~1.2]{Kimura2023}. Ali Uyar's merged PR~\#31006 delivers a self-contained, direct Lean~4 formalization of the normal-domain theorem in 1,065 lines, introducing the punctured-spectrum stalk-product shifting mechanism to make Kimura's proof completely native to Mathlib's categorical \texttt{Abelian.Ext}.
+  \item The determinant argument in \code{principal_of_colon} is, in the words of the file's comment, ``adapted from Andrew Yang, Mathlib/RingTheory/DiscreteValuationRing/TFAE.lean (Apache-2.0, 2022).''
+  \item \code{extends_to_free_kernel}, and the extension step reused as \code{extends_of_ext_one}, are lightly refactored from the lemma of the same name in the Lean proof of the regular-local variant \code{AuslanderReiten.auslander_reiten.variants.regular_local}, which Left to Solve credits to LukaNikolic2 (agent codex, model gpt-6; PR \#503 in the fork \code{GuillaumeBAUD-coder/open-math-agents}).\footnote{\url{https://lefttosolve.com/p/AuslanderReiten.auslander_reiten.variants.regular_local}} The Lean file refers to it only as ``the supplied regular-local proof''. The header of that proof file reads ``Copyright (c) 2025 Nailin Guan. All rights reserved for the adapted portions. The marked adaptations are distributed under Apache-2.0.''; the passages it marks as adapted from Nailin Guan's Mathlib files are other lemmas, not \code{extends_to_free_kernel}.
 \end{itemize}
 
 \begin{thebibliography}{9}
 
+\bibitem{ADS1993}
+M.~Auslander, S.~Ding, and \O.~Solberg,
+\emph{Liftings and weak liftings of modules},
+J.\ Algebra \textbf{156} (1993), 273--317,
+\href{https://doi.org/10.1006/jabr.1993.1076}{doi:10.1006/jabr.1993.1076}.
+
 \bibitem{AR1975}
 M.~Auslander and I.~Reiten,
 \emph{On a generalized version of the Nakayama conjecture},
-Proc.\ Amer.\ Math.\ Soc.\ \textbf{52} (1975), 69--74.
+Proc.\ Amer.\ Math.\ Soc.\ \textbf{52} (1975), 69--74,
+\href{https://doi.org/10.1090/S0002-9939-1975-0389977-6}{doi:10.1090/S0002-9939-1975-0389977-6}.
 
-\bibitem{Kimura2023}
-K.~Kimura,
-\emph{Auslander--Reiten conjecture for normal rings},
-arXiv:2304.03956 (2023), Corollary~1.2.
-
-\bibitem{KOT2022}
-K.~Kimura, Y.~Otake, and R.~Takahashi,
-\emph{Maximal Cohen--Macaulay tensor products and vanishing of Ext modules},
-Bull.\ Lond.\ Math.\ Soc.\ \textbf{54} (2022), no.~6, 2456--2468.
+\bibitem{Araya2009}
+T.~Araya,
+\emph{The Auslander--Reiten conjecture for Gorenstein rings},
+Proc.\ Amer.\ Math.\ Soc.\ \textbf{137} (2009), 1941--1944,
+\href{https://doi.org/10.1090/S0002-9939-08-09757-8}{doi:10.1090/S0002-9939-08-09757-8}.
 
 \bibitem{HunekeLeuschke2004}
 C.~Huneke and G.~J.~Leuschke,
 \emph{On a conjecture of Auslander and Reiten},
-J.\ Algebra \textbf{275} (2004), no.~2, 781--790.
+J.\ Algebra \textbf{275} (2004), 781--790,
+\href{https://doi.org/10.1016/j.jalgebra.2003.07.018}{doi:10.1016/j.jalgebra.2003.07.018},
+\href{https://arxiv.org/abs/math/0305001}{arXiv:math/0305001}.
 
-\bibitem{Matsumura1986}
-H.~Matsumura,
-\emph{Commutative Ring Theory},
-Cambridge Studies in Advanced Mathematics, Vol.~8, Cambridge University Press, 1986.
+\bibitem{Kimura2023}
+K.~Kimura,
+\emph{Auslander--Reiten conjecture for normal rings},
+preprint (2023), \href{https://arxiv.org/abs/2304.03956}{arXiv:2304.03956}.
+
+\bibitem{KOT2022}
+K.~Kimura, Y.~Otake, and R.~Takahashi,
+\emph{Maximal Cohen--Macaulay tensor products and vanishing of Ext modules},
+Bull.\ Lond.\ Math.\ Soc.\ \textbf{54} (2022), 2456--2468,
+\href{https://doi.org/10.1112/blms.12705}{doi:10.1112/blms.12705}.
 
 \end{thebibliography}
 

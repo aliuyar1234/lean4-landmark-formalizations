@@ -1,0 +1,74 @@
+\section{A certified counterexample to Malkoun's rank conjecture in type $A_{68}$}
+\label{sec:malkoun-weyl-rank}
+
+\paragraph{Source.} Malkoun \cite{malkoun-weyl-rank-Mal} attaches to a complex
+semisimple Lie algebra $\mathfrak g$ of rank $r$ and a dominant integral weight
+$\lambda$ an $SU(2)$- and Weyl-equivariant map $f$ on the space $X$ of regular
+triples in $\mathfrak h\otimes\R^3$. His Generalized Conjecture~1 (\S2) states that
+for every $\mathbf x\in X$ the rank of $f(\mathbf x)$ is at least the rank at a
+collinear configuration. The construction generalizes the Atiyah--Sutcliffe problem
+on configurations of points \cite{malkoun-weyl-rank-Ati}. Left to Solve lists the
+conjecture as \code{arxiv-1904.06426}
+(\url{https://lefttosolve.com/p/arxiv-1904.06426}; statement file credited to
+@romechenko).
+
+\paragraph{Lean statement.} For every finite reduced crystallographic root system
+$P$ (as a Mathlib \code{RootPairing} over $\R$), every regular coweight $z$, every
+weight whose pairings with the positive coroots are the multiplicities $m_i$, every
+triple $x$ with all root coordinates nonzero and every choice of unit Hopf lifts
+$q_i\in\C^2$ of the normalized root coordinates, the $\C$-span of the polynomials
+\[
+\mathrm{col}_g(X)=\prod_{i\,:\,\langle\alpha_i,z\rangle>0}\bigl(q_{g(i),1}X-q_{g(i),2}\bigr)^{m_i},
+\qquad g\in W,
+\]
+has dimension at least the dimension at the collinear reference lift. Repeated
+columns from cosets of a stabilizer do not change the rank.
+
+\paragraph{Prior refutation.} Eickhoff \cite{malkoun-weyl-rank-Eic} constructs
+arbitrarily large configurations of distinct points in $\R^3$, including planar
+ones, whose Atiyah polynomials are linearly dependent, and thereby disproves
+Atiyah's conjecture on configurations of points (Theorem~A and \S6 there). For type
+$A_{n-1}$ and the first fundamental weight $\omega_1$, the Lean columns above span
+the same space as the $n$ Atiyah polynomials of the points (each column is, up to a
+nonzero scalar, the Atiyah polynomial of the vertex $g(1)$), so Eickhoff's theorem
+already refutes the Left to Solve statement. The refutation is his.
+
+\paragraph{What was established.} We construct an explicit, certified
+finite counterexample to the Lean statement, built on Eickhoff's two-orbit-plus-axis
+mechanism with concrete parameters and exact sign bounds of our own.
+Take type $A_{68}$ on the sum-zero hyperplane of $\R^{69}$, $z_i=35-i$ (so the
+positive roots are $e_i-e_j$ with $i<j$), $\lambda=\omega_1$ (multiplicity $1$ on
+the roots $e_1-e_j$ and $0$ otherwise). With $U=10^6$ and $t\in[0,1]$ take the 69
+points in the plane $y=0$
+\begin{gather*}
+(0,0,j-38)\ \ (0\le j\le 38),\qquad (Ut,0,14U),\qquad (15Ut,0,15U),\\
+(0,0,15U+j+1)\ \ (0\le j\le 27),
+\end{gather*}
+centred to give $x$, with explicit real unit Hopf lifts given by the half-angle
+formula. The span of all Weyl columns equals the span of the 69 vertex
+polynomials, the collinear rank is $69$, and the rank at the configuration equals
+the rank of an explicit real $69\times 69$ coefficient matrix $C(t)$. An exact
+integer interval computation (\code{certify.py}, standard-library Python, outward
+rounding at multiples of $2^{-384}$) gives
+\begin{gather*}
+\det C(16376/16384)\in[18463927791769,\,18463927791770],\\
+\det C(16377/16384)\in[-19993249848463,\,-19993249848462],
+\end{gather*}
+and shows that after eliminating the 67 axial rows (unit pivots) the remaining
+reduced row has a nonzero entry, bounded in $[445070133560590,\,447578235727833]$,
+on the whole bracket. Hence at the least zero $t_*$ of $\det C$ in
+$[16376/16384,16377/16384]$ the rank is exactly $68<69$, a counterexample to the
+displayed inequality. The certificate was re-run for this volume and reproduces
+all stated bounds.
+
+Status: \emph{argued on paper, not machine-checked}. The determinant bounds are an
+exact integer computation; the identification of the Lean rank with the rank of
+$C(t)$ (Weyl columns to vertex polynomials, the lift normalization and the
+coefficient reversal) is a paper argument.
+
+\paragraph{What remains open.} A kernel-checked Lean proof of
+\code{OMA.disproof}, which needs the polynomial-span reduction in Lean and an exact
+certificate at the non-explicit $t_*$ (or an algebraic witness). Malkoun's stronger
+singular-value conjecture was not examined.
+
+\paragraph{Working folder.} \code{97-lts-malkoun-weyl-rank} (witness, certificate script \code{certify.py} and write-up).

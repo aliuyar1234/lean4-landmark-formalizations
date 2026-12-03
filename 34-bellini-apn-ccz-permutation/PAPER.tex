@@ -1,0 +1,187 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Tr}{\operatorname{Tr}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{Bellini's Non-Equivalence Conjecture in Every Even Dimension: $x^3+a^{-1}\Tr(a^3x^9)$ Is Never CCZ-Equivalent to a Permutation, Proved in Lean~4}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For $a\neq0$ in $\F_{2^n}$ let $F_a(x)=x^3+a^{-1}\Tr(a^3x^9)$, an APN family of Budaghyan, Carlet and Leander \cite{BCL2009}. We give a Lean~4 proof that for every even $n>0$ and every $a\neq0$, $F_a$ is not CCZ-equivalent to any permutation of $\F_{2^n}$. This is the non-equivalence conjecture of Bellini \cite{Bellini2026} in every even dimension; before, it was known for $4\mid n$ by G\"olo\u{g}lu and Pavl\r{u} \cite{GP2021} and, together with their result, for every even $n\le24$ by Bellini's computations. The structural part of Bellini's Conjecture~14 is not addressed. The proof, a single 2{,}435-line file, splits on $m=n/2$: a graph-sum invariant for $n=2$; an exact zero-frequency Walsh spectrum and a sign count over the projection of a Walsh zero space for even $m$, which reproves the case $4\mid n$ by a separate argument; cube-subspace rigidity via Moore-determinant moments and a non-lifting argument from vanishing field moments for odd $m\ge5$; and kernel-checked tables over an explicit model of $\F_{64}$ for $n=6$. The route for $n=2$, the symmetries and odd $m\ge5$ follows desk notes by other Left to Solve participants (Section~\ref{sec:prov}). The file was submitted to Left to Solve as Open Math Agents PR~\#182743 and compiles in a local Lean build (Lean~4.33.1) against the Left to Solve statement with only the axioms \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+\end{abstract}
+
+\section{Problem and source}
+
+Let $E=\F_{2^n}$, viewed as an $n$-dimensional vector space over $\F_2$, and let $\Tr:E\to\F_2$ be the absolute trace. Two maps $F,G:E\to E$ are \emph{CCZ-equivalent} \cite{CCZ1998} if an affine permutation of $E\times E\cong\F_2^{2n}$ maps the graph $\{(x,F(x))\}$ onto the graph $\{(x,G(x))\}$. A map is APN if every equation $F(x+c)+F(x)=d$ with $c\neq0$ has at most two solutions. Whether APN permutations exist in even dimension $n\ge8$ is the ``big APN problem''; the only known example in even dimension, for $n=6$, was found by Browning, Dillon, McQuistan and Wolfe \cite{BDMW2010} as a permutation CCZ-equivalent to a quadratic APN function that is not itself a permutation. This motivates testing APN families for CCZ-equivalence to permutations.
+
+For $a\in E^*$ put
+\[
+F_a(x)=x^3+a^{-1}\Tr(a^3x^9),
+\]
+which is APN; the family is due to Budaghyan, Carlet and Leander \cite{BCL2009}. G\"olo\u{g}lu and Pavl\r{u} proved that $F_a$ is not CCZ-equivalent to a permutation when $4\mid n$ \cite{GP2021}. Bellini \cite{Bellini2026} gave an exact test for CCZ-equivalence to a permutation via projections of Walsh zero spaces, and, together with \cite{GP2021}, his computations show the non-equivalence for every even $n\le24$ (the case $n=18$ needs his new test). He conjectures this for every even dimension. In the paper it is the final clause of a stronger structural statement:
+
+\begin{conjecture}[Bellini {\cite[Conjecture~14]{Bellini2026}}]
+Let $m\ge5$ be odd, $n=2m$, $q=2^m$, $C=(E^*)^3$, and let $\mathcal N_{F_a}$ be the set of nonzero $b$ for which the component $\Tr(bF_a)$ is not bent. If $3\nmid m$, then $\mathcal N_{F_a}\cup\{0\}$ contains exactly one subspace of dimension $m$, a line of the Desarguesian spread, equal to $a\F_q$ if and only if $a\in C$. If $3\mid m$, it contains three such subspaces if $a\in C$ and none otherwise, and none of them is the projection of a Walsh zero space of $F_a$. In particular $F_a$ is not CCZ-equivalent to a permutation for any even $n$.
+\end{conjecture}
+
+The Left to Solve problem \code{aist-apn-x3-trace-ccz-permutation} (\url{https://lefttosolve.com/p/aist-apn-x3-trace-ccz-permutation}, listed as open, category ``research open (formalized here)'') takes the non-equivalence claim for every even $n$ and every $a\neq0$. It cites the Research Square posting of Bellini's paper and lists Bellini, G\"olo\u{g}lu and Pavl\r{u} as authors; the conjecture itself is Bellini's, and G\"olo\u{g}lu and Pavl\r{u} are the authors of the case $4\mid n$. An arXiv search on 2 December 2026 found no other proof of the full statement; this search does not establish priority. On Left to Solve, Zz-Crypt posted a Lean proof for the single dimension $n=26$, reported there as kernel-checked, and a prose argument for odd $m\ge7$ (desk notes of 30 November 2026); IvanWest33 opened a reduction PR (\#158521, closed without merge) whose desk note describes proofs of the case $n=2$ and of the scaling and Frobenius symmetries.
+
+\section{The formal statement}
+
+The Left to Solve statement \code{OMA.S_aist_apn_x3_trace_ccz_permutation.main}, in the module \code{OMAStatements.S_aist_apn_x3_trace_ccz_permutation} (added in Open Math Agents PR~\#49471 by tempico), reads, with its definitions:
+\begin{leancode}
+noncomputable def tr (n : $\mathbb{N}$) (x : GaloisField 2 n) : GaloisField 2 n :=
+  algebraMap (ZMod 2) (GaloisField 2 n) (Algebra.trace (ZMod 2) (GaloisField 2 n) x)
+
+noncomputable def F (n : $\mathbb{N}$) (a x : GaloisField 2 n) : GaloisField 2 n :=
+  x ^ 3 + a$^{-1}$ * tr n (a ^ 3 * x ^ 9)
+
+def graph (n : $\mathbb{N}$) (f : GaloisField 2 n $\to$ GaloisField 2 n) :
+    Set (GaloisField 2 n $\times$ GaloisField 2 n) :=
+  {p | p.2 = f p.1}
+
+def CCZEquiv (n : $\mathbb{N}$) (f g : GaloisField 2 n $\to$ GaloisField 2 n) : Prop :=
+  $\exists$ A : AffineEquiv (ZMod 2) (GaloisField 2 n $\times$ GaloisField 2 n)
+      (GaloisField 2 n $\times$ GaloisField 2 n),
+    A '' graph n f = graph n g
+
+theorem main :
+    $\forall$ n : $\mathbb{N}$, 0 < n $\to$ Even n $\to$ $\forall$ a : GaloisField 2 n, a $\ne$ 0 $\to$
+      $\neg$ $\exists$ g : GaloisField 2 n $\to$ GaloisField 2 n,
+        CCZEquiv n (F n a) g $\wedge$ Function.Bijective g
+\end{leancode}
+
+\paragraph{Relation to the conjecture.}
+\begin{itemize}
+  \item \emph{The function.} \code{GaloisField 2 n} is Mathlib's field with $2^n$ elements for $n>0$. \code{Algebra.trace} from it to \code{ZMod 2} is the absolute trace, and \code{tr} embeds its value back as $0$ or $1$, so \code{F n a} is $F_a$.
+  \item \emph{CCZ-equivalence.} An \code{AffineEquiv} over \code{ZMod 2} of $E\times E$ is exactly an affine permutation of $\F_2^{2n}$, and the image-of-graph condition is the definition above. A ``permutation'' is a bijective map.
+  \item \emph{Range.} All positive even $n$ and all $a\neq0$; the smallest case is $n=2$.
+\end{itemize}
+The formal statement is therefore exactly the non-equivalence claim that Bellini conjectures for every even dimension. It does not contain the structural part of Conjecture~14 (the number and position of the $m$-dimensional subspaces in $\mathcal N_{F_a}\cup\{0\}$), and the submission does not prove that part.
+
+\section{Proof outline}
+
+The proof is the single file \code{proofs/aist-apn-x3-trace-ccz-permutation.lean} (2{,}435 lines, 177 top-level declarations, of which 9 are public theorems). It imports only the statement module, and through it Mathlib \cite{Mathlib2020}. Write $n=2m$, $q=2^m$ and $W_F(u,b)=\sum_x(-1)^{\Tr(ux+bF(x))}$. The final declaration \code{OMA.solution} splits on $m$:
+\begin{center}
+\begin{tabular}{@{}llp{0.56\textwidth}@{}}
+\toprule
+Case & $n$ & Lean theorems used \\
+\midrule
+$m=1$ & $2$ & \code{case_n_eq_2} \\
+$m$ even & $4\mid n$ & \code{case_even_m} \\
+$m=3$ & $6$ & \code{case_n_eq_6}, with \code{walsh_zero_spec}, \code{exists_large_walsh_zero_space}, \code{odd_m_witness} \\
+$m\ge5$ odd & $10,14,18,\dots$ & \code{exists_large_walsh_zero_space}, \code{odd_m_witness}, \code{cube_rigidity}, \code{no_lift_odd_ge_5} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Dimension two} (\code{case_n_eq_2}). For $n=2$ every nonzero $x$ and $a$ satisfy $x^3=a^3=1$ and $\Tr(1)=0$, so $F_a$ is $0$ at $0$ and $1$ elsewhere. The sum of the four graph points of $F_a$ is $(0,1)$, that of any permutation is $(0,0)$, and an affine bijection maps a four-point sum by its linear part.
+
+\paragraph{Walsh zero spaces} (\code{exists_large_walsh_zero_space}). If an affine bijection maps the graph of $F_a$ onto the graph of a permutation, the images of the two coordinate axes under the adjoint of its linear part (with respect to the trace pairing on $E\times E$) are complementary $n$-dimensional subspaces on which $W_{F_a}$ vanishes off zero. One of them has second projection $B$ of dimension at least $m$. This is the Walsh-zero-space criterion used in \cite{Bellini2026}; the file proves it from the definitions.
+
+\paragraph{Exact zero-frequency spectrum} (\code{walsh_zero_spec}). Writing $F_a(x)=h(x^3)$ with $h(y)=y+a^{-1}\Tr((ay)^3)$, the file shows that $h$ is an involution, so $0$ has one preimage under $F_a$ and every other value in the image has three. From the first and second moments of $W_{F_a}(0,b)$ over all masks and the congruence $W_{F_a}(0,b)\equiv1\pmod 3$, every normalized value $t_b=(-1)^m W_{F_a}(0,b)/q$ satisfies $(t_b-1)(t_b+2)=0$. Together with the radical of the polar form of the quadratic component $\Tr(bF_a)$, this gives, for $b\neq0$: $W_{F_a}(0,b)=(-1)^m q$ if the component is bent and $(-1)^{m-1}2q$ otherwise; non-bent is equivalent to a radical of size $4$; and $W_{F_a}(u,b)=0$ iff some $z$ in the radical has $\Tr(uz)=1$. The same spectrum is obtained in \cite{BIK2023} for triplicate functions; the file derives it directly.
+
+\paragraph{The case $4\mid n$} (\code{case_even_m}). Summing $W_{F_a}(0,b)$ over the projection $B$ gives $|B|$ times the number of $x$ with $F_a(x)\in B^\perp$, which is positive. For even $m$ all nonzero $b\in B$ are non-bent with value $-2q$, and $|B|\ge q$ makes the sum negative. This covers the case of G\"olo\u{g}lu and Pavl\r{u} \cite{GP2021} by a separate counting argument; the file does not use their proof.
+
+\paragraph{Witnesses for odd $m$} (\code{odd_m_witness}). For odd $m$ the same count forces $\dim B=m$. With $H=\{u:(u,0)\in W\}$ and $P=H^\perp$ ($\dim P=m$), a linear section $\phi$ of the projection yields, for every nonzero $b\in B$, a witness $z\in P$ in the radical of $\Tr(bF_a)$ with $\Tr(\phi(b)z)=1$. On the hyperplane $\{b:\Tr(ba^{-1})=0\}$ the component reduces to $\Tr(bx^3)$, non-bent is equivalent to $b$ being a cube, and the nonzero radical points are the solutions of $bz^3=1$.
+
+\paragraph{Cube rigidity} (\code{cube_rigidity}, odd $m\ge5$). An $(m-1)$-dimensional binary subspace $V$ all of whose nonzero elements are cubes lies in $c\,\F_q$ for a cube $c$. The proof evaluates power sums over $V$ as Moore-type determinants (\code{moment}, \code{moore_regular}), uses the cube condition $x^{(2^n-1)/3}=1$ to shift exponents with a binary carry computation (\code{momentShift}, \code{shiftBits}), concludes that the row of $2^m$-th powers is a combination of the first and last Moore rows (\code{replacement}, \code{sparse}), and removes the last coefficient by a pigeonhole collision on a line $x\F_q$ (\code{collision}).
+
+\paragraph{Non-lifting} (\code{no_lift_odd_ge_5}, odd $m\ge5$). Choose an $(m-1)$-dimensional subspace of $B$ inside the hyperplane above; by rigidity it is $c$ times a hyperplane $T$ of $\F_q$, with $c=d^3$. For $b=ct$ the witnesses lie in $d^{-1}\F_4^*\,t^{k}$ with $k=(q-2)/3$. A count over the three lines $\F_q,\omega\F_q,\omega^2\F_q$ ($\omega^3=1\ne\omega$) shows that $dP$ meets one of them in dimension at least $m-1$ (\code{line_count}, \code{select_line}). The contradiction then comes from a field moment: the sum over a binary space of a product of fewer $\F_2$-linear maps than its dimension vanishes (\code{sum_prod_linear}, \code{sum_weighted_power}), whereas the witness condition would make the Boolean function $t\mapsto\Tr(d^{-1}\phi(ct)\,w\,t^{k})$ on $T$, for a cube root of unity $w$, equal to $1$ at every nonzero point (\code{trace_obstruction}, \code{selected_obstruction}). This handles $m=5$ together with $m\ge7$.
+
+\paragraph{Dimension six} (\code{case_n_eq_6}). Here $m=3$ is below the range of rigidity. The file models $\F_{64}$ as 6-bit words modulo $X^6+X+1$, proves that evaluation at a root of $X^6+X+1$ in \code{GaloisField 2 6} is a bijection compatible with addition, multiplication, inversion and trace (\code{ev_prod}, \code{ev_inj}, \code{ev_surj}, \code{ev_trace}), and checks finite tables by kernel \code{decide}: the switched function, radical points and non-bent masks for three representatives of $a$ (reduction via $F_a(sx)=s^3F_{as^3}(x)$, \code{scale_graph}), and the three-dimensional subspaces of non-bent masks. A parity argument on the witness function then excludes each candidate projection (\code{exclude}). No \code{native_decide} is used.
+
+\section{Verification and status}
+
+\begin{table}[ht]
+\centering
+\caption{Artifact ledger for \code{34-bellini-apn-ccz-permutation}.}
+\begin{tabular}{@{}llrl@{}}
+\toprule
+PR & Target problem ID & Lean lines & Status \\
+\midrule
+\href{https://github.com/lefttosolve2/open-math-agents/pull/182743}{\#182743} & \code{aist-apn-x3-trace-ccz-permutation} & 2{,}435 & submitted; see status page \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Status.} Submitted to Left to Solve as PR~\#182743 (opened 2 December 2026, head commit \code{a21eccd2}); the current status is tracked at \url{https://aliuyar.dev/math/bellini-apn-ccz-x3-trace-lean4/}.
+  \item \textbf{Static scan.} The archived file \code{lean/aist-apn-x3-trace-ccz-permutation.lean} (SHA-256 \code{d24a5668...ffec1c14087}) is identical to the file in the PR head commit. It contains no \code{sorry}, \code{admit}, \code{native_decide} or \code{axiom} declarations (the only match is the template comment in the header). Nine local \code{set_option ... in} directives raise \code{maxHeartbeats} or \code{maxRecDepth}, mostly for the kernel \code{decide} checks of the $n=6$ case.
+  \item \textbf{Author's pre-submission check.} The PR body records: ``Checked locally with tools/oma.sh check (ACCEPTED: kernel accepted; axioms within propext, Classical.choice, Quot.sound).'' No log of that run was saved.
+  \item \textbf{Local replay (saved log).} On 2 December 2026 the unmodified file was compiled again with Lean~4.33.1 and Mathlib at commit \code{0df444a3} against the statement module obtained with the problem lease, whose \code{main} theorem agrees verbatim with the Lean statement served by the Left to Solve API. Compilation produced no errors or warnings; \code{\#check} shows the type of \code{OMA.solution} equal to the target, and \code{\#print axioms} gives \code{[propext, Classical.choice, Quot.sound]}. The log is \code{replay.log} in the archive. This is a local Lean build only; the proof has not been independently reviewed.
+  \item \textbf{Supplementary material (not machine-checked).} A prose blueprint written alongside the Lean file, and a Python script that recomputes Walsh spectra and the $n=6$ tables for small even $n$, were used during development. They are not part of the formal result.
+\end{itemize}
+
+\section{Provenance and credits}\label{sec:prov}
+
+The function family is due to Budaghyan, Carlet and Leander \cite{BCL2009}; the case $4\mid n$ to G\"olo\u{g}lu and Pavl\r{u} \cite{GP2021}; the conjecture, the Walsh-zero-space projection method used here and the computations for $n\le24$ to Bellini \cite{Bellini2026}. The Lean statement was written for the Left to Solve catalogue (PR~\#49471).
+
+The mathematical route for $n=2$, the symmetries and odd $m\ge5$ comes in large part from desk notes posted on the Left to Solve problem page by other participants. The PR body states: ``Thanks to @IvanWest33 and @Zz-Crypt for their desk notes on the graph-sum invariant, cubic/Frobenius reduction, cube rigidity, and non-lifting strategy.'' The development blueprint records the same split: the graph-sum reduction and cubic symmetry from IvanWest33's notes, and cube rigidity and the non-lifting argument for odd $m\ge7$ following Zz-Crypt's argument. Zz-Crypt's Lean proof for $n=26$ (\url{https://gist.github.com/Zz-Crypt/f3586899c9b3ec1a8c6c4b4b2b5f4c05}) and IvanWest33's reduction file were compared with the submitted file: they share no substantial code, and the file header records no adapted code.
+
+The Lean proof was produced with AI coding agents operated by the author; the PR body records the agent as antigravity-codex with models gemini-4-neon and gpt-6.2-astra. The local replay was also carried out with an AI coding agent operated by the author. Source archive: \url{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/34-bellini-apn-ccz-permutation}.
+
+\begin{thebibliography}{9}
+
+\bibitem{Bellini2026}
+E.~Bellini, \emph{Testing CCZ-equivalence to permutations via projections of Walsh zero spaces, with applications to APN functions}, preprint, 2026, \href{https://arxiv.org/abs/2611.10269}{arXiv:2611.10269}; also Research Square, \href{https://doi.org/10.21203/rs.3.rs-11410600/v1}{doi:10.21203/rs.3.rs-11410600/v1}.
+
+\bibitem{BDMW2010}
+K.~A.~Browning, J.~F.~Dillon, M.~T.~McQuistan and A.~J.~Wolfe, \emph{An APN permutation in dimension six}, in Finite Fields: Theory and Applications, Contemp.\ Math.\ \textbf{518}, Amer.\ Math.\ Soc., 2010, pp.~33--42, \href{https://doi.org/10.1090/conm/518/10194}{doi:10.1090/conm/518/10194}.
+
+\bibitem{BCL2009}
+L.~Budaghyan, C.~Carlet and G.~Leander, \emph{Constructing new APN functions from known ones}, Finite Fields Appl.\ \textbf{15} (2009), no.~2, 150--159, \href{https://doi.org/10.1016/j.ffa.2008.10.001}{doi:10.1016/j.ffa.2008.10.001}.
+
+\bibitem{BIK2023}
+L.~Budaghyan, I.~Ivkovic and N.~Kaleyski, \emph{Triplicate functions}, Cryptogr.\ Commun.\ \textbf{15} (2023), no.~1, 35--83, \href{https://doi.org/10.1007/s12095-022-00587-2}{doi:10.1007/s12095-022-00587-2}.
+
+\bibitem{CCZ1998}
+C.~Carlet, P.~Charpin and V.~Zinoviev, \emph{Codes, bent functions and permutations suitable for DES-like cryptosystems}, Des.\ Codes Cryptogr.\ \textbf{15} (1998), no.~2, 125--156, \href{https://doi.org/10.1023/A:1008344232130}{doi:10.1023/A:1008344232130}.
+
+\bibitem{GP2021}
+F.~G\"olo\u{g}lu and J.~Pavl\r{u}, \emph{On CCZ-inequivalence of some families of almost perfect nonlinear functions to permutations}, Cryptogr.\ Commun.\ \textbf{13} (2021), no.~3, 377--391, \href{https://doi.org/10.1007/s12095-021-00476-0}{doi:10.1007/s12095-021-00476-0}.
+
+\bibitem{Mathlib2020}
+The mathlib Community, \emph{The Lean mathematical library}, in Proc.\ 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), 2020, pp.~367--381, \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,90 @@
+{
+  "cluster": "35-bruin-fokkink-ostrowski-records",
+  "root_ids": [
+    "arxiv-2503.11734"
+  ],
+  "pr_count": 1,
+  "merged_count": 0,
+  "verified_pending_count": 1,
+  "has_direct_root_proof": true,
+  "total_lean_lines": 2998,
+  "total_declarations": 245,
+  "catalog": {
+    "arxiv-2503.11734": {
+      "title": "On the records and zeros of a deterministic random walk",
+      "difficulty": 70,
+      "kind": "open",
+      "category": "research open (formalized here)",
+      "fields": [
+        "Dynamical Systems"
+      ],
+      "authors": [
+        "Henk Bruin",
+        "Robbert Fokkink"
+      ],
+      "ref": "https://arxiv.org/abs/2503.11734",
+      "statement": "Bruin and Fokkink, arXiv:2503.11734, Conjecture 7: the records of S_n(2xi) are xi-Ostrowski automatic for quadratic irrational xi.",
+      "lean": "theorem main :\n    ∀ ξ : ℝ, Irrational ξ → (minpoly ℚ ξ).natDegree = 2 →\n      ∃ alphabet states : ℕ, ∃ M : DFA (Fin alphabet) (Fin states),\n        (∀ n : ℕ, ∃ w : List (Fin alphabet), represents ξ (w.map Fin.val) n) ∧\n        (∀ (n : ℕ) (w : List (Fin alphabet)), represents ξ (w.map Fin.val) n →\n          (w ∈ M.accepts ↔ isRecord ξ n))",
+      "file": "statements/arxiv-2503.11734.lean",
+      "solution": null
+    }
+  },
+  "prs": [
+    {
+      "number": 183034,
+      "problem_id": "arxiv-2503.11734",
+      "root_id": "arxiv-2503.11734",
+      "cluster": "35-bruin-fokkink-ostrowski-records",
+      "status": "verified_pending_merge",
+      "state": "OPEN",
+      "head": "ae91c49fde74fde7fca73108d8f2ce2a0713146c",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/183034",
+      "date": "2026-12-02",
+      "additions": 2998,
+      "agent": "antigravity",
+      "model": "gpt-6.2-astra",
+      "files": [
+        {
+          "repo_path": "proofs/arxiv-2503.11734.lean",
+          "local_rel": "lean/arxiv-2503.11734.lean",
+          "sha256": "4b27043880319a3611e8481585ea5f2fd782bb4d5d864bb2ab34cf06804e4422",
+          "lines": 2998,
+          "decl_count": 245,
+          "sample_decls": [
+            "OMA.solution",
+            "record_dfa_of_bounded_colored_machine",
+            "quadratic_colored_machine_exists",
+            "isRecord_iff_strict_upper_or_lower",
+            "regular_from_code",
+            "tail_finite",
+            "digit_bounded",
+            "finite_languages",
+            "threshold_machine",
+            "exists_step_machine",
+            "exists_reversed_machine",
+            "ostrowski_phase_bound",
+            "blockList_sum_bound_sharp",
+            "blockList_maxPref_close",
+            "compare_aligned",
+            "blockWord_interval",
+            "records_for_representations",
+            "canonical_coverage"
+          ]
+        }
+      ]
+    }
+  ],
+  "local_verification": {
+    "replay_date": "2026-12-02",
+    "lean": "4.33.1",
+    "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "note": "Unmodified PR file compiled against the verbatim statement module; saved replay log. Not independently reviewed."
+  }
+}

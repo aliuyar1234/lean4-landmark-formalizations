@@ -31,87 +31,90 @@
   \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
 }{}
 
-\title{\textbf{Machine-Checked Formalization of the Koukoulopoulos--Lamzouri--Lichtman Resolution of Erd\H{o}s Problem 143(i) in Lean 4}}
+\title{\textbf{A Lean 4 Proof of Erd\H{o}s Problem 143(i): Well-Separated Real Sets Have Lower Density Zero}}
 \author{Ali Uyar\\
 \small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
-\date{November 2026}
+\date{November 2026\\ \small Revised December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We present a complete, machine-checked Lean~4 formalization of the 2025 theorem of Dimitris Koukoulopoulos, Youness Lamzouri, and Jared Duker Lichtman resolving the first part of Erd\H{o}s Problem~143 on real-valued generalizations of primitive sets. A set $A \subset (1, \infty)$ is well-separated (dilated-disjoint) if $|k x - y| \ge 1$ for every pair of distinct $x, y \in A$ and every positive integer $k \in \N$. Erd\H{o}s asked whether every such set has lower asymptotic density zero, $\liminf_{x \to \infty} |A \cap [1, x]|/x = 0$, a real-variable analogue of Behrend's 1935 theorem on primitive integer sets. Koukoulopoulos, Lamzouri, and Lichtman resolved this affirmatively by showing $\sum_{x \in A, x < n} 1/x = o(\log n)$, combining Behrend-type grid avoidance, rough-multiple Euler sieves, and a cubic-exponent weighted GCD graph analysis on bounded-height rationals. Our Lean~4 formalization directly proves \code{Erdos143.erdos_143.parts.i} from \code{FormalConjectures} in 9{,}989 lines and 489 cataloged declarations (merged as Open Math Agents PR~\#44232), with zero \code{sorry}, zero \code{native_decide}, and only the standard Lean~4 kernel axioms \code{[propext, Classical.choice, Quot.sound]}.
+We prove in Lean~4 part~(i) of Erd\H{o}s Problem~143 as stated in the \code{formal-conjectures} repository: every well-separated set $A \subset (1, \infty)$, that is, a countably infinite set with $|k x - y| \ge 1$ for all distinct $x, y \in A$ and all integers $k \ge 1$, has lower asymptotic density zero, $\liminf_{x \to \infty} |A \cap [1, x]|/x = 0$. The proof is a single 9{,}989-line file that proves the target \code{Erdos143.erdos_143.parts.i} directly. It argues by contradiction from an eventual positive lower bound on the counting density and follows the method of Dimitris Koukoulopoulos, Youness Lamzouri, and Jared Duker Lichtman \cite{KLL2025}: Behrend-type grid avoidance, rough-multiple overlap estimates with an Euler sieve, and a weighted GCD-graph estimate on bounded-height rationals. The file was accepted by the Left to Solve Lean checker and merged as Open Math Agents PR~\#44232, and Left to Solve credits the root to the author. The statement is a consequence of the 2025 theorem of \cite{KLL2025}, whose stronger bound $\sum_{x \in A, x < n} 1/x = o(\log n)$ is not formalized here. The Behrend estimate for primitive integer sets is adapted from a proof by TheWaler (Open Math Agents PR~\#6319), and three floor-counting lemmas come from the reduction by Need17Bread (PR~\#5654); Section~\ref{sec:provenance} gives details.
 \end{abstract}
 
 \section{Mathematical Background and Formalized Statement}
 
 \subsection{From Primitive Integer Sets to Dilated Real Sets}
-A set of positive integers $A \subseteq \N$ is \emph{primitive} if no element divides another. Behrend (1935) proved that every primitive set satisfies $\sum_{a \in A, a \le x} 1/a = o(\log x)$ (and in fact $\ll (\log x) / \sqrt{\log\log x}$), which implies $\liminf_{x \to \infty} |A \cap [1, x]|/x = 0$, while Erd\H{o}s (1935) famously proved that $\sum_{a \in A} 1/(a \log a)$ converges uniformly.
+A set of positive integers $A \subseteq \N$ is \emph{primitive} if no element divides another. Behrend \cite{Behrend1935} proved that every primitive set satisfies $\sum_{a \in A, a \le x} 1/a \ll (\log x) / \sqrt{\log\log x}$, so in particular $\sum_{a \in A, a \le x} 1/a = o(\log x)$, which implies $\liminf_{x \to \infty} |A \cap [1, x]|/x = 0$. Erd\H{o}s \cite{Erdos1935} proved that $\sum_{a \in A} 1/(a \log a)$ converges for every primitive set, with a bound uniform in $A$.
 
-Erd\H{o}s subsequently formulated a continuous real-variable generalization (Erd\H{o}s Problem~143): let $A \subset (1, \infty)$ be a set of real numbers satisfying the separation condition
+Erd\H{o}s asked for a real-variable generalization (listed as Erd\H{o}s Problem~143, \url{https://www.erdosproblems.com/143}): let $A \subset (1, \infty)$ be a countably infinite set of real numbers satisfying the separation condition
 \[
 |k x - y| \ge 1 \qquad \text{for all distinct } x, y \in A \text{ and all } k \in \Z_{\ge 1}.
 \]
-Note that for integer sets $A \subseteq \Z_{\ge 2}$, this condition is equivalent to primitivity. Erd\H{o}s asked in part~(i) whether every such well-separated set $A$ satisfies $\liminf_{x \to \infty} |A \cap [1, x]| / x = 0$ (and in part~(ii) whether $\sum_{x \in A} 1/(x \log x) < \infty$). In February 2025, Dimitris Koukoulopoulos, Youness Lamzouri, and Jared Duker Lichtman \cite{KLL2025} answered part~(i) in the affirmative.
+For integer sets $A \subseteq \Z_{\ge 2}$ this condition is equivalent to primitivity. The erdosproblems.com entry asks whether such $A$ must satisfy $\sum_{x \in A} 1/(x \log x) < \infty$ or $\sum_{x \in A, x < n} 1/x = o(\log n)$; Erd\H{o}s also asked for weaker estimates such as $\liminf_{x \to \infty} |A \cap [1, x]| / x = 0$. The \code{formal-conjectures} file states this liminf question as part~(i) and the convergence of $\sum_{x \in A} 1/(x \log x)$ as part~(ii). Part~(ii) is not addressed in this note.
 
-\begin{theorem}[Koukoulopoulos--Lamzouri--Lichtman {\cite[Theorem~1]{KLL2025}}]
+Koukoulopoulos, Lamzouri, and Lichtman \cite{KLL2025} proved that if a discrete set $A \subset \R_{>0}$ satisfies $\limsup_{x \to \infty} (\log x)^{-1} \sum_{\alpha \in A \cap [1,x]} 1/\alpha > 0$, then for every $\varepsilon > 0$ there are distinct $\alpha, \beta \in A$ and a positive integer $n$ with $|n\alpha - \beta| < \varepsilon$ \cite[Theorem~1]{KLL2025}. Applied with $\varepsilon = 1$ in contrapositive form, this gives:
+
+\begin{theorem}[consequence of {\cite[Theorem~1]{KLL2025}}]
 If $A \subset (1, \infty)$ satisfies $|k x - y| \ge 1$ for all distinct $x, y \in A$ and all positive integers $k$, then
 \[
 \sum_{\substack{x \in A \\ x < n}} \frac{1}{x} = o(\log n) \qquad (n \to \infty),
 \]
-and consequently $\liminf_{x \to \infty} \frac{|A \cap [1, x]|}{x} = 0$.
+and consequently, by partial summation, $\liminf_{x \to \infty} \frac{|A \cap [1, x]|}{x} = 0$.
 \end{theorem}
 
-The main difficulty relative to the integer case is that elements of $A$ need not be integers, so their integer multiples $k x$ only approximately collide with $y$. Koukoulopoulos, Lamzouri, and Lichtman overcome this via a delicate blend of Behrend's avoidance argument on geometric layers, an Euler sieve for rough multiples, and a novel rational-approximation GCD graph argument controlling pairs $(a, b)$ whose ratio $a/b = s/t$ is a reduced fraction with large prime tail.
+The lower-density consequence is the statement formalized here. The main difficulty relative to the integer case is that elements of $A$ need not be integers, so their integer multiples $k x$ only approximately collide with $y$. Koukoulopoulos, Lamzouri, and Lichtman handle this by combining Behrend's argument on geometric layers, an Euler sieve for rough multiples, and the GCD-graph method (introduced by Koukoulopoulos and Maynard for the Duffin--Schaeffer conjecture) applied to pairs $(a, b)$ whose ratio $a/b = s/t$ is a reduced fraction.
 
 \subsection{Formalized Target Statement}
-In \code{FormalConjectures/ErdosProblems/143.lean}, the separation hypothesis is formalized as \code{WellSeparatedSet A}, and part~(i) is stated verbatim as:
+In \code{FormalConjectures/ErdosProblems/143.lean}, the hypothesis is \code{WellSeparatedSet A}, which requires $A \subseteq (1, \infty)$, $A$ infinite and countable, and $1 \le |k x - y|$ for all distinct $x, y \in A$ and all natural numbers $k \ge 1$. Part~(i) is stated as:
 \begin{leancode}
 theorem erdos_143.parts.i : $\forall$ (A : Set $\R$), WellSeparatedSet A $\to$
     liminf (fun x => (A $\cap$ (Set.Icc 1 x)).ncard / x) atTop = 0
 \end{leancode}
-Our formalization proves this exact root statement directly via:
+This matches the liminf question above; \code{ncard} is the true cardinality because points of $A$ are at least $1$ apart, so $A \cap [1, x]$ is finite. The proof file, written in Lean~4 \cite{Lean4} against Mathlib \cite{Mathlib}, ends with:
 \begin{leancode}
 theorem OMA.solution : type_of% @Erdos143.erdos_143.parts.i :=
   OMA.solution_of_rationalThirdWeight OMA.KLL.rationalThirdWeightEstimate
 \end{leancode}
 
-\section{Formalization Architecture and Proof Engineering}
+\section{Structure of the Proof File}
 
-The proof in \code{Erdos143.erdos_143.parts.i.lean} spans 9{,}989 lines organized across two namespaces (\code{Behrend} and \code{OMA.KLL}), closely mirroring Sections~2 through~8 of Koukoulopoulos--Lamzouri--Lichtman \cite{KLL2025}. Table~\ref{tab:arch-13} summarizes the four-stage reduction chain.
+The proof in \code{Erdos143.erdos_143.parts.i.lean} spans 9{,}989 lines in the namespaces \code{Behrend} (lines 19--404) and \code{OMA.KLL}. Its header states that it follows \cite[\S2]{KLL2025}, with the contradiction hypothesis ``an eventual positive lower bound for the counting density'', and that the graph argument ends with ``the two primitive-family sums of \S8''. We have not checked the correspondence with the remaining sections of \cite{KLL2025} line by line. Table~\ref{tab:arch-13} summarizes the four stages.
 
 \begin{table}[ht]
 \centering
-\caption{Four-stage proof architecture in \code{Erdos143.erdos_143.parts.i.lean}.}
+\caption{Four-stage proof structure in \code{Erdos143.erdos_143.parts.i.lean}.}
 \label{tab:arch-13}
 \begin{tabular}{@{} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{5.5cm} >{\raggedright\arraybackslash}p{5.9cm} @{}}
 \toprule
 Stage & Key Lean Declarations & Mathematical Role \\
 \midrule
-1. Layering \& Behrend Avoidance & \code{Behrend}, \code{finite_grids_sparse}, \code{reciprocal_sum_le}, \code{dyadicError_le} & Contradiction density gives late geometric layers avoiding scaled earlier grids \\
-2. Overlap \& Euler Sieve & \code{mobius_coprime_indicator}, \code{rationalExcess_eq_tent}, \code{weightedTent_error}, \code{eulerSieveBounds} & Bounds Lebesgue overlaps of rough multiples via tent functions and M\"obius sieving \\
-3. Rational Graph Reduction & \code{RationalThirdWeightEstimate}, \code{OMA.solution_of_rationalThirdWeight}, \code{OMA.solution_of_nonzero_sieve_and_rational_graph} & Reduces exceptional-pair mass to a cubic-exponent weighted graph bound on bounded-height rationals \\
-4. GCD Graph \& Valuation Pruning & \code{ExactRationalGCDGraph}, \code{VertexPrimeData}, \code{clear_negative_centers}, \code{terminal_cubic_bound} & Fixes exact $p$-adic valuations on nonsharp primes, prunes sharp primes, and closes via \S 8 primitive sums \\
+1. Layering \& Behrend Avoidance & \code{Behrend} namespace, \code{finite_grids_sparse}, \code{reciprocal_sum_le}, \code{dyadicError_le} & The positive-density assumption gives late geometric layers avoiding scaled earlier grids \\
+2. Overlap \& Euler Sieve & \code{mobius_coprime_indicator}, \code{rationalExcess_eq_tent}, \code{weightedTent_error}, \code{eulerSieveBounds} & Bounds overlaps of rough multiples via tent functions and M\"obius sieving \\
+3. Rational Graph Reduction & \code{RationalThirdWeightEstimate}, \code{OMA.solution_of_rationalThirdWeight}, \code{OMA.solution_of_nonzero_sieve_and_rational_graph} & Reduces exceptional-pair mass to a cubic weighted graph bound on bounded-height rationals \\
+4. GCD Graph \& Valuation Pruning & \code{ExactRationalGCDGraph}, \code{VertexPrimeData}, \code{clear_negative_centers}, \code{terminal_cubic_bound} & Fixes exact $p$-adic valuations on nonsharp primes, prunes sharp primes, and closes via primitive-family sums \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Stage 1: Contradiction Layering and Behrend Grid Avoidance}
-Suppose for contradiction that $\liminf_{x \to \infty} |A \cap [1, x]|/x > 0$.
+Suppose for contradiction that the counting density $|A \cap [1, x]|/x$ is eventually bounded below by a positive constant.
 \begin{itemize}
-  \item \textbf{Weighted averages and rough multiples (\code{weight}, \code{avg}, \code{divIndicator}, \code{avg_dilate}, \code{omegaP}, \code{measurable_rough}):} The opening section develops a positive weighted-average calculus on $\N$ and proves measurability and reciprocal-mass bounds (\code{reciprocal_sum_le}, \code{dyadicError_le}) for sets of rough multiples \code{roughMultiples a} associated to elements $a \in A$.
-  \item \textbf{Behrend grid avoidance (\code{finite_grids_sparse}):} Formalizing Behrend's avoidance lemma inside the \code{Behrend} namespace, theorem \code{finite_grids_sparse} shows that each newly selected geometric block of elements from $A$ can avoid a finite union of scaled integer grids generated by all preceding blocks, preserving controlled reciprocal mass while keeping blocks separated.
+  \item \textbf{Behrend estimate (namespace \code{Behrend}):} Lines 19--404 develop a weighted-average calculus on $\N$ (\code{weight}, \code{avg}, \code{divIndicator}, \code{avg_dilate}, \code{omegaP}), a second-moment bound for prime-divisibility indicators, and the resulting uniform $o(\log M)$ bound for reciprocal sums of primitive integer sets (Behrend's theorem \cite{Behrend1935} in little-$o$ form). This block is adapted from TheWaler's proof of the reduction step \code{Erdos143.erdos_143.parts.i.R1.H1} (Section~\ref{sec:provenance}).
+  \item \textbf{Rough multiples and layering (\code{roughMultiples}, \code{measurable_rough}, \code{reciprocal_sum_le}, \code{dyadicError_le}):} In \code{OMA.KLL}, the file proves measurability and reciprocal-mass bounds for the sets of rough multiples \code{roughMultiples a} associated to elements $a \in A$.
+  \item \textbf{Grid avoidance (\code{finite_grids_sparse}):} Using the Behrend estimate, theorem \code{finite_grids_sparse} (in \code{OMA.KLL}) shows that the elements of a well-separated set lying on a fixed finite union of scaled integer grids have reciprocal sum at most $\varepsilon \log N$ for large $N$. This lets each newly selected geometric block of elements avoid the grids generated by the preceding blocks while keeping controlled reciprocal mass.
 \end{itemize}
 
 \subsection{Stage 2: Tent-Function Overlaps and Euler Sieve Bounds}
-For two distinct elements $a, b$ in a separated family, the intersection measure of their rough-multiple sets is controlled by the arithmetic closeness of their ratio $a/b$ to low-height rationals $s/t$.
-\begin{itemize}
-  \item \textbf{M\"obius coprimality and tent functions (\code{grid_cells_disjoint}, \code{mobius_coprime_indicator}, \code{ordinary_aligned_volume}, \code{rationalExcess_eq_tent}):} Theorem \code{rationalExcess_eq_tent} expresses the exact excess overlap between two scaled integer grids in terms of a piecewise-linear tent kernel, while \code{exists_exceptional_bands} isolates the pairs $(a, b)$ whose excess exceeds the sieve average.
-  \item \textbf{Euler sieve (\code{weightedTent_error}, \code{sieve_large_bracket}, \code{harmonic_sieveWeight_le}, \code{eulerSieveBounds}):} Summing the M\"obius-weighted tent errors over prime sets $P$ produces the sieve package \code{eulerSieveBounds}, which combines with \code{OMA.solution_of_nonzero_sieve_and_rational_graph} to reduce the entire contradiction to bounding exceptional rational pairs.
-\end{itemize}
+For two distinct elements $a, b$ in a separated family, the measure of the intersection of their rough-multiple sets is controlled by how close the ratio $a/b$ is to low-height rationals $s/t$.
+{\sloppy\begin{itemize}
+  \item \textbf{M\"obius coprimality and tent functions} (\code{grid_cells_disjoint}, \code{mobius_coprime_indicator}, \code{ordinary_aligned_volume}, \code{rationalExcess_eq_tent}). Theorem \code{rationalExcess_eq_tent} expresses the excess overlap between two scaled integer grids in terms of a piecewise-linear tent kernel, while \code{exists_exceptional_bands} isolates the pairs $(a, b)$ whose excess exceeds the sieve average.
+  \item \textbf{Euler sieve (\code{weightedTent_error}, \code{sieve_large_bracket}, \code{harmonic_sieveWeight_le}, \code{eulerSieveBounds}):} Summing the M\"obius-weighted tent errors over prime sets $P$ produces the sieve package \code{eulerSieveBounds}, which combines with \code{OMA.solution_of_nonzero_sieve_and_rational_graph} to reduce the contradiction to bounding exceptional rational pairs.
+\end{itemize}\par}
 
 \subsection{Stage 3: Reduction to the Rational Third-Weight Graph Estimate}
-Through the four-step composition \code{OMA.solution_of_exceptionalPair}, \code{exceptionalPair_of_fourthWeight}, \code{fourthWeight_of_rooted}, and \code{rooted_of_rationalThirdWeight} packaged in \code{OMA.solution_of_rationalThirdWeight}, the proof distills the core arithmetic obstruction into \code{RationalThirdWeightEstimate}:
+{\sloppy The theorem \code{OMA.solution_of_rationalThirdWeight} composes \code{OMA.solution_of_exceptionalPair}, \code{exceptionalPair_of_fourthWeight}, \code{fourthWeight_of_rooted}, and \code{rooted_of_rationalThirdWeight}; in this way the proof reduces the remaining arithmetic obstruction to the following proposition:\par}
 \begin{leancode}
 def RationalThirdWeightEstimate : Prop :=
   $\exists$ D : $\R$, 0 $\le$ D $\land$ $\forall$ X y z : $\R$, 3 $\le$ X $\to$ 1 $\le$ y $\to$ 1 $\le$ z $\to$
@@ -122,61 +125,64 @@ def RationalThirdWeightEstimate : Prop :=
     (inducedEdgeMass R U W) ^ 3 $\le$ D * (y * Real.log X) ^ 2 * Real.exp (-4 * z) *
       (reciprocalMass U * reciprocalMass W) ^ 2
 \end{leancode}
-Here the cubic exponent on \code{inducedEdgeMass R U W} versus the squared product of vertex reciprocal masses reflects the Koukoulopoulos--Lamzouri--Lichtman energy exponent, with exponential decay $e^{-4z}$ driven by the prime tail factor \code{primeTail s t z}.
+The estimate bounds the cube of the induced edge mass by the squared product of the vertex reciprocal masses, with a decay factor $e^{-4z}$ coming from the prime-tail condition \code{primeTail s t z}.
 
 \subsection{Stage 4: Exact Rational GCD Graphs, Valuation Pruning, and Terminal Cubic Bound}
-The final 4{,}500 lines prove \code{rationalThirdWeightEstimate} by introducing two custom Lean structures that make the $p$-adic book-keeping completely explicit:
+The final roughly 4{,}500 lines (from line 5{,}448) prove \code{rationalThirdWeightEstimate} using two structures that make the $p$-adic bookkeeping explicit:
 \begin{itemize}
-  \item \textbf{Exact valuation graphs (\code{ExactRationalGCDGraph}):} Bundles vertex sets $U, W$, a finite set of primes $P$, and integer valuation profiles $f, g : \N \to \Z$ such that every $a \in U$ has exact $p$-adic valuation $v_p(a) = f(p)$ and every $b \in W$ has $v_p(b) = g(p)$ for all $p \in P$. Using \code{prepared_structured_graph} and \code{prime_of_residual}, the proof iteratively partitions vertices to record exact valuations on nonsharp primes and prunes edges at remaining sharp primes (\code{sharp_row_edge_bounds}), while \code{clear_negative_centers} absorbs negative valuation centers before numerator factorization.
-  \item \textbf{Vertex prime data and \S 8 primitive-family sums (\code{VertexPrimeData}, \code{same_fiber_primitive}, \code{primitive_harmonic_prime_bound}, \code{tailWeight_harmonic_bound}):} Partitioning primes into three disjoint sets $P, T, S$ inside \code{VertexPrimeData}, lemma \code{same_fiber_primitive} shows that vertices sharing a valuation fiber form a primitive integer family, enabling the harmonic prime-tail bounds \code{primitive_harmonic_prime_bound}, \code{tailWeight_transfer}, and \code{primeSubsetProduct_exp}.
-  \item \textbf{Terminal cubic bound (\code{edge_gcd_identities}, \code{pay_vertex_edge}, \code{scalar_edge_estimate}, \code{terminal_cubic_bound}):} Combining the GCD factorization identities across edges (\code{edge_gcd_identities}, \code{edge_offset_bracket}) with vertex charging (\code{pay_vertex_edge}) and the scalar inequality \code{scalar_edge_estimate}, theorem \code{terminal_cubic_bound} proves \code{rationalThirdWeightEstimate} with an explicit constant $B = 24 e^3 e^{4(N+1+D)} K^2 / C$, closing \code{OMA.solution}.
+  \item \textbf{Exact valuation graphs (\code{ExactRationalGCDGraph}):} Bundles vertex sets $U, W$, a finite set of primes $P$, and integer valuation profiles $f, g : \N \to \Z$ such that every $a \in U$ has $p$-adic valuation $v_p(a) = f(p)$ and every $b \in W$ has $v_p(b) = g(p)$ for all $p \in P$. Using \code{prepared_structured_graph} and \code{prime_of_residual}, the proof partitions vertices to record exact valuations on nonsharp primes and prunes edges at the remaining sharp primes (\code{sharp_row_edge_bounds}), while \code{clear_negative_centers} absorbs negative valuation centers before the numerator factorization.
+  \item \textbf{Vertex prime data and primitive-family sums (\code{VertexPrimeData}, \code{same_fiber_primitive}, \code{primitive_harmonic_prime_bound}, \code{tailWeight_harmonic_bound}):} Partitioning primes into three disjoint sets $P, T, S$ inside \code{VertexPrimeData}, lemma \code{same_fiber_primitive} shows that vertices sharing a valuation fiber form a primitive integer family, which gives the harmonic prime-tail bounds \code{primitive_harmonic_prime_bound}, \code{tailWeight_transfer}, and \code{primeSubsetProduct_exp}.
+  \item \textbf{Terminal cubic bound (\code{edge_gcd_identities}, \code{pay_vertex_edge}, \code{scalar_edge_estimate}, \code{terminal_cubic_bound}):} Combining the GCD factorization identities across edges (\code{edge_gcd_identities}, \code{edge_offset_bracket}) with vertex charging (\code{pay_vertex_edge}) and the scalar inequality \code{scalar_edge_estimate}, theorem \code{terminal_cubic_bound} yields \code{rationalThirdWeightEstimate} with the explicit constant $B = 24 e^3 e^{4(N+1+D)} K^2 / C$, which closes \code{OMA.solution}.
 \end{itemize}
 
-\section{Verification Audit and Artifact Ledger}
+\section{Provenance}\label{sec:provenance}
+The Lean proof was produced with AI coding agents operated by the author; the PR body of \#44232 records the agent as t3-code with model gpt-6.2-astra. The mathematics is that of Koukoulopoulos, Lamzouri, and Lichtman \cite{KLL2025}, together with Behrend's theorem \cite{Behrend1935}. Parts of the Lean code are adapted from earlier Open Math Agents submissions on the reduction tree of this problem, as the file itself records:
+\begin{quote}\small
+``The following Behrend estimate is from TheWaler, open-math-agents PR \#6319.'' (before the \code{Behrend} namespace, line 19)\\[0.3em]
+``This and the following two floor-counting lemmas are from the R1 reduction by Need17Bread.'' (docstring of \code{wellSeparated_dist_ge_one}, line 413)
+\end{quote}
+PR~\#6319 (by TheWaler, merged 2026-11-27) proved the reduction step \code{Erdos143.erdos_143.parts.i.R1.H1}, the little-$o$ form of Behrend's theorem for primitive integer sets; nearly all of its proof lines reappear in lines 19--404 of the root file. PR~\#5654 (by Need17Bread, merged 2026-11-27) introduced the reduction \code{Erdos143.erdos_143.parts.i.R1}; the lemmas \code{wellSeparated_dist_ge_one}, \code{wellSeparated_floor_injOn} and \code{wellSeparated_finite_and_card_le} are taken from it. The root proof does not go through the reduction's other step \code{R1.H2} (the rational case), which is still unsolved on Left to Solve; it proves the root statement directly instead. The 9{,}989-line count below covers the whole file, including the adapted parts. The PR body of \#44232 records no other contributors.
 
-Table~\ref{tab:ledger-13} summarizes the verification status and metrics for Cluster~13.
+\section{Verification Evidence}
+
+Table~\ref{tab:ledger-13} summarizes the artifact.
 
 \begin{table}[ht]
 \centering
-\caption{Verification audit and artifact ledger for Cluster~13 (\code{13-erdos-143-dilated-sets}).}
+\caption{Artifact ledger for \code{13-erdos-143-dilated-sets}.}
 \label{tab:ledger-13}
-\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{6.5cm} rrl@{}}
+\begin{tabular}{@{}llrl@{}}
 \toprule
-PR & Target Problem ID & Lean Lines & Decls & Status \\
+PR & Target Problem ID & Lean Lines & Status \\
 \midrule
-\href{https://github.com/lefttosolve2/open-math-agents/pull/44232}{\#44232} & \code{Erdos143.erdos_143.parts.i} & 9{,}989 & 489 & Merged (Direct Root) \\
+\href{https://github.com/lefttosolve2/open-math-agents/pull/44232}{\#44232} & \code{Erdos143.erdos_143.parts.i} & 9{,}989 & Merged (direct root proof) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Soundness and Axiom Audit.}
-Static inspection and Lean~4 kernel verification of \code{lean/Erdos143.erdos_143.parts.i.lean} confirm:
 \begin{itemize}
-  \item \textbf{Direct root proof:} \code{has_direct_root_proof = true}; \code{OMA.solution} has type definitionally equal to \code{Erdos143.erdos_143.parts.i}.
-  \item \textbf{Zero gaps or unsafe shortcuts:} 0 occurrences of \code{sorry}, 0 occurrences of \code{admit}, 0 occurrences of \code{native_decide}, and 0 custom \code{axiom} declarations.
-  \item \textbf{Standard logical foundation:} Relies solely on the standard Lean~4 + \code{Mathlib} axioms \code{[propext, Classical.choice, Quot.sound]}.
-  \item \textbf{Repository status:} Merged in PR~\#44232 (2026-11-28) and archived in \code{13-erdos-143-dilated-sets}.
+  \item \textbf{Status:} PR~\#44232 was accepted by the Left to Solve Lean checker and merged on 2026-11-28; the Left to Solve record (\url{https://lefttosolve.com/p/Erdos143.erdos_143.parts.i}) credits the solution to aliuyar1234. Left to Solve lists the problem as a known result. The submission rules require proving exactly the target statement with no \code{sorry}, no added axioms and no \code{native_decide}.
+  \item \textbf{Static scan:} The archived file \code{lean/Erdos143.erdos_143.parts.i.lean} (byte-identical to the merged \code{proofs/Erdos143.erdos_143.parts.i.lean}) contains no occurrences of \code{sorry}, \code{admit}, \code{native_decide}, or \code{axiom} declarations, and about 490 declarations (489 by the archive manifest's count). The type of \code{OMA.solution} is literally \code{type_of\% @Erdos143.erdos_143.parts.i}.
+  \item \textbf{Axioms and local checks:} The PR body states that the file was checked locally with \code{tools/oma.sh check}. No saved local build log or axiom audit exists for the final file; the evidence for the final file is the Left to Solve checker's acceptance.
+  \item \textbf{Archive:} \url{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/13-erdos-143-dilated-sets}.
 \end{itemize}
 
 \begin{thebibliography}{9}
 
 \bibitem{KLL2025}
-D.~Koukoulopoulos, Y.~Lamzouri, and J.~D.~Lichtman, \emph{Dilated sets of real numbers}, arXiv:2502.09539 (2025).
+D.~Koukoulopoulos, Y.~Lamzouri, and J.~D.~Lichtman, \emph{Erd\H{o}s's integer dilation approximation problem and GCD graphs}, arXiv:2502.09539 (2025).
 
 \bibitem{Behrend1935}
-F.~Behrend, \emph{On sequences of numbers not divisible one by another}, J.\ London Math.\ Soc.\ \textbf{10} (1935), 42--44.
+F.~Behrend, \emph{On sequences of numbers not divisible one by another}, J.\ London Math.\ Soc.\ \textbf{s1-10} (1935), 42--44, doi:10.1112/jlms/s1-10.37.42.
 
 \bibitem{Erdos1935}
-P.~Erd\H{o}s, \emph{Note on sequences of integers no one of which is divisible by any other}, J.\ London Math.\ Soc.\ \textbf{10} (1935), 126--128.
-
-\bibitem{Erdos143}
-T.~F.~Bloom (ed.), \emph{Erd\H{o}s Problem \#143}, \url{https://www.erdosproblems.com/143}.
+P.~Erd\H{o}s, \emph{Note on sequences of integers no one of which is divisible by any other}, J.\ London Math.\ Soc.\ \textbf{s1-10} (1935), 126--128, doi:10.1112/jlms/s1-10.1.126.
 
 \bibitem{Lean4}
-L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in CADE-28, LNCS 12699, Springer, 2021, pp.~625--635.
+L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in Automated Deduction -- CADE 28, Lecture Notes in Comput.\ Sci.\ 12699, Springer, 2021, pp.~625--635, doi:10.1007/978-3-030-79876-5\_37.
 
 \bibitem{Mathlib}
-The mathlib Community, \emph{The Lean mathematical library}, in CPP 2020, ACM, 2020, pp.~367--381.
+The mathlib Community, \emph{The Lean mathematical library}, in Proc.\ 9th ACM SIGPLAN Int.\ Conf.\ on Certified Programs and Proofs (CPP 2020), ACM, 2020, pp.~367--381, doi:10.1145/3372885.3373824.
 
 \end{thebibliography}
 

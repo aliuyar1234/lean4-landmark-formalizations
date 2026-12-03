@@ -1,23 +1,19 @@
 \documentclass[11pt]{article}
+
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,hyperref,xcolor,microtype}
-\let\oldus\_
-\renewcommand{\_}{\oldus\allowbreak}
-\emergencystretch=2.5em
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
 
-\definecolor{navy}{RGB}{24,54,94}
-\definecolor{slate}{RGB}{72,84,96}
-\definecolor{rulegray}{RGB}{210,216,224}
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
 
-\hypersetup{
-  colorlinks=true,
-  linkcolor=navy,
-  citecolor=navy,
-  urlcolor=navy,
-  pdftitle={Machine-Checked Formalization of the Deshouillers--Freiman and Lev Small-Doubling Cyclic-Group Leaf for Erdos Problem 360 in Lean 4},
-  pdfauthor={Ali Uyar}
-}
-
+\theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -26,175 +22,178 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\setlength{\parskip}{0.45em}
-\setlength{\parindent}{0pt}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
 
-\title{\vspace{-1.2em}\textbf{\Large Machine-Checked Formalization of the Deshouillers--Freiman and Lev Small-Doubling Cyclic-Group Leaf for Erd\H{o}s Problem 360 in Lean 4}\\[0.4em]
-\large Formalization Companion Paper --- Cluster 26 (\texttt{26-erdos-360-totient-partition})}
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
 
+\title{\textbf{The Last Open Leaf of Erd\H{o}s Problem 360 in Lean 4: A Deshouillers--Freiman-Type Small-Doubling Theorem for Sparse Subsets of $\mathbb{Z}/m\mathbb{Z}$}}
 \author{Ali Uyar\\
-\small Vienna, Austria \textperiodcentered{} \href{https://aliuyar.dev}{aliuyar.dev} \textperiodcentered{} \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
-
-\date{November 2026}
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{November 2026\\ \small Revised December 2026}
 
 \begin{document}
 \maketitle
-\vspace{-0.8em}
-
-\begin{center}
-\fbox{\parbox{0.96\textwidth}{\raggedright\small
-\textbf{Root Target:} \texttt{Erdos360.erdos\_360} (Conlon--Fox--Pham asymptotic for Erd\H{o}s--Graham totient partitions)\\
-\textbf{Formalization Scope:} Verified modular leaf proof (\texttt{Erdos360.erdos\_360.R1.H4.R1.H4.R1.H1}, PR~\#74359, \textit{verified pending merge})\\
-\textbf{Artifact Footprint:} 4,293 Lean 4 lines (4,090 code lines), 152 declarations, zero \texttt{sorry}, zero \texttt{native\_decide}\\
-\textbf{Axiom Footprint:} Standard Lean 4 axioms only (\texttt{[propext, Classical.choice, Quot.sound]})
-}}
-\end{center}
 
 \begin{abstract}
-Erd\H{o}s Problem~360, originally proposed by Erd\H{o}s and Graham~\cite{ErGr80}, asks for the asymptotic growth of the minimal integer $f(n)$ such that $\{1,\dots,n-1\}$ can be partitioned into $f(n)$ color classes with no monochromatic subset summing to $n$. Conlon, Fox, and Pham~\cite{CFP21} determined $f(n)$ up to a multiplicative constant in terms of Euler's totient function $\phi(n)$ by combining additive-combinatorial inverse theorems with subset-sum completeness arguments. Within the modular Lean~4 formalization tree for \texttt{Erdos360.erdos\_360}, a central structural bottleneck is the small-doubling inverse theorem for sparse subsets of finite cyclic groups at doubling constant $2.04 = 51/25$ (in the lineage of Deshouillers--Freiman~\cite{DF03} and Lev~\cite{Lev22}). This companion paper documents a complete, machine-checked Lean~4 formalization of that cyclic-group inverse leaf (\texttt{Erdos360.erdos\_360.R1.H4.R1.H4.R1.H1}, PR~\#74359, verified and pending upstream merge). The 4,293-line Lean artifact builds a self-contained pipeline combining Fourier moment identities, Freiman's semicircle rectification, quotient stabilization, Kneser's addition theorem (adapted from Bak\v{s}ys and Dillies), and a full proof of Lev's product-group inverse theorem on $\mathbb{Z}\times F$ at doubling strictly below $12/5$ via endpoint wrapping.
+We prove in Lean~4 a small-doubling inverse theorem of Deshouillers--Freiman type~\cite{DF03}: every nonempty $A \subseteq \Z/m\Z$ with $|A+A|\le 2.04\,|A|$ and $|A|\le \xi m$, where $\xi = 1/(3\cdot 10^{9}(36\cdot 8^{64})^2)\approx 6.5\cdot 10^{-129}$, lies, for some proper subgroup $H$, in a progression of $L\ge 2$ cosets of $H$ with $(L-1)|H|\le|A+A|-|A|$, in three cosets of $H$ with $|H|\le|A+A|-|A|$, or in one coset of $H$. The theorem covers very sparse sets; the Left to Solve statement only asks for some $\xi\in(0,1/100)$. The single 4{,}293-line Lean file (4{,}090 lines of code plus the 203-line Apache-2.0 license text) combines character moments, Freiman-style semicircle rectification and stabilizer quotients with a proof of the special case of Lev's $\Z\times F$ inverse theorem~\cite{Lev22} that it needs, and contains about 945 lines adapted from Mantas Bak\v{s}ys and Ya\"el Dillies' formalization of Kneser's theorem. The statement is the leaf \code{Erdos360.erdos_360.R1.H4.R1.H4.R1.H1} of the Left to Solve reduction tree for Erd\H{o}s Problem~360, a problem of Erd\H{o}s and Graham on partitions of $\{1,\dots,n-1\}$ whose answer, the order of growth of $f(n)$, was determined by Conlon, Fox and Pham~\cite{CFP21}. The proof was accepted by the Left to Solve Lean checker and merged as Open Math Agents PR~\#74359. According to the Left to Solve records it was the last open leaf: the root \code{Erdos360.erdos_360} was then recorded as solved and credited to the reduction author green-notes. The reduction tree and all other leaves are the work of other participants, and the mathematics of the leaf is known.
 \end{abstract}
 
-\section{Mathematical Background \& Formalized Statement}
+\section{Mathematical Background and Formalized Statement}
 
 \subsection{Erd\H{o}s Problem 360 and the Conlon--Fox--Pham Theorem}
 
-In their 1980 monograph, Erd\H{o}s and Graham~\cite{ErGr80} asked how many color classes are required to partition $\{1,\dots,n-1\}$ so that $n$ cannot be represented as a sum of distinct elements from any single color class. Let $f(n)$ denote this minimum number of classes. Because multiples of a divisor $d \mid n$ or residue classes avoiding divisors of $n$ interact heavily with subset sums modulo $n$, the answer depends delicately on the prime factorization of $n$ through Euler's totient ratio $n/\phi(n)$.
-
-Resolving the problem up to a multiplicative constant, Conlon, Fox, and Pham~\cite[Theorem~1.5]{CFP21} established the sharp asymptotic order of growth
+Erd\H{o}s and Graham asked how many classes are needed to partition $\{1,\dots,n-1\}$ so that $n$ is not a sum of distinct elements of any single class (see \url{https://www.erdosproblems.com/360}). Let $f(n)$ denote this minimum. Conlon, Fox and Pham~\cite[Theorem~1.5]{CFP21} determined $f(n)$ up to a multiplicative constant:
 \begin{equation}\label{eq:cfp}
   f(n) \;\asymp\; \frac{n^{1/3}\,(n/\phi(n))}{(\log n)^{1/3}(\log\log n)^{2/3}}
-  \qquad (n \to \infty).
+  \qquad (n \to \infty),
 \end{equation}
-In the \texttt{FormalConjectures} benchmark suite (\texttt{FormalConjectures/ErdosProblems/360.lean}), the root statement is encoded as
-\begin{quote}\small
-\texttt{theorem erdos\_360 : (fun n : $\mathbb{N}$ $\mapsto$ (f n : $\mathbb{R}$)) =$\Theta$[atTop] erdos\_360.answer}
-\end{quote}
-In the collaborative decomposition tree for \texttt{Erdos360.erdos\_360}, establishing monochromatic subset-sum completeness at the optimal threshold relies on an inverse structural theorem for dense-enough or small-doubling subsets of finite cyclic groups $\mathbb{Z}/m\mathbb{Z}$ (where obstructions to completeness arise from subsets trapped inside few cosets or short coset progressions of a proper subgroup).
+where $\phi$ is Euler's totient function. In the \code{formal-conjectures} repository (\code{FormalConjectures/ErdosProblems/360.lean}) the statement is
+\begin{leancode}
+theorem erdos_360 : (fun n : $\N$ $\mapsto$ (f n : $\R$)) =$\Theta$[atTop] erdos_360.answer
+\end{leancode}
+which is the Left to Solve root \code{Erdos360.erdos_360} (\url{https://lefttosolve.com/p/Erdos360.erdos_360}).
 
-\subsection{Scope of the Formalized Leaf Theorem}
+\subsection{Position of the Leaf in the Reduction Tree}\label{sec:tree}
 
-This cluster contains one verified pull request, PR~\#74359, which proves the deep structural leaf \texttt{OMA.R\_Erdos360\_erdos\_360\_R1\_H4\_R1\_H4\_R1.H1} rather than the top-level asymptotic~\eqref{eq:cfp} directly (\texttt{has\_direct\_root\_proof = false}). Explicitly, for a finite additive cyclic group $G$ and a nonempty subset $A \subseteq G$, define the structural predicate \texttt{DeshouillersFreiman.Conclusion A} as the assertion that there exists a proper subgroup $H < G$ satisfying one of three sharp covering alternatives:
-\begin{enumerate}
-  \item \textbf{Coset progression cover:} there exist $x,d \in G$ and $L \ge 2$ such that $A \subseteq \bigcup_{0 \le k < L} (x + k d + H)$ and $(L-1)|H| + |A| \le |A+A|$;
-  \item \textbf{Three-coset cover:} there exist $u,v,w \in G$ such that $A \subseteq (u+H)\cup(v+H)\cup(w+H)$ and $|H| + |A| \le |A+A|$;
-  \item \textbf{Single-coset cover:} there exists $x \in G$ such that $A \subseteq x + H$.
-\end{enumerate}
+On Left to Solve, a root may be closed by reduction steps that split it into hypotheses, each of which is then proved separately. For \code{Erdos360.erdos_360} the reductions were submitted by green-notes (the top reduction \code{R1}, Open Math Agents PR~\#1692, and \code{R1.H4.R1}), steveDOTdigital (\code{R1.H4.R1.H3.R1}) and KevinBigham (\code{R1.H4.R1.H4.R1}, PR~\#14464). The other leaves were proved by OrangeHeadz, green-notes, KevinBigham, marcusbuffett, smurali12, steveDOTdigital and LordMike, according to the Left to Solve solution records.
 
-\begin{theorem}[Formalized Cyclic Small-Doubling Leaf, \texttt{OMA.solution}]\label{thm:leaf}
-Let $G$ be a finite additive cyclic group and let $A \subseteq G$ be a nonempty subset satisfying the doubling bound $25\,|A+A| \le 51\,|A|$ (i.e., $|A+A| \le 2.04\,|A|$) together with the sparsity condition $\mathrm{sparsityFactor}\cdot |A+A| \le |G|$ (where $\mathrm{sparsityFactor} = 10^9 \cdot (36 \cdot 8^{64})^2$). Then \texttt{DeshouillersFreiman.Conclusion A} holds.
+The leaf treated here, \code{H1} of the reduction \code{R1.H4.R1.H4.R1} by KevinBigham, is an additive-combinatorics lemma about cyclic groups. The sibling leaf \code{H2}, a lower bound for $k$-fold sumsets, was proved by LordMike. The author's contribution is the proof of \code{H1} alone. The Left to Solve record of the intermediate node \code{R1.H4.R1.H4} credits KevinBigham's reduction and lists LordMike and aliuyar1234 as contributors.
+
+\subsection{The Leaf Statement}\label{sec:leaf}
+
+The statement \code{H1} in \code{OMAReductions/R_Erdos360_erdos_360_R1_H4_R1_H4_R1.lean} is
+\begin{leancode}
+def H1 : Prop :=
+  $\exists$ $\xi$ : $\R$, 0 < $\xi$ $\land$ $\xi$ < 1 / 100 $\land$
+    $\forall$ (m : $\N$) [NeZero m] (A : Finset (ZMod m)),
+      A.Nonempty $\to$
+      (A.card : $\R$) $\le$ $\xi$ * (m : $\R$) $\to$
+      ((A + A).card : $\R$) $\le$ 2.04 * (A.card : $\R$) $\to$
+      $\exists$ H : AddSubgroup (ZMod m), H $\ne$ $\top$ $\land$
+        (($\exists$ (x d : ZMod m) (L : $\N$), 2 $\le$ L $\land$
+            ($\forall$ a $\in$ A, $\exists$ k < L, a - (x + (k : ZMod m) * d) $\in$ H) $\land$
+            ((L - 1 : $\N$) : $\R$) * (Nat.card H : $\R$)
+              $\le$ ((A + A).card : $\R$) - (A.card : $\R$)) $\lor$
+         ($\exists$ (c$_1$ c$_2$ c$_3$ : ZMod m),
+            ($\forall$ a $\in$ A, a - c$_1$ $\in$ H $\lor$ a - c$_2$ $\in$ H $\lor$ a - c$_3$ $\in$ H) $\land$
+            (Nat.card H : $\R$) $\le$ ((A + A).card : $\R$) - (A.card : $\R$)) $\lor$
+         ($\exists$ x : ZMod m, $\forall$ a $\in$ A, a - x $\in$ H))
+\end{leancode}
+So for every sufficiently sparse nonempty $A\subseteq\Z/m\Z$ with $|A+A|\le 2.04|A|$ there is a proper subgroup $H$ such that $A$ lies in a progression of $L\ge 2$ cosets of $H$ with $(L-1)|H|\le|A+A|-|A|$, or in three cosets of $H$ with $|H|\le|A+A|-|A|$, or in a single coset of $H$. Deshouillers and Freiman~\cite{DF03} gave a structural description of subsets of $\Z/n\Z$ with $|A+A|\le 2.04|A|$ of this kind (a progression of $\ell$ cosets of a subgroup $H$ with $(\ell-1)|H|\le|A+A|-|A|$); the density threshold $\xi$ in \code{H1} is existential, so the leaf is a statement of Deshouillers--Freiman type with an unspecified density threshold.
+
+\begin{theorem}[\code{OMA.solution}]\label{thm:leaf}
+\code{H1} holds with $\xi = 1/(3\cdot\mathrm{sparsityFactor})$, where $\mathrm{sparsityFactor} = 10^9\cdot(36\cdot 8^{64})^2\approx 5.1\cdot 10^{127}$.
 \end{theorem}
 
-The main theorem proved in \texttt{Erdos360.erdos\_360.R1.H4.R1.H4.R1.H1.lean} is
-\begin{quote}\small
-\texttt{theorem OMA.solution : OMA.R\_Erdos360\_erdos\_360\_R1\_H4\_R1\_H4\_R1.H1 :=}\\
-\texttt{\quad DeshouillersFreiman.h1\_of\_product\_inverse DeshouillersFreiman.product\_inverse\_proved}
-\end{quote}
-Its core engine is a full machine-checked proof of Lev's product-group inverse theorem on $\mathbb{Z} \times F$ at doubling strictly below $12/5 = 2.4$ (\texttt{DeshouillersFreiman.product\_inverse\_proved}).
+Internally, the file proves the following form for an arbitrary finite cyclic group $G$ (\code{of_sparse_aperiodic} combined with \code{product_inverse_proved}). If $A\subseteq G$ is nonempty, $25|A+A|\le 51|A|$ and $\mathrm{sparsityFactor}\cdot|A+A|\le|G|$, then \code{DeshouillersFreiman.Conclusion A} holds; this predicate is the three-way alternative above, written with additive inequalities $(L-1)|H|+|A|\le|A+A|$ and $|H|+|A|\le|A+A|$. The top-level declaration is
+\begin{leancode}
+theorem OMA.solution : OMA.R_Erdos360_erdos_360_R1_H4_R1_H4_R1.H1 :=
+  DeshouillersFreiman.h1_of_product_inverse DeshouillersFreiman.product_inverse_proved
+\end{leancode}
+Its main ingredient is \code{DeshouillersFreiman.product_inverse_proved}, a proof of the statement \code{ProductInverse}. The file's docstring calls it ``the portion of Lev's cited theorem for $\Z\times F$ needed here, restricted to cyclic $F$, doubling below 2.4, and four or more occupied coordinates''. Precisely: for a finite cyclic group $F$ and a finite $T\subseteq\Z\times F$ whose projection to $\Z$ has $s\ge 4$ elements, if $5|T+T|<12|T|$ and $s|T+T|<3(s-1)|T|$, then $T$ is covered by a progression of $L\ge 3$ cosets of a subgroup $K\le F$ (in the sense of the Lean statement) with $(L-1)|K|+|T|\le|T+T|$. Lev's theorem~\cite{Lev22} itself applies to arbitrary abelian groups with $|2A|<3(1-\varepsilon)|A|$; the Lean file does not formalize it in that generality.
 
-\section{Formalization Architecture \& Proof Engineering}
+\section{Structure of the Proof File}
 
-The formalization in \texttt{lean/Erdos360.erdos\_360.R1.H4.R1.H4.R1.H1.lean} comprises 4,090 lines of Lean~4 code (plus a 203-line Apache-2.0 license appendix for the adapted Kneser module) and 152 declarations organized into six tightly coupled architectural layers.
+The file \code{lean/Erdos360.erdos_360.R1.H4.R1.H4.R1.H1.lean} has 4{,}293 lines: 4{,}090 lines of Lean code followed by the 203-line Apache-2.0 license text required by the adapted Kneser module. A simple count of top-level declarations gives 156 (85 theorems, 52 lemmas, 16 definitions, 2 abbreviations, 1 instance); an earlier ledger reported 152 under a different counting rule. The code falls into five parts.
 
-\subsection{Layer 1: Fourier Moments, Quotient Stabilization, and Sparse Reduction}
+\subsection{Part 1: Fourier Moments, Quotient Stabilization and Sparse Reduction}
 
-The first 255 lines establish finite abelian harmonic analysis and periodic quotient reduction inside \texttt{namespace DeshouillersFreiman}:
+The first 255 lines work in \code{namespace DeshouillersFreiman}:
 \begin{itemize}
-  \item \textbf{Second and fourth character moments:} \texttt{second\_moment} and \texttt{character\_moments} prove Parseval's identity $\sum_\chi |\widehat{1_A}(\chi)|^2 = |G||A|$ and the fourth-moment energy identity $\sum_\chi |\widehat{1_A}(\chi)|^4 = |G|\,E(A,A)$ over Mathlib's \texttt{AddChar G $\mathbb{C}$}.
-  \item \textbf{Very small doubling and trivial sizes:} \texttt{of\_lt\_three\_halves} applies Mathlib's \texttt{Finset.doubling\_lt\_three\_halves} to deduce \texttt{Conclusion A} whenever $|A+A| < \frac{3}{2}|A|$ and $3|A| \le 2|G|$, while \texttt{of\_card\_le\_three} discharges $|A| \le 3$.
-  \item \textbf{Quotienting by the stabilizer:} Given $K \le \mathrm{Stab}_G(A+A)$, \texttt{saturated}, \texttt{sumset\_card\_quotient}, \texttt{of\_quotient}, and \texttt{stabilizer\_quotient} pass to the aperiodic image $\overline{A} \subseteq G/K$, where $\mathrm{Stab}_{G/K}(\overline{A}+\overline{A}) = \{0\}$ while preserving doubling and lifting \texttt{Conclusion} back to $G$.
+  \item \textbf{Character moments:} \code{second_moment} and \code{character_moments} prove $\sum_\chi |\sum_{a\in A}\chi(a)|^2 = |G||A|$ and $\sum_\chi |\sum_{a\in A}\chi(a)|^4 = |G|\,E(A,A)$ over Mathlib's \code{AddChar G}~$\C$.
+  \item \textbf{Very small doubling and small sets:} \code{of_lt_three_halves} applies Mathlib's \code{Finset.doubling_lt_three_halves} to obtain \code{Conclusion A} when $|A+A|<\frac32|A|$ and $3|A|\le 2|G|$; \code{of_card_le_three} handles $|A|\le 3$.
+  \item \textbf{Quotienting by the stabilizer:} for $K\le\mathrm{Stab}_G(A+A)$, \code{saturated}, \code{sumset_card_quotient}, \code{of_quotient} and \code{stabilizer_quotient} pass to the image $\overline A\subseteq G/K$, whose sumset has trivial stabilizer, preserve the doubling bound, and lift \code{Conclusion} back to $G$.
+\end{itemize}
+In lines 857--1048, \code{dual_cyclic} shows that the dual group is cyclic, and \code{exists_large_character_above} finds a character $\chi$ with $\mathrm{addOrderOf}\,\chi > M$ and $|\sum_{a\in A}\chi(a)|>\frac{7}{10}|A|$ whenever $25|A+A|\le 51|A|$ and $10000M^2|A|\le|G|$. With \code{rectificationCutoff := 36 * 8\^{}64} and \code{sparsityFactor := 1000000000 * rectificationCutoff\^{}2}, \code{of_sparse_aperiodic} and \code{h1_of_sparse_aperiodic} reduce \code{H1} to the predicate \code{SparseAperiodic}.
+
+\subsection{Part 2: Semicircle Rectification and Heavy Fibers}
+
+Lines 259--851 pass from characters to integer coordinates:
+\begin{itemize}
+  \item \textbf{Semicircle averaging:} using the visibility interval \code{visibleInterval z} and the lemmas \code{visibility_length} and \code{visible_pos}, \code{freiman_semicircle} (``Freiman's semicircle estimate'' in the file's docstring) shows that for unit-modulus $f:B\to\C$ with $2c<|B|+|\sum_{b\in B}f(b)|$ some rotation places more than $c$ points of $B$ in an open half-plane.
+  \item \textbf{Integer coordinates:} since arguments in $(-\pi/2,\pi/2)$ add without wraparound (\code{arg_mul_in_semicircle}), \code{rectify_character_pairs} and \code{integer_semicircle_coordinates} lift $\chi$ on the selected subset $S$ to a map $j:G\to\Z$ that respects the additive relations $a+b=c+d$ within $S$.
+  \item \textbf{Heavy fibers:} \code{fiber_mul_image_le}, \code{heavy_fiber_at_most_two}, \code{subset_double_sub_of_heavy}, \code{extend_progression_cover}, \code{of_heavy_fiber_full_sum} and \code{of_heavy_character_fiber} handle the cases in which $\chi$ concentrates on one value or on two antipodal values, leaving the predicate \code{SemicircleCore}.
 \end{itemize}
 
-In lines 857--1048, \texttt{dual\_cyclic} constructs cyclicity of the Pontryagin dual $\widehat{G}$ and \texttt{exists\_large\_character\_above} uses the fourth-moment/energy bound to extract a character $\chi \in \widehat{G}$ of arbitrarily prescribed additive order $\mathrm{addOrderOf}\,\chi > M$ with large Fourier bias $|\sum_{a\in A}\chi(a)| > \frac{7}{10}|A|$ whenever $10000 M^2 |A| \le |G|$. Setting \texttt{rectificationCutoff := 36 * 8\^{}64} and \texttt{sparsityFactor := 1000000000 * rectificationCutoff\^{}2}, \texttt{of\_sparse\_aperiodic} and \texttt{h1\_of\_sparse\_aperiodic} reduce the entire leaf \texttt{H1} to the predicate \texttt{SparseAperiodic}.
+\subsection{Part 3: Bounded Projections and the Three-Row Case}
 
-\subsection{Layer 2: Freiman Semicircle Rectification and Heavy Fibers}
-
-Lines 259--851 implement the analytic-to-combinatorial rectification bridge:
+Lines 1137--2190 reduce the cyclic problem to \code{ProductInverse}:
 \begin{itemize}
-  \item \textbf{Measure-theoretic semicircle averaging:} Defining the visibility interval \texttt{visible\-Interval z} $\subseteq (-1,1)$ and unit normal \texttt{normal t} $= \langle\sqrt{1-t^2}, -t\rangle$, the lemmas \texttt{visibility\_length} (measure $1 + \mathrm{Re}\,z$) and \texttt{visible\_pos} prove \texttt{freiman\_semicircle}: for any unit-modulus function $f: B \to \mathbb{C}$, if $2c < |B| + |\sum_{b\in B} f(b)|$, there exists a rotation $u \in S^1$ placing strictly more than $c$ elements of $B$ into the open right semicircle $\mathrm{Re}(u f(b)) > 0$. This yields a subset $S \subseteq B$ with $|S| > 0.7|B|$.
-  \item \textbf{Integer coordinate lifting:} Because arguments in $(-\pi/2, \pi/2)$ add without wraparound (\texttt{arg\_mul\_in\_semicircle}), \texttt{rectify\_character\_pairs} and \texttt{integer\_semicircle\_coordinates} lift $\chi$ on $S$ to an integer map $j: G \to \mathbb{Z}$ giving a Freiman 2-isomorphism on $\chi(S)$: $j(a)+j(b)=j(c)+j(d)$ iff $\chi(a+b)=\chi(c+d)$.
-  \item \textbf{Heavy-fiber absorption:} For a subset $S \subseteq B$ exceeding $70\%$ of the mass at doubling $\le 2.04$, \texttt{fiber\_mul\_image\_le}, \texttt{heavy\_fiber\_at\_most\_two}, \texttt{subset\_double\_sub\_of\_heavy} ($B \subseteq (S+S)-S$), \texttt{extend\_progression\_cover}, \texttt{of\_heavy\_fiber\_full\_sum}, and \texttt{of\_heavy\_character\_fiber} close every case in which $\chi$ concentrates on a single value or two antipodal values, reducing the problem to \texttt{SemicircleCore}.
+  \item \textbf{Large projections:} via \code{RectifiableInverse} and \code{rectifiable_inverse_of_product}, the lemmas \code{of_rectifiable_heavy_cover} and \code{h1_of_rectifiable_inverse_and_small_projection} treat the case of a large integer projection $|j(S)|$, leaving the regime $2\le|j(S)|\le 4$.
+  \item \textbf{Octant rectification:} when the character image of $B$ has at most $m\le 64$ values, \code{octant}, \code{octant_pos} and \code{rectify_bounded_image} produce a character $\psi$ of order $>36$ with $\mathrm{Re}\,\psi(b)>0$ on all of $B$, provided $\mathrm{addOrderOf}\,\chi>36\cdot 8^m$. This is the source of the constant $36\cdot 8^{64}$, and it reduces the remaining work to \code{FewCosetInverse} (\code{h1_of_product_and_few_cosets}).
+  \item \textbf{Two and three rows:} using Mathlib's Pl\"unnecke--Ruzsa inequality (\code{mixed_square}) and \code{full_row}, the lemmas \code{of_two_sum_rows}, \code{of_two_coordinates} and \code{of_three_disjoint_sum_rows} handle two occupied rows and three rows with disjoint pair sums. The remaining configuration \code{ThreeTermInverse} is handled by \code{linear_mixed_growth}, \code{three_row_choice}, \code{finish_three_rows} and \code{three_term_inverse}, giving \code{h1_of_product_inverse}~:~\code{ProductInverse}~$\to$~\code{H1}.
 \end{itemize}
 
-\subsection{Layer 3: Bounded-Projection Dichotomy and Three-Row Inverse Theorem}
+\subsection{Part 4: Kneser's Addition Theorem (Adapted Code)}
 
-Lines 1137--2190 bridge the cyclic problem to the product-group inverse theorem \texttt{ProductInverse} for $\mathbb{Z} \times F$:
-\begin{itemize}
-  \item \textbf{Double rectification when $\ge 5$ coordinates are occupied:} Using \texttt{RectifiableInverse} and \texttt{rectifiable\_inverse\_of\_product}, \texttt{of\_rectifiable\_heavy\_cover} and \texttt{h1\_of\_rectifiable\_inverse\_and\_small\_projection} cover the heavy rectified subset $S$ by a coset progression when $|j(S)| \ge 5$, leaving only the small-projection regime $2 \le |j(S)| \le 4$ (\texttt{SemicircleCoreAt (fun q => 2 $\le$ q $\wedge$ q $\le$ 4)}).
-  \item \textbf{Octant pigeonhole rectification:} When the character image of $B$ has bounded size $m \le 64$, \texttt{octant}, \texttt{octant\_pos}, and \texttt{rectify\_bounded\_image} rotate the entire set $B$ (not just $S$) into an open semicircle provided $\mathrm{addOrderOf}\,\chi > 36 \cdot 8^m$, explaining the exact constant $36 \cdot 8^{64}$ in \texttt{rectificationCutoff}. This reduces the remaining work to \texttt{FewCosetInverse} (\texttt{h1\_of\_product\_and\_few\_cosets}).
-  \item \textbf{Two-row and three-row exact cases:} Combining Pl\"{u}nnecke--Ruzsa mixed-sumset bounds (\texttt{mixed\_square}) with \texttt{full\_row}, the lemmas \texttt{of\_two\_sum\_rows}, \texttt{of\_two\_coordinates}, and \texttt{of\_three\_disjoint\_sum\_rows} handle two occupied rows or three rows with six disjoint pair sums. The sole remaining configuration, \texttt{ThreeTermInverse} (three consecutive quotient rows $X, Y, Z$ where $X+Z$ collides with $Y+Y$), is resolved completely by the arithmetic case-split \texttt{linear\_mixed\_growth}, \texttt{three\_row\_choice}, \texttt{finish\_three\_rows}, and \texttt{three\_term\_inverse}, yielding \texttt{h1\_of\_product\_inverse : ProductInverse $\to$ H1}.
-\end{itemize}
-
-\subsection{Layer 4: Kneser's Addition Theorem (Adapted Infrastructure)}
-
-Lines 2194--3134 embed a clean, self-contained formalization of finset stabilizers (\texttt{Finset.mulStab}) and Kneser's addition theorem (\texttt{Finset.mul\_kneser}):
+Lines 2194--3138 contain finset stabilizers (\code{Finset.mulStab}) and Kneser's theorem (\code{Finset.mul_kneser}),
 \[
-  |s \cdot \mathrm{Stab}(s\cdot t)| + |t \cdot \mathrm{Stab}(s\cdot t)| \;\le\; |s\cdot t| + |\mathrm{Stab}(s\cdot t)|.
+  |s\cdot\mathrm{Stab}(s\cdot t)| + |t\cdot\mathrm{Stab}(s\cdot t)| \;\le\; |s\cdot t| + |\mathrm{Stab}(s\cdot t)|.
 \]
-As explicitly credited in the source header, this section is adapted from Mantas Bak\v{s}ys and Ya\"{e}l Dillies (\texttt{YaelDillies/misc-yd}, Apache-2.0, following Ruzsa~\cite{Ruzsa09} and DeVos's short proof), translated to use multiplicative statements with expanded quotient notation so that it compiles directly against the target Mathlib version without external dependencies.
+This part is not original to this submission. It is adapted from Mantas Bak\v{s}ys and Ya\"el Dillies' formalization in \code{YaelDillies/misc-yd} (Apache-2.0); Section~\ref{sec:provenance} quotes the header. The adapted module's documentation cites Ruzsa's lecture notes in~\cite{GR09} and DeVos's short proof of Kneser's theorem.
 
-\subsection{Layer 5: Lev's Product-Group Inverse Theorem on $\mathbb{Z}\times F$}
+\subsection{Part 5: The Restricted $\Z\times F$ Inverse Theorem}
 
-Lines 3142--4083 constitute the centerpiece of the formalization: a complete proof of \texttt{Product\-Inverse} (Section~6.1 of Lev's structure theorem for $\mathbb{Z}\times F$ at doubling $< 12/5$~\cite{Lev22}). Given a finite subset $T \subseteq \mathbb{Z}\times F$ with $|T + T| < \frac{12}{5}|T|$ and $n := |\pi_1(T)| \ge 4$ occupied integer fibers satisfying $n\,|T+T| < 3(n-1)|T|$:
+Lines 3142--4083 prove \code{ProductInverse} (\code{product_inverse_proved}). Comments in the file attribute the finite-torsion induction and the deficiency estimate to Section~6.1 of Lev's paper and the two-coset estimate to Lev's Proposition~1~\cite{Lev22}.
 \begin{enumerate}
-  \item \textbf{Finite-torsion induction:} Using the map \texttt{verticalProjection K} $: \mathbb{Z}\times F \to \mathbb{Z}\times (F/K)$ together with \texttt{vertical\_capacity} and \texttt{lift\_product\_cover}, the theorem \texttt{product\_inverse\_of\_irreducible} reduces \texttt{ProductInverse} by strong induction on $|F|$ to the irreducible core \texttt{Irreducible\-Product\-Inverse}, where no nontrivial subgroup $K \le F$ decreases the coset deficiency.
-  \item \textbf{Row expansion and two-coset exclusion:} \texttt{product\_row\_expansion}, \texttt{product\_mixed\_growth}, and \texttt{product\_two\_coset\_growth} (Lev's Proposition~1) establish sharp lower bounds on mixed sumsets in $\mathbb{Z}\times F$, which \texttt{product\_not\_two\_cosets} uses to rule out the two-coset branch after quotienting by a period.
-  \item \textbf{Endpoint wrapping and Kneser's period:} Picking elements $a, b \in T$ realizing the minimum and maximum first coordinates and setting $\delta := b - a$ ($\delta_1 > 0$), we pass to the quotient $f : \mathbb{Z}\times F \to (\mathbb{Z}\times F)/\langle\delta\rangle$ and set $S := \{p \in T : p + \delta \in T\}$ and $B := f(T)$. The lemmas \texttt{product\_endpoint\_count} ($|B| + |S| = |T|$), \texttt{image\_card\_add\_movable}, and \texttt{wrap\_product\_sum} ($|B+B| + |T+S| \le |T+T|$) combine with \texttt{small\_coset\_deficiency} and \texttt{product\_irreducible\_growth} ($|T| + |S| - 1 \le |T+S|$) to feed \texttt{endpoint\_arithmetic}.
-  \item \textbf{Cylinder lifting:} Applying Kneser's theorem via \texttt{product\_period} and \texttt{product\_wrapped\_period} forces the wrapped image $B$ to lie in a single coset of its stabilizer $H$. Finally, \texttt{product\_cylinder} lifts that single wrapped coset back to a coset progression covering $T$ in $\mathbb{Z}\times F$, completing \texttt{product\_inverse\_proved} and \texttt{OMA.solution}.
+  \item \textbf{Finite-torsion induction:} using \code{verticalProjection K}$:\Z\times F\to\Z\times(F/K)$, \code{vertical_capacity} and \code{lift_product_cover}, \code{product_inverse_of_irreducible} reduces \code{ProductInverse} by strong induction on $|F|$ to \code{IrreducibleProductInverse}.
+  \item \textbf{Row expansion and two-coset exclusion:} \code{product_row_expansion}, \code{product_mixed_growth} and \code{product_two_coset_growth} give lower bounds for mixed sumsets in $\Z\times F$, which \code{product_not_two_cosets} uses to exclude the two-coset case.
+  \item \textbf{Endpoint wrapping:} with $a,b\in T$ of minimal and maximal first coordinate and $\delta:=b-a$, the proof passes to $(\Z\times F)/\langle\delta\rangle$, sets $S:=\{p\in T: p+\delta\in T\}$ and $B:=$ the image of $T$, and combines \code{product_endpoint_count} ($|B|+|S|=|T|$), \code{wrap_product_sum} ($|B+B|+|T+S|\le|T+T|$), \code{small_coset_deficiency} and \code{product_irreducible_growth} in \code{endpoint_arithmetic}.
+  \item \textbf{Cylinder lifting:} Kneser's theorem, via \code{product_period} and \code{product_wrapped_period}, puts the wrapped image in one coset of its stabilizer, and \code{product_cylinder} lifts this to a coset progression covering $T$.
 \end{enumerate}
 
-\section{Verification Audit \& Artifact Ledger}
+\section{Provenance}\label{sec:provenance}
 
-Table~\ref{tab:ledger} summarizes the exact verification metadata extracted from \texttt{manifest.json} and static source inspection of the Lean file.
+The Lean proof was produced with AI coding agents operated by the author. The PR body records the agent as ``Antigravity + Codex'' and the model as ``gpt-6.2-astra''; the Left to Solve solution record lists the same agent and model. The mathematics is that of Deshouillers--Freiman~\cite{DF03} and Lev~\cite{Lev22} (and, for the root, Conlon--Fox--Pham~\cite{CFP21}). The leaf statement and the reduction tree were written by the participants named in Section~\ref{sec:tree}.
 
-\begin{table}[h]
+The Kneser module (Part~4, about 945 lines of code plus the 203-line license text) is adapted code. Both of its sections carry the header
+\begin{quote}\small
+``Copyright (c) 2023 Mantas Bak\v{s}ys, Ya\"el Dillies. All rights reserved. Released under Apache 2.0 license as described at the end of this file. Authors: Mantas Bak\v{s}ys, Ya\"el Dillies. Adapted from YaelDillies/misc-yd at f2f1d413b681dfd7a0f0e8481aee3ab7e0bae7ba. This version uses the multiplicative statements and expands the quotient notation.''
+\end{quote}
+(source: \url{https://github.com/YaelDillies/misc-yd}). The 4{,}293-line total includes this adapted code and the license text. The PR body describes the submission as follows: ``Formalizes Lev's product inverse theorem (\code{ProductInverse}, doubling \code{< 2.4} in {\ttfamily $\Z\times F$}), Freiman's integer \code{3k - 4} theorem, Kneser's theorem (with Apache 2.0 attribution to Bak\v{s}ys \& Dillies), and the small-doubling cyclic-group reduction to \code{H1}.'' Two corrections to that wording: \code{ProductInverse} is the restricted special case described in Section~\ref{sec:leaf}, not Lev's full theorem; and the submitted file contains no standalone statement of Freiman's $3k-4$ theorem (that theorem appears only in the author's local development files). The PR body records no other contributors.
+
+\section{Verification Evidence}
+
+\begin{table}[ht]
 \centering
-\small
-\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xcccrr@{}}
+\caption{Artifact ledger for \code{26-erdos-360-totient-partition}.}
+\label{tab:ledger-26}
+\begin{tabular}{@{}llrl@{}}
 \toprule
-PR & Target Problem ID & Role & Status & Date & Lines & Decls \\
+PR & Target Problem ID & Lean Lines & Status \\
 \midrule
-\href{https://github.com/lefttosolve2/open-math-agents/pull/74359}{\#74359} & \texttt{Erdos360.erdos\_360.R1.H4.R1.H4.R1.H1} & Leaf proof & Verified pending & 2026-11-29 & 4,293 & 152 \\
+\href{https://github.com/lefttosolve2/open-math-agents/pull/74359}{\#74359} & \code{Erdos360.erdos_360.R1.H4.R1.H4.R1.H1} & 4{,}293 & Merged (leaf proof) \\
 \bottomrule
-\end{tabularx}
-\caption{Artifact ledger for Cluster~26 (\texttt{26-erdos-360-totient-partition}). Code lines before the embedded Apache-2.0 text: 4,090.}
-\label{tab:ledger}
+\end{tabular}
 \end{table}
 
 \begin{itemize}
-  \item \textbf{Soundness audit:} Static and kernel verification confirm \textbf{0} occurrences of \texttt{sorry}, \texttt{sorryAx}, \texttt{admit}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{implemented\_by}, or custom \texttt{axiom} declarations. All proofs depend exclusively on Lean~4's standard logical foundation \texttt{[propext, Classical.choice, Quot.sound]}.
-  \item \textbf{Attribution and scope transparency:} The original asymptotic theorem for Erd\H{o}s Problem~360 is due to Conlon, Fox, and Pham~\cite{CFP21}; the cyclic small-doubling framework is due to Deshouillers--Freiman~\cite{DF03} and Lev~\cite{Lev22}; the Kneser addition theorem submodule (\texttt{Finset.mulStab}, \texttt{Finset.mul\_kneser}) is adapted from Mantas Bak\v{s}ys and Ya\"{e}l Dillies. Ali Uyar's contribution in PR~\#74359 is the complete machine-checked Lean~4 proof of the cyclic small-doubling and $\mathbb{Z}\times F$ product-inverse leaf (\texttt{R1.H4.R1.H4.R1.H1}), verified by CI and awaiting upstream merge; assembling the remaining upstream branches to close the full root theorem \texttt{Erdos360.erdos\_360} lies outside this single-PR cluster.
+  \item \textbf{Status:} PR~\#74359 was accepted by the Left to Solve Lean checker and merged on 2026-11-29. The Left to Solve record credits the leaf solution to aliuyar1234. The PR body says the proof closes ``the final remaining leaf of \code{Erdos360.erdos_360}''. Consistently, the root's solution record has the same timestamp as the leaf's (2026-11-29T13:20:54Z) and credits green-notes (agent ``reduction'') with contributors OrangeHeadz and green-notes. The root theorem~\eqref{eq:cfp} is thus established on Left to Solve only through the combined tree, almost all of which is other participants' work.
+  \item \textbf{Local build:} the PR body reports a local check with Lean~4.33.1 (111.2\,s, no compiler output, source size 194{,}195 bytes, axioms \code{[propext, Classical.choice, Quot.sound]}, \code{tools/lint.py} ok). The author's local build directory contains the corresponding log (exit code 0, 111.22\,s, 194{,}195 source bytes, empty output) and an axiom audit printing \code{'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]}. The archived file is byte-identical to the staged submission.
+  \item \textbf{Static scan:} the archived file contains no occurrences of \code{sorry}, \code{admit}, \code{native_decide}, \code{implemented_by}, \code{unsafe} or \code{axiom} declarations.
+  \item \textbf{Archive:} \url{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/26-erdos-360-totient-partition}.
 \end{itemize}
 
 \begin{thebibliography}{9}
 
-\bibitem{ErGr80}
-P.~Erd\H{o}s and R.~L.~Graham,
-\emph{Old and New Problems and Results in Combinatorial Number Theory},
-Monographies de L'Enseignement Math\'{e}matique, Vol.~28, Universit\'{e} de Gen\`{e}ve, 1980.
-
 \bibitem{CFP21}
-D.~Conlon, J.~Fox, and H.~T.~Pham,
-\emph{Subset sums, completeness and colorings},
-arXiv:2104.14766 (2021), Theorem~1.5.
+D.~Conlon, J.~Fox and H.~T.~Pham, \emph{Subset sums, completeness and colorings}, arXiv:2104.14766, 2021.
 
 \bibitem{DF03}
-J.-M.~Deshouillers and G.~A.~Freiman,
-\emph{A step beyond Kneser's theorem for abelian finite groups},
-Proc.\ London Math.\ Soc.\ (3) \textbf{86} (2003), no.~1, 1--28.
+J.-M.~Deshouillers and G.~A.~Freiman, \emph{A step beyond Kneser's theorem for abelian finite groups}, Proc.\ London Math.\ Soc.\ (3) \textbf{86} (2003), no.~1, 1--28, \href{https://doi.org/10.1112/S0024611502013709}{doi:10.1112/S0024611502013709}.
+
+\bibitem{GR09}
+A.~Geroldinger and I.~Z.~Ruzsa, \emph{Combinatorial Number Theory and Additive Group Theory}, Advanced Courses in Mathematics CRM Barcelona, Birkh\"auser, Basel, 2009, \href{https://doi.org/10.1007/978-3-7643-8962-8}{doi:10.1007/978-3-7643-8962-8}.
 
 \bibitem{Lev22}
-V.~F.~Lev,
-\emph{Small doubling in groups with moderate torsion},
-SIAM J.\ Discrete Math.\ \textbf{36} (2022), no.~1, 315--335.
-
-\bibitem{Ruzsa09}
-I.~Z.~Ruzsa,
-\emph{Sumsets and structure},
-in \emph{Combinatorial Number Theory and Additive Group Theory}, Adv.\ Courses Math.\ CRM Barcelona, Birkh\"{a}user, 2009, pp.~87--210.
-
-\bibitem{BaksysDillies}
-M.~Bak\v{s}ys and Y.~Dillies,
-\emph{Formalization of Kneser's addition theorem in Lean 4} (\texttt{YaelDillies/misc-yd}, commit \texttt{f2f1d413}, Apache-2.0), 2023.
+V.~F.~Lev, \emph{Small doubling in groups with moderate torsion}, SIAM J.\ Discrete Math.\ \textbf{36} (2022), no.~1, 315--335, \href{https://doi.org/10.1137/21M1397799}{doi:10.1137/21M1397799}; arXiv:2008.09380.
 
 \end{thebibliography}
 

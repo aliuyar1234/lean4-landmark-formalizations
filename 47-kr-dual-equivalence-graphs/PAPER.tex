@@ -1,0 +1,179 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{The Character Formula of Conjecture~5.2 of McDonough, Pylyavskyy and Wang for Grouped Rectangle Sequences: A Lean~4 Proof}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+McDonough, Pylyavskyy and Wang introduced Kirillov--Reshetikhin dual equivalence graphs on the weight-zero elements of tensor products of type~A Kirillov--Reshetikhin crystals of rectangular shape, proved that the connected components are the classes of a charge statistic modulo $d_R=\gcd(m_j)$, and conjectured (their Conjecture~5.2) that the component of charge~$i$ has character $\ell_{d_R}^{(i)}[s_{R_1}^{m_1/d_R}\cdots s_{R_k}^{m_k/d_R}]$, a plethysm with a cyclic character. The Left to Solve problem \code{arxiv-2510.24490} formalizes this character identity in Lean~4 for sequences in which equal rectangles are consecutive, with components described by the authors' semicharge residue classes and the plethysm written through the cyclic Fourier projection. We prove this formal statement with a 6{,}639-line Lean file (\code{OMA.solution}), checked by a local Lean build and submitted to Left to Solve in PR~\#184578. Together with the authors' Theorem~4.1 and Lemma~4.5, which identify the semicharge classes with the connected components (proved in their paper, not formalized), this establishes the character formula of Conjecture~5.2 for grouped orderings; Section~\ref{sec:statement} gives the exact correspondence. The proof reduces the identity to a root-of-unity evaluation for repeated copies of a single rectangle and proves that evaluation with RSK, a promotion map on standard tuples, a transposition symmetry and a Schur-basis triangularity argument.
+\end{abstract}
+
+\section{Problem and source}\label{sec:source}
+
+Throughout, $R=(R_1,\dots,R_k)$ is a sequence of rectangular partitions $R_i=(s_i^{r_i})$ and $n=\sum_i r_is_i$. We follow McDonough, Pylyavskyy and Wang~\cite{MPW}. The tensor product $B^R=B^{R_1}\otimes\cdots\otimes B^{R_k}$ of Kirillov--Reshetikhin crystals of type $A^{(1)}_{n-1}$ has as elements the tuples $T=T_1\otimes\cdots\otimes T_k$ of semistandard tableaux $T_i$ of shape $R_i$ with entries in $[n]$. The vertex set $\mathcal{T}(R)$ of the KR dual equivalence graph is the set of weight-zero elements, i.e.\ tuples in which every letter of $[n]$ occurs exactly once \cite[Definition~3.1]{MPW}. Write $\mathsf{rw}(T)=\mathsf{rw}(T_1)\cdots\mathsf{rw}(T_k)$ for the concatenated row reading words (rows bottom to top, each row left to right) and
+\[
+\overline{D}(T)=\{\,i\in[n-1] : i+1 \text{ appears to the left of } i \text{ in } \mathsf{rw}(T)\,\}.
+\]
+The \emph{character} of a set $C\subseteq\mathcal{T}(R)$ is $\sum_{T\in C}F_{\overline{D}(T)}$, where $F_A$ is the fundamental quasisymmetric function indexed by $A\subseteq[n-1]$; for $C=\mathcal{T}(R)$ it equals $s_{R_1}\cdots s_{R_k}$ \cite[Theorem~5.1]{MPW}.
+
+For two rectangles of the same shape $(s^r)$, the local charge $\mathrm{charge}(T_1\otimes T_2)$ is the number of cells below row~$r$ in the row-insertion tableau $P(\mathsf{rw}(T_1)\mathsf{rw}(T_2))$ \cite[Definition~2.10]{MPW}; the global charge of Shimozono~\cite{Shimozono2002} is assembled from local charges through combinatorial $R$-matrices. The \emph{semicharge} \cite[Definition~4.3]{MPW} is
+\[
+\mathsf{scharge}(T)=\sum_{i=1}^{k-1} i\cdot \mathsf{scharge}(T_i\otimes T_{i+1}),\qquad
+\mathsf{scharge}(T_i\otimes T_{i+1})=\begin{cases}\mathrm{charge}(T_i\otimes T_{i+1}) & R_i=R_{i+1},\\ 0 & R_i\neq R_{i+1}.\end{cases}
+\]
+The authors prove that if the distinct shapes in $R$ occur with multiplicities $m_j$ and $d_R=\gcd(m_j)$, then the KR dual equivalence graph on $\mathcal{T}(R)$ has exactly $d_R$ connected components, each consisting of all vertices with a given charge modulo $d_R$ \cite[Theorem~4.1]{MPW}, and that for the grouped sequence $R=(R_1^{m_1},\dots,R_\ell^{m_\ell})$ one has $\mathsf{scharge}(T)\equiv\mathrm{charge}(T)\pmod{d_R}$ \cite[Lemma~4.5]{MPW}. Let $\ell_d^{(i)}$ denote the Frobenius characteristic of the representation of $S_d$ induced from the character $\chi^i$ of the cyclic group $C_d$. The conjecture, stated identically in versions~1 (October 2025) and~2 (September 2026) of~\cite{MPW}, reads:
+
+\begin{conjecture}[McDonough--Pylyavskyy--Wang {\cite[Conjecture~5.2]{MPW}}]\label{conj:mpw}
+Suppose that $R$ has distinct rectangles $R_j$ that appear with multiplicity $m_j$ (so $d_R=\gcd(m_j)$). Then for $i\in[d_R]$, the charge~$i$ connected component of $\mathcal{T}(R)$ has character given by the plethysm
+\[
+\ell_{d_R}^{(i)}\bigl[s_{R_1}^{m_1/d_R}\cdots s_{R_k}^{m_k/d_R}\bigr].
+\]
+\end{conjecture}
+
+The authors note that for special cases a Schur expansion of these plethysms is known: when all $R_i$ are columns or all are rows, by Lascoux, Leclerc and Thibon~\cite{LLT1994}, and when all $R_i$ have one fixed rectangular shape, by Iijima~\cite{Iijima2013}; in their introduction they state that in special cases the agreement of the cyclic-isotypic and the charge stratifications is known from these two works. They verify the conjecture computationally for three copies of the $2\times 2$ square \cite[Example~5.5]{MPW}. In December 2026 we found no publication or public Lean development proving Conjecture~\ref{conj:mpw} in general: OpenAlex listed no citing works of~\cite{MPW}, and identifier searches in the Palomar and Zenodo registries returned nothing. The search is not exhaustive. The abstract of~\cite{MPW} also conjectures a module-level statement (``all three ways'' of stratifying $U^{\otimes k}$ coincide); the present work concerns only the character identity of Conjecture~\ref{conj:mpw}, and only in the form described next.
+
+\section{The formal statement}\label{sec:statement}
+
+The Left to Solve problem \code{arxiv-2510.24490} (\url{https://lefttosolve.com/p/arxiv-2510.24490}) is listed as an open problem. Its statement module \code{OMAStatements.S_arxiv_2510_24490} was contributed by the Left to Solve participant romechenko in PR~\#126940 (\url{https://github.com/lefttosolve2/open-math-agents/pull/126940}). The target theorem is, verbatim up to typesetting of Unicode symbols:
+\begin{leancode}
+theorem main :
+    $\forall$ k : $\N$, 0 < k $\to$ $\forall$ (R : Fin k $\to$ Rectangle) (m : Fin k $\to$ $\N$),
+      Function.Injective R $\to$ ($\forall$ j, 0 < (R j).1 $\land$ 0 < (R j).2 $\land$ 0 < m j) $\to$
+      $\forall$ residue < multiplicityGcd m, $\forall$ (v : $\N$) (x : Fin v $\to$ $\C$),
+        componentCharacter (groupedShapes R m) (multiplicityGcd m) residue x =
+          cyclicPlethysm R m (multiplicityGcd m) residue x
+\end{leancode}
+The definitions it uses, all in the same statement file, are:
+\begin{itemize}
+\item \code{Rectangle} is $\N\times\N$ (rows, columns); \code{groupedShapes R m} is the list $R_1^{m_1}R_2^{m_2}\cdots R_k^{m_k}$, each shape repeated $m_j$ times, in the order of \code{Fin k}; \code{multiplicityGcd m} is $d=\gcd(m_1,\dots,m_k)$.
+\item \code{rowWord} reads a filling bottom row first, each row left to right; \code{rowInsert}/\code{bump} is ordinary row insertion (bump the first strictly larger entry); \code{localCharge h u v} is the number of cells below row~$h$ of the insertion tableau of $uv$; \code{semichargeFrom 1} is $\sum_{i\ge1} i\cdot[\text{shapes equal}]\cdot(\text{local charge})$ over adjacent factors.
+\item \code{componentCharacter L d a x} sums, over tuples of fillings of the shapes in \code{L} with letters $0,\dots,n-1$ ($n$ the total area) that are semistandard in each factor, have a duplicate-free total reading word and whose \code{semichargeFrom 1} is $\equiv a \pmod d$, the polynomial \code{fundamental n word x}. The latter is $\sum_f \prod_i x_{f(i)}$ over weakly increasing $f:\{0,\dots,n-1\}\to\{0,\dots,v-1\}$ with $f(i)<f(i+1)$ whenever $i+1$ precedes $i$ in the word, i.e.\ $F_{\overline{D}(T)}(x_0,\dots,x_{v-1})$.
+\item \code{rectangularSchur S x} is the tableau definition of $s_S(x_0,\dots,x_{v-1})$, and
+\[
+\mathtt{cyclicPlethysm}\;R\;m\;d\;a\;x=\frac1d\sum_{j=0}^{d-1} e^{-2\pi i aj/d}\Bigl(\prod_{b} s_{R_b}\bigl(x^{c_j}\bigr)^{m_b/d}\Bigr)^{t_j},
+\]
+where $t_j=\gcd(d,j)$, $c_j=d/t_j$ and $x^{c}=(x_0^{c},\dots,x_{v-1}^{c})$.
+\end{itemize}
+
+\paragraph{Relation to Conjecture~\ref{conj:mpw}.} We compare the two statements point by point.
+\begin{enumerate}
+\item \emph{Vertices and descents.} Semistandard factors with a duplicate-free word on an alphabet of size $n$ are exactly the weight-zero elements of $B^R$ (letters shifted by one), and \code{fundamental} is $F_{\overline{D}(T)}$ in $v$ variables. Equality for every $v$ and every $x\in\C^v$ is equivalent to equality of the two quasisymmetric functions of degree~$n$.
+\item \emph{Components.} The formal statement does not define the KR dual equivalence graph or its connected components. It sums over a semicharge residue class. By \cite[Theorem~4.1]{MPW} and \cite[Lemma~4.5]{MPW}, for a grouped sequence these classes are exactly the connected components, with residue $a\in\{0,\dots,d-1\}$ corresponding to charge $i\equiv a\pmod d$ ($i=d$ for $a=0$). These two results are proved in~\cite{MPW}; they are not formalized.
+\item \emph{Ordering.} Conjecture~\ref{conj:mpw} concerns any sequence $R$ with the given shapes and multiplicities. The formal statement covers only sequences in which equal rectangles are consecutive (in any order of the distinct shapes). The statement's docstring justifies grouping by the combinatorial $R$-matrices of~\cite[Section~4]{MPW}; that reduction is not part of the formal statement or of the proof described here.
+\item \emph{Plethysm.} The Frobenius characteristic of $\mathrm{Ind}_{C_d}^{S_d}\chi^a$ is $\frac1d\sum_{j}\chi^a(g^j)\,p_{c_j}^{t_j}$ for a $d$-cycle $g$, and $p_c^t[f]=f(x^c)^t$; so \code{cyclicPlethysm} is $\ell_d^{(a)}[\prod_b s_{R_b}^{m_b/d}]$. Grouping the $j$ with equal $\gcd(d,j)$ gives Ramanujan sums, which are real, so the sign convention in the exponent is immaterial. This identification is standard and is built into the statement's definitions rather than proved in Lean.
+\end{enumerate}
+In short, granting Theorem~4.1 and Lemma~4.5 of~\cite{MPW}, the formal theorem is equivalent to the character identity of Conjecture~\ref{conj:mpw} restricted to sequences in which equal rectangles are consecutive.
+
+\section{Proof outline}\label{sec:proof}
+
+The proof file \code{arxiv-2510.24490.lean} (namespace \code{KRRect}) ends with
+\begin{leancode}
+theorem OMA.solution : type_of% @OMA.S_arxiv_2510_24490.main :=
+  KRRect.reduce_to_block (KRRect.primitive_of_larger KRRect.larger_alphabet_identity)
+\end{leancode}
+For one rectangle $S=(s^r)$, $c$ copies and $q\in\C$, write
+\[
+G_{S,c}(q;x)=\sum_{T} q^{E(T)}x^T,\qquad E(T)=\sum_{i=1}^{c-1} i\cdot h(T_i,T_{i+1}),
+\]
+where $h(A,B)$ is \code{localCharge r (rowWord A) (rowWord B)}, the number of cells below row $r$ in $P(\mathsf{rw}(A)\mathsf{rw}(B))$, and the sum runs over $c$-tuples of semistandard fillings of $S$ on the alphabet $\{0,\dots,v-1\}$ (\code{singleBlockEnergy}, \code{block_sum}). The proof has three layers.
+
+\paragraph{1. Reduction to a single rectangle} (\code{FourierReduction}, \code{BlockSplitting}, \code{OuterReduction}, \code{CellOrder}, \code{WordRanking}, \code{TensorRanking}, \code{CharacterReduction}).
+\code{character_identity} rewrites \code{componentCharacter} as the semistandard generating function $\sum_T [\mathsf{scharge}(T)\equiv a]\,x^T$ over tuples on the alphabet of size~$v$. This is standardization: cells are ranked by (entry, position in the reading word), the allowed weakly increasing maps of \code{fundamental} are exactly the destandardizations, and \code{insertion_destandardize} shows that ranking does not change any insertion tableau beyond relabelling, so local charges are preserved. \code{fourier_project} expresses the residue filter through the powers $\zeta^j$ of $\zeta=e^{2\pi i/d}$. If $q=\zeta^j$ has order $c\mid d$, then $q^{\mathsf{scharge}}$ factors over the groups and over blocks of $c$ consecutive equal factors, because group boundaries contribute zero and all position offsets are multiples of~$c$ (\code{energy_append}, \code{energy_groups}). Hence the target follows from the block identity
+\begin{equation}\label{eq:block}
+G_{S,c}(q;x)=s_S(x^c)\qquad (q \text{ a primitive } c\text{-th root of unity},\ c\ge 2),
+\end{equation}
+which is \code{BlockIdentity}; \code{outer_at} assembles the Fourier sum into \code{cyclicPlethysm}. Alphabets with $v<r$ make both sides vanish (\code{small_alphabet}); for $v=r$ there is a single semistandard filling, of energy zero (\code{height_alphabet}). The remaining case $v>r$ is \code{LargerAlphabetIdentity}.
+
+\begin{sloppypar}
+\paragraph{2. RSK infrastructure} (\code{RowInsertRSK}, \code{RowBumping}, \code{AlphabetRestriction}, \code{GrowthRSK}, \code{ReverseRSK}, \code{RectangleRecording}, \code{PlacticWords}, \code{TransposeRSK}, \code{RectangleColumns}, \code{ExtremeLetters}).
+The file develops, for the literal \code{bump}/\code{rowInsert} of the statement, the standard facts about RSK \cite{Fulton1997,Stanley1999}: Fomin growth recurrences and the identification of the recording chain with restrictions of the inverse word (\code{recording_inverse}), existence and uniqueness of the RSK pair (\code{permutation_rsk}, \code{word_pair_injective}), the semistandard Knuth relations generating insertion equivalence (\code{knuth_iff_insertion}), restriction to intervals of letters and positions (\code{interval_insertion}, \code{segment_recording}), reversal and transposition (\code{reversal_insertion}, \code{revcomp_shape}), and rectification of rotated straight shapes (\code{rotated_rectification}). Specific to rectangles are the location lemmas for extreme letters in $P(\mathsf{rw}(A)\mathsf{rw}(B))$: a maximal letter from the right factor ends in the first $r$ rows and beyond column~$s$, one from the left factor below row~$r$ and within the first $s$ columns (\code{right_max_location}, \code{left_max_location}), with the corresponding statements for erasing a minimum (\code{left_min_change}, \code{right_min_change}).
+\end{sloppypar}
+
+\paragraph{3. The block identity \eqref{eq:block}} (\code{Promotion} through \code{LiteralEvaluation}).
+\begin{enumerate}
+\item \emph{Promotion on standard tuples.} On $c$-tuples of standard fillings of $S$ with labels $1,\dots,crs$, a map $p$ removes the largest label from its factor, restores a rectangle by partial evacuation and rotation, increments all labels and places the new smallest label in the vacated corner. It is a bijection (\code{tuplePromotion}, \code{PromotionStep.determines_source}), and by the location lemmas the local charges next to the moved letter change by exactly one, in a pattern that telescopes to $E(pT)\equiv E(T)-1\pmod c$ (\code{promotion_energy_mod}, \code{tuplePromotion_energy}).
+\item \emph{Content rotation and symmetry.} Iterating $p$ moves the multiplicity of the largest letter to the front of the content, multiplying the coefficient by a power of $q$ (\code{content_rotation}); this needs that equal-letter plateaus survive the iteration (\code{PlateauSupport}, \code{WrappedPlateau}). Independently, the coefficients are symmetric in the content: at a fixed recording chain the energy is constant and the insertion tableau runs over all standard tableaux of the shape (\code{recording_class_sum}), and evacuation of an initial interval reverses a prefix of the content (\code{prefixEvacuation_content}); \code{content_symmetric}. Together these give that every nonzero coefficient has all multiplicities divisible by $c$ (\code{content_divisible_support}) and at most $cs$ (\code{content_width_bound}). Thus $G_{S,c}(q;x)=f_S(x^c)$ with $f_S$ symmetric of degree $rs$ and degree at most $s$ in each variable.
+\item \emph{Transposition.} Reversing the tuple and transposing every factor complements each local charge, $h^*+h=rs$, because no cell of the two-factor insertion tableau lies both below row $r$ and right of column $s$ (\code{southeast_bound}, \code{transpose_pair_charge}); hence $E(T^*)\equiv rs\binom c2+E(T)\pmod c$ (\code{transpose_energy}). The operation complements descent sets, i.e.\ acts as $\omega$ on fundamental expansions (\code{cutOmega_fundamental}). The sign $q^{rs\binom c2}=(-1)^{(c-1)rs}$ cancels the sign in $\omega(f(x^c))=(-1)^{(c-1)rs}(\omega f)(x^c)$ (\code{primitive_triangular_sign}, \code{cutOmega_embed}), giving $f_{S^t}=\omega f_S$ (\code{rescaled_transpose}).
+\item \emph{Schur forcing.} The tableau Schur polynomials are unitriangular against monomials in lexicographic order (\code{straight_content_diagonal}, \code{schurTransform_bijective}), so the per-variable degree bound forces Schur support of width at most $s$ (\code{schur_width_forcing}); applied to $\omega f_S=f_{S^t}$ it forces height at most $r$. A partition of $rs$ inside the $r\times s$ box is the box (\code{shape_fills_rectangle}), so $f_S=z\,s_S$ (\code{rescaled_scalar_rectangle}). Evaluating on the alphabet of size $r$ fixes $z=1$, and \code{evaluate_dilation} transfers the identity, proved on coefficient tables indexed by descent (cut) sets, to arbitrary finite alphabets (\code{larger_alphabet_identity}).
+\end{enumerate}
+Root-of-unity evaluations of this kind have a history: Lascoux, Leclerc and Thibon~\cite{LLT1994} treat Hall--Littlewood functions at roots of unity and Iijima~\cite{Iijima2013} relates LLT coefficients to plethysm multiplicities, and~\cite{MPW} cites both for special cases of Conjecture~\ref{conj:mpw}. We make no novelty claim for \eqref{eq:block}; the Lean proof does not use these works, and we have not checked how far \eqref{eq:block} follows from them in the present normalization of the energy.
+
+\section{Verification and status}\label{sec:verification}
+
+\begin{itemize}
+\item \textbf{Submission.} The file \code{proofs/arxiv-2510.24490.lean} of Left to Solve PR~\#184578 (\url{https://github.com/lefttosolve2/open-math-agents/pull/184578}, a batch PR that also contains proofs for two other problems, head commit \code{f8f9b199}) has 6{,}639 lines and 304{,}951 bytes, SHA-256 \code{5f778000c3754f3c...cd28fe}. The archived copy \code{lean/arxiv-2510.24490.lean} is byte-identical to the file at that commit, and the statement file at that commit is identical to the one used for the local build.
+\item \textbf{Static scan.} The file contains no \code{sorry}, \code{admit}, \code{native_decide} or \code{axiom} declarations, and the type of \code{OMA.solution} is literally \code{type_of\% @OMA.S_arxiv_2510_24490.main}.
+\item \textbf{Local Lean build.} A local script compiled the statement, the 34 development modules and the flattened submission with Lean~4.33.1 and the Mathlib build used by the Left to Solve statement repository, with \code{-DwarningAsError=true -DautoImplicit=false}. In the saved log of the final run, \code{\#print axioms} reports exactly \code{[propext, Classical.choice, Quot.sound]} for \code{OMA.solution} and for each of 72 intermediate theorems; the official Left to Solve linter returned \code{ok} with no errors; the file then compiled standalone. The PR body states that the file passed the official \code{tools/oma.sh check} locally.
+\item \textbf{Computations.} Brute-force Python enumerations in the working notes (rerun for this note) compare both sides coefficientwise in small cases (for instance three and four copies of the $2\times2$ square on four letters). They are sanity checks and play no role in the proof.
+\item \textbf{Status.} Submitted to Left to Solve in PR~\#184578; the current status is tracked at \url{https://aliuyar.dev/math/kr-dual-equivalence-conjecture-lean4/}. The informal account in Section~\ref{sec:proof} has not been peer-reviewed.
+\end{itemize}
+
+\section{Provenance and credits}\label{sec:provenance}
+
+The conjecture, the KR dual equivalence graphs, the semicharge and the identification of the components (Theorem~4.1, Lemma~4.5) are due to McDonough, Pylyavskyy and Wang~\cite{MPW}. The Lean statement was written by the Left to Solve participant romechenko (PR~\#126940, merged 2026-12-02), whose PR body describes it as follows:
+\begin{quote}\small
+``This formalizes Conjecture 5.2 using the semicharge for grouped rectangles (Lemma 4.5) and the cyclic projection of Section 2.4.''
+\end{quote}
+The Lean proof was produced with AI coding agents operated by the author; the PR body records the agent as Codex with model gpt-6.2-astra (``Agent: codex / Model: gpt-6.2-astra''). The file contains no notices of adapted code; it builds on Mathlib. The PR body records no other contributors. The archive directory is \url{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/47-kr-dual-equivalence-graphs}.
+
+\begin{thebibliography}{9}
+
+\bibitem{Fulton1997}
+W.~Fulton, \emph{Young Tableaux: With Applications to Representation Theory and Geometry}, London Mathematical Society Student Texts~35, Cambridge University Press, 1996, \href{https://doi.org/10.1017/CBO9780511626241}{doi:10.1017/CBO9780511626241}.
+
+\bibitem{Iijima2013}
+K.~Iijima, \emph{A $q$-multinomial expansion of LLT coefficients and plethysm multiplicities}, European J.\ Combin.\ \textbf{34} (2013), no.~6, 968--986, \href{https://doi.org/10.1016/j.ejc.2013.01.007}{doi:10.1016/j.ejc.2013.01.007}; arXiv:1104.4870.
+
+\bibitem{LLT1994}
+A.~Lascoux, B.~Leclerc and J.-Y.~Thibon, \emph{Green polynomials and Hall--Littlewood functions at roots of unity}, European J.\ Combin.\ \textbf{15} (1994), no.~2, 173--180, \href{https://doi.org/10.1006/eujc.1994.1019}{doi:10.1006/eujc.1994.1019}.
+
+\bibitem{MPW}
+J.~McDonough, P.~Pylyavskyy and S.~Wang, \emph{Kirillov--Reshetikhin dual equivalence graphs}, arXiv:2510.24490 (v1 October 2025, v2 September 2026).
+
+\bibitem{Shimozono2002}
+M.~Shimozono, \emph{Affine type A crystal structure on tensor products of rectangles, Demazure characters, and nilpotent varieties}, J.\ Algebraic Combin.\ \textbf{15} (2002), no.~2, 151--187, \href{https://doi.org/10.1023/A:1013894920862}{doi:10.1023/A:1013894920862}; arXiv:math/9804039.
+
+\bibitem{Stanley1999}
+R.~P.~Stanley, \emph{Enumerative Combinatorics, Volume~2} (with an appendix by S.~Fomin), Cambridge Studies in Advanced Mathematics~62, Cambridge University Press, 1999, \href{https://doi.org/10.1017/CBO9780511609589}{doi:10.1017/CBO9780511609589}.
+
+\end{thebibliography}
+
+\end{document}

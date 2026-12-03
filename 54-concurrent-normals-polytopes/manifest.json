@@ -1,0 +1,95 @@
+{
+  "cluster": "54-concurrent-normals-polytopes",
+  "root_ids": [
+    "arxiv-2406.01773"
+  ],
+  "pr_count": 1,
+  "merged_count": 0,
+  "verified_pending_count": 1,
+  "has_direct_root_proof": true,
+  "total_lean_lines": 8024,
+  "total_declarations": 423,
+  "catalog": {
+    "arxiv-2406.01773": {
+      "title": "Concurrent normals problem for convex polytopes and Euclidean distance degree",
+      "difficulty": 70,
+      "kind": "open",
+      "category": "research open (formalized here)",
+      "fields": [
+        "Convex & Discrete Geometry"
+      ],
+      "ref": "https://arxiv.org/abs/2406.01773",
+      "authors": [
+        "Ivan Nasonov",
+        "Gaiane Panina",
+        "Dirk Siersma"
+      ],
+      "statement": "The 10-normals conjecture of Nasonov, Panina and Siersma (arXiv:2406.01773v2): every convex polytope P in R^3 has an interior point from which at least 10 normals to the boundary emanate (N(P) >= 10). The introduction states it for all convex polytopes; the abstract states it for simple polytopes. The LTS catalog text is the paper's abstract.",
+      "lean": "theorem main :\n    ∀ (n : ℕ) (points : Fin n → Point),\n      let P := convexHull ℝ (range points)\n      (interior P).Nonempty →\n      ∃ y ∈ interior P, ∃ bases : Fin 10 ↪ Point,\n        ∀ i, IsNormalBase P y (bases i)",
+      "decl": "OMA.S_arxiv_2406_01773.main",
+      "file": "statements/arxiv-2406.01773.lean",
+      "statement_pr": {
+        "number": 93006,
+        "author": "romechenko",
+        "merged": "2026-11-30"
+      },
+      "lts_solution_on_2026_12_02": null
+    }
+  },
+  "prs": [
+    {
+      "number": 185210,
+      "problem_id": "arxiv-2406.01773",
+      "root_id": "arxiv-2406.01773",
+      "cluster": "54-concurrent-normals-polytopes",
+      "status": "open",
+      "state": "OPEN",
+      "head": "0e0a012b26088746b987aa62cea26a523118b6bc",
+      "branch": "oma/arxiv-2406.01773-s4",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/185210",
+      "date": "2026-12-02",
+      "additions": 8024,
+      "agent": "codex",
+      "model": "gpt-6.2-astra",
+      "files": [
+        {
+          "repo_path": "proofs/arxiv-2406.01773.lean",
+          "local_rel": "lean/arxiv-2406.01773.lean",
+          "git_blob": "45abe9f047b60ab01be179bd482097cf0eec47d0",
+          "lines": 8024,
+          "decl_count": 423,
+          "sample_decls": [
+            "OMA.TenNormals.normal_coordinates",
+            "OMA.TenNormals.exposed_eq_generated",
+            "OMA.TenNormals.first_loss_has_opposite_signs",
+            "OMA.TenNormals.limiting_fiber_mass",
+            "OMA.TenNormals.skewLink",
+            "OMA.TenNormals.nonobtuse",
+            "OMA.TenNormals.shortMaximum",
+            "OMA.TenNormals.strictNormal",
+            "OMA.TenNormals.activeFace",
+            "OMA.TenNormals.ten_normals_of_strict_count",
+            "OMA.TenNormals.pointwise_token_identity",
+            "OMA.TenNormals.euler_proper_faces",
+            "OMA.TenNormals.strict_face_count",
+            "OMA.TenNormals.strict_count_relations",
+            "OMA.TenNormals.skewLink_classification",
+            "OMA.TenNormals.marked_pair_count",
+            "OMA.TenNormals.no_ten_vertex_skew",
+            "OMA.TenNormals.difference_strict_edge",
+            "OMA.TenNormals.exists_opposite_edge",
+            "OMA.TenNormals.euclidean_ten_normals",
+            "OMA.solution"
+          ]
+        }
+      ]
+    }
+  ],
+  "local_verification": {
+    "summary": "Local Lean build only (2026-12-02): byte-identical file recompiled with Lean 4.33.1 against formal-conjectures 9097e2f / Mathlib 0df444a, no errors or warnings; exact-type audit passes; axioms [propext, Classical.choice, Quot.sound]. LTS lint not reproduced locally (PR body reports ok). Not the LTS checker; not independently reviewed. See LOCAL_CHECK.txt.",
+    "record": "LOCAL_CHECK.txt"
+  },
+  "prior_work": "Partial results: tetrahedra and triangular prisms (Nasonov-Panina-Siersma, arXiv:2406.01773); generic polytopes (Nasonov-Panina, arXiv:2411.12745); simple polytopes (R. Angst, ETH Zurich master's thesis 2025, doi:10.3929/ethz-c-000783475, per its introduction). The unrestricted statement is claimed in Talia (OpenAI ChatGPT research agents), 'Ten concurrent normals in every convex polyhedron', Project Diderot preprint, 27 Nov 2026, https://projectdiderot.com/papers/3cf194e2-f8c2-4511-9e6a-78ef34d2e8a4, AI-generated and stated by its author to have no independent human verification. The on-paper argument behind the Lean proof uses that preprint's spherical skew-link classification (its Section 3); the Lean file proves that lemma itself. Not reviewed by us."
+}

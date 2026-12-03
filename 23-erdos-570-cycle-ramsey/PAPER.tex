@@ -1,235 +1,203 @@
 \documentclass[11pt]{article}
 
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,mathtools}
-\usepackage{booktabs}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
 \usepackage{tabularx}
-\usepackage{array}
-\usepackage{xcolor}
-\usepackage{microtype}
-\usepackage{alltt}
 \usepackage{enumitem}
-\usepackage{xurl}
-\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
 
-\definecolor{navy}{HTML}{1B365D}
-\definecolor{slate}{HTML}{4A5568}
-
-\hypersetup{
-  colorlinks=true,
-  linkcolor=navy,
-  citecolor=navy,
-  urlcolor=navy,
-  pdftitle={Machine-Checked Formalization in Lean 4: The Cycle-Versus-Graph Ramsey Bound of Erdos Problem 570},
-  pdfauthor={Ali Uyar}
-}
-
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
 \emergencystretch=1.5em
 
+\theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\newenvironment{leancode}{%
-  \par\medskip\noindent
-  \begingroup
-  \footnotesize\ttfamily
-  \begin{list}{}{\leftmargin=1.2em \rightmargin=0pt \topsep=0pt \parsep=0pt}%
-  \item\relax
-  \begin{alltt}%
-}{%
-  \end{alltt}%
-  \end{list}%
-  \endgroup\medskip
-}
-
-\newcommand{\decl}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\code}[1]{\nolinkurl{#1}}
 \newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
 \newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
 
-\title{\textbf{\color{navy}Machine-Checked Formalization in Lean 4:\\
-The Cycle-Versus-Graph Ramsey Bound of Erd\H{o}s Problem 570}\\[0.4em]
-\large Formalization Companion Paper for Cluster 23 (\nolinkurl{23-erdos-570-cycle-ramsey})}
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
 
-\author{Ali Uyar\\[0.25em]
-\small Vienna, Austria \textperiodcentered\ \href{https://aliuyar.dev}{aliuyar.dev} \textperiodcentered\ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
-
-\date{November 2026}
+\title{\textbf{Erd\H{o}s Problem 570 in Lean 4: A Machine-Checked Proof of the Cycle-Versus-Graph Ramsey Bound for Every Cycle Length}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{November 2026\\ \small Revised December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We present a complete, merged machine-checked Lean~4 formalization of Erd\H{o}s Problem~570 on off-diagonal graph Ramsey numbers between a fixed cycle $C_k$ ($k \ge 3$) and an arbitrary isolate-free graph $H$ on $m$ edges: for every $k \ge 3$ and every sufficiently large $m$, $R(C_k, H) \le 2m + \lfloor (k-1)/2 \rfloor$. Proposed by Erd\H{o}s, Faudree, Rousseau, and Schelp (1993), the bound was established for even $k$ by Erd\H{o}s--Faudree--Rousseau--Schelp (1993), for $k = 3$ independently by Sidorenko (1991) and Goddard--Kleitman (1994), for $k = 5$ by Jayawardene (1999), and finally for all odd $k \ge 7$ by Cambie, Freschi, Morawski, Petrova, and Pokrovskiy (arXiv:2601.10238, 2026). Ali Uyar's contribution (PR~\#39105, \texttt{merged}, \decl{has_direct_root_proof}: \texttt{true}, 5{,}083 lines of Lean~4, 171 declarations, zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms \texttt{[propext, Classical.choice, Quot.sound]}) directly proves the root theorem \decl{Erdos570.erdos_570} in \texttt{FormalConjectures}. The formalization unifies all four regimes inside a single self-contained Lean~4 file: (i) the $C_4$ case for all $m \ge 2$ (\decl{square_forces}); (ii) the $C_3$ case via Goddard--Kleitman vertex extension, edge contraction, and convex falling-factorial clique averaging (\decl{triangle_forces}); (iii) the dense-target branch $|V(H)|^5 \le m^3$ for all $k \ge 5$ (\decl{dense_target}); and (iv) the large-order branch for both even cycles (\decl{long_even_bound}) and odd cycles (\decl{long_odd_sparse_step}, \decl{long_cycles_bound}), combining two-neighborhood shell induction, a sharp matching bound, and a leaf-versus-suspended-path structural dichotomy for sparse almost-trees.
+We prove Erd\H{o}s Problem~570 in Lean~4: for every $k \ge 3$ and every sufficiently large $m$, every graph $H$ with $m$ edges and no isolated vertices satisfies $R(C_k, H) \le 2m + \lfloor (k-1)/2 \rfloor$. A single 5{,}083-line Lean file proves the statement \code{Erdos570.erdos_570} from the \code{formal-conjectures} repository directly, for all $k$ at once; it was accepted by the Left to Solve Lean checker and merged as Open Math Agents PR~\#39105. The theorem is known: the question of Erd\H{o}s, Faudree, Rousseau and Schelp was settled for even $k$ by Erd\H{o}s, Faudree, Rousseau and Schelp, for $k = 3$ independently by Goddard and Kleitman and by Sidorenko, for $k = 5$ by Jayawardene, and for all remaining odd $k \ge 7$ by Cambie, Freschi, Morawski, Petrova and Pokrovskiy (2026). The Lean proof splits into $k = 3$, $k = 4$, a dense-target branch for $k \ge 5$, and a large-order branch for $k \ge 5$. For odd $k$ the large-order branch follows the induction of Cambie et al., and the file proves the sparse connected case, which they cite from Burr et al.\ and Fan--Lin, along the lines of the suspended-path versus leaves dichotomy from those papers. For $k = 5$ and for even $k$ the Lean proof takes its own route rather than the original proofs of Jayawardene and of Erd\H{o}s et al.
 \end{abstract}
 
-\section{Mathematical Background \& Formalized Statement}
+\section{Mathematical Background and Formalized Statement}
 
-\subsection{Historical Context and Attribution}
+\subsection{Historical Context}
 
-Given two finite simple graphs $X$ and $H$, the graph Ramsey number $R(X, H)$ is the least integer $N$ such that every red--blue edge coloring of $K_N$ (equivalently, every simple graph $G$ on $N$ vertices and its complement $G^c$) contains either a red copy of $X$ ($X \sqsubseteq G$) or a blue copy of $H$ ($H \sqsubseteq G^c$). Understanding $R(X, H)$ purely as a function of the number of edges $m = |E(H)|$ (assuming $H$ has no isolated vertices) was initiated by Erd\H{o}s, Faudree, Rousseau, and Schelp in the early 1990s.
+For finite simple graphs $X$ and $H$, the graph Ramsey number $R(X, H)$ is the least $N$ such that every red--blue colouring of the edges of $K_N$ contains a red copy of $X$ or a blue copy of $H$; equivalently, for every graph $G$ on $N$ vertices, $X \subseteq G$ or $H \subseteq \overline{G}$. Erd\H{o}s, Faudree, Rousseau and Schelp \cite{EFRS1993} began a systematic study of bounds on $R(X,H)$ in terms of the number of edges $m = e(H)$, for graphs $H$ without isolated vertices, and asked the following question for cycles $X = C_k$.
 
-In particular, Erd\H{o}s Problem~570~\cite{Erdos570Web} asks whether for every fixed cycle length $k \ge 3$ and all sufficiently large $m$, every isolate-free graph $H$ with $m$ edges satisfies the sharp linear-in-$m$ bound
+\begin{theorem}[Question of Erd\H{o}s--Faudree--Rousseau--Schelp; now a theorem]\label{thm:570}
+For every $k \ge 3$ there is $m_0(k)$ such that every graph $H$ with $m \ge m_0(k)$ edges and no isolated vertices satisfies
 \[
 R(C_k, H) \le 2m + \left\lfloor \frac{k-1}{2} \right\rfloor.
 \]
-The additive term $\lfloor (k-1)/2 \rfloor$ is tight (as witnessed by taking $H$ to be a matching $m K_2$ of $m$ disjoint edges). The history of the theorem spans four milestones:
-\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
-  \item \emph{Triangles ($k = 3$):} Proved independently by Sidorenko~\cite{Sidorenko1991} (1991) and Goddard and Kleitman~\cite{GoddardKleitman1994} (1994), establishing $R(K_3, H) \le 2m + 1$ for sufficiently large $m$ via minimum-degree contraction and probabilistic/averaging placement of independent vertices into a blue clique.
-  \item \emph{Even cycles ($k = 2\ell \ge 4$):} Proved by Erd\H{o}s, Faudree, Rousseau, and Schelp~\cite{EFRS1993} (1993).
-  \item \emph{Pentagons ($k = 5$):} Proved by Jayawardene~\cite{Jayawardene1999} (1999).
-  \item \emph{All odd cycles ($k \ge 7$) and unified resolution:} Settled in January 2026 by Stijn Cambie, Andrea Freschi, Patryk Morawski, Kalina Petrova, and Alexey Pokrovskiy~\cite{CFMPP2026} (arXiv:2601.10238), who reduced the large-order regime to sparse connected almost-trees and resolved those via a dichotomy between long suspended degree-$2$ threads and abundant leaves.
-\end{itemize}
-
-\subsection{Exact Formalized Statement and Scope}
-
-\begin{remark}[Direct Root Formalization and Scope]
-In the cluster manifest (\decl{has_direct_root_proof}: \texttt{true}), Ali Uyar's merged contribution (PR~\#39105, \texttt{status: merged}) is a complete, direct Lean~4 proof of the root theorem \decl{Erdos570.erdos_570} in \decl{FormalConjectures/ErdosProblems/570.lean}, unifying the $k=3$, $k=4$, even $k \ge 6$, and odd $k \ge 5$ cases in one self-contained 5{,}083-line artifact.
-\end{remark}
-
-\begin{theorem}[Formalized Root Theorem: \decl{OMA.solution} / \decl{Erdos570.erdos_570}]\label{thm:main}
-The merged Lean~4 artifact proves:
-\begin{leancode}
-theorem erdos_570 :
-    \(\forall\) (k : \(\N\)) (hk : 3 \(\le\) k),
-      \(\forall\)\(\sp{f}\) (m : \(\N\)) in atTop,
-        \(\forall\) (W : Type) [Fintype W] (H : SimpleGraph W) [DecidableRel H.Adj],
-          (\(\forall\) v, 0 < H.degree v) \(\to\)
-          H.edgeSet.ncard = m \(\to\)
-          SimpleGraph.graphRamsey (SimpleGraph.cycleGraph k) H \(\le\) 2 * m + (k - 1) / 2
-\end{leancode}
 \end{theorem}
 
-The final assembly \decl{OMA.solution} (lines~5067--5083) dispatches $k=3$ to \decl{triangle_forces}, $k=4$ to \decl{square_forces}, and every $k \ge 5$ by splitting on whether $|V(H)|^5 \le m^3$ (\decl{dense_target}) or $m^3 < |V(H)|^5$ (\decl{long_cycles_bound}).
+The question is Erd\H{o}s Problem~570 (\url{https://www.erdosproblems.com/570}). The additive term is tight: for the matching $H = mK_2$, colour $K_{2m-1+\lfloor (k-1)/2 \rfloor}$ so that the edges inside a fixed set of $2m-1$ vertices are blue and all other edges are red \cite{CFMPP2026}. The cases were settled as follows.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{$k = 3$.} Here the question is Harary's conjecture $R(K_3,H) \le 2m+1$, which holds for all $m$. It was proved independently by Goddard and Kleitman \cite{GoddardKleitman1994} and by Sidorenko \cite{Sidorenko1993}, following weaker bounds by Sidorenko \cite{Sidorenko1991} and others (see \cite{CFMPP2026}). The erdosproblems.com page cites Sidorenko's 1991 paper for this case; following \cite{CFMPP2026}, we credit the full bound to his 1993 paper.
+  \item \emph{Even $k$.} Proved by Erd\H{o}s, Faudree, Rousseau and Schelp \cite{EFRS1993}.
+  \item \emph{$k = 5$.} Proved by Jayawardene in his Ph.D.\ thesis (University of Memphis, 1999), as cited in \cite{CFMPP2026}.
+  \item \emph{Odd $k \ge 7$.} Proved by Cambie, Freschi, Morawski, Petrova and Pokrovskiy \cite{CFMPP2026} (January 2026). Their argument is an induction on $e(H)$ with a damped error term. For connected, nearly tree-like $H$ they use the result $R(C_k,H) = 2|V(H)|-1$ of Burr, Erd\H{o}s, Faudree, Rousseau and Schelp \cite{BEFRS1982} and Fan and Lin \cite{FanLin2025}, and for very dense $H$ a cycle-versus-clique bound \cite{EFRS1978}.
+\end{itemize}
 
-\section{Formalization Architecture \& Proof Engineering}
+\subsection{Formalized Target Statement}
 
-The file \decl{Erdos570.erdos_570.lean} (5{,}083 lines, 171 declarations) is organized into four cohesive graph-theoretic subsystems atop a shared toolkit of Ramsey, DFS path-separator, and neighborhood-shell lemmas. Table~\ref{tab:arch} maps the complete proof pipeline.
+In \code{FormalConjectures/ErdosProblems/570.lean} the problem is stated as follows (natural-number division gives the floor):
+\begin{leancode}
+theorem erdos_570 :
+    $\forall$ (k : $\N$) (hk : 3 $\le$ k),
+      $\forall^{\mathsf{f}}$ (m : $\N$) in atTop,
+        $\forall$ (W : Type) [Fintype W] (H : SimpleGraph W) [DecidableRel H.Adj],
+          ($\forall$ v, 0 < H.degree v) $\to$
+          H.edgeSet.ncard = m $\to$
+          SimpleGraph.graphRamsey (SimpleGraph.cycleGraph k) H $\le$ 2 * m + (k - 1) / 2
+\end{leancode}
+This matches Theorem~\ref{thm:570} exactly: every $k \ge 3$, all $m$ beyond a threshold depending on $k$, and every finite $H$ with $m$ edges and positive minimum degree. The graphs are Mathlib \code{SimpleGraph}s \cite{Mathlib}, checked in Lean~4 \cite{Lean4}. The proof file closes the target via
+\begin{leancode}
+theorem OMA.solution : type_of% @Erdos570.erdos_570
+\end{leancode}
+(lines 5067--5083), which sends $k=3$ to \code{triangle_forces}, $k=4$ to \code{square_forces_of_two_le}, and every $k \ge 5$ to \code{dense_target} if $|V(H)|^5 \le m^3$ and to \code{long_cycles_bound} otherwise. The Left to Solve problem page (\url{https://lefttosolve.com/p/Erdos570.erdos_570}) also lists a reduction tree proposed by other participants; this proof does not use it.
+
+\section{Formalization Architecture}
+
+The file \code{Erdos570.erdos_570.lean} has 5{,}083 lines and 172 top-level declarations (148 theorems, 22 definitions, one abbreviation, one inductive type). Table~\ref{tab:arch} gives its layout.
 
 \begin{table}[ht]
 \centering
 \footnotesize
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}r>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}r>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
-\textbf{Proof Subsystem} & \textbf{Lines} & \textbf{Key Declarations} & \textbf{Mathematical Role} \\
+\textbf{Part} & \textbf{Lines} & \textbf{Key declarations} & \textbf{Role} \\
 \midrule
-Ramsey, Path-Chromatic \& Dense Cutoff & 5--841 & \decl{path_separator}, \decl{path_ramsey_edges}, \decl{cycle_of_second_shell_path}, \decl{dense_target} & DFS path separation, $R(P_k, H) \le |V(H)| + k\sqrt{2m}$, 1st/2nd shell cycle lifts, dense branch $|V(H)|^5 \le m^3$ \\
-Square Case ($k = 4$) & 843--1477, 2702--2715 & \decl{square_common_unique}, \decl{square_reserve}, \decl{square_of_base}, \decl{square_base}, \decl{square_forces} & Edge induction in $C_4$-free graphs, small base targets ($\le 3$ edges), sharp bound $R(C_4, H) \le 2m+1$ for all $m \ge 2$ \\
-Triangle Case ($k = 3$) & 1479--2701 & \decl{triangle_extension_bound}, \decl{triangle_split_pair}, \decl{triangle_tree}, \decl{smallFalling_convex}, \decl{small_independent_step}, \decl{triangle_forces} & Goddard--Kleitman extension \& edge contraction, convex falling-factorial clique averaging ($K = 10{,}000$) \\
-Long Even Cycles & 2718--3451 & \decl{long_even_neighbor_degree_sum}, \decl{long_even_with_slack}, \decl{long_matching_bound}, \decl{long_even_bound} & 2-walk bounds in $C_{2\ell}$-free graphs, sparse embedding with $1/8$ slack, sharp matching Ramsey bound for all $k \ge 3$ \\
-Long Odd Cycles \& Sparse Dichotomy & 3453--5083 & \decl{long_middle_step}, \decl{long_component_step}, \decl{long_bound_of_sparse_step}, \decl{long_leaves_or_thread}, \decl{long_suspended_case}, \decl{long_leaf_case}, \decl{OMA.solution} & 2-shell induction, component splitting, sparse almost-tree reduction, suspended-thread vs.\ leaf-extension branches \\
+Ramsey and path toolkit, dense cutoff & 5--841 & \code{path_separator}, \code{path_ramsey_edges}, \code{cycle_of_second_shell_path}, \code{dense_target} & DFS path separation, $R(P_k, H) \le |V(H)| + k\lfloor\sqrt{2m}\rfloor$, cycles from paths in the first and second neighbourhoods, dense branch $|V(H)|^5 \le m^3$ \\
+Square case ($k = 4$) & 843--1477, 2702--2715 & \code{square_common_unique}, \code{square_reserve}, \code{square_base}, \code{square_forces_of_two_le} & Edge induction in $C_4$-free graphs with small base cases; $R(C_4, H) \le 2m+1$ for all $m \ge 2$ \\
+Triangle case ($k = 3$) & 1479--2701 & \code{triangle_extension_bound}, \code{triangle_split_pair}, \code{smallFalling_convex}, \code{small_independent_step}, \code{triangle_forces} & Extension inequality, edge contraction, averaging with a convex falling factorial; $R(K_3,H) \le 2m+1$ for all large $m$ \\
+Long even cycles & 2718--3451 & \code{long_even_with_slack}, \code{long_matching_bound}, \code{long_even_bound} & Two-step walk counts, embedding with slack, matching bound \\
+Long cycles, odd case & 3453--5083 & \code{long_middle_step}, \code{long_component_step}, \code{long_bound_of_sparse_step}, \code{long_leaves_or_thread}, \code{long_suspended_case}, \code{long_leaf_case}, \code{OMA.solution} & Neighbourhood split and component induction, sparse connected case \\
 \bottomrule
 \end{tabularx}
-\caption{Architectural decomposition of \nolinkurl{Erdos570.erdos_570.lean}.}
+\caption{Layout of \code{Erdos570.erdos_570.lean}.}
 \label{tab:arch}
 \end{table}
 
-\subsection{Shared Toolkit: DFS Path Separators, Shell Lifts, and the Dense Cutoff}
+\subsection{Shared Toolkit and the Dense Cutoff}
 
-Lines~5--841 build an integer-clean foundation shared across all cycle lengths $k \ge 5$:
 \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
-  \item \emph{DFS path-separator and $R(P_k, H)$:} A constructive depth-first search (\decl{dfs}, \decl{path_separator}, line~173) finds in any $P_k$-free graph $G$ a partition into disjoint subsets with no red edges across a gap, enabling color-class embedding (\decl{path_ramsey_of_coloring}, line~230). Because an optimal proper coloring has an edge between every pair of colors (\decl{choose_chromatic_le_edges}, line~244), $\chi(H) - 1 \le \sqrt{2m}$ (\decl{chromatic_sub_one_le_sqrt}, line~270), yielding the workhorse inequality \decl{path_ramsey_edges} (line~292): $R(P_k, H) \le |V(H)| + k \lfloor \sqrt{2m} \rfloor$.
-  \item \emph{First- and second-shell cycle obstructions:} Any $P_{k-1}$ in the red neighborhood $N_G(v)$ closes with $v$ to form $C_k$ (\decl{cycle_of_neighborhood_path}, line~356); more subtly, any $P_{k-3}$ inside the exact distance-two shell \decl{secondShell G v} closes to $C_k$ whenever $N_G(v)$ is suitably connected (\decl{cycle_of_second_shell_path}, line~379).
-  \item \emph{Dense target branch ($|V(H)|^5 \le m^3$):} Using the classical cycle-versus-clique bound with exponent $3/2$ (\decl{dense_cycle_clique}, line~748) and elementary integer arithmetic (\decl{dense_cutoff}, line~534), \decl{dense_target} (line~767) proves that whenever $k \ge 5$, $m \ge (2(4k+4))^{10}$, and $|V(H)|^5 \le m^3$, even the complete graph $K_{|V(H)|}$ embeds in $G^c$, immediately yielding $R(C_k, H) \le 2m$.
+  \item \emph{Paths versus arbitrary graphs.} A depth-first search (\code{dfs}, \code{path_separator}, line~173) splits a $P_k$-free red graph into two sets with all cross edges blue, which allows placing colour classes of $H$ one at a time (\code{path_ramsey_of_coloring}, line~230). Counting colour pairs of an optimal proper colouring gives $\chi(H) - 1 \le \sqrt{2m}$ (\code{choose_chromatic_le_edges}, \code{chromatic_sub_one_le_sqrt}, lines~244 and 270), hence \code{path_ramsey_edges} (line~292): $R(P_k, H) \le |V(H)| + k \lfloor \sqrt{2m} \rfloor$. This is the bound $R(P_k,H) \le |H| + k(\chi(H)-1)$ of \cite{CFMPP2026} combined with the chromatic estimate.
+  \item \emph{Cycles from local paths.} A red path on $k-1$ vertices in the red neighbourhood of $v$ closes to a red $C_k$ (\code{cycle_of_neighborhood_path}, line~356), and a suitable path in the exact distance-two shell \code{secondShell G v} closes to a red $C_k$ for $k \ge 5$ (\code{cycle_of_second_shell_path}, line~379).
+  \item \emph{Dense targets.} The file proves $R(C_k,K_r) \le (4k+4)tr$ whenever $k \ge 5$, $t \ge 1$ and $r \le t^2$ (\code{dense_cycle_clique}, line~748), by induction on the clique size. This is a bound of order $k r^{3/2}$, weaker than the cycle-versus-clique bound of \cite{EFRS1978} used by \cite{CFMPP2026}, but sufficient here. From it, \code{dense_target} (line~767) shows: if $k \ge 5$, $m \ge (2(4k+4))^{10}$ and $|V(H)|^5 \le m^3$, then $R(C_k, H) \le m$ (isolated vertices allowed), which is below $2m + \lfloor (k-1)/2 \rfloor$.
 \end{itemize}
 
-\subsection{Small Cycles: \texorpdfstring{$C_4$}{C4} and \texorpdfstring{$C_3$}{C3} via Goddard--Kleitman Averaging}
+\subsection{Small Cycles: \texorpdfstring{$C_4$}{C4} and \texorpdfstring{$C_3$}{C3}}
 
 \paragraph{The four-cycle ($k = 4$).}
-In a $C_4$-free graph $G$, any two distinct vertices share at most one red common neighbor (\decl{square_common_unique}, line~850). When $H$ contains a vertex of degree $d \ge 2$, \decl{square_reserve} (line~881) reserves at most $d+2$ vertices so that an inductive blue copy of $H - v$ extends back to $v$. Inducting on $m$ down to a finite list of small-edge base graphs (\decl{SquareBase}, \decl{square_of_base}, \decl{square_base}, lines~1265--1475, handling stars, isolated edges, and $\le 3$-edge targets via \decl{square_small_order}, \decl{square_pair_witness}, \decl{square_paw_witness}) establishes \decl{square_forces_of_two_le} (line~2703): $R(C_4, H) \le 2m + 1$ for \emph{all} $m \ge 2$.
+In a $C_4$-free graph two distinct vertices have at most one common neighbour (\code{square_common_unique}, line~850). If $H$ has a vertex of degree $d \ge 2$, \code{square_reserve} (line~881) reserves a bounded number of host vertices so that a blue copy of $H - v$ obtained by induction extends to $v$. Induction on $m$ down to small base cases (\code{SquareBase}, \code{square_of_base}, \code{square_base}, lines~1265--1475) gives \code{square_forces_of_two_le} (line~2703): $R(C_4, H) \le 2m + 1$ for all $m \ge 2$.
 
 \paragraph{The triangle ($k = 3$).}
-In a $K_3$-free graph $G$, every red neighborhood $N_G(v)$ is a blue clique (\decl{triangle_neighbors_blue}, line~1484). Formalizing Goddard and Kleitman's proof~\cite{GoddardKleitman1994}:
+In a triangle-free red graph every red neighbourhood is a blue clique (\code{triangle_neighbors_blue}, line~1484). The proof is an induction in the style of Goddard and Kleitman \cite{GoddardKleitman1994}; the file attributes its single-vertex extension inequality \code{triangle_extension_bound} (line~1512) to them. We have not compared the remaining steps line by line with their paper.
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
-  \item \decl{triangle_extension_bound} (line~1512) bounds how many vertices an unextendible copy of $H - v$ forces into red edges; \decl{triangle_tree} (line~1702) settles all trees; and \decl{triangle_split_pair} (line~1609) handles any target having an edge between two minimum-degree vertices by contracting that edge, inducting, and lifting back.
-  \item This reduces $k = 3$ to \decl{IndependentMinimumStep} (line~1748): connected targets whose minimum-degree vertices form an independent set $I$ of common degree $d \ge 2$. Embedding the core $H - I$ into a largest blue clique $Y$ and averaging the number of available blue $d$-tuples over all permutations of the core placement (\decl{small_thin_columns}, \decl{small_hall_reserve}, \decl{permutation_placement}, \decl{small_place_average}, lines~1953--2241) invokes Jensen's inequality on the truncated real falling factorial \decl{smallFalling d x} (\decl{smallFalling_convex}, \decl{smallFalling_average}, lines~2259--2292). Careful rational/telescoping estimates across $d = 2$, $3 \le d \le 5$, and $d \ge 6$ (\decl{small_ratio_large}, \decl{small_ratio_two}, \decl{small_numeric_bound}, lines~2320--2608) discharge \decl{small_independent_step} at $K = 10{,}000$ (line~2616), giving \decl{triangle_forces} (line~2699).
+  \item \code{triangle_tree} (line~1702) handles trees, and \code{triangle_split_pair} (line~1609) handles targets with an edge between two minimum-degree vertices, by contracting that edge, applying induction and lifting back.
+  \item This leaves \code{IndependentMinimumStep} (line~1748): targets whose minimum-degree vertices form an independent set of common degree $d \ge 2$. The core of $H$ is placed in a largest blue clique, and the number of available blue $d$-sets is averaged over placements of the core (\code{small_thin_columns}, \code{small_hall_reserve}, \code{permutation_placement}, \code{small_place_average}, lines~1953--2241), using Jensen's inequality for a truncated real falling factorial (\code{smallFalling_convex}, \code{smallFalling_average}, lines~2259--2292). Numerical estimates for $d = 2$, $3 \le d \le 5$ and $d \ge 6$ (lines~2320--2608) give \code{small_independent_step} with threshold $K = 10{,}000$ (line~2616) and \code{triangle_forces} (line~2699).
 \end{enumerate}
+The Lean statement for $k=3$ holds for all sufficiently large $m$, as the target requires; the theorem of Goddard--Kleitman and Sidorenko holds for all $m$.
 
-\subsection{Long Even and Odd Cycles (\texorpdfstring{$k \ge 5$}{k >= 5})}
+\subsection{Long Cycles (\texorpdfstring{$k \ge 5$}{k >= 5}) with Many Vertices}
 
-\paragraph{Even cycles ($k = 2\ell \ge 6$) and the universal matching bound.}
-For $C_{2\ell}$-free graphs, counting two-step red walks proves \decl{long_even_neighbor_degree_sum} (line~2797) and shows that only a tiny fraction of vertices have red degree above the square-root scale (\decl{long_even_high_degree}, line~2837). This yields a slack embedding theorem \decl{long_even_with_slack} (line~3044: any sparse $H$ with $|V(H)| \le \frac{7}{8} N$ embeds in $G^c$). For matchings (the extremal case with $|V(H)| = 2m$), \decl{long_cycle_of_join} (line~3162) alternates between a clique and its common neighborhood, proving the sharp matching bound $R(C_k, m K_2) \le 2m + \lfloor (k-1)/2 \rfloor$ uniformly for \emph{all} $k \ge 3$ (\decl{long_matching_bound}, line~3346). Combining the matching bound with component peeling yields \decl{long_even_bound} (line~3414).
+\paragraph{Even cycles ($k = 2\ell \ge 6$).}
+For $C_{2\ell}$-free red graphs, counting two-step red walks gives \code{long_even_neighbor_degree_sum} (line~2797), and only few vertices have large red degree (\code{long_even_high_degree}, line~2837). This yields \code{long_even_with_slack} (line~3044): for large hosts on $N$ vertices, every $H$ with $8|V(H)| \le 7N$ and $e(H) \le 2N$ embeds in blue. For matchings, \code{long_cycle_of_join} (line~3162) builds red cycles that alternate between a red clique and its common red neighbourhood, giving \code{long_matching_bound} (line~3346): for every $k \ge 3$ and all sufficiently large $m$, $R(C_k, mK_2) \le 2m + \lfloor (k-1)/2 \rfloor$ (the matching case of \cite{CFMPP2026}, which they prove for $m \ge k$). Together with splitting off components this gives \code{long_even_bound} (line~3414). This even-cycle argument is the file's own route; we have not checked whether it agrees with the proof of Erd\H{o}s, Faudree, Rousseau and Schelp \cite{EFRS1993}.
 
-\paragraph{Odd cycles ($k = 2\ell + 1 \ge 5$) and the Cambie--Freschi--Morawski--Petrova--Pokrovskiy sparse dichotomy.}
-For general $k \ge 5$ in the large-order regime $m^3 < |V(H)|^5$, the proof introduces the damped inductive budget \decl{longBudget t B m := 2*m + max (B - m.sqrt) t} (line~3590):
+\paragraph{Odd cycles ($k = 2\ell + 1 \ge 5$).}
+For $k \ge 5$ and $m^3 < |V(H)|^5$, the file follows the induction of Cambie et al.\ \cite{CFMPP2026}, with the damped budget \code{longBudget t B m := 2*m + max (B - m.sqrt) t} (line~3590) in the role of their bound $2e(H) + \max\{\lfloor B - \sqrt{e(H)}\rfloor, \lfloor k/2 \rfloor\}$. Lean comments refer to their Claims~1--3.
 \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
-  \item \emph{Middle-density and component reductions:} Whenever $H$ is not an almost-tree---namely $(36 k^2 + 1) |V(H)| < 36 k^2 m$---either a small-order induced piece chosen by two-vertex sampling (\decl{sparse_subset_square}) embeds inside a first/second neighborhood shell (\decl{long_middle_step}, line~3505), or if $H$ is disconnected and non-matching, peeling off a component with at least two edges saves room in \decl{longBudget} (\decl{long_component_step}, line~3623). Theorem \decl{long_bound_of_sparse_step} (line~3806) thus reduces the entire long-cycle problem to \decl{LongSparseStep k}: connected almost-trees satisfying $36 k^2 m \le (36 k^2 + 1)|V(H)|$ inside a host of order $2|V(H)| - 1$.
-  \item \emph{Leaves versus suspended degree-$2$ threads:} Theorem \decl{long_leaves_or_thread} (line~4374) proves a clean structural dichotomy for every sparse connected graph $H$: either $H$ contains a long suspended path (thread) of degree-$2$ vertices, or $H$ has linearly many leaves.
-  \item \emph{Suspended-path branch:} Suppressing one degree-$2$ vertex preserves connectivity and shrinks $m$; if the inductive blue copy of the shortened graph cannot lengthen its suspended path by one vertex via segment reversal (\decl{long_path_insertion}, line~4078), \decl{long_blocked_path_clique} (line~4149) forces a large blue clique on the unused vertices, completing \decl{long_suspended_case} (line~4533).
-  \item \emph{Many-leaves branch:} When $H$ has abundant leaves, deleting a batch of leaves and finding a large $P_{k-1}$-free red neighborhood $S$ allows embedding the core $H - L$ via \decl{path_ramsey_edges}. If leaf extension fails, \decl{long_leaf_obstruction} (line~4646), \decl{long_odd_common_neighbors} (line~3980), \decl{long_odd_fan_edges} (line~4010), and \decl{long_leaf_centers} (line~4706) force a blue clique covering the core that sees all remaining host vertices, allowing direct leaf embedding (\decl{long_embed_leaves_on_clique}, \decl{long_leaf_case}, line~4774). Together these close \decl{long_odd_connected_step} (line~4941), \decl{long_odd_sparse_step} (line~5030), \decl{long_cycles_bound} (line~5056), and \decl{OMA.solution} (line~5067).
+  \item \emph{Splitting and components.} If $H$ is not nearly tree-like, i.e.\ $(36 k^2 + 1) |V(H)| < 36 k^2 m$, then a part of $H$ chosen by averaging (\code{sparse_subset_square}) is embedded in the red neighbourhood of a suitable vertex and the rest in the vertices outside its first and second red neighbourhoods (\code{long_middle_step}, line~3505). If $H$ is disconnected and not a matching, a component with at least two edges is split off (\code{long_component_step}, line~3623). Theorem \code{long_bound_of_sparse_step} (line~3806) thus reduces the large-order case to \code{LongSparseStep k}: connected $H$ with $36 k^2 m \le (36 k^2 + 1)|V(H)|$ embed in hosts of order $2|V(H)| - 1$.
+  \item \emph{The sparse connected case.} Cambie et al.\ take this case from \cite{BEFRS1982,FanLin2025}; the Lean file proves it. The constant $36k^2$ matches the edge bound $e(H) \le (1 + 1/(36k^2))|V(H)|$ of Fan and Lin's theorem for odd $k$ \cite{FanLin2025}. \code{long_leaves_or_thread} (line~4374) is a counting form of the dichotomy lemma of Burr et al.\ \cite[Lemma~2]{BEFRS1982}, refined in \cite{FanLin2025}: a connected $H$ either contains a path on $s$ vertices of degree $2$, or its order is bounded in terms of its edge excess and its number of leaves. In the first case, shortening the suspended path and lengthening it again in the host (\code{long_path_insertion}, line~4078; \code{long_blocked_path_clique}, line~4149) gives \code{long_suspended_case} (line~4533). In the second case, leaves are removed, the remaining core is embedded, and the leaves are reattached; if this fails, \code{long_leaf_obstruction} (line~4646), \code{long_odd_common_neighbors} (line~3980), \code{long_odd_fan_edges} (line~4010) and \code{long_leaf_centers} (line~4706) produce a blue clique into which the leaves can be embedded (\code{long_leaf_case}, line~4774). These give \code{long_odd_connected_step} (line~4941) and \code{long_odd_sparse_step} (line~5030), and with the even case \code{long_cycles_bound} (line~5056).
 \end{itemize}
+The same induction is used for $k = 5$, so the pentagon case is not formalized along Jayawardene's proof.
 
-\section{Verification Audit \& Artifact Ledger}
+\section{Provenance}\label{sec:provenance}
+The Lean proof was produced with AI coding agents operated by the author; the PR body records the agent as t3-code with model gpt-6.2-astra. The mathematics is due to the authors cited in Section~1, mainly Cambie, Freschi, Morawski, Petrova and Pokrovskiy \cite{CFMPP2026}, Fan and Lin \cite{FanLin2025}, Burr, Erd\H{o}s, Faudree, Rousseau and Schelp \cite{BEFRS1982}, and Goddard and Kleitman \cite{GoddardKleitman1994}. The Lean file contains no credit lines for adapted code, and a comparison with the Erd\H{o}s~570 step and reduction files of other participants merged before PR~\#39105 found no overlap. The PR body records no other contributors, and the Left to Solve solution record credits the proof to aliuyar1234 with no co-contributors.
 
-Cluster~23 is a complete, merged direct root formalization verified against the Lean~4 kernel with zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and zero custom axioms. Table~\ref{tab:audit} summarizes the exact verification ledger from \texttt{manifest.json}.
+\section{Verification Evidence}
 
 \begin{table}[ht]
 \centering
-\small
-\begin{tabularx}{\textwidth}{@{}p{4.6cm}>{\raggedright\arraybackslash}X@{}}
+\caption{Artifact ledger for \code{23-erdos-570-cycle-ramsey}.}
+\label{tab:ledger-23}
+\begin{tabular}{@{}llrl@{}}
 \toprule
-\textbf{Audit Field} & \textbf{Verified Value} \\
+PR & Target problem ID & Lean lines & Status \\
 \midrule
-Cluster Identifier & \nolinkurl{23-erdos-570-cycle-ramsey} \\
-Root Problem ID & \decl{Erdos570.erdos_570} \\
-Direct Root Proof? & \texttt{true} (complete direct proof of \decl{Erdos570.erdos_570}) \\
-Pull Request & \href{https://github.com/lefttosolve2/open-math-agents/pull/39105}{\texttt{PR \#39105}} (\textbf{merged}, 2026-11-28) \\
-Lean Source File & \decl{lean/Erdos570.erdos_570.lean} \\
-Total Lean~4 Lines & 5{,}083 \\
-Total Declarations (Manifest) & 171 \\
-\texttt{sorry} / \texttt{admit} Count & 0 / 0 \\
-\texttt{native\_decide} / Custom \texttt{axiom} & 0 / 0 \\
-Kernel Axioms Used & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\href{https://github.com/lefttosolve2/open-math-agents/pull/39105}{\#39105} & \code{Erdos570.erdos_570} & 5{,}083 & Merged (direct root proof) \\
 \bottomrule
-\end{tabularx}
-\caption{Verification audit and artifact ledger for Cluster 23.}
-\label{tab:audit}
+\end{tabular}
 \end{table}
 
-\section{References}
+\begin{itemize}
+  \item \textbf{Status:} PR~\#39105 was accepted by the Left to Solve Lean checker and merged on 2026-11-28; the Left to Solve record credits the solution to aliuyar1234. The submission rules require proving exactly the target statement with no \code{sorry}, no added axioms and no \code{native_decide}. Left to Solve lists the problem as a known result.
+  \item \textbf{Static scan:} The archived file \code{lean/Erdos570.erdos_570.lean} (byte-identical to the merged \code{proofs/Erdos570.erdos_570.lean}) contains no occurrences of \code{sorry}, \code{admit}, \code{native_decide}, or \code{axiom} declarations. The type of \code{OMA.solution} is literally \code{type_of\% @Erdos570.erdos_570}.
+  \item \textbf{Local check:} The PR body states that the file was checked locally with \code{lake env lean} (0 warnings), with an axiom audit reporting \code{[propext, Classical.choice, Quot.sound]}, and with the repository's \code{tools/lint.py}. No saved build log is archived with the file.
+  \item \textbf{Archive:} \url{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/23-erdos-570-cycle-ramsey}.
+\end{itemize}
 
 \begin{thebibliography}{9}
 
-\bibitem{Sidorenko1991}
-A.~F. Sidorenko,
-An upper bound on the Ramsey number $R(K_3, G)$ depending only on the size of the graph $G$,
-\emph{Journal of Graph Theory} \textbf{15} (1991), no.~1, 15--17.
-
-\bibitem{EFRS1993}
-P.~Erd\H{o}s, R.~J. Faudree, C.~C. Rousseau, and R.~H. Schelp,
-Ramsey size linear graphs,
-\emph{Combinatorics, Probability and Computing} \textbf{2} (1993), no.~4, 389--399.
-
-\bibitem{GoddardKleitman1994}
-W.~Goddard and D.~J. Kleitman,
-An upper bound for the Ramsey numbers $r(K_3, G)$,
-\emph{Discrete Mathematics} \textbf{125} (1994), no.~1--3, 177--182.
-
-\bibitem{Jayawardene1999}
-C.~J. Jayawardene,
-\emph{Ramsey Numbers $r(C_5, G)$ for All Graphs $G$ of Order Six and Size Bounds},
-Ph.D.\ Thesis, University of Memphis, 1999.
+\bibitem{BEFRS1982}
+S.~A. Burr, P.~Erd\H{o}s, R.~J. Faudree, C.~C. Rousseau and R.~H. Schelp, \emph{Ramsey numbers for the pair sparse graph-path or cycle}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{269} (1982), 501--512, \href{https://doi.org/10.1090/S0002-9947-1982-0637704-5}{doi:10.1090/S0002-9947-1982-0637704-5}.
 
 \bibitem{CFMPP2026}
-S.~Cambie, A.~Freschi, P.~Morawski, K.~Petrova, and A.~Pokrovskiy,
-Ramsey number of a cycle versus a graph of a given size,
-arXiv:2601.10238 (2026).
-
-\bibitem{Erdos570Web}
-T.~F. Bloom,
-Erd\H{o}s Problem \#570,
-\url{https://www.erdosproblems.com/570}.
+S.~Cambie, A.~Freschi, P.~Morawski, K.~Petrova and A.~Pokrovskiy, \emph{Ramsey number of a cycle versus a graph of a given size}, preprint (2026), \href{https://arxiv.org/abs/2601.10238}{arXiv:2601.10238}.
 
 \bibitem{Lean4}
-L.~de Moura and S.~Ullrich,
-The Lean~4 theorem prover and programming language,
-in \emph{CADE-28}, Lecture Notes in Computer Science \textbf{12699}, Springer, 2021, pp.~625--635.
+L.~de Moura and S.~Ullrich, \emph{The Lean~4 theorem prover and programming language}, in Automated Deduction -- CADE 28, Lecture Notes in Comput.\ Sci.\ \textbf{12699}, Springer, 2021, pp.~625--635, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{EFRS1978}
+P.~Erd\H{o}s, R.~J. Faudree, C.~C. Rousseau and R.~H. Schelp, \emph{On cycle-complete graph Ramsey numbers}, J.\ Graph Theory \textbf{2} (1978), 53--64, \href{https://doi.org/10.1002/jgt.3190020107}{doi:10.1002/jgt.3190020107}.
+
+\bibitem{EFRS1993}
+P.~Erd\H{o}s, R.~J. Faudree, C.~C. Rousseau and R.~H. Schelp, \emph{Ramsey size linear graphs}, Combin.\ Probab.\ Comput.\ \textbf{2} (1993), no.~4, 389--399, \href{https://doi.org/10.1017/S096354830000078X}{doi:10.1017/S096354830000078X}.
+
+\bibitem{FanLin2025}
+C.~Fan and Q.~Lin, \emph{Asymptotically optimal Ramsey goodness of sparse graphs versus odd cycles and paths}, preprint (2025), \href{https://arxiv.org/abs/2507.11835}{arXiv:2507.11835}.
+
+\bibitem{GoddardKleitman1994}
+W.~Goddard and D.~J. Kleitman, \emph{An upper bound for the Ramsey numbers $r(K_3, G)$}, Discrete Math.\ \textbf{125} (1994), 177--182, \href{https://doi.org/10.1016/0012-365X(94)90158-9}{doi:10.1016/0012-365X(94)90158-9}.
 
 \bibitem{Mathlib}
-The mathlib Community,
-The Lean Mathematical Library,
-\emph{Proceedings of CPP 2020}, ACM, 2020, pp.~367--381.
+The mathlib Community, \emph{The Lean mathematical library}, in Proc.\ 9th ACM SIGPLAN Int.\ Conf.\ on Certified Programs and Proofs (CPP 2020), ACM, 2020, pp.~367--381, \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\bibitem{Sidorenko1991}
+A.~F. Sidorenko, \emph{An upper bound on the Ramsey number $R(K_3, G)$ depending only on the size of the graph $G$}, J.\ Graph Theory \textbf{15} (1991), 15--17, \href{https://doi.org/10.1002/jgt.3190150104}{doi:10.1002/jgt.3190150104}.
+
+\bibitem{Sidorenko1993}
+A.~F. Sidorenko, \emph{The Ramsey number of an $N$-edge graph versus triangle is at most $2N+1$}, J.\ Combin.\ Theory Ser.\ B \textbf{58} (1993), 185--196, \href{https://doi.org/10.1006/jctb.1993.1036}{doi:10.1006/jctb.1993.1036}.
 
 \end{thebibliography}
 

@@ -1,0 +1,20 @@
+\section{Riemann--Roch spaces in spaces with small squares: the extremal case in every characteristic}
+\label{sec:small-squares-rr}
+
+\paragraph{Source.} Conjecture~A of Nihan Tan{\i}sal{\i} and Mieke Wessel \cite{small-squares-rr-TW}. Left to Solve problem \code{arxiv-2609.06822} (\url{https://lefttosolve.com/p/arxiv-2609.06822}).
+
+\paragraph{Statement.} Let $K$ be algebraically closed, $F/K$ a nontrivial extension, and $S\subset F$ a finite-dimensional $K$-subspace containing some $s\ne0$ with $F=K(s^{-1}S)$ and $\dim S^2\le 3\dim S-4$. Then $F$ is a function field of some genus $g$ and $S^2$ contains a Riemann--Roch space $L(G)$ with $\dim L(G)\ge 2\dim S+g-1$. The Lean statement renders this faithfully, with places and divisors defined from valuations. Couvreur and Z\'emor \cite{small-squares-rr-CZ} supply transcendence degree one, the genus bound and an enclosing Riemann--Roch space; Tan{\i}sal{\i} and Wessel prove the conjecture when $S$ has codimension $b$ in that space with $2b\le\dim S+2$ (their Theorem~B).
+
+\paragraph{What was established.} Normalize $1\in S$; let $E$ be the smallest divisor with $S\subseteq L(E)$, $k=\dim S$, $N=\deg E$, $b=\ell(E)-k$ and $e=\dim S^2-k-N\ge0$.
+\begin{itemize}
+\item \emph{The extremal case $e=0$ is proved in every characteristic, with no restriction on $b$.} The series $S$ maps the curve birationally onto a nondegenerate curve $Y\subset\mathbb{P}^{k-1}$ of degree $N\le2(k-2)$. A general hyperplane section is shown directly to be in linear general position (using only the semi-uniform position property of Ballico and Miyazaki \cite{small-squares-rr-BM} in positive characteristic), so by the theorem of Green and Lazarsfeld on finite point sets (Compositio Math.~67 (1988), \url{https://www.numdam.org/item/CM_1988__67_3_301_0/}) it imposes independent conditions on quadrics and is cut out by them. Comparing Hilbert functions gives depth two, $R_2=H^0(Y,\mathcal O_Y(2))$ and $p_a(Y)=g+b$; a short local argument bounds the conductor divisor $Z$ of the normalization by twice the $\delta$-invariant, and then $L(2E-Z)\subseteq S^2$ with $\ell(2E-Z)\ge2k+g-1$.
+\item \emph{Consequence.} Together with Theorem~B, every counterexample has $k\ge 2g+11$, $2b>k+2$, $e\ge1$ and $\delta\le b-e-1$; the 2-normal case is covered by the same conductor argument. The smallest open configuration is $g=0$, $k=11$, $N=17$, $\dim S^2=29$.
+\item \emph{Two sharp infinite families.} Quadratic covers with $S=\langle 1,x,\dots,x^a,y\rangle$, $a\ge2g+7$, and spaces of functions on an arbitrary smooth curve that take equal values on $b>g+5$ chosen pairs of points attain $\dim S^2=3k-4$ with maximal Riemann--Roch subspace of dimension exactly $2k+g-1$, far outside the range of Theorem~B and on curves of arbitrary gonality.
+\item \emph{Remark~4.2 of the paper.} Its justification fails for an inseparable example over $\overline{\mathbb F}_2$ ($S=\langle1,t,t^2,t^4,\dots,t^{2a}\rangle$); Proposition~4.1, Theorem~B and Conjecture~A are unaffected, and the extremal-case proof above does not use the remark.
+\item \emph{Computation.} Exact rank computations in characteristics $0,2,3,5$ on $18{,}252$ test spaces (rational spaces and perturbations, Frobenius exponents, and covers $y^m=f(x)+\epsilon y$ of genus $1$--$6$, including Hermitian curves): $7{,}049$ satisfy the hypotheses, $4{,}174$ lie outside Theorem~B, all $7{,}049$ meet the conjectured bound and $1{,}809$ attain it, with the exact maximum certified by an all-divisor criterion. \emph{Status: exact computation (standard-library Python).}
+\end{itemize}
+\emph{Status of the first four items: argued on paper, not machine-checked.} The extremal-case proof combines known geometric results.
+
+\paragraph{What remains open.} The case $e>0$ with $2b>k+2$. There $S^2$ can omit sections of $\mathcal O_Y(2)$ already present on the image curve, and the paper's pointwise weight bound does not provide one divisor supporting the whole annihilator of $S^2$.
+
+\paragraph{Working folder.} \code{66-lts-bh-fdr-gaussian/target_2609_06822} (\code{phase1_search.py}, \code{phase1_deformations.py}, \code{phase1_jets.py}, with saved outputs).

@@ -1,170 +1,162 @@
 \documentclass[11pt]{article}
+
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{xcolor}
-\usepackage{microtype}
-\usepackage{enumitem}
+\usepackage{booktabs,array}
 \usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\PassOptionsToPackage{obeyspaces}{url}
 \usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
 
-\definecolor{codebg}{RGB}{247,248,250}
-\definecolor{codeframe}{RGB}{220,224,230}
-\definecolor{leanblue}{RGB}{22,74,138}
-
 \urlstyle{tt}
-\newcommand{\code}[1]{{\small\nolinkurl{#1}}}
-\setlength{\emergencystretch}{2em}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
 
-\lstdefinelanguage{Lean4}{
-  morekeywords={theorem,lemma,def,abbrev,structure,inductive,namespace,end,open,import,by,let,have,exact,intro,apply,refine,where,Prop,Type,fun,if,then,else},
-  sensitive=true,
-  morecomment=[l]{--},
-  morecomment=[n]{/-}{-/},
-  morestring=[b]"
-}
-\lstset{
-  language=Lean4,
-  basicstyle=\ttfamily\footnotesize,
-  keywordstyle=\color{leanblue}\bfseries,
-  commentstyle=\color{black!55}\itshape,
-  backgroundcolor=\color{codebg},
-  frame=single,
-  rulecolor=\color{codeframe},
-  xleftmargin=0.5em,
-  xrightmargin=0.5em,
-  aboveskip=0.7em,
-  belowskip=0.7em,
-  breaklines=true,
-  columns=fullflexible,
-  keepspaces=true,
-  mathescape=true
-}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
 
-\title{\vspace{-1.2em}\textbf{Machine-Checked Formalization of the Irrationality of Mills' Constant via Ingham Prime Gaps and Mahler's Theorem in Lean~4}\\[0.35em]
-\large Formalization Companion Paper}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{Irrationality of Mills' Constant in Lean~4: Proofs of Both Hypotheses of the Left to Solve Reduction of Saito's Theorem}}
 \author{Ali Uyar\\
 \small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
-\date{November 2026}
+\date{November 2026\\ \small Revised December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-In 1947, William H.~Mills proved that there exists a real constant $A > 1$ such that $\lfloor A^{3^n} \rfloor$ is prime for every positive integer $n$, leaving open the arithmetic nature of the least such constant $A \approx 1.30637788\dots$ (Mills' constant). Seventy-seven years later, Kota Saito (2024) proved unconditionally that Mills' constant is irrational by combining a short-interval prime-gap bound with Kurt Mahler's 1957 theorem on fractional parts of powers of rational numbers (proved via the Roth--Ridout theorem). We present a machine-checked Lean~4 formalization suite consisting of \textbf{2 merged pull requests}, \textbf{19,823 lines} of Lean~4 code, and \textbf{734 declarations} that closes \emph{both} leaf subproblems (\code{Mills.irrational.R1.H1} and \code{Mills.irrational.R1.H2}) of the \code{FormalConjectures} irrationality theorem. PR~\#29763 proves exponential integer approximation $|A^{3^k} - z| \le \exp(-\gamma \cdot 3^k)$ for the minimal Mills constant via a full analytic formalization of Ingham's 1937 prime-gap theorem and minimal-tail splicing. PR~\#29891 proves Mahler's 1957 theorem from scratch via multivariate Hasse derivatives, Roth's Lemma, and the $p$-adic Ridout extension. Both files compile with zero \code{sorry}, zero \code{native_decide}, zero custom axioms, and standard Lean~4 kernel axioms \code{[propext, Classical.choice, Quot.sound]}.
+In 1947 W.~H.~Mills proved that there is a real constant $A > 1$ such that $\lfloor A^{3^n} \rfloor$ is prime for every positive integer $n$; the least such constant is called Mills' constant. In 2024 K.~Saito proved that Mills' constant is irrational, by combining a short-interval prime estimate with K.~Mahler's 1957 theorem on powers of rational numbers. On Left to Solve, a reduction \code{Mills.irrational.R1} written by \code{justusklocke-cloud} derives \code{Irrational A} from two hypotheses, and we prove both in Lean~4. H1 (PR~\#29763): for the least Mills constant $A$ there is $\gamma > 0$ such that $A^{3^k}$ lies within $\exp(-\gamma \cdot 3^k)$ of an integer for all large $k$; the proof splices a shorter prime tail into the Mills sequence, using a short-interval prime theorem, and invokes minimality. H2 (PR~\#29891): Mahler's theorem in eventual form for every non-integer rational $q > 1$, via Ridout's $p$-adic form of Roth's theorem. Both were accepted by the Left to Solve Lean checker and merged on 28 November 2026, and Left to Solve then marked \code{Mills.irrational} solved. The two files have 19,823 lines in total; most of this code is adapted from other authors (\code{@ptc-prover-bot}'s short-interval prime theorem, \code{@caa1982}'s nested-interval lemma, \code{@marcusbuffett}'s Roth--Ridout development based on Meta's \code{atlas-lean}, and R.~Stephan's Mahler derivation), and the new code is about 190 lines of splicing and approximation in H1 plus the port and final step in H2.
 \end{abstract}
 
 \section{Mathematical Background and Formalized Statement}
 
-In a celebrated one-page note in the \emph{Bulletin of the American Mathematical Society}, William H.~Mills~\cite{Mills1947} used Albert Ingham's 1937 prime-gap estimate~\cite{Ingham1937} ($p_{m+1} - p_m = O(p_m^{5/8 + \varepsilon})$) to construct a nested sequence of intervals $[p_n^{3^{-n}}, (p_n + 1)^{3^{-n}}]$ whose intersection contains a real number $A > 1$ such that $\lfloor A^{3^n} \rfloor$ is prime for every integer $n \ge 1$. The infimum of all such real numbers is \emph{Mills' constant}; assuming the Riemann Hypothesis, its value is $A = 1.3063778838630806904686144926\dots$.
+Mills~\cite{Mills1947} used A.~E.~Ingham's 1937 prime-gap estimate~\cite{Ingham1937} ($p_{m+1} - p_m = O(p_m^{5/8 + \varepsilon})$) to construct a nested sequence of intervals $[p_n^{3^{-n}}, (p_n + 1)^{3^{-n}}]$ whose intersection contains a real number $A > 1$ such that $\lfloor A^{3^n} \rfloor$ is prime for every integer $n \ge 1$. The least such real number is \emph{Mills' constant}; assuming the Riemann Hypothesis, its value is $A = 1.3063778838630806904686144926\dots$.
 
-While it was long conjectured that Mills' constant is irrational (indeed, transcendental), even irrationality resisted proof for decades because $A$ is defined solely through a greedy prime-selection recurrence. In 2024, Kota Saito~\cite{Saito2024} resolved the irrationality problem unconditionally with a remarkably clean argument combining two classical pillars of analytic and Diophantine number theory:
+Saito~\cite{Saito2024} describes the irrationality of Mills' constant as a long-standing problem and settles it, also obtaining partial results on its transcendence. His irrationality argument combines two ingredients:
 \begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
-  \item \textbf{Exponential closeness to integers via minimality and Ingham prime gaps:}
-    Because $A$ is the \emph{least} Mills constant, the prime sequence $q_n = \lfloor A^{3^{n+1}} \rfloor$ cannot grow much faster than $q_n^3$; splicing any strictly smaller prime $p \in [q_n^3, q_n^3 + D q_n^e]$ (guaranteed for some $e < 2$ by any prime-gap exponent $\theta < 2/3$, such as Ingham's $\theta = 5/8 + \varepsilon$) would produce a strictly smaller Mills constant $B < A$ unless $q_{n+1} \le q_n^3 + D q_n^e$. Factoring $A^{3^{n+2}} - q_n^3$ then forces $A^{3^{n+1}} - q_n \le A^{-s \cdot 3^{n+1}}$ for $s = (2-e)/2 > 0$.
-  \item \textbf{Mahler's 1957 theorem~\cite{Mahler1957} via Ridout's $p$-adic Roth theorem~\cite{Roth1955,Ridout1957}:}
-    For any non-integer rational $q = p/r > 1$ and any $\varepsilon > 0$, only finitely many integers $k \ge 1$ satisfy $\min_{z \in \mathbb{Z}} |q^k - z| \le e^{-\varepsilon k}$.
+  \item \textbf{Exponential closeness to integers via minimality and short prime gaps:}
+    Because $A$ is the \emph{least} Mills constant, the prime sequence $q_n = \lfloor A^{3^{n+1}} \rfloor$ cannot grow much faster than $q_n^3$; splicing any strictly smaller prime $p \in [q_n^3, q_n^3 + D q_n^e]$ (guaranteed for some $e < 2$ by any prime-gap exponent $\theta < 2/3$, for example Ingham's $\theta = 5/8 + \varepsilon$) would produce a strictly smaller Mills constant $B < A$ unless $q_{n+1} \le q_n^3 + D q_n^e$. Factoring $A^{3^{n+2}} - q_n^3$ then forces $A^{3^{n+1}} - q_n \le A^{-s \cdot 3^{n+1}}$ for $s = (2-e)/2 > 0$.
+  \item \textbf{Mahler's 1957 theorem~\cite{Mahler1957} via Ridout's $p$-adic extension~\cite{Ridout1957} of Roth's theorem~\cite{Roth1955}:}
+    For any non-integer rational $q = p/r > 1$ and any $\varepsilon > 0$, only finitely many integers $k \ge 1$ satisfy $\min_{z \in \Z} |q^k - z| \le e^{-\varepsilon k}$.
 \end{enumerate}
-Since an integer $A \ge 2$ would make $A^{3^n}$ composite for all $n \ge 1$, the two bounds contradict any rational representation of $A$, proving $A \notin \mathbb{Q}$.
+Since an integer $A \ge 2$ would make $A^{3^n}$ composite for all $n \ge 1$, the two bounds contradict any rational representation of $A$, so $A \notin \Q$.
 
 \subsection{Formal Target Statement}
 
-In \code{FormalConjectures/Wikipedia/Mills.lean}, Saito's theorem is stated directly in terms of the minimality predicate \code{IsMinMills}:
+In \code{FormalConjectures/Wikipedia/Mills.lean} of the Formal Conjectures repository (\url{https://github.com/google-deepmind/formal-conjectures}), Saito's theorem is stated in terms of the minimality predicate \code{IsMinMills}:
 
-\begin{lstlisting}
+\begin{leancode}
 theorem irrational {A} (hA : IsMinMills A) :
     Irrational A
-\end{lstlisting}
+\end{leancode}
+This is the full theorem, not a special case or variant, provided \code{IsMinMills A} encodes ``$A$ is the least real number with $\lfloor A^{3^n}\rfloor$ prime for all $n \ge 1$''.
 
-\subsection{Scope and Attribution of This Formalization Suite}
+\subsection{Scope and Attribution}
 
-This cluster is a \textbf{Lean~4 Modular Proof Suite} (\code{has_direct_root_proof = false}) comprising \textbf{2 merged PRs} totaling 19,823 lines and 734 declarations. Under the upstream \code{R1} reduction in Open Math Agents (which derives \code{Irrational A} from \code{H1} and \code{H2} after ruling out integer values of $A$), Ali Uyar proved and merged \emph{both} leaf subproblems:
+On Left to Solve (\url{https://lefttosolve.com/p/Mills.irrational}) the root was split by the reduction \code{Mills.irrational.R1}, written by \code{justusklocke-cloud}, which rules out integer values of $A$ and proves \texttt{H1 $\to$ H2 $\to$ Irrational A}:
+\begin{leancode}
+def H1 : Prop := $\forall$ A : $\R$, Mills.IsMinMills A $\to$ $\exists$ $\gamma$ : $\R$, 0 < $\gamma$ $\wedge$
+  $\forall^{\text{f}}$ k : $\N$ in atTop, $\exists$ z : $\Z$,
+    |A ^ (3 ^ k : $\N$) - (z : $\R$)| $\le$ Real.exp (-$\gamma$ * ((3 ^ k : $\N$) : $\R$))
+def H2 : Prop := $\forall$ q : $\Q$, (1 : $\R$) < (q : $\R$) $\to$ ($\forall$ z : $\Z$, (q : $\R$) $\ne$ (z : $\R$)) $\to$
+  $\forall$ $\varepsilon$ : $\R$, 0 < $\varepsilon$ $\to$ $\forall^{\text{f}}$ n : $\N$ in atTop, $\forall$ z : $\Z$,
+    Real.exp (-$\varepsilon$ * (n : $\R$)) < |(q : $\R$) ^ n - (z : $\R$)|
+\end{leancode}
+The author proved both hypotheses:
 \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
-  \item \textbf{PR~\#29763 (\code{Mills.irrational.R1.H1}, 13,245 lines, 443 declarations, merged):} Proves exponential approximation of powers $A^{3^k}$ of any minimal Mills number $A$ via Ingham's short-interval prime theorem and minimal-tail splicing.
-  \item \textbf{PR~\#29891 (\code{Mills.irrational.R1.H2}, 6,578 lines, 291 declarations, merged):} Proves Mahler's 1957 theorem for all non-integer rationals $q > 1$ via a full formalization of Roth's Lemma and Ridout's theorem.
+  \item \textbf{PR~\#29763 (\code{Mills.irrational.R1.H1}, 13,245 lines, merged 28 Nov 2026):} exponential approximation of $A^{3^k}$ by integers for any minimal Mills number $A$.
+  \item \textbf{PR~\#29891 (\code{Mills.irrational.R1.H2}, 6,578 lines, merged 28 Nov 2026):} Mahler's theorem for all non-integer rationals $q > 1$, in the eventual form above.
+\end{itemize}
+Once both leaves were merged, Left to Solve marked \code{Mills.irrational} solved; it records the solution under \code{justusklocke-cloud} (the author of reduction R1), with \code{aliuyar1234} listed as contributor. A second, independent reduction \code{Mills.irrational.R2} by \code{sturdy4days} is also marked solved on Left to Solve; the author had no part in it.
+
+\paragraph{Adapted code.}
+The mathematics is due to Ingham~\cite{Ingham1937}, Mills~\cite{Mills1947}, Roth~\cite{Roth1955}, Mahler~\cite{Mahler1957}, Ridout~\cite{Ridout1957}, and Saito~\cite{Saito2024}. Most of the Lean code was written by others and adapted (Apache-2.0 where a license is stated). The source headers say:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item PR~\#29763: ``\emph{Adapted from proofs/Mills.exists-prime.R1.H1.lean by @ptc-prover-bot (Ingham 1937).}'' This covers lines 1--12,990, the short-interval prime engine (\code{bt.*}, \code{ingham_short_interval}); 12,923 of these lines are identical to \code{@ptc-prover-bot}'s file. The nested-interval lemma \code{MillsApprox.nested} carries ``\emph{Nested intervals, adapted from proofs/Mills.exists-prime.R1.H2.lean by @caa1982.}'' The author's new code is the rest of namespace \code{MillsApprox} (\code{shortStep}, \code{floorPrime}, \code{floorChain}, \code{splice}, \code{approximation}) and the final assembly, about 190 lines.
+  \item PR~\#29891: ``\emph{Adapted from rwst/Subspace-Theorems (commit 7af6b45d\dots), Copyright (c) 2026 Ralf Stephan, Apache-2.0 license. The Roth-Ridout theorem below follows the open-math-agents Erd\H{o}s 240 proof by @marcusbuffett.}'' and ``\emph{Copyright (c) Meta Platforms, Inc.\ and affiliates. \dots\ The Roth auxiliary-polynomial development below is adapted \dots\ from facebookresearch/atlas-lean, MathlibExt/NumberTheory/RothAuxiliary.lean.}'' About 6,200 of the 6,578 lines are identical to \code{@marcusbuffett}'s merged Erd\H{o}s~240 proof (Left to Solve PR~\#2285), which already contains the Roth--Ridout theorem \code{finite_of_divisible_approximations}. The Mahler derivation in namespace \code{Nat} is adapted from Stephan's \code{DiophantineApproximation/MahlerPowers.lean} (\url{https://github.com/rwst/Subspace-Theorems}). The author's part is the port to the pinned Lean/Mathlib version and the short final step \code{OMA.solution}.
 \end{itemize}
 
-\paragraph{Upstream Apache-2.0 Attributions.}
-All mathematical theorems are credited to Ingham (1937)~\cite{Ingham1937}, Mills (1947)~\cite{Mills1947}, Roth (1955)~\cite{Roth1955}, Mahler (1957)~\cite{Mahler1957}, Ridout (1957)~\cite{Ridout1957}, and Saito (2024)~\cite{Saito2024}. As recorded in the source headers:
-\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
-  \item In PR~\#29763 (\code{R1.H1}): the Ingham short-interval prime analytic engine (\code{bt.*}) adapts \code{@ptc-prover-bot}'s \code{Mills.exists-prime.R1.H1.lean}, and the nested-interval convergence lemma (\code{MillsApprox.nested}) adapts \code{@caa1982}'s \code{Mills.exists-prime.R1.H2.lean}; Ali Uyar contributed the quantitative cubic step upgrade (\code{MillsApprox.shortStep}), minimal-tail splicing (\code{MillsApprox.splice}), and exponential approximation theorem (\code{MillsApprox.approximation}).
-  \item In PR~\#29891 (\code{R1.H2}): Mahler's theorem adapts Ralf Stephan's \code{rwst/Subspace-Theorems} (Apache-2.0) and the Roth--Ridout auxiliary-polynomial formalization from Meta Platforms and \code{@marcusbuffett}'s Open Math Agents Erd\H{o}s~240 proof, ported and closed directly onto \code{OMA.R_Mills_irrational_R1.H2}.
-\end{itemize}
+\paragraph{Provenance.}
+Both Lean proofs were produced with AI coding agents operated by the author; the PR bodies record agent \code{t3-code}, model \code{gpt-6.2-astra}, and ``Checked locally with tools/oma.sh check.''
 
-\section{Formalization Architecture and Proof Engineering}
+\section{Formalization Architecture}
 
 \subsection{Leaf I: Exponential Approximation of Powers of the Least Mills Constant (\texttt{R1.H1}, PR~\#29763)}
 
-PR~\#29763 proves the exact analytic-combinatorial estimate:
+PR~\#29763 proves
 \[
-  \forall A,\; \mathrm{IsMinMills}(A) \implies \exists \gamma > 0,\; \forall^\infty k \in \mathbb{N},\; \exists z \in \mathbb{Z},\; \big|A^{3^k} - z\big| \le \exp(-\gamma \cdot 3^k).
+  \forall A,\; \mathrm{IsMinMills}(A) \implies \exists \gamma > 0,\; \forall^\infty k \in \N,\; \exists z \in \Z,\; \big|A^{3^k} - z\big| \le \exp(-\gamma \cdot 3^k).
 \]
-The proof operates in two distinct layers:
+The proof has two layers.
 
-\paragraph{1. Ingham's Short-Interval Prime Theorem (\code{bt.*}, \code{ingham\_short\_interval}).}
-Lines 1--12,990 construct a complete, zero-axiom analytic number theory stack proving \code{ingham_short_interval}:
-\begin{lstlisting}
+\paragraph{1. Short-interval prime theorem (adapted; \code{bt.*}, \code{ingham_short_interval}).}
+Lines 1--12,990 are the analytic stack adapted from \code{@ptc-prover-bot}'s proof of \code{Mills.exists-prime.R1.H1}. It proves
+\begin{leancode}
 private theorem ingham_short_interval :
-    $\exists$ $\theta$ : $\mathbb{R}$, $\theta$ < 2 / 3 $\wedge$ $\exists$ C : $\mathbb{R}$, $\forall$ x : $\mathbb{N}$, 2 $\le$ x $\to$
-      $\exists$ p : $\mathbb{N}$, p.Prime $\wedge$ x < p $\wedge$ (p : $\mathbb{R}$) $\le$ x + C * (x : $\mathbb{R}$) ^ $\theta$
-\end{lstlisting}
-The proof assembles three verified analytic components inside the \code{bt} hierarchy:
-\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
-  \item A classical zero-free region for the Riemann zeta function (\code{bt.aow.ao5 : bt.abw.ZFR}, proved via \code{bt.ar8.aft} and \code{bt.aow.aq6} using Borel--Carath\'eodory and trigonometric positivity).
-  \item An Ingham-type zero-density estimate (\code{bt.ZD.aql}) bounding the count of nontrivial zeros in vertical strips near $\mathrm{Re}(s) = 1$.
-  \item An explicit-formula / Perron contour argument (\code{bt.cz.uk.ar6}) combined by \code{bt.abw.aen} to force a prime in $(x, x + C x^\theta]$ with $\theta < 2/3$.
-\end{itemize}
+    $\exists$ $\theta$ : $\R$, $\theta$ < 2 / 3 $\wedge$ $\exists$ C : $\R$, $\forall$ x : $\N$, 2 $\le$ x $\to$
+      $\exists$ p : $\N$, p.Prime $\wedge$ x < p $\wedge$ (p : $\R$) $\le$ x + C * (x : $\R$) ^ $\theta$
+\end{leancode}
+This gives some exponent $\theta < 2/3$, which is weaker than Ingham's $\theta = 5/8 + \varepsilon$ but enough for Saito's argument. The final term is \code{bt.abw.aen bt.aow.ao5 bt.ZD.aql bt.cz.uk.ar6}, combining a zero-free region for $\zeta$ (\code{bt.aow.ao5 : bt.abw.ZFR}), a zero-density estimate (\code{bt.ZD.aql}), and an explicit-formula/Perron argument (\code{bt.cz.uk.ar6}). The identifiers are compressed in the upstream file.
 
-\paragraph{2. Quantitative Cubic Splicing and Exponential Approximation (\code{MillsApprox}).}
-Inside namespace \code{MillsApprox} (lines 12,991--13,245), Ali Uyar turns \code{ingham_short_interval} into an exponential approximation rate for $A^{3^k}$:
+\paragraph{2. Cubic splicing and exponential approximation (\code{MillsApprox}, new).}
+Inside namespace \code{MillsApprox} (lines 12,991--13,245), the author's code turns \code{ingham_short_interval} into an exponential approximation rate for $A^{3^k}$:
 \begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
   \item \code{MillsApprox.shortStep}: Given $\theta < 2/3$, choosing $e = \max(3\theta, 0) < 2$ and applying \code{ingham_short_interval} at $x = q^3$ produces $D \ge 0$ and $Q \ge 2$ such that for all $q \ge Q$, there exists a prime $p$ with $q^3 \le p < (q+1)^3 - 1$ and $p \le q^3 + D q^e$.
-  \item \code{MillsApprox.floors}, \code{floorPrime}, and \code{floorChain}: Sets $q_n = \lfloor A^{3^{n+1}} \rfloor$ and verifies $q_n$ is prime and $q_n^3 \le q_{n+1} < (q_n + 1)^3$.
-  \item \code{MillsApprox.splice}: Suppose $q_n \ge Q$. Using \code{shortStep}, we pick a prime $p_1 \in [q_n^3, q_n^3 + D q_n^e]$ and continue inductively with \code{shortStep} to obtain a prime sequence $(q'_j)_{j \ge n+1}$ satisfying $(q'_j)^3 \le q'_{j+1} < (q'_j + 1)^3$. Prefixing $q_0, \dots, q_n$ and applying the nested-interval theorem \code{MillsApprox.nested} produces a valid Mills constant $B$ whose $(n+1)$-th floor is $p_1 \le q_n^3 + D q_n^e$. By minimality (\code{hA : IsMinMills A}), $A \le B$, which forces $q_{n+1} = \lfloor A^{3^{n+2}} \rfloor \le \lfloor B^{3^{n+2}} \rfloor = p_1 \le q_n^3 + D q_n^e$.
-  \item \code{MillsApprox.approximation}: Setting $x = A^{3^{n+1}}$, $q = q_n \le x$, and $s = (2-e)/2 > 0$, we combine $x^3 < q_{n+1} + 1 \le q^3 + D q^e + 1$ with $(x - q)x^2 \le x^3 - q^3$ to obtain $(x - q) x^2 \le (D + 1) x^e$. Once $D + 1 \le x^s$, dividing by $x^2$ yields
+  \item \code{MillsApprox.floorPrime} and \code{floorChain}: with $q_n = \lfloor A^{3^{n+1}} \rfloor$, $q_n$ is prime and $q_n^3 \le q_{n+1} < (q_n + 1)^3$.
+  \item \code{MillsApprox.splice}: Suppose $q_n \ge Q$. Using \code{shortStep}, pick a prime $p_1 \in [q_n^3, q_n^3 + D q_n^e]$ and continue inductively with \code{shortStep} to obtain a prime sequence $(q'_j)_{j \ge n+1}$ satisfying $(q'_j)^3 \le q'_{j+1} < (q'_j + 1)^3$. Prefixing $q_0, \dots, q_n$ and applying the adapted nested-interval lemma \code{MillsApprox.nested} produces a Mills constant $B$ whose $(n+1)$-th floor is $p_1 \le q_n^3 + D q_n^e$. By minimality (\code{hA : IsMinMills A}), $A \le B$, which forces $q_{n+1} = \lfloor A^{3^{n+2}} \rfloor \le \lfloor B^{3^{n+2}} \rfloor = p_1 \le q_n^3 + D q_n^e$.
+  \item \code{MillsApprox.approximation}: Setting $x = A^{3^{n+1}}$, $q = q_n \le x$, and $s = (2-e)/2 > 0$, combine $x^3 < q_{n+1} + 1 \le q^3 + D q^e + 1$ with $(x - q)x^2 \le x^3 - q^3$ to obtain $(x - q) x^2 \le (D + 1) x^e$. Once $D + 1 \le x^s$, dividing by $x^2$ yields
     \[
       0 \le x - q \le x^{-s} = \exp\big(-s \log A \cdot 3^{n+1}\big),
     \]
-    establishing \code{OMA.R_Mills_irrational_R1.H1} with explicit exponent $\gamma = \frac{2-e}{2}\log A > 0$.
+    which gives \code{OMA.R_Mills_irrational_R1.H1} with $\gamma = \frac{2-e}{2}\log A > 0$.
 \end{enumerate}
 
 \subsection{Leaf II: Mahler's 1957 Theorem via Roth--Ridout (\texttt{R1.H2}, PR~\#29891)}
 
-PR~\#29891 proves \code{OMA.R_Mills_irrational_R1.H2}, asserting that for every rational $q > 1$ that is not an integer and every $\varepsilon > 0$, eventually for all $n \in \mathbb{N}$ and all $z \in \mathbb{Z}$, $|q^n - z| > \exp(-\varepsilon n)$.
-
-The proof builds a complete, self-contained Diophantine approximation framework in \code{MathlibExt.NumberTheory.RothAuxiliary} and \code{Nat}:
+PR~\#29891 proves \code{OMA.R_Mills_irrational_R1.H2}: for every rational $q > 1$ that is not an integer and every $\varepsilon > 0$, eventually for all $n \in \N$ and all $z \in \Z$, $|q^n - z| > \exp(-\varepsilon n)$. The file has the following parts:
 \begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
-  \item \textbf{Multivariate Hasse derivatives and Taylor shifts:} Formalizes \code{rothMvHasse} on multivariate polynomials over any commutative ring, proving the composition law (\code{rothMvHasse_comp}) and exact coefficient extraction under translation (\code{rothTranslate_coeff_eq_eval_hasse}, \code{rothTranslate_eval}).
-  \item \textbf{Index of vanishing and Roth's Lemma:} Defines weighted index vanishing (\code{rothMvWeight_add}, \code{roth_ridout_weight_complement}, \code{rothMvVanishesBelow_mul}, \code{rothMvVanishesBelow_finset_prod}) and proves Roth's nonvanishing lemma via generalized Wronskian determinants (\code{rothHasseDet_vanishesBelow}, \code{roth_wronskian_ne_zero_of_natDegree_ne}, \code{rothPolyJetRows_mono}, \code{rothPolyRowDerivative_derivativeRow}).
-  \item \textbf{Siegel's lemma and $p$-adic Ridout theorem:} Constructs an auxiliary integer polynomial vanishing to high weighted index at the target rational approximations and bounds both archimedean and $p$-adic valuations of its evaluation to prove \code{Nat.finite_of_divisible_approximations}, showing that algebraic numbers (in particular, rational powers $(p/q)^k$ viewed via fixed-prime denominators) cannot admit infinitely many ultra-close approximations with restricted prime factors.
-  \item \textbf{Mahler's theorem (\code{Nat.finite_setOf_exists_int_abs_sub_ratPow_le}):}
-    First establishes the power-law form \code{finite_setOf_exists_int_abs_sub_ratPow_le_rpow} for coprime integers $p > q \ge 2$ and $\delta > 0$, then chooses $\delta = \varepsilon / (2 \log p)$ and $c = 2^{-2-\delta}$ so that $\exp(-\varepsilon k) \le c \cdot p^{-\delta k}$ for all $k \ge K$, concluding finiteness of $\{k \in \mathbb{N} : \exists N \in \mathbb{Z},\; |(p/q)^k - N| \le e^{-\varepsilon k}\}$. Finally, \code{OMA.solution} applies \code{Set.Finite.bddAbove} to convert finiteness into the \code{Filter.eventually_atTop} lower bound required by \code{R1.H2}.
+  \item \textbf{Multivariate Hasse derivatives and Taylor shifts} (adapted from Meta's \code{atlas-lean} via \code{@marcusbuffett}; namespace \code{MathlibExt.NumberTheory.RothAuxiliary}): the operator \code{rothMvHasse}, its composition law \code{rothMvHasse_comp}, and coefficient extraction under translation (\code{rothTranslate_eval} and \code{rothTranslate_coeff_eq_eval_hasse}).
+  \item \textbf{Index of vanishing and Roth's Lemma} (same source): weighted index (\code{rothMvWeight_add}, \code{rothMvVanishesBelow_mul}) and the nonvanishing lemma via generalized Wronskians (\code{rothHasseDet_vanishesBelow}, \code{roth_wronskian_ne_zero_of_natDegree_ne}).
+  \item \textbf{Roth's theorem with divisibility conditions} (same source): \code{finite_of_divisible_approximations} states that for real algebraic $\alpha$ only finitely many rationals $n/d$ approximate $\alpha$ to within $d^{-(2+\varepsilon-\sigma)}$ when prescribed prime powers divide $n$ and $d$ (Ridout's $p$-adic form of Roth's theorem).
+  \item \textbf{Mahler's theorem} (namespace \code{Nat}, adapted from Stephan's \code{MahlerPowers.lean}): first the power-law form \code{finite_setOf_exists_int_abs_sub_ratPow_le_rpow} for coprime $p > q \ge 2$ and $\delta > 0$, then \code{finite_setOf_exists_int_abs_sub_ratPow_le} with $\delta = \varepsilon / (2 \log p)$ and $c = 2^{-2-\delta}$, giving finiteness of $\{k \in \N : \exists N \in \Z,\; |(p/q)^k - N| \le e^{-\varepsilon k}\}$. Finally \code{OMA.solution} applies \code{Set.Finite.bddAbove} to turn finiteness into the \code{Filter.eventually_atTop} bound required by \code{R1.H2}.
 \end{enumerate}
 
-\section{Verification Audit and Artifact Ledger}
+\section{Verification and Artifact Ledger}
 
-Programmatic audit and Lean~4 kernel checking of \code{05-mills-constant-irrationality/lean/} confirm:
-\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
-  \item \textbf{Totals:} 2 PRs (both \code{merged}, 0 pending), 19,823 Lean~4 lines, 734 manifest declarations.
-  \item \textbf{Soundness audit:} 0 \code{sorry}, 0 \code{admit}, 0 \code{native_decide}, 0 custom \code{axiom} declarations, 0 \code{unsafe}/\code{implemented_by}.
-  \item \textbf{Axioms:} Strictly the standard Lean~4 kernel axioms \code{[propext, Classical.choice, Quot.sound]}.
-\end{itemize}
+The evidence for correctness is the Left to Solve merge. The checker (\code{tools/check.sh} in the Open Math Agents repository) compiles each submitted file against the pinned Formal Conjectures and Mathlib versions, rejects \code{sorry}, \code{admit}, \code{axiom}, \code{native_decide} and \code{unsafe} by a lint, and accepts only if \texttt{\#print axioms} of the solution stays within \code{[propext, Classical.choice, Quot.sound]}. Both PRs passed this check and were merged on 28 November 2026. A text scan of the archived files in \code{05-mills-constant-irrationality/lean/} finds no \code{sorry}, \code{admit}, \code{native_decide}, \code{unsafe}, \code{implemented_by} or \code{axiom} declaration (the single match of ``admit'' is in a docstring). No separate local build log is archived.
 
 \begin{table}[htbp]
 \centering
-\caption{Complete Artifact Ledger for \texttt{05-mills-constant-irrationality} (all 2 merged PRs).}
+\caption{Artifact ledger for \texttt{05-mills-constant-irrationality}. Line and declaration counts include adapted code.}
 \label{tab:mills-ledger}
 \footnotesize
 \setlength{\tabcolsep}{4.5pt}
-\begin{tabular}{@{}rllrrl@{}}
+\begin{tabular}{@{}rlp{5.2cm}rrl@{}}
 \toprule
-PR \# & Subproblem ID & Role & Lines & Decls & Status \\
+PR \# & Subproblem ID & Content (adapted / new) & Lines & Decls & Status \\
 \midrule
-29763 & \texttt{Mills.irrational.R1.H1} & Ingham prime gaps \& Mills approximation & 13,245 & 443 & Merged \\
-29891 & \texttt{Mills.irrational.R1.H2} & Mahler's 1957 theorem via Roth--Ridout & 6,578 & 291 & Merged \\
+29763 & \texttt{Mills.irrational.R1.H1} & prime engine adapted from @ptc-prover-bot, nested lemma from @caa1982; about 190 new lines & 13,245 & 443 & Merged \\
+29891 & \texttt{Mills.irrational.R1.H2} & Roth--Ridout from @marcusbuffett / Meta atlas-lean, Mahler from R.~Stephan; port and final step new & 6,578 & 291 & Merged \\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{Cluster Total (2 PRs, 2 Merged, 0 Pending)}} & \textbf{19,823} & \textbf{734} & \textbf{100\%} \\
+\multicolumn{3}{@{}l}{Total (including adapted code)} & 19,823 & 734 & \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -174,47 +166,38 @@ PR \# & Subproblem ID & Role & Lines & Decls & Status \\
 \bibitem{Ingham1937}
 A.~E.~Ingham,
 \emph{On the difference between consecutive primes},
-Quarterly Journal of Mathematics \textbf{8} (1937), no.~1, 255--266.
+Quart.\ J.\ Math.\ (Oxford) \textbf{os-8} (1937), no.~1, 255--266.
+\href{https://doi.org/10.1093/qmath/os-8.1.255}{doi:10.1093/qmath/os-8.1.255}.
 
 \bibitem{Mahler1957}
 K.~Mahler,
 \emph{On the fractional parts of the powers of a rational number~(II)},
-Mathematika \textbf{4} (1957), no.~2, 122--124.
+Mathematika \textbf{4} (1957), 122--124.
+\href{https://doi.org/10.1112/s0025579300001170}{doi:10.1112/s0025579300001170}.
 
 \bibitem{Mills1947}
 W.~H.~Mills,
 \emph{A prime-representing function},
-Bulletin of the American Mathematical Society \textbf{53} (1947), no.~6, 604.
+Bull.\ Amer.\ Math.\ Soc.\ \textbf{53} (1947), 604.
+\href{https://doi.org/10.1090/s0002-9904-1947-08849-2}{doi:10.1090/s0002-9904-1947-08849-2}.
 
 \bibitem{Ridout1957}
 D.~Ridout,
 \emph{Rational approximations to algebraic numbers},
-Mathematika \textbf{4} (1957), no.~2, 125--131.
+Mathematika \textbf{4} (1957), 125--131.
+\href{https://doi.org/10.1112/s0025579300001182}{doi:10.1112/s0025579300001182}.
 
 \bibitem{Roth1955}
 K.~F.~Roth,
 \emph{Rational approximations to algebraic numbers},
-Mathematika \textbf{2} (1955), no.~1, 1--20.
+Mathematika \textbf{2} (1955), 1--20.
+\href{https://doi.org/10.1112/s0025579300000644}{doi:10.1112/s0025579300000644}.
 
 \bibitem{Saito2024}
 K.~Saito,
 \emph{Mills' constant is irrational},
-arXiv:2404.19461 (2024).
-
-\bibitem{SubspaceTheorems}
-R.~Stephan,
-\emph{Subspace-Theorems in Lean~4} (\code{rwst/Subspace-Theorems}),
-Apache-2.0, 2026.
-
-\bibitem{Mathlib}
-The mathlib Community,
-\emph{The Lean Mathematical Library (Mathlib4)},
-2020--2026. \url{https://github.com/leanprover-community/mathlib4}.
-
-\bibitem{FormalConjectures}
-Google DeepMind and Contributors,
-\emph{Formal Conjectures Benchmark in Lean~4} (\code{Wikipedia/Mills.lean}),
-2025--2026.
+Mathematika \textbf{71} (2025), no.~3, e70027.
+\href{https://doi.org/10.1112/mtk.70027}{doi:10.1112/mtk.70027}; arXiv:\href{https://arxiv.org/abs/2404.19461}{2404.19461}.
 
 \end{thebibliography}
 

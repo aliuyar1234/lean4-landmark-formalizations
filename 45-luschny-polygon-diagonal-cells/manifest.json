@@ -1,0 +1,90 @@
+{
+  "cluster": "45-luschny-polygon-diagonal-cells",
+  "root_ids": [
+    "mo-385729"
+  ],
+  "pr_count": 1,
+  "merged_count": 0,
+  "verified_pending_count": 1,
+  "has_direct_root_proof": true,
+  "total_lean_lines": 2086,
+  "total_declarations": 161,
+  "catalog": {
+    "mo-385729": {
+      "title": "The existence of $n$-sided cells in regular $m$-gons",
+      "difficulty": 55,
+      "kind": "open",
+      "category": "research open (formalized here)",
+      "fields": [
+        "Combinatorics",
+        "Convex & Discrete Geometry"
+      ],
+      "authors": [
+        "Peter Luschny"
+      ],
+      "ref": "https://mathoverflow.net/questions/385729",
+      "statement": "For any integer $n >= 3$, does there exist a regular $m$-gon with all diagonals drawn containing a cell with $n$ sides? (MathOverflow 385729; see OEIS A342222.)",
+      "lean": "theorem main : ∀ n : ℕ, 3 ≤ n → ∃ m : ℕ, 3 ≤ m ∧ ∃ x ∈ cutInterior m,\n    ((closure (connectedComponentIn (cutInterior m) x)).extremePoints ℝ).ncard = n",
+      "file": "statements/mo-385729.lean",
+      "statement_credit": "@Cameron-Lyons (formalizer, per the statement file header)",
+      "solution": null
+    }
+  },
+  "prs": [
+    {
+      "number": 184474,
+      "problem_id": "mo-385729",
+      "root_id": "mo-385729",
+      "cluster": "45-luschny-polygon-diagonal-cells",
+      "status": "verified_pending_merge",
+      "state": "OPEN",
+      "head": "05dbb976ef88c2a5dc38af4c43f471bf4319e97b",
+      "head_ref": "oma/mo-385729-s2",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/184474",
+      "date": "2026-12-02",
+      "additions": 2086,
+      "agent": "codex",
+      "model": "gpt-6.2-astra",
+      "files": [
+        {
+          "repo_path": "proofs/mo-385729.lean",
+          "local_rel": "lean/mo-385729.lean",
+          "sha256": "0fe749c1c41494a13f0cda17dd9981d340fedc6e0035c3f33b77503bc4830e4a",
+          "lines": 2086,
+          "decl_count": 161,
+          "sample_decls": [
+            "OMA.solution",
+            "many_sides",
+            "drawing_result",
+            "transfer_polygon",
+            "polygon_extreme_count",
+            "extreme_iff_two_active",
+            "region_cell",
+            "band_sides",
+            "all_chords_avoid",
+            "band_compact",
+            "vertex_straight",
+            "chart",
+            "tan_estimate",
+            "chord_intercept_error",
+            "factorPair_range",
+            "triangle_case"
+          ]
+        }
+      ]
+    }
+  ],
+  "local_verification": {
+    "build_date": "2026-12-02",
+    "lean": "4.33.1",
+    "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "note": "File byte-identical to the PR head commit compiled against the verbatim statement module before submission; saved compile log is empty, saved audit log shows the exact-type check and the axiom list. Not independently reviewed."
+  }
+}

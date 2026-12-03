@@ -1,0 +1,58 @@
+\section{Thomass\'e's $2k$-path conjecture: four special cases in Lean}
+\label{sec:thomasse-2k-path}
+
+\paragraph{Source.} Thomass\'e conjectured that every oriented graph with minimum
+outdegree $k$ contains a directed path of length $2k$ (Open Problem Garden,
+\url{https://www.openproblemgarden.org/op/directed_cycle_of_length_twice_the_minimum_outdegree};
+Conjecture~1 in \cite{thomasse-2k-path-CK}). Cheng and Keevash prove a path of
+length $1.5k$ \cite[Theorem~4]{thomasse-2k-path-CK}, and Ren, Xue and Yang prove
+the conjecture asymptotically, with a path of length $2k-O(k\log\log k/\log k)$
+\cite{thomasse-2k-path-RXY}. Left to Solve lists the exact statement as
+\code{opg-directed-cycle-of-length-twice-the-minimum-outdegree}
+(\url{https://lefttosolve.com/p/opg-directed-cycle-of-length-twice-the-minimum-outdegree};
+statement file credited to @LAPRAI).
+The Lean statement is the conjecture as written: for every finite nonempty oriented
+\code{Digraph} with every outdegree at least $k$ there is an injective sequence of
+$2k+1$ vertices with consecutive arcs.
+
+\paragraph{What was established (Lean).} Against the Left to Solve definitions
+(\code{IsOriented}, \code{outdegree}, \code{HasDirectedPathOfLength}) the working
+folder proves four results, all \emph{checked by a local Lean build} (compiled
+\code{.olean} files and a \code{\#print axioms} audit listing only \code{propext},
+\code{Classical.choice} and \code{Quot.sound}).
+\begin{enumerate}
+\item \code{Thomasse.path_of_degree_le_two}: the full statement for $k\le 2$.
+\item \code{Thomasse.blocked_endpoint_bound}: if a path with $L$ arcs ends at $x$
+  and cannot be extended at $x$, then $2d^+(x)\le L+t$, where $t$ counts
+  consecutive pairs of earlier path vertices that both receive arcs from $x$ (each
+  such pair spans a transitive triangle with source $x$). Its corollary
+  \code{Thomasse.path_of_independent_outneighbours} proves the conjecture whenever
+  every out-neighbourhood is independent, in particular for every orientation of a
+  triangle-free graph.
+\item \code{Thomasse.path_of_small_cover}: the conjecture holds whenever some set
+  of $k+1$ vertices meets every arc.
+\item \code{Thomasse.LiftCheck.six_arcs} (with \code{oriented}, \code{degrees}): the
+  $2$-lift of every vertex of the complete bidirected triangle (the digraph
+  $D_{2,2}$ of \cite[Section~2]{thomasse-2k-path-CK} with $\delta=2$; nine
+  vertices) is oriented, $2$-out-regular and contains the path
+  $7\to0\to3\to1\to5\to2\to8$ with six arcs.
+\end{enumerate}
+Item~4 corrects \cite[Claim~6]{thomasse-2k-path-CK}, which states that the
+longest path in $D_{a,b}$ has length $\delta b+a-1$; for $\delta=a=b=2$ this gives
+$5$, while the checked path has $6$ arcs. A direct count gives $\delta b+a+b-2$ for
+every $\delta\ge2$ (argued on paper, not machine-checked). The construction targets
+Thomass\'e's girth conjecture and satisfies the $2k$ conjecture, so this is a
+correction to an exact path length, not a counterexample.
+
+\paragraph{Supporting computation.} An exhaustive C search over labeled
+$2$-out graphs on $6$ and $7$ vertices ($1{,}449$ and $306{,}024$ graphs), $53{,}200$
+random and $9{,}711$ structured instances all yield a $2k$ path with a checked
+witness; a row-completion search closes $k=3,4$ without fixing the order. A paper
+argument bounds a minimal counterexample by $n\le 1+(k+1)k^{k-2}$ vertices.
+
+\paragraph{What remains open.} The conjecture for general $k$. An external Rocq development independently reports
+machine-checked proofs for $k=4,5,6,7$
+(\url{https://github.com/graph-theory-AI/graph-theory-rocq/tree/main/digraph-theory/theories/applications/ck_path};
+documentation read, not rebuilt).
+
+\paragraph{Working folder.} \code{59-lts-thomasse-2k-path} (Lean files and searches). No adapted code is declared in the Lean file headers.

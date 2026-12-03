@@ -1,0 +1,162 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{An Extreme Constant Width Body Violating Hynd's Curvature Condition:\\ A Lean~4 Disproof of Hynd's Conjecture}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Hynd \cite{Hynd2025} conjectured that a body of constant width one in $\R^3$ is extreme in the Minkowski-convex family of such bodies if and only if, for almost every outward unit normal, its smallest principal radius of curvature equals $0$ or its largest equals $1$. We disprove the ``only if'' direction of this conjecture. A single 2{,}212-line Lean~4 file constructs a width-one body $K$, proves that $K$ is extreme, and proves that the curvature condition fails on a set of normals of positive measure: there the support function of $K$ agrees with that of the ball of radius $1/2$, so wherever the second derivative exists both principal radii equal $1/2$. The file proves the negation of the Left to Solve formalization \code{OMA.S_arxiv_2501_16940.main}; it is checked by a local Lean build and submitted to Left to Solve as Open Math Agents PR~\#184006. A point-by-point comparison of the Lean definitions with Hynd's finds no discrepancy, so the counterexample refutes the mathematical conjecture, not an artifact of the formalization. The ``if'' direction is not addressed.
+\end{abstract}
+
+\section{Problem and source}
+
+Throughout, a \emph{constant width body} is a convex body $K\subset\R^3$ of constant width one, as in Hynd's paper \cite{Hynd2025}. Its support function $H(u)=\max_{x\in K}x\cdot u$ satisfies $H(u)+H(-u)=|u|$, and Minkowski combinations $(1-\lambda)K_0+\lambda K_1$ of constant width bodies again have constant width. Hynd calls $K$ \emph{extreme} if $K\neq(1-\lambda)K_0+\lambda K_1$ for every $\lambda\in(0,1)$ and all constant width $K_0,K_1$ that are not translates of each other.
+
+In the plane, Kallay \cite{Kallay1974} proved that a constant width curve is extreme if and only if its radius of curvature is almost everywhere $0$ or $1$. For $\R^3$, Hynd proved that Meissner polyhedra are extreme, that bodies obtained by rotating a symmetric Reuleaux polygon about its axis are extreme, and that an axially symmetric constant width body is extreme if and only if its generating planar shape is \cite[Theorems~A--C]{Hynd2025}. Writing $h=H|_{S^2}$, the operator
+\[
+R(u)=\nabla(DH)(u)=\nabla^2h(u)+h(u)\,\mathrm{id}_{u^\perp}
+\]
+exists for almost every $u\in S^2$, and its eigenvalues satisfy $0\le r_{\min}(u)\le r_{\max}(u)\le1$. Section~6 of \cite{Hynd2025} (arXiv version~1, which we quote) states:
+
+\begin{quote}
+\textbf{Conjecture} (Hynd). $K$ is extreme if and only if $r_{\min}(u)=0$ or $r_{\max}(u)=1$ for a.e.\ $u\in S^2$.
+\end{quote}
+
+Hynd also proves a partial converse \cite[Proposition~6.3]{Hynd2025}: if there are a nonempty \emph{open} set $A\subset S^2$ and $\delta\in(0,1/2)$ with $\delta\le r_{\min}\le r_{\max}\le1-\delta$ a.e.\ on $A$, then $K$ is not extreme. The counterexample below is consistent with this, because its exceptional set of normals has positive measure but empty interior.
+
+\paragraph{Prior work.} On 2 December 2026 we checked the arXiv record of \cite{Hynd2025} and the five works that OpenAlex records as citing the published version. None of them proves or refutes the conjecture. This search is not exhaustive.
+
+\section{The formal statement}
+
+The Left to Solve problem page is \url{https://lefttosolve.com/p/arxiv-2501.16940}. The statement file was contributed by the GitHub user retiredrats in Open Math Agents PR~\#123747 (\url{https://github.com/lefttosolve2/open-math-agents/pull/123747}, merged 2 December 2026). Its definitions and main theorem read:
+\begin{leancode}
+abbrev Space := EuclideanSpace $\R$ (Fin 3)
+
+noncomputable def support (K : Set Space) (u : Space) : $\R$ :=
+  sSup {r : $\R$ | $\exists$ x $\in$ K, r = inner $\R$ u x}
+
+def widthOne (K : Set Space) : Prop :=
+  IsCompact K $\land$ Convex $\R$ K $\land$ (interior K).Nonempty $\land$
+    $\forall$ u : Space, $\|$u$\|$ = 1 $\to$ support K u + support K (-u) = 1
+
+def combine (t : $\R$) (A B : Set Space) : Set Space :=
+  {x | $\exists$ a $\in$ A, $\exists$ b $\in$ B, x = (1 - t) $\bullet$ a + t $\bullet$ b}
+
+def extreme (K : Set Space) : Prop :=
+  $\forall$ (t : $\R$) (A B : Set Space), 0 < t $\to$ t < 1 $\to$
+    widthOne A $\to$ widthOne B $\to$ combine t A B = K $\to$
+    $\exists$ z : Space, (fun x : Space => x + z) '' A = B
+
+def boundaryRadius (K : Set Space) (u : Space) : Prop :=
+  DifferentiableAt $\R$ (fderiv $\R$ (support K)) u $\land$
+    $\exists$ v : Space, $\|$v$\|$ = 1 $\land$ inner $\R$ u v = 0 $\land$
+      let q := fderiv $\R$ (fderiv $\R$ (support K)) u v v
+      q = 0 $\lor$ q = 1
+
+theorem main :
+    $\forall$ K : Set Space, widthOne K $\to$
+      (extreme K $\leftrightarrow$
+        $\forall^{\mathsf{m}}$ x $\partial$(volume.restrict (Metric.ball (0 : Space) 1)),
+          x $\ne$ 0 $\land$ boundaryRadius K ($\|$x$\|^{-1}$ $\bullet$ x))
+\end{leancode}
+The submitted file proves
+\begin{leancode}
+theorem OMA.disproof : $\neg$ (type_of% @OMA.S_arxiv_2501_16940.main) := by
+  intro h
+  let f := Hynd.packingFamily
+  obtain $\langle$K, hw, he, hn$\rangle$ := f.counterexample f.Hn_subadd f.reachable_dense
+  exact hn ((h K hw).mp he)
+\end{leancode}
+where \code{f.counterexample} supplies a $K$ with \code{widthOne K}, \code{extreme K} and the negation of the almost-everywhere condition. Only the forward implication of \code{main} is refuted.
+
+\paragraph{Relation to Hynd's conjecture.} We compared the definitions item by item.
+\begin{itemize}
+  \item \emph{Width and extremality.} \code{widthOne} is Hynd's normalization (width one). \code{extreme} quantifies over all decompositions $K=(1-t)A+tB$ into width-one bodies with $0<t<1$ and requires $A$ and $B$ to be translates of each other. This is Hynd's definition.
+  \item \emph{Radii.} \code{fderiv (fderiv (support K)) u} is $D^2H(u)$, which is Hynd's $R(u)$ on $u^\perp$. The value \code{q} is the Rayleigh quotient $v\cdot R(u)v$ on a unit tangent vector $v$. Since $0\le R(u)\le\mathrm{id}$, some unit $v$ has quotient $0$ exactly when $r_{\min}(u)=0$, and quotient $1$ exactly when $r_{\max}(u)=1$.
+  \item \emph{Measure.} The condition is imposed for almost every $x$ in the unit ball and evaluated at $x/|x|$. By polar coordinates, a set of unit normals is null for spherical measure exactly when the cone over it is null in the ball. The conjunct $x\neq0$ excludes a single point.
+\end{itemize}
+We therefore read \code{main} as a faithful rendering of Hynd's conjecture. Consequently \code{OMA.disproof} refutes the mathematical statement, namely the direction ``extreme $\Rightarrow$ curvature condition'', and not a defect of the formalization. This comparison is our own argument, not machine-checked. The Lean proof does not need Rademacher's theorem. It shows that on a set of positive measure, wherever the second derivative exists, \emph{every} unit tangent vector has quotient $1/2$. Combined with the a.e.\ existence of $R(u)$ noted by Hynd, both principal radii equal $1/2$ on a set of normals of positive spherical measure.
+
+\section{Outline of the counterexample}
+
+We describe the construction as the Lean file carries it out. Names in typewriter font are declarations in the file (namespace \code{Hynd}).
+
+\paragraph{One cap.} For an angle $0<R<\pi/2$, \code{capParams} sets $k=\tfrac12\cos R$, $d=\tfrac12\sin R$ and $m=\sqrt{1-d^2}$. Thus $k^2+d^2=\tfrac14$ and $m^2+d^2=1$, recorded as the fields \code{outer} and \code{seam} of \code{CapParams}. For a unit axis $c$, write $z=c\cdot x$ and $\rho=|x-zc|$. The function \code{bump} is the perturbation of $|x|/2$ given by
+\[
+\tfrac12|x|+\mathrm{bump}(x)=
+\begin{cases}
+(m-k)\,z, & z\ge m|x| \quad\text{(inner cap)},\\
+|x|-(kz+d\rho), & \cos R\,|x|\le z< m|x| \quad\text{(outer annulus)},
+\end{cases}
+\]
+with $\mathrm{bump}=0$ elsewhere. The perturbation is extended oddly by $\mathrm{correction}(x)=\mathrm{bump}(x)-\mathrm{bump}(-x)$, which preserves $H(x)+H(-x)=|x|$. Geometrically, all normals in the inner cap are supported at a single vertex $(m-k)c$. On the antipodal annulus the support function is $-k\,c\cdot x+d\rho$, the support function of a circle of radius $d$ centred at $-kc$ in the plane $c^\perp$. Every point of this circle lies at distance $1$ from the vertex, since $m^2+d^2=1$. The bump vanishes on the rim $z=\cos R\,|x|$ (\code{bump_vanish_rim}).
+
+\paragraph{A dense, connected cap packing with positive-area complement.} \code{exists_dense_packing} constructs a countable family of closed disks in the open unit disk of $\R^2$. The family contains the seed disk of radius $1/8$ at the origin, the disks have disjoint interiors, every disk is linked to the seed by a chain of touching disks, their union is dense, and the uncovered part has positive area. The family is built by following a dense sequence. When the next point $p$ is not yet covered, \code{disk_chain} lays a chain of equal, consecutively tangent disks from a nearest covered point to $p$, with total area below a prescribed geometric budget (\code{grow_stage}). Inverse stereographic projection (\code{stereo}, \code{stereo_closed_disk}, \code{cap_has_chart}) turns these disks into round caps in the open northern hemisphere, each with angular radius $R<\pi/2$ (\code{diskParams}).
+
+\paragraph{The support function and the body.} \code{fullProfile} is $|x|/2$ plus the correction of the unique cap, if any, whose interior or antipodal interior contains the direction of $x$. The corrections have disjoint supports (\code{corrections_separate}). Convexity is proved for the finite partial sums \code{Hn} by a local-support argument (\code{convex_of_local_support}, \code{local_support_of_finite_cover}, \code{Hn_unit_support}, \code{Hn_convex}) and passes to the full profile pointwise (\code{stabilizes}, \code{full_laws}). The lower bound $H(u)\ge|u|/10$ (\code{finite_lower}) gives an interior point. \code{realize_support} then shows that $K=\{p:\,u\cdot p\le H(u)\ \forall u\}$ satisfies \code{widthOne} and has support function $H$.
+
+\paragraph{Extremality.} Call nonzero $u,v$ \emph{linked} (\code{Edge}) if $v=-u$ or $H(u+v)=H(u)+H(v)$. The second condition means that $u$ and $v$ have a common support point. If $K=(1-t)A+tB$, additivity passes to both summands (\code{summand_additivity}). A common support point forces equal gradients (\code{derivative_of_additive_pair}). Hence $G=H_A-H_B$, which is odd by the width identities, has the same derivative at linked points. \code{extreme_of_dense_edges} concludes that if the equivalence class of one direction under this relation is dense, then Euler's identity and continuity make $G$ linear, so $A$ and $B$ are translates (\code{translate_of_support}). Density for our $H$ is \code{reachable_dense}. Inside a cap, every direction is linked to the axis through the vertex and the antipodal circular edge (\code{reachable_meridian}, \code{cap_connected}). Touching caps share a rim direction, which links their axes (\code{seed_center}). The caps are dense in the hemisphere, and antipodes are linked by definition.
+
+\paragraph{Failure of the curvature condition.} The residual set $E$ is the cone, inside the unit ball, over the stereographic image of the uncovered part of the disk (\code{residual}, \code{shell}). It has positive volume (\code{shell_positive}), and $H(x)=|x|/2$ on $E$ (\code{H_residual}). \code{residual_obstruction} restricts to points of $E$ at which $E$ has a full tangent cone (\code{ae_full_tangent}, \code{ae_uniqueDiff}). At such points the gradient of $H$ agrees with that of $|x|/2$ on a scaled copy of $E$. So any existing second derivative equals that of $|x|/2$, and the quotient is $1/2$ for every unit tangent $v$ (\code{ballGradient_tangent}). This contradicts \code{boundaryRadius} on a set of positive measure.
+
+\section{Verification and status}
+
+\begin{itemize}
+  \item \textbf{Artifact.} One file, \code{proofs/arxiv-2501.16940.lean}, with 2{,}212 lines and 109 theorems, archived as \code{lean/arxiv-2501.16940.lean}. Its git blob hash (\code{969f068a}) equals that of the file at PR head \code{c68dbd31}. It contains no \code{sorry}, \code{admit}, \code{native_decide} or \code{axiom} declarations, and imports only \code{OMAStatements.S_arxiv_2501_16940}, which imports Mathlib. The file contains no code-credit headers.
+  \item \textbf{Local build.} The file was built with Lean v4.33.1 against the Mathlib of the \code{formal-conjectures} checkout used by the Left to Solve tooling. The PR body records that it passed the local pre-submission check \code{tools/oma.sh check} (``ACCEPTED; OMA.disproof; axioms: propext, Classical.choice, Quot.sound''). We rebuilt it on 2 December 2026 from source. The build produced no errors, and \code{\#print axioms OMA.disproof} printed only \code{[propext, Classical.choice, Quot.sound]}.
+  \item \textbf{Status.} Submitted to Left to Solve as PR~\#184006 (\url{https://github.com/lefttosolve2/open-math-agents/pull/184006}); the current status is tracked at \url{https://aliuyar.dev/math/hynd-constant-width-extreme-disproof-lean4/}.
+  \item \textbf{Review.} The construction and the Lean code were produced with AI coding agents (Section~5). No human has reviewed them, and the note has not been peer reviewed. The author's working notes also sketch an argument for the converse direction (curvature condition $\Rightarrow$ extreme); that sketch is not machine-checked and is not a claim of this note.
+\end{itemize}
+
+\section{Provenance and credits}
+
+The conjecture and the definitions it uses are Ryan Hynd's \cite{Hynd2025}, modelled on Kallay's planar theorem \cite{Kallay1974}. The Lean statement on Left to Solve was contributed by retiredrats (PR~\#123747). The construction and the Lean proof were produced with AI coding agents operated by the author. The PR body records ``Agent: antigravity'' and ``Model: gpt-6.2-astra''. The proof file states no adapted third-party code: it builds only on Mathlib and the Left to Solve statement file. The PR body names no other contributors.
+
+\begin{thebibliography}{9}
+
+\bibitem{Hynd2025}
+R.~Hynd, \emph{On extreme constant width bodies in $\mathbb{R}^3$}, Discrete Comput.\ Geom.\ \textbf{76} (2026), no.~2, 838--865, \href{https://doi.org/10.1007/s00454-025-00779-6}{doi:10.1007/s00454-025-00779-6}; arXiv:2501.16940.
+
+\bibitem{Kallay1974}
+M.~Kallay, \emph{Reconstruction of a plane convex body from the curvature of its boundary}, Israel J.\ Math.\ \textbf{17} (1974), 149--161, \href{https://doi.org/10.1007/BF02882234}{doi:10.1007/BF02882234}.
+
+\end{thebibliography}
+
+\end{document}

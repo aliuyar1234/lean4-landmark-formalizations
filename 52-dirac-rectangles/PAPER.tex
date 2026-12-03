@@ -1,0 +1,178 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{The Square Minimises the Lowest Dirac Eigenvalue among Rectangles: A Computer-Assisted Lean~4 Proof of the Briet--Krej\v{c}i\v{r}\'{\i}k Conjecture}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove in Lean~4 that, for every mass $m \ge 0$, the square minimises the lowest positive eigenvalue of the two-dimensional Dirac operator with infinite-mass boundary conditions among rectangles of fixed area and among rectangles of fixed perimeter, in the variational form in which Left to Solve states this conjecture of Briet and Krej\v{c}i\v{r}\'{\i}k \cite{BK2022} (problem \code{arxiv-2103.08881}, listed as open). Briet and Krej\v{c}i\v{r}\'{\i}k had proved it only for very eccentric rectangles or heavy masses, with thresholds that diverge at the square. A single 6{,}426-line file proves the Lean statement \code{OMA.S_arxiv_2103_08881.main} for all shapes and masses, without the paper's conditional route via its Conjecture~3. The proof is computer-assisted. It reduces to the unit square by scaling, proves the boundary identity for the mixed derivative terms on the formal domain, uses one-dimensional Picone estimates and a decomposition into the four characters of the quarter-turn, keeps the factor that vanishes at the square analytically, and closes the remaining range of shapes and masses with four exact piecewise-biquadratic trial spinors and a rational box certificate with 285 leaves that the Lean kernel evaluates. The file is checked by a local Lean build (Lean~4.33.1, Mathlib), where the axiom audit reports only \code{propext}, \code{Classical.choice} and \code{Quot.sound}; the same file (byte-identical) was submitted to Left to Solve in batch pull request~\#184578. The Lean theorem compares squared Rayleigh infima on the formal domain; their identification with squared eigenvalues is the paper's variational formula together with the faithfulness of the formal domain, both argued on paper.
+\end{abstract}
+
+\section{Problem and source}
+
+Let $\Omega_{a,b} = (-a/2,a/2)\times(-b/2,b/2)$ and $m \ge 0$. Briet and Krej\v{c}i\v{r}\'{\i}k \cite{BK2022} consider the free Dirac operator
+\[
+H = \begin{pmatrix} m & -i(\partial_1 - i\partial_2) \\ -i(\partial_1 + i\partial_2) & -m \end{pmatrix}
+\quad\text{in } L^2(\Omega;\C^2),
+\]
+with the infinite-mass boundary condition encoded in the domain
+\[
+D(H) = \{u \in W^{1,2}(\Omega;\C^2) : u_2 = i(n_1 + i n_2)u_1 \text{ on } \partial\Omega\},
+\]
+where $n$ is the outward unit normal. The spectrum is discrete and symmetric about $0$, and $\lambda_1(a,b)$ denotes the lowest positive eigenvalue on $\Omega_{a,b}$.
+
+\begin{conjecture}[Briet--Krej\v{c}i\v{r}\'{\i}k {\cite[Conjecture~2]{BK2022}}]\label{conj:bk}
+For every $m \ge 0$,
+\begin{enumerate}
+\item[(i)] $\lambda_1(a,a^{-1}) \ge \lambda_1(1,1)$ for every $a > 0$ \quad(area constraint);
+\item[(ii)] $\lambda_1(a,2-a) \ge \lambda_1(1,1)$ for every $a \in (0,2)$ \quad(perimeter constraint).
+\end{enumerate}
+\end{conjecture}
+
+The normalisations (area $1$, perimeter $4$) lose no generality, because other values are recovered by scaling, which changes the mass. Briet and Krej\v{c}i\v{r}\'{\i}k show that the problem cannot be solved by separation of variables. They prove the conjecture under extra hypotheses \cite[Corollary~1]{BK2022}: large eccentricity, or heavy mass in the sense $m(a^{-2}+a^{2}-2) \ge 56$ for part~(i), a threshold that diverges as $a \to 1$. They also prove that their Conjecture~3, a symmetry property of a minimiser of a non-convex problem, would imply Conjecture~\ref{conj:bk} \cite[Theorem~2]{BK2022}. They expect the inequalities to be strict for $a \ne 1$. Strictness is not part of the conjecture as stated, and it is not proved here. Conjecture~\ref{conj:bk} is a rectangular analogue of the Dirac Faber--Krahn problem (their Conjecture~1).
+
+The variational formulation in \cite[Section~4]{BK2022} is the starting point of the Lean statement:
+\begin{equation}\label{eq:rr}
+\lambda_1(a,b)^2 = \inf_{0 \ne u \in D(H_{a,b})} \frac{\|H_{a,b}u\|^2}{\|u\|^2},
+\end{equation}
+which combines the Rayleigh--Ritz formula for $H_{a,b}^2$ with the symmetry of the spectrum. After the unitary dilation to the unit square the quotient becomes
+\begin{equation}\label{eq:form}
+\|\hat H_{a,b}\psi\|^2 = a^{-2}\|\partial_1\psi\|^2 + b^{-2}\|\partial_2\psi\|^2 + m^2\|\psi\|^2 + \tfrac{m}{a}\|\gamma_{\parallel}\psi\|^2 + \tfrac{m}{b}\|\gamma_{=}\psi\|^2,
+\end{equation}
+with traces on the vertical and horizontal sides \cite[(11)--(12)]{BK2022}.
+
+\paragraph{Prior work.} As of 2 December 2026 we found no published proof or refutation of Conjecture~\ref{conj:bk}. The search behind this statement covered the full text of \cite{BK2022}, the works citing it as listed by OpenAlex and Semantic Scholar, arXiv phrase searches, the \code{formal-conjectures} issue tracker, and GitHub code search. Google Scholar and Zenodo could not be queried. The closest works found were a numerical study of Dirac eigenvalue optimisation that includes rectangles \cite{ABK2024}, and a preprint by Ammari and Qiu that claims the Dirac Faber--Krahn inequality (comparison with the disk of equal area) for simply connected domains \cite{AQ2026}; a comparison with the disk does not order two rectangles. The coverage of such a search is limited, especially for unindexed work.
+
+\section{The formal statement}
+
+The Left to Solve statement file \code{statements/arxiv-2103.08881.lean} (identical to the file at upstream commit \code{9097e2f9} of the statement repository used by Left to Solve, and to the copy used in the local build) defines the following objects; Lean source is reproduced with mathematical symbols typeset.
+\begin{leancode}
+noncomputable def dirac (m : $\R$) (u dx dy : Spinor) : Spinor :=
+  ((m : $\C$) * u.1 - Complex.I * dx.2 - dy.2, -(m : $\C$) * u.2 - Complex.I * dx.1 + dy.1)
+
+noncomputable def normSq (u : Spinor) : $\R$ := Complex.normSq u.1 + Complex.normSq u.2
+
+/-- The lowest strictly positive eigenvalue squared. -/
+noncomputable def lowestEigenvalueSq (m a b : $\R$) : $\R$ :=
+  sInf {r | $\exists$ u dx dy : SpinorField,
+    IsDiracDomain a b u dx dy $\wedge$
+    let $\mu$ := rectangleMeasure a b
+    let normSqU := $\int$ z, normSq (u z) $\partial\mu$
+    0 < normSqU $\wedge$
+      r = ($\int$ z, normSq (dirac m (u z) (dx z) (dy z)) $\partial\mu$) / normSqU}
+
+theorem main : $\forall$ m : $\R$, 0 $\le$ m $\to$
+    ($\forall$ a : $\R$, 0 < a $\to$ lowestEigenvalueSq m 1 1 $\le$ lowestEigenvalueSq m a a$^{-1}$) $\wedge$
+    ($\forall$ a : $\R$, 0 < a $\to$ a < 2 $\to$ lowestEigenvalueSq m 1 1 $\le$ lowestEigenvalueSq m a (2 - a))
+\end{leancode}
+Here \code{Spinor} is $\C\times\C$, \code{rectangleMeasure a b} is Lebesgue measure restricted to $\Omega_{a,b}$, and \code{IsDiracDomain a b u dx dy} requires $u$, $dx$, $dy \in L^2(\Omega_{a,b})$, and, on almost every horizontal (resp.\ vertical) line, an absolutely continuous representative of $u$ with derivative $dx$ (resp.\ $dy$) whose endpoint values satisfy $u_2 = -i u_1$ on the left, $u_2 = i u_1$ on the right, $u_2 = u_1$ at the bottom and $u_2 = -u_1$ at the top. These four multipliers are $i(n_1+in_2)$ for the four outward normals, and the components of \code{dirac} agree with $Hu$ for the matrix above. The target of the proof is \code{theorem OMA.solution : type_of\% @OMA.S_arxiv_2103_08881.main}.
+
+\paragraph{Relation to the conjecture.} The ranges of $m$ and $a$, the two constraints and the non-strict inequalities match Conjecture~\ref{conj:bk} exactly. The difference is the quantity compared: \code{lowestEigenvalueSq} is the infimum of the quotient \eqref{eq:rr} over a line-representative encoding of $D(H)$, not the eigenvalue itself. Reading the Lean theorem as Conjecture~\ref{conj:bk} therefore uses two facts that are not proved in Lean:
+\begin{enumerate}
+\item the variational formula \eqref{eq:rr}, which \cite[Section~4]{BK2022} derives from self-adjointness of $H_{a,b}$ on $D(H)$ and the symmetry of its spectrum;
+\item that \code{IsDiracDomain} describes $D(H)$, i.e.\ that $W^{1,2}$ on a rectangle is characterised by $L^2$ weak partial derivatives with absolutely continuous representatives on almost every coordinate line, and that the endpoint values of these representatives are the boundary traces.
+\end{enumerate}
+The second point is the modelling choice made when the statement was formalised (Left to Solve PR~\#128112, see Section~\ref{sec:prov}); the working notes for this proof also argue it on paper. Both facts are standard, but a reader should regard the Lean result as a theorem about the formal Rayleigh infimum, and its translation to $\lambda_1$ as argued on paper only. Since both sides of each inequality use the same definition, a defect in the encoding would change the meaning of the comparison rather than make the proof vacuous; the proof also establishes that every Rayleigh set involved is nonempty and bounded below (\code{cosine_rayleigh}, \code{cosine_cap}), so no infimum is the junk value of an empty set.
+
+\section{Proof outline}
+
+The file is a concatenation of 36 development modules inside the namespace \code{DiracRectangle}; it contains 698 top-level declarations, 380 of them theorems. The final declaration is
+\begin{leancode}
+theorem OMA.solution : type_of% @OMA.S_arxiv_2103_08881.main :=
+  DiracRectangle.rectangle_of_clear_corner_green DiracRectangle.clear_corner_green
+\end{leancode}
+where \code{rectangle_of_clear_corner_green} combines \code{rectangle_of_square_estimates} with the Green-identity reduction below. We write $Q = \Omega_{1,1}$, $X,Y$ for the squared $L^2$ norms of the two partial derivatives, $P,T$ for the squared traces on the vertical and horizontal sides, $G = X+Y$, $B = P+T$, and $E = \lambda^2(m,1,1) - m^2$ for the formal square value.
+
+\paragraph{Step 1: symmetry and scaling.} \code{lowest_swap} proves that the formal infimum is unchanged when the two side lengths are exchanged, so it suffices to treat $a \ge 1$ in the area case. \code{Scaling.lean} and \code{rayleigh_square_model} transport the Rayleigh set on $\Omega_{a,b}$ to the unit square and identify it with the shape form \eqref{eq:form}, under the hypothesis \code{GreenCancellation a b} that the integral of the mixed derivative density vanishes for every admissible field.
+
+\paragraph{Step 2: the boundary identity.} The expansion of $\|D_m u\|^2$ contains mixed derivative products and a mass term whose integral is a boundary flux. On each side $u_2 = ku_1$ with $|k| = 1$, so the boundary contributions of the mixed terms cancel side by side and the mass term contributes $m\|\gamma u\|^2$. The Lean file proves this identity on the formal domain in several layers: \code{smooth_green} for classical fields; \code{green_of_closure} for passage to limits; \code{green_of_clear_corners}, which uses rotations and smooth cutoffs to reduce to fields vanishing near all four corners; \code{clear_corner_green}, which handles such fields with centred difference quotients in one coordinate, integration by parts along lines and an $L^2$ translation-average limit; and \code{green_of_square}, which transports cancellation from $Q$ to every rectangle. The working notes originally proposed a polygon core lemma from the literature for this step; the Lean proof does not use it.
+
+\paragraph{Step 3: one-dimensional lower bounds.} For $p \ge 0$ let $\nu(p) \in [\pi/2,\pi)$ be the first root of $\nu\cos\nu + p\sin\nu = 0$; this is the interval eigenvalue equation of \cite[(9)]{BK2022}. A Riccati--Picone inequality for absolutely continuous line representatives (\code{riccati_energy}, \code{sine_energy}), applied to real and imaginary parts of the endpoint combinations (\code{directional_x}, \code{directional_y}), gives $X + pP \ge \nu(p)^2\|v\|^2$ and likewise for $Y + pT$. Integrated over the rectangle this yields the lower bound \code{rectangle_lower}, of the same type as \cite[(13)]{BK2022}. The structure \code{FrequencyBounds} packages certified lower bounds for $2\nu(p)^2$ and for the second scalar Robin eigenvalue of the square, and \code{concrete_frequencies} realises it.
+
+\paragraph{Step 4: rotation characters.} The quarter-turn $R v(s,t) = (i v_1(-t,s), v_2(-t,s))$ preserves the formal domain, exchanges $X$ with $Y$ and $P$ with $T$, and satisfies $R^4 = I$. The domain splits into the four eigenspaces of $R$. For the two characters $-1, -i$, both scalar components are orthogonal to the ground state of the scalar Robin Laplacian on $Q$, which gives the bound $G + pB \ge H(p)\|v\|^2$ with $H(p) = k_e(p)^2 + k_o(p)^2$ the second scalar Robin eigenvalue. In Lean this is \code{high_character_bound}, proved via parity decompositions, a diagonal trace argument (\code{antisymmetric_robin_square_with_derivative}) and a measurable row representative (\code{square_rows}).
+
+\paragraph{Step 5: near the square.} For $1 < a < 8/5$, write the shape form as $cG + hmB + sD$ with $h = (a+a^{-1})/2$, $c = (a^2+a^{-2})/2$, $s = (a^2-a^{-2})/2$ and $D = (Y+qT)-(X+qP)$, $q = m/(2h)$. The form $D$ changes sign under $R$, so it couples only opposite characters, and \code{mixed_discriminant} bounds the cross term by a Cauchy--Schwarz estimate. With the fixed parameter $\alpha = 117/200$, Young's inequality distributes the penalty between the low and high characters, and \code{near_of_high_character} reduces the near-square comparison to two scalar inequalities in $(m,a)$, checked in Step~7. The factor $c-1$, which vanishes at the square, is kept analytically, which is why a finite certificate suffices arbitrarily close to $a = 1$.
+
+\paragraph{Step 6: upper bounds for the square.} The Dirichlet-type trial spinor $(\cos\pi x\cos\pi y, 0)$ gives $E \le 2\pi^2 < 987/50$ (\code{cosine_rayleigh}, \code{cosine_cap}). Four explicit integer-coefficient trial spinors, continuous and piecewise biquadratic on the mesh with knots $-\tfrac12,-\tfrac38,0,\tfrac38,\tfrac12$ in each coordinate, satisfy the side conditions at every side node (\code{trial0_checked}, \code{trial2_checked}, \code{trial4_checked}, \code{trial7_checked}). Their exact mass, stiffness and trace forms are assembled from one-dimensional Gram matrices (\code{mass_gram}, \code{stiffness_gram}, \code{endpoint_gram}), the mixed term vanishes for them by \code{mesh_green}, and \code{concrete_trials} turns the resulting affine bounds $E \le g_i + m\,b_i$ into the hypothesis \code{TrialBounds}.
+
+\paragraph{Step 7: the finite certificate.} Lower bounds for the transcendental roots come from sign tests of $x\cos x + p\sin x$ and related functions, using Taylor polynomials of degrees 14, 15 and 17 with alternating remainder bounds (\code{Trig.lean}, \code{Signs.lean}). Four certificate trees cover the parameter ranges: near the square ($1 \le a \le 8/5$) with $0 \le m \le 16$ (254 leaves) and $m \ge 16$ (1 leaf), and the intermediate range $8/5 \le a \le 3$ with $0 \le m \le 16$ (28 leaves) and $m \ge 16$ (2 leaves). All split points lie on a grid of spacing $1/40960$; each leaf inequality is evaluated in exact integer arithmetic by the kernel (\code{decide +kernel}, not \code{native_decide}), and soundness lemmas (\code{gridBoxes_cert}, \code{near_certificate}, \code{far_certificate}) relate the integer checks to the real inequalities. For $a \ge 3$ the one-dimensional bound alone exceeds $987/50$ (\code{elongated_comparison}).
+
+\paragraph{Step 8: perimeter.} For $0 < a < 2$ one has $2-a \le a^{-1}$ (\code{perimeter_side}), and the formal infimum does not decrease when one side length decreases (\code{lowest_side_mono}), because in \eqref{eq:form} the coefficients of $Y$ and $T$ then increase while the domain on $Q$ stays the same. Hence part (ii) follows from part (i) at the same $a$ (\code{area_implies_perimeter}), as also observed in \cite[proof of Theorem~2]{BK2022}.
+
+\section{Verification and status}
+
+This result is checked by a local Lean build. The byte-identical file was submitted to Left to Solve in batch pull request~\#184578 (together with \code{arxiv-1803.11168} and \code{arxiv-2510.24490}); this note does not assert that the submission has been accepted. The Left to Solve problem record showed no solution on 2 December 2026. The evidence for the archived file \code{lean/arxiv-2103.08881.lean} (344{,}696 bytes, SHA-256 \code{6996a1b4890e292f}\allowbreak\code{4e7c4d1b662dc491}\allowbreak\code{b54607c5de7a34a1}\allowbreak\code{df6bfd3bce38d374}) is as follows.
+\begin{itemize}
+\item \textbf{Toolchain.} Lean 4.33.1 with the Mathlib revision \code{0df444a3} pinned by the statement repository checkout at commit \code{9097e2f9}, the commit Left to Solve records for this problem \cite{Lean4,Mathlib}.
+\item \textbf{Module build and audit.} The development script compiled all 36 modules with warnings treated as errors, concatenated them into the standalone file, ran a kernel audit of 437 public declarations, ran the Left to Solve linter (no errors), recompiled the standalone file, and printed \code{'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]}. The local run of the Left to Solve checking script returned the verdict ``accepted'' with the reason ``kernel accepted; axioms within propext, Classical.choice, Quot.sound''. This is a local run of the checker, not acceptance by Left to Solve.
+\item \textbf{Repeat runs.} Seven further timing runs of the same file on macOS (arm64) were recorded; their logs contain only time and memory figures (peak memory footprint about 2.1\,GB). Two runs on Linux (aarch64, four CPUs, swap disabled) under 3\,GiB and 6\,GiB memory limits recorded no out-of-memory events and printed the same three axioms.
+\item \textbf{Independent re-run for this note.} On 2 December 2026 the archived file, followed by \code{\#print axioms OMA.solution}, compiled with \code{-DwarningAsError=true} and exit code 0 in 37.8\,s, printing \code{[propext, Classical.choice, Quot.sound]}.
+\item \textbf{Static scan.} The file contains no \code{sorry}, \code{admit}, \code{native_decide} or \code{axiom} declarations. The statement module it imports is byte-identical to the upstream statement file.
+\item \textbf{Earlier stages.} An earlier, longer version of the same proof (493{,}969 bytes) also compiled locally with the same axiom report; the archived file is a compacted rewrite with a smaller certificate (four trial fields instead of nine). A separate Python script replays the nine-field certificate of the first, paper-only version of the argument in exact rational arithmetic; it is not part of the Lean proof.
+\end{itemize}
+Not verified: the translation from the formal infimum to $\lambda_1(a,b)^2$ discussed in Section~2, which is argued on paper only, and the novelty of the result beyond the literature search described in Section~1.
+
+\section{Provenance and credits}\label{sec:prov}
+
+The conjecture is due to Philippe Briet and David Krej\v{c}i\v{r}\'{\i}k \cite{BK2022}; the variational formulation, the shape form \eqref{eq:form} and the one-dimensional eigenvalue equation used in Steps~1--3 are taken from their paper. The Lean statement \code{OMA.S_arxiv_2103_08881.main} was formalised by GitHub user romechenko in Open Math Agents PR~\#128112 (merged 2 December 2026), whose body records ``Agent: codex'' and ``Model: gpt-6'' and describes the encoding as follows: ``Formalizes both parts of Briet and Krej\v{c}i\v{r}\'{\i}k's Conjecture~2 via the squared Rayleigh--Ritz quotient in Section~4. The Sobolev domain is encoded by square-integrable weak derivatives and absolutely continuous representatives on almost every coordinate line, with the infinite-mass trace conditions on all four sides.''
+
+The proof (the mathematical argument and the Lean file) was produced with AI coding agents operated by the author. The local working folder does not record which agent or model was used. The Lean file builds on Mathlib and contains no header or comment crediting adapted third-party Lean code; we are not aware of any such code in it. The archive folder is \url{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/52-dirac-rectangles}; the problem page is \url{https://lefttosolve.com/p/arxiv-2103.08881}, and the current status of this item is tracked at \url{https://aliuyar.dev/math/dirac-rectangles-square-minimizer-lean4/}.
+
+\begin{thebibliography}{9}
+
+\bibitem{ABK2024}
+P.~R.~S.~Antunes, F.~Bento and D.~Krej\v{c}i\v{r}\'{\i}k, \emph{Numerical optimisation of Dirac eigenvalues}, J.\ Phys.\ A \textbf{57} (2024), no.~47, 475203, \href{https://doi.org/10.1088/1751-8121/ad8b01}{doi:10.1088/1751-8121/ad8b01}; arXiv:2403.18556.
+
+\bibitem{AQ2026}
+H.~Ammari and J.~Qiu, \emph{On the Dirac Faber--Krahn conjecture}, preprint, 2026, arXiv:2610.08665 (v2, November 2026).
+
+\bibitem{BK2022}
+P.~Briet and D.~Krej\v{c}i\v{r}\'{\i}k, \emph{Spectral optimization of Dirac rectangles}, J.\ Math.\ Phys.\ \textbf{63} (2022), 013502, \href{https://doi.org/10.1063/5.0056278}{doi:10.1063/5.0056278}; arXiv:2103.08881.
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in Automated Deduction -- CADE 28, Lecture Notes in Comput.\ Sci.\ \textbf{12699}, Springer, 2021, pp.~625--635, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{Mathlib}
+The mathlib Community, \emph{The Lean mathematical library}, in Proc.\ 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), ACM, 2020, pp.~367--381, \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\end{thebibliography}
+
+\end{document}

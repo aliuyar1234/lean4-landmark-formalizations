@@ -1,0 +1,64 @@
+\section{The core of lex-segment ideals: a proof of the Fouli--Monta\~no--Polini--Ulrich formula}
+\label{sec:core-monomial-ideals}
+
+\paragraph{Source.}
+The core of an ideal $I$ is the intersection of all its reductions. Fouli, Monta\~no,
+Polini and Ulrich \cite[Conjecture~6.1]{core-monomial-ideals-FMPU} conjecture: if
+$R=k[x_1,\dots,x_d]$ with $\mathrm{char}\,k=0$, $\mathfrak m=(x_1,\dots,x_d)$, and $L$
+is a lex-segment ideal of height $g\ge2$ generated in degree $\delta\ge2$, then
+\[
+  \operatorname{core}(L)=L\,\mathfrak m^{\,d(\delta-2)+g-\delta+1}.
+\]
+They prove the inclusion $\supseteq$ over every infinite field (Theorem~6.9), and the
+equality for the smallest and largest lex-segment ideals of given $d,g,\delta$
+(Theorem~6.11), for $g=d-1$ (Theorem~6.13) and for $d\le3$ (Corollary~6.14); they
+cite earlier proofs for $\delta=2$ and for $g=d$, and report Macaulay2 checks of
+every lex-segment ideal for $d=4,\delta\le12$, $d=5,\delta\le5$ and $d=6,\delta\le3$.
+Left to Solve lists the conjecture as \code{arxiv-2303.10486}
+(\url{https://lefttosolve.com/p/arxiv-2303.10486}); the Lean statement
+\code{OMA.S_arxiv_2303_10486.main} formalizes it with the core defined as the
+infimum of all ideals $J\le L$ with $JL^r=L^{r+1}$ for some $r$.
+
+\paragraph{What was established.} We prove the missing inclusion
+$\operatorname{core}(L)\subseteq L\,\mathfrak m^{N+1-\delta}$, where
+$N=d(\delta-2)+g$; with Theorem~6.9 of \cite{core-monomial-ideals-FMPU} this gives
+Conjecture~6.1 in full, and with it the Lean statement. The proof builds on the cited
+published results. Outline:
+\begin{enumerate}
+\item For $d-1$ general forms $b$ in $L_\delta$, the residual intersection
+  $(b):L$ is the ideal of a finite reduced set $X$ of points in the chart $x_1\ne0$.
+  This uses the residual-intersection results of
+  \cite{core-monomial-ideals-FMPU} (Proposition~6.5, Lemma~6.7) and of Chardin,
+  Eisenbud and Ulrich \cite{core-monomial-ideals-CEU}, together with incidence
+  dimension estimates.
+\item By induction on $d-g$, using a special residual intersection and the
+  invariance of its Hilbert series, the degree-$(N-\delta)$ forms do not interpolate
+  arbitrary values on $X$.
+\item For a suitable linear form $\ell_c$, the ideal
+  $J_c=(b_1,\dots,b_{d-1},x_1\ell_c^{\delta-1})$ is a reduction of $L$ with
+  $x_1^N\notin J_c$; a partial-fraction argument shows that such a $c$ exists.
+\item Descent to an arbitrary field of characteristic zero, and the fact that the
+  core is a strongly stable monomial ideal in characteristic zero, show that the
+  core contains no monomial of degree at most $N$; as $L$ is generated in degree
+  $\delta$, this is the inclusion. Theorem~6.9 of
+  \cite{core-monomial-ideals-FMPU} gives the reverse inclusion.
+\end{enumerate}
+
+\paragraph{Status.}
+Argued on paper, not machine-checked. This is a claimed proof of the full conjecture
+that no specialist in commutative algebra has yet checked; until one does, or the
+argument is formalized, the conjecture is best regarded as open. An adversarial
+review by a second AI agent led to one addition (an explicit base-locus incidence
+estimate). Supporting computations agree with the formula throughout: random
+reductions over two large prime fields for all $83$ lex-segment ideals in a range of
+small $(d,\delta)$, special and non-homogeneous reductions over $\mathbb Q$, and exact
+Gr\"obner-basis checks of the residual construction in twelve cases over $\mathbb Q$
+and $\mathbb F_{1009}$. A full Lean formalization is estimated at well over ten
+thousand lines; only a short conditional implication (four open hypotheses
+$H_1,\dots,H_4$ imply the target) was compiled locally, with no saved build log. A
+search by title, authors, conjecture number and terminology on 2 December 2026 found
+no published general solution.
+
+\paragraph{What remains open.} An independent check of the argument by a specialist, or a formalization.
+
+\paragraph{Working folder.} \code{87-lts-core-monomial-ideals}.

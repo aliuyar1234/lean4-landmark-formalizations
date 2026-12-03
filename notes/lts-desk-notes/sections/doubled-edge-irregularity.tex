@@ -1,0 +1,20 @@
+\section{Locally irregular colourings of doubled graphs on at most nine vertices}
+\label{sec:doubled-edge-irregularity}
+
+\paragraph{Source.} Igor Grzelec and Mariusz Wo\'zniak \cite{doubled-edge-irregularity-GW}, arXiv:2208.08809. Left to Solve problem \code{arxiv-2208.08809} (\url{https://lefttosolve.com/p/arxiv-2208.08809}).
+
+\paragraph{Statement.} For a connected simple graph $G\not\cong K_2$, let $2G$ be the multigraph obtained by doubling every edge. The conjecture says that $2G$ has a locally irregular $2$-edge-colouring: the two parallel copies of each edge receive colours, and in each colour class adjacent vertices have different degrees. The Left to Solve Lean statement encodes exactly this (an unused colour class counts as locally irregular). Encoding a colouring by an edge weight $w\in\{0,1,2\}$ (the number of red copies), the requirement on an edge $uv$ is $R(u)\neq R(v)$ if $w(uv)>0$ and $B(u)\neq B(v)$ if $w(uv)<2$, where $R$ and $B=2\deg-R$ are the red and blue degrees. The original paper proves it for paths, cycles, wheels, complete graphs, complete multipartite graphs and bipartite graphs; a later paper \cite{doubled-edge-irregularity-cacti} covers all cacti.
+
+\paragraph{What was established.} The conjecture holds for every graph on at most nine vertices, and a smallest counterexample has no universal vertex.
+\begin{enumerate}
+\item \emph{All graphs on at most nine vertices.} Every one of the $273{,}192$ eligible connected isomorphism classes on $1$--$9$ vertices (McKay's catalogue, \url{https://users.cecs.anu.edu.au/~bdm/data/graphs.html}) has an explicit weighting; a separate script re-parses the graph6 input and replays every certificate. A further $4{,}452$ targeted graphs on $10$--$20$ vertices (odd cacti, cubic graphs, wheels, Mycielski graphs, random graphs), including the ten-vertex example of Sedlar and \v{S}krekovski \cite{doubled-edge-irregularity-SS}, also have replayed witnesses. Completeness up to isomorphism relies on the catalogue.
+\item \emph{Universal-vertex reduction.} If $x$ is adjacent to all other vertices and every component of $G-x$ of order at least three has a valid weighting, then $G$ has one. Hence a smallest counterexample has no universal vertex.
+\item \emph{A sufficient cut condition.} Adapting the cut-routing step of Keusch's proof of the 1-2-3 conjecture \cite{doubled-edge-irregularity-Keusch}: if a vertex bipartition, a set $H$ of crossing edges and a set $J$ of internal edges between vertices of equal degree satisfy a parity condition and a Hall-type capacity condition, a valid weighting exists (integral flow plus an orientation maximizing $\sum R(v)^2$). In particular this applies whenever the partition by degree parity is a maximum cut.
+\item \emph{Negative observations.} A proper 1-2-3 weighting cannot in general be converted by relabelling $\{1,2,3\}\to\{0,1,2\}$: on a triangle with a pendant vertex all six relabellings of one weighting fail. Maximum cuts with both sides odd (e.g.\ $K_6$, or $K_{k,k}$ plus one edge for odd $k$) block a direct parity argument, although these graphs have simple witnesses.
+\end{enumerate}
+
+\paragraph{Status.} Items 2--4 are argued on paper, not machine-checked. Item 1 is a local computation (Python search and replay scripts), not checked in Lean.
+
+\paragraph{What remains open.} The conjecture itself. By items 1 and 2, a smallest counterexample has at least ten vertices and no universal vertex.
+
+\paragraph{Working folder.} \code{66-lts-bh-fdr-gaussian/target_2208_08809} (search and replay scripts).

@@ -1,0 +1,26 @@
+\section{The Manin matrix variety has polynomial point counts for $n\le 3$}
+\label{sec:manin-matrix-counts}
+
+\paragraph{Source.} Alexander Chervov, MathOverflow question 468145, Question~1 (\url{https://mathoverflow.net/q/468145}). Left to Solve problem \code{mo-468145} (\url{https://lefttosolve.com/p/mo-468145}), formalized there by @wtho704.
+
+\paragraph{Statement.} Let $X_n(q)$ be the number of quadruples $(a,b,c,d)$ of $n\times n$ matrices over $\mathbb F_q$ with $ac=ca$, $bd=db$ and $ad-da=cb-bc$. Is $X_n(q)$, for each $n$, a polynomial in $q$ valid over all finite fields? Chervov observed $X_2(p)=p^7(p^4+2p^3-p-1)$ for primes $p\le19$ and computed $X_3(2)=6{,}078{,}976$.
+
+\paragraph{What was established.}
+\begin{itemize}
+\item \emph{Polynomial count for $n\le3$ over every finite field.} The three relations are the coefficients of $[sa+tb,sc+td]$, so the count is $X_n(q)=\sum_{a,b}q^{k(a,b)}$ with $k(a,b)$ the dimension of a linear fiber that is invariant under $\mathrm{GL}_2$ acting on the pencil. One has $X_0=1$, $X_1=q^4$, a proof of Chervov's formula $X_2(q)=q^7(q^4+2q^3-q-1)$ for all prime powers, and
+\[
+X_3(q)=q^9\bigl(q^{12}+2q^{11}+2q^{10}+5q^9+q^8-4q^7-9q^6-6q^5+3q^4+5q^3+3q^2-q-1\bigr).
+\]
+The size-three proof classifies pencils by centralizer type: regular members have three-dimensional centralizers, nonregular nonscalar members are rank-one shifts, the kernel dimension of $x\mapsto xR+Rx$ modulo $R=[a,b]$ governs generic pencils, and the pencils with no regular member over $\overline{\mathbb F}_q$ (common image line or common kernel) contribute fibers of dimension eight. All arguments are characteristic-free, including $q=2^r$.
+\item \emph{A general-size lemma.} For every $n\ge2$, if every member of the pencil $sa+tb$ over the algebraic closure is regular, then $k(a,b)=3$.
+\item \emph{Size four.} Exhaustive enumeration gives
+\[
+X_4(2)=86{,}217{,}342{,}976,\qquad X_4(3)=75{,}026{,}598{,}677{,}362{,}881,
+\]
+with full histograms of fiber dimensions.
+\end{itemize}
+\emph{Status:} the first two items are \emph{argued on paper, not machine-checked}. Independent rank enumeration confirms $X_2(q)$ for every prime power $q\le13$ and $X_3(q)$ for $q=2,3,4,5$ (including Chervov's binary count); the size-four counts are exhaustive exact enumerations (C++), the ternary one repeated with two different orbit decompositions giving identical histograms.
+
+\paragraph{What remains open.} Block sizes $n\ge4$. There nonregular matrices need not have a rank-one scalar shift (a projection with two-dimensional image and kernel has none), so the incidence weights of the size-three proof do not extend; neither a general recurrence nor an arithmetic obstruction is known.
+
+\paragraph{Working folder.} \code{66-lts-bh-fdr-gaussian/target_mo_468145} (\code{counts.py}, \code{check_two.py}, \code{binary_count.cpp}, \code{check_three.cpp}, \code{ternary_four.cpp}).

@@ -1,0 +1,26 @@
+\section{Rational functions over $\mathbb Q$ with rational critical points: a new degree-8 witness}
+\label{sec:rational-critical-points}
+
+\paragraph{Source.} Joachim K\"onig, MathOverflow question 486998 (\url{https://mathoverflow.net/questions/486998}), motivated by inverse Galois theory. Left to Solve problem \code{mo-486998} (\url{https://lefttosolve.com/p/mo-486998}), formalized there by @max-otc.
+
+\paragraph{Statement.} For every $n\ge1$, is there a rational function $g/h\in\mathbb Q(x)$ in lowest terms with $\max(\deg g,\deg h)=n$ whose Wronskian $W=g'h-gh'$ has degree exactly $2n-2$, is separable, and splits completely over $\mathbb Q$? (Then all $2n-2$ critical points are simple, rational and finite.) The MathOverflow thread contains examples of degree~$5$ (K\"onig) and degree~$6$ (M\"uller).
+
+\paragraph{What was established.}
+\begin{itemize}
+\item \emph{Certified witnesses in degrees $1,2,3,4,5,6$ and $8$.} Each witness is checked in the exact form of the Lean statement: coprimality, both degree conditions, separability of $W$ via $\gcd(W,W')$, and the factorization $W=\operatorname{lc}(W)\prod_r(X-r)$ over $\mathbb Q$. The substitution $z=2+1/X$ moves a critical point at infinity to a finite one, using
+\[
+W\bigl(X^np(2+1/X),X^nq(2+1/X)\bigr)=-X^{2n-2}\,W(p,q)(2+1/X).
+\]
+\item \emph{A new degree-$8$ construction.} With $L(y)=(y-1)/(y-16)$ and $U(z)=L(z^2)^2$,
+\[
+F(z)=\left(\frac{U(z)-a}{U(z)-b}\right)^2,\qquad a=(7/128)^2,\quad b=(8/7)^2,
+\]
+has fourteen simple rational critical points: the six of $U$ ($0,\infty,\pm1,\pm4$) and the eight points $\pm4/11,\pm4/3,\pm11,\pm3$ above the critical values $a,b$ of the last squaring. After the substitution the Wronskian has the roots $-3/2$, $-1$, $-11/18$, $-1/2$, $-11/26$, $-1/3$, $-3/10$, $-1/5$, $-1/6$, $-1/13$, $0$, $1/9$, $1/2$, $1$. The quartic $U$ gives the degree-$4$ witness.
+\item \emph{A reconstruction criterion for all degrees.} Let $d=n-1\ge1$, $h$ monic square-free of degree $d$, and $w$ monic of degree $2d$ with distinct rational roots and coprime to $h$. If $h\mid w'h'-wh''$, then $g=Xh+A$, with $A\equiv-w/h'\pmod h$ of degree $<d$, satisfies $W(g,h)=w$; conversely, $h\mid W'h'-Wh''$ holds for every pair $(g,h)$ with $W=W(g,h)$. This reduces the question to choosing $h$ and a split $w$ satisfying one divisibility.
+\item \emph{Why perturbation alone fails.} For every $n\ge3$, $g/h=X+\sum_{i<n}1/(X-10ni)$ has $2n-2$ simple real critical points, each strictly between consecutive integers, so none is rational; and no rational cubic has critical set $\{0,1,2,\infty\}$.
+\end{itemize}
+\emph{Status:} the witnesses are verified by exact rational arithmetic (standard-library Python), not machine-checked in Lean; the criterion and the two negative observations are \emph{argued on paper, not machine-checked}. Searches over Newton-map ans\"atze (integer roots in $[0,18]$, degrees $5$--$12$) and quadratic pullbacks of the degree-$5$ and $6$ examples (branch values of height at most $400$) found no new witnesses.
+
+\paragraph{What remains open.} Degree $7$ is the first unverified degree, and degrees $9$--$12$ are also open here; no construction covers all $n$. Composition with squaring needs two fully split unramified fibers and cannot reach prime degrees.
+
+\paragraph{Working folder.} \code{66-lts-bh-fdr-gaussian/target_mo_486998} (\code{verify_phase1.py}, \code{searches/}). The degree-$5$ and degree-$6$ witnesses are the published MathOverflow examples, recertified here; the degree-$3$ witness specializes a cubic family from the comments.

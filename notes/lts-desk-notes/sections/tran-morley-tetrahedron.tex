@@ -1,0 +1,52 @@
+\section{The converse Morley tetrahedron problem: compactness and a fourth certified root}
+\label{sec:tran-morley-tetrahedron}
+
+\paragraph{Source.} Trisecting the six dihedral angles of a tetrahedron produces its
+Morley tetrahedron. Tran shows that the converse conjectures from his earlier work
+fail, exhibits two non-regular tetrahedra $T_1,T_2$ with regular Morley tetrahedron,
+and conjectures that a regular Morley tetrahedron always forces a pair of opposite
+edges such that the other four (cross) edges are equal
+\cite{tran-morley-tetrahedron-Tran}. Its matrix form is
+\cite[Conjecture~8.5]{tran-morley-tetrahedron-Tran}: let $K$ be a symmetric
+$4\times4$ matrix with unit diagonal and off-diagonal entries in $(1,2)$, and let
+$H=\varphi[K]$ be obtained by applying $\varphi(k)=(3k-k^3)/2$ entrywise; if $H$ is
+positive semidefinite of rank~$3$ with a positive kernel vector and
+$H=K(4D^2-dd^{\mathsf T})K$ for some positive vector $d$ (with $D=\operatorname{diag}(d)$),
+then after a permutation of indices $K_{13}=K_{14}=K_{23}=K_{24}$. Tran proves the
+conclusion under nontrivial symmetry. Left to Solve lists the problem as
+\code{arxiv-2609.06553} (\url{https://lefttosolve.com/p/arxiv-2609.06553}); its
+registry statement is exactly this matrix form, and a written audit in the working
+folder proves that every admissible matrix comes from a genuine tetrahedron, so the
+Lean statement is equivalent to the geometric conjecture.
+
+\paragraph{What was established.} Every potential counterexample lies in a compact part of the interior of the admissible domain, and a fourth isolated real root of the polynomial system is rigorously enclosed and excluded by the positivity hypothesis.
+\begin{enumerate}
+\item \emph{Boundary exclusion (qualitative compactness).} With face areas normalised
+  to sum to one, no sequence of admissible configurations can tend to an entry
+  $K_{ij}\to1$ (coincident normals), an entry $K_{ij}\to2$ (antipodal normals), a
+  vanishing normalised face area, a singular $K$, or a vanishing scale. Every
+  potential counterexample therefore lies in a compact part of the interior. The
+  proof combines Tran's scale bounds, exact polynomial eliminations (SymPy
+  resultants and factorisations) and, for the three-normal collision case, an
+  integer interval certificate in C++ that excludes every box of a
+  five-dimensional domain ($209{,}055$ nodes, none inconclusive).
+\item \emph{A fourth real root, rigorously enclosed.} Besides the three known shapes
+  (regular, $T_1$, $T_2$), whose coordinates were enclosed to about $50$ digits by
+  Newton--Kantorovich contraction certificates, a fourth isolated real root of the
+  polynomial system was enclosed rigorously. All six reflection determinants vanish
+  there, but its kernel vector has mixed signs, so it violates the positivity
+  hypothesis and is not a counterexample. It proves that any elimination argument
+  that discards the sign of the kernel cannot settle the conjecture.
+\item \emph{Searches.} Three numerical searches with $11{,}296$ starts in total and
+  different objectives found exactly the three known shapes among admissible
+  solutions.
+\end{enumerate}
+
+\paragraph{Status.} Item~1 and the analysis of item~2 are argued on paper, not
+machine-checked; the interval and contraction certificates are local C++ and Python
+computations, not Lean proofs. Item~3 is a floating-point search.
+
+\paragraph{What remains open.} The conjecture on the interior of the domain: a
+depth-$19$ dyadic covering pilot leaves $195{,}760$ cells, the boundary exclusion
+gives no explicit distance from the boundary, and an exact SMT encoding of the
+counterexample question (Z3) returned \code{unknown} within its time limit. \paragraph{Working folder.} \code{68-lts-tran-morley-tetrahedron}. The reflection-determinant formulation and the equal-scale case come from a handoff note posted on the Left to Solve problem page by \code{@kenja-b} and are not the author's results.

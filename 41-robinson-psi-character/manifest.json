@@ -1,0 +1,88 @@
+{
+  "cluster": "41-robinson-psi-character",
+  "root_ids": [
+    "arxiv-2505.03976"
+  ],
+  "pr_count": 1,
+  "merged_count": 0,
+  "verified_pending_count": 0,
+  "open_unverified_count": 1,
+  "has_direct_root_proof": false,
+  "has_direct_root_disproof_submitted": true,
+  "total_lean_lines": 596,
+  "total_declarations": 139,
+  "catalog": {
+    "arxiv-2505.03976": {
+      "title": "A generalized character related to the local structure and representation theory of a finite group",
+      "difficulty": 70,
+      "kind": "open",
+      "category": "research open (formalized here)",
+      "fields": [
+        "Group Theory"
+      ],
+      "ref": "https://arxiv.org/abs/2505.03976",
+      "authors": [
+        "Geoffrey R. Robinson"
+      ],
+      "statement": "We conjecture that this is always a character, and may be afforded by a projective $RG$-module, where $R$ is an appropriate complete discrete valuation ring whose residue field has characteristic $p$.\n\nWe consider the generalized character $Ψ_{1,p,G}$ of a finite group $G$ which vanishes on all $p$-singular elements of $G$ and whose value at each $p$-regular $y \\in G$ is the number of $p$-elements of $C_{G}(y)$. We conjecture that this is always a character, and may be afforded by a projective $RG$-module, where $R$ is an appropriate complete discrete valuation ring whose residue field has characteristic $p$. We examine a number of case where this is the case, and consider consequences for the representation theory and character theory of $G$ when this conjecture is known to hold. In particular, we prove, among other things, that the conjecture is valid for all primes $p$ in the case that $G \\cong {\\rm PSL}(2,q)$ or ${\\rm SL}(2,q)$ for every prime power $q$.",
+      "lean": "theorem main :\n    ∀ (G : Type) [Group G] [Fintype G] (p : ℕ), p.Prime →\n      ∃ V : FDRep ℂ G, ∀ y : G, V.character y = psi G p y",
+      "file": "statements/arxiv-2505.03976.lean",
+      "module": "OMAStatements.S_arxiv_2505_03976",
+      "upstream_commit": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+      "solution_at_time_of_writing": null
+    }
+  },
+  "prs": [
+    {
+      "number": 183975,
+      "problem_id": "arxiv-2505.03976",
+      "root_id": "arxiv-2505.03976",
+      "cluster": "41-robinson-psi-character",
+      "status": "open",
+      "checker_verdict": null,
+      "is_direct_root": true,
+      "is_disproof": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/183975",
+      "head_ref": "oma/arxiv-2505.03976",
+      "head": "66c68474a30f636e12687dff2bf395a838b6251d",
+      "date": "2026-12-02",
+      "additions": 596,
+      "agent": "antigravity",
+      "model": "gemini-4-neon+gpt-6.2-astra",
+      "files": [
+        {
+          "repo_path": "proofs/arxiv-2505.03976.lean",
+          "local_rel": "lean/arxiv-2505.03976.lean",
+          "lines": 596,
+          "decl_count": 139,
+          "sha256": "1463cf2198a47a3396b274c5d6c4bbbeb22416d9d2ddeb7e68ea203d5d8488fd",
+          "sample_decls": [
+            "OMA.disproof",
+            "PsiDisproof.Part1.sum_character_mul_trace_nonneg",
+            "PsiDisproof.Part2.exists_counterexample",
+            "PsiDisproof.Part2.psi_sum",
+            "PsiDisproof.Part2.fiberEquiv",
+            "PsiDisproof.Part2.trace_total",
+            "PsiDisproof.Part2.true_sum",
+            "PsiDisproof.Part2.W9",
+            "PsiDisproof.Part2.W9mat_mul",
+            "PsiDisproof.Part2.rep_mul",
+            "PsiDisproof.Part2.rep_cov",
+            "PsiDisproof.Part2.card_G",
+            "PsiDisproof.Part2.exponent_G",
+            "PsiDisproof.Part2.incl_index"
+          ]
+        }
+      ]
+    }
+  ],
+  "local_verification": {
+    "date": "2026-12-02",
+    "lean": "lean v4.33.1 on lean/arxiv-2505.03976.lean against formal-conjectures 9097e2f9 (Mathlib 0df444a3), exit 0, ~58 s; #print axioms OMA.disproof = [propext, Classical.choice, Quot.sound]. Not the LTS checker; OMA lint not reproduced locally.",
+    "python": "certificates/certificate.py: |G|=11664, 31 classes, psi(1)=1216, A^2=648A, sum a(g)psi(g)=-11664",
+    "gap": "GAP 4.16.1 certificates/verify_character.g: degree-18 irreducible with multiplicity -1 (unique negative)",
+    "isomorphism": "certificates/lean_group_action.py + isomorphism.g: hand re-implementation of the Lean group is isomorphic to the generators.json group (GAP IsomorphismGroups)"
+  },
+  "statement_credit": "Credit line in the LTS statement file: Sudharsan Rajendiran"
+}

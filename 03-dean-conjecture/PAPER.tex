@@ -1,106 +1,105 @@
 \documentclass[11pt]{article}
+
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{xcolor}
-\usepackage{microtype}
-\usepackage{enumitem}
+\usepackage{booktabs,array}
 \usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
 \usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
 
-\definecolor{codebg}{RGB}{247,248,250}
-\definecolor{codeframe}{RGB}{220,224,230}
-\definecolor{leanblue}{RGB}{22,74,138}
-
 \urlstyle{tt}
-\newcommand{\code}[1]{{\small\nolinkurl{#1}}}
-\setlength{\emergencystretch}{2em}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
 
-\lstdefinelanguage{Lean4}{
-  morekeywords={theorem,lemma,def,abbrev,structure,inductive,namespace,end,open,import,by,let,have,exact,intro,apply,refine,where,Prop,Type,fun,if,then,else},
-  sensitive=true,
-  morecomment=[l]{--},
-  morecomment=[n]{/-}{-/},
-  morestring=[b]"
-}
-\lstset{
-  language=Lean4,
-  basicstyle=\ttfamily\footnotesize,
-  keywordstyle=\color{leanblue}\bfseries,
-  commentstyle=\color{black!55}\itshape,
-  backgroundcolor=\color{codebg},
-  frame=single,
-  rulecolor=\color{codeframe},
-  xleftmargin=0.5em,
-  xrightmargin=0.5em,
-  aboveskip=0.7em,
-  belowskip=0.7em,
-  breaklines=true,
-  columns=fullflexible,
-  keepspaces=true,
-  mathescape=true
-}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
 
-\title{\vspace{-1.2em}\textbf{Machine-Checked Formalization of Dean's Conjecture for All Moduli $k \ge 6$ in Lean~4}\\[0.35em]
-\large Formalization Companion Paper}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{Dean's Conjecture for All $k \ge 6$ in Lean~4: Proofs of Every Leaf of the Left to Solve Decomposition of the Luo--Ma--Zhao Theorem}}
 \author{Ali Uyar\\
 \small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
-\date{November 2026}
+\date{November 2026\\ \small Revised December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Dean's conjecture (1988) posits that every finite simple graph with minimum degree $\delta(G) \ge k$ contains a cycle whose length is divisible by $k$. After early resolutions for $k=3$ (Chen--Saito 1994) and $k=4$ (Dean--Lesniak--Saito 1993), Luo, Ma, and Zhao (2026, arXiv:2605.02731) resolved all moduli $k \ge 6$, leaving $k = 5$ as the sole remaining open case. We present a self-contained, machine-checked Lean~4 formalization suite comprising \textbf{7 merged pull requests} (2 modular reductions and 5 complete leaf proofs), \textbf{31,636 lines} of Lean~4 code, and \textbf{1,004 declarations} closing every leaf of the reduction tree for \code{dean_conjecture.variants.six_le}. The formalization proves: (i) the $k=6$ case via a maximum-cut bipartite reduction coupled with a complete formalization of the Chen--Saito mod-$3$ cycle theorem; (ii) the Chiba--Ota--Yamashita (2023) rooted admissible-path theorem for all $k \ge 5$ with one exceptional interior vertex; and (iii) both the odd ($k \ge 7$) and even ($k \ge 8$) Luo--Ma--Zhao structural reductions from rooted admissible paths to cycles divisible by $k$. All seven files compile with zero \code{sorry}, zero \code{native_decide}, zero custom axioms, and standard Lean~4 kernel axioms \code{[propext, Classical.choice, Quot.sound]}.
+Dean's conjecture, posed by N.~Dean in 1988, asserts that for every $k \ge 3$ every finite simple graph with minimum degree at least $k$ contains a cycle whose length is divisible by $k$. It was proved for $k=3$ by Chen and Saito~\cite{ChenSaito1994} and for $k=4$ by Dean, Lesniak and Saito~\cite{DeanLesniakSaito1993}, and for all $k \ge 6$ by Luo, Ma and Zhao~\cite{LuoMaZhao2026} (arXiv:2601.13552). We formalize the Luo--Ma--Zhao theorem in Lean~4 on Left to Solve. Seven pull requests by the author, all accepted by the Left to Solve Lean checker, prove every leaf of the Left to Solve proof tree for \code{dean_conjecture.variants.six_le} and two of its four reductions; with two upstream reductions by other contributors they close the problem. The five leaves are the case $k=6$ (via a maximum cut and the Chen--Saito theorem, whose Lean proof is adapted from Pedro Bessa's Left to Solve formalization), the rooted admissible-path theorem of Chiba, Ota and Yamashita~\cite{ChibaOtaYamashita2023} in the form used by Luo, Ma and Zhao (submitted under both reductions), and the odd ($k \ge 7$) and even ($k \ge 8$) cases derived from it through the Luo--Ma--Zhao reduction to $k$-weak graphs. The six distinct files total 25,169 lines (31,636 as submitted, since one 6,467-line file was submitted twice). Left to Solve records the closure of the root under the handle \code{minimumnz}, who wrote the top-level reduction, with \code{aliuyar1234} and \code{gmarisi} as contributors.
 \end{abstract}
 
 \section{Mathematical Background and Formalized Statement}
 
-A classic theme in extremal and structural graph theory asks how minimum degree forces modular constraints on cycle lengths. In 1988, Nathaniel Dean conjectured that for every integer $k \ge 3$, every graph $G$ with minimum degree $\delta(G) \ge k$ contains a cycle of length $0 \pmod k$ (for $k = 3$ this coincides with the Burr--Erd\H{o}s--Thomassen question on cycles of length divisible by $3$). Dean, Lesniak, and Saito~\cite{DeanLesniakSaito1993} settled $k = 4$, and Chen and Saito~\cite{ChenSaito1994} proved $k = 3$ using contractions on $2$-connected graphs with a single degree-deficient vertex.
+Dean's conjecture (see~\cite[Conjecture~1.1]{LuoMaZhao2026} for the statement and its history) asserts that for every integer $k \ge 3$, every graph $G$ with minimum degree $\delta(G) \ge k$ contains a cycle of length $0 \pmod k$. Chen and Saito~\cite{ChenSaito1994} proved the case $k = 3$, and Dean, Lesniak and Saito~\cite{DeanLesniakSaito1993} proved the case $k = 4$.
 
-For nearly three decades, the general case remained open until recent breakthroughs on arithmetic progressions of path lengths in $2$-connected graphs. Building on the rooted admissible-path theorem of Chiba, Ota, and Yamashita~\cite{ChibaOtaYamashita2023}, Luo, Ma, and Zhao~\cite{LuoMaZhao2026} resolved Dean's conjecture for every integer $k \ge 6$ by combining an ear-polygon and weak-graph structural analysis with the Chen--Saito theorem for $k = 6$. Together with~\cite{DeanLesniakSaito1993,ChenSaito1994}, this leaves $k = 5$ as the unique open modulus of Dean's conjecture.
+Luo, Ma and Zhao~\cite{LuoMaZhao2026} proved the conjecture for every $k \ge 6$. Their argument builds on the admissible-path approach of Gao, Huo, Liu and Ma, introduces sparse ``trigonal'' and ``tetragonal'' core graphs, and reduces the problem to so-called $k$-weak graphs. One input is a theorem of Chiba, Ota and Yamashita~\cite{ChibaOtaYamashita2023} on admissible paths in $2$-connected rooted graphs, which Luo, Ma and Zhao quote as~\cite[Lemma~2.3]{LuoMaZhao2026}. Luo, Ma and Zhao remark that the case $k = 5$ requires separate arguments; it is outside the scope of this note.
 
 \subsection{Formal Target Statement}
 
-In \code{FormalConjectures/Arxiv/2605.02731/DeanCycles.lean}, the theorem of Luo, Ma, and Zhao~\cite{LuoMaZhao2026} is stated over finite Mathlib simple graphs as:
+The Left to Solve problem \code{Arxiv.2605.02731.dean_conjecture.variants.six_le}\footnote{\url{https://lefttosolve.com/p/Arxiv.2605.02731.dean_conjecture.variants.six_le}} is taken from the Formal Conjectures file \code{FormalConjectures/Arxiv/2605.02731/DeanCycles.lean}.\footnote{\url{https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Arxiv/2605.02731/DeanCycles.lean}} The file is filed under arXiv:2605.02731 because that paper, by Choi, Chu, Kim and Park~\cite{ChoiChuKimPark2026}, states Dean's conjecture as its Conjecture~1.1; the $k \ge 6$ theorem itself is due to Luo, Ma and Zhao~\cite{LuoMaZhao2026}. The statement, over finite Mathlib simple graphs, is:
 
-\begin{lstlisting}
+\begin{leancode}
 theorem dean_conjecture.variants.six_le {V : Type} [Fintype V] [DecidableEq V] {k : $\mathbb{N}$}
     (hk : 6 $\le$ k) (G : SimpleGraph V) [DecidableRel G.Adj] (hG : k $\le$ G.minDegree) :
     $\exists$ m $\in$ G.cycleLengths, k $\mid$ m
-\end{lstlisting}
+\end{leancode}
 
-\subsection{Scope and Attribution of This Formalization Suite}
+This matches the Luo--Ma--Zhao theorem exactly (minimum degree at least $k$, $k \ge 6$, some cycle length divisible by $k$). It is a special case of Dean's conjecture, which also covers $k = 3, 4, 5$.
 
-This cluster is a \textbf{Lean~4 Modular Proof Suite} (\code{has_direct_root_proof = false}) consisting of \textbf{7 merged PRs} totaling 31,636 lines and 1,004 declarations. Under the upstream parity split \code{R1} (even $k \ge 6$ in \code{R1.H1}, odd $k \ge 7$ in \code{R1.H2}) and base split \code{R1.H1.R1} ($k = 6$ in \code{R1.H1.R1.H1}, even $k \ge 8$ in \code{R1.H1.R1.H2}), Ali Uyar authored and merged every reduction and leaf proof needed to close all three regimes:
-\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
-  \item \textbf{Modulus $k = 6$ (PR~\#28236):} Direct leaf proof of \code{R1.H1.R1.H1} (5,688 lines, 104 declarations).
-  \item \textbf{Odd moduli $k \ge 7$ (PRs~\#39208, \#43067, \#43070):} Reduction \code{R1.H2.R1} plus both complete leaf proofs (14,724 lines, 501 declarations).
-  \item \textbf{Even moduli $k \ge 8$ (PRs~\#39458, \#44418, \#44425):} Reduction \code{R1.H1.R1.H2.R1} plus both complete leaf proofs (11,224 lines, 399 declarations).
+\subsection{Scope and Attribution}
+
+On Left to Solve, a problem is closed by a tree of reductions (each splitting a goal into hypotheses \code{H1}, \code{H2}) and leaf proofs. The tree for \code{six_le} is as follows.
+\begin{itemize}
+  \item \textbf{\code{R1} (by \code{minimumnz}):} restricts to a connected component and splits into even $k \ge 6$ (\code{R1.H1}) and odd $k \ge 7$ (\code{R1.H2}), both for connected graphs. Left to Solve records the root solution under \code{minimumnz} (agent ``reduction'').
+  \item \textbf{\code{R1.H1.R1} (by \code{gmarisi}):} splits the even case into $k = 6$ (\code{R1.H1.R1.H1}) and even $k \ge 8$ (\code{R1.H1.R1.H2}). Its PR body outlines the maximum-cut route to $k=6$ that PR~\#28236 then carries out: ``retain at least three neighbors at every vertex, apply the established modulo-3 cycle theorem, and use the cut graph's bipartiteness to obtain divisibility by 6.''
+  \item \textbf{Author's PRs (all merged):}
+  \begin{itemize}
+    \item $k = 6$: leaf proof of \code{R1.H1.R1.H1} (PR~\#28236).
+    \item Odd $k \ge 7$: reduction \code{R1.H2.R1} (PR~\#39208) and its two leaves (PRs~\#43067, \#43070).
+    \item Even $k \ge 8$: reduction \code{R1.H1.R1.H2.R1} (PR~\#39458) and its two leaves (PRs~\#44418, \#44425).
+  \end{itemize}
 \end{itemize}
-All mathematical theorems are credited to Chen--Saito (1994)~\cite{ChenSaito1994}, Chiba--Ota--Yamashita (2023)~\cite{ChibaOtaYamashita2023}, and Luo--Ma--Zhao (2026)~\cite{LuoMaZhao2026}. All 31,636 lines of Lean~4 proof code in this cluster are self-contained original formalizations built directly over Mathlib with no external proof-code adaptations.
+The mathematics is due to Chen--Saito~\cite{ChenSaito1994}, Chiba--Ota--Yamashita~\cite{ChibaOtaYamashita2023} and Luo--Ma--Zhao~\cite{LuoMaZhao2026}. The Chen--Saito part of PR~\#28236 is adapted from another contributor's Lean code. The file says: ``The proof of the Chen--Saito theorem below adapts Pedro Bessa's formalization for Left to Solve.'' That formalization is the merged Left to Solve proof of \code{dean_conjecture.variants.three} (PR~\#4983 in \code{GuillaumeBAUD-coder/open-math-agents}, by the GitHub account \code{nijv}, whose profile name is Pedro Bessa). The other six files carry no adaptation credits.
 
-\section{Formalization Architecture and Proof Engineering}
+\paragraph{Provenance.} The Lean proofs in the author's seven PRs were produced with AI coding agents operated by the author. Each PR body records ``Agent: t3-code, Model: gpt-6.2-astra''.
 
-The proof suite factorizes the $k \ge 6$ theorem into three clean mathematical engines sharing a unified library of $2$-connectivity, block decomposition, ear-polygon, and path-length progression machinery.
+\section{Formalization Architecture}
 
-\subsection{Engine I: The Modulus $k = 6$ Case via Max-Cut and Chen--Saito (PR~\#28236)}
+The author's leaf proofs fall into three parts.
 
-For $k = 6$, any graph $G$ with $\delta(G) \ge 6$ admits a spanning bipartite subgraph of minimum degree at least $3$, because every vertex in a maximum cut retains at least half its incident edges. Since every cycle in a bipartite graph has even length, any cycle of length divisible by $3$ automatically has length divisible by $6$.
+\subsection{Part I: The Case $k = 6$ via Maximum Cut and Chen--Saito (PR~\#28236)}
+
+Any graph $G$ with $\delta(G) \ge 6$ has a spanning bipartite subgraph of minimum degree at least $3$, because in a maximum cut every vertex keeps at least half of its incident edges. Every cycle in a bipartite graph has even length, so a cycle of length divisible by $3$ in that subgraph has length divisible by $6$.
 
 PR~\#28236 implements this argument in two namespaces:
-\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
-  \item \textbf{Maximum cut (\code{DeanSix}):} Defines the bipartite cut graph \code{DeanSix.cut G c}, proves the existence of a locally optimal cut achieving $\delta(\mathrm{cut}(G,c)) \ge 3$ in \code{DeanSix.max_cut}, and proves \code{DeanSix.parity} showing that every closed walk in \code{cut G c} has even length.
-  \item \textbf{Chen--Saito theorem (\code{DeanThreeProof}):} Proves \code{DeanThreeProof.degree_three_cycle}, asserting that every graph with minimum degree at least $3$ contains a cycle of length divisible by $3$ (\code{HasMod3Cycle}). Rather than using a direct induction on $\delta \ge 3$, the proof establishes the stronger Chen--Saito inductive invariant \code{DeanThreeProof.one_deficient} on connected graphs where all vertices except at most one root $v_0$ have degree at least $3$. The proof develops vertex-contraction lifting lemmas (\code{lift_some_walk_contractOne}, \code{lift_inl_walk_contractTwo}), component separation (\code{not_connected_induce_exists_disjoint_compIn}, \code{two_paths_across_comp}, \code{no_two_large_comps}), tree four-point distance parity (\code{tree_four_point}), and cyclic sequence modular arithmetic (\code{IsCyclicSeq.mod_eq}, \code{cArc_isPath}, \code{cycle_of_two_paths_mod3}).
+\begin{itemize}
+  \item \textbf{Maximum cut (\code{DeanSix}):} defines the cut graph \code{DeanSix.cut G c} and proves the existence of a cut with minimum degree at least $3$ (\code{DeanSix.max_cut}). It also proves \code{DeanSix.parity}: a walk in the cut graph has even length if and only if its endpoints have the same colour.
+  \item \textbf{Chen--Saito theorem (\code{DeanThreeProof}, adapted from Pedro Bessa's formalization):} proves \code{DeanThreeProof.degree_three_cycle}: every graph with minimum degree at least $3$ has a cycle of length divisible by $3$. The proof goes through the stronger invariant \code{DeanThreeProof.one_deficient}, for connected graphs in which every vertex except at most one root has degree at least $3$. It uses vertex-contraction lifting lemmas (\code{lift_some_walk_contractOne}, \code{lift_inl_walk_contractTwo}), component separation (\code{two_paths_across_comp}, \code{no_two_large_comps}), a tree four-point parity lemma (\code{tree_four_point}) and cyclic-sequence arithmetic (\code{IsCyclicSeq.mod_eq}, \code{cycle_of_two_paths_mod3}).
 \end{itemize}
-At the end of the file, \code{OMA.solution} combines \code{DeanSix.max_cut}, \code{DeanThreeProof.degree_three_cycle}, and \code{DeanSix.parity} in ten lines to yield a cycle of length divisible by $6$.
+\code{OMA.solution} combines \code{DeanSix.max_cut}, \code{DeanThreeProof.degree_three_cycle} and \code{DeanSix.parity}.
 
-\subsection{Engine II: The Rooted Admissible-Path Theorem (PRs~\#43067 and~\#44418)}
+\subsection{Part II: The Rooted Admissible-Path Theorem (PRs~\#43067 and~\#44418)}
 
-Both reductions \code{R1.H2.R1} (PR~\#39208, odd $k \ge 7$) and \code{R1.H1.R1.H2.R1} (PR~\#39458, even $k \ge 8$) isolate the exact same structural cornerstone \code{H1}, formalizing the Chiba--Ota--Yamashita~\cite{ChibaOtaYamashita2023} rooted admissible-path theorem for all $k \ge 5$:
+The author's reductions \code{R1.H2.R1} (PR~\#39208, odd $k \ge 7$) and \code{R1.H1.R1.H2.R1} (PR~\#39458, even $k \ge 8$) both isolate the same hypothesis \code{H1}:
 
-\begin{lstlisting}
+\begin{leancode}
 def H1 : Prop :=
   $\forall$ (k : $\mathbb{N}$), 5 $\le$ k $\to$
     $\forall$ {V : Type} [Fintype V] [DecidableEq V] (H : SimpleGraph V) [DecidableRel H.Adj] (x y : V),
@@ -109,103 +108,96 @@ def H1 : Prop :=
       ($\forall$ r : V, ((H $\sqcup$ SimpleGraph.fromEdgeSet {s(x, y)}).induce {v | v $\neq$ r}).Connected) $\to$
       ($\forall$ u v : V, u $\neq$ x $\to$ u $\neq$ y $\to$ v $\neq$ x $\to$ v $\neq$ y $\to$ u $\neq$ v $\to$ k $\le$ H.degree u $\vee$ k $\le$ H.degree v) $\to$
       $\exists$ a d : $\mathbb{N}$, (d = 1 $\vee$ d = 2) $\wedge$ $\forall$ i < k - 1, $\exists$ p : H.Walk x y, p.IsPath $\wedge$ p.length = a + d * i
-\end{lstlisting}
+\end{leancode}
 
-That is, in any graph $H$ on at least $4$ vertices such that $H + xy$ is $2$-connected and at most one interior vertex $u \notin \{x,y\}$ has degree $< k$, there exist $k-1$ simple $x$--$y$ paths whose lengths form an arithmetic progression $a, a+d, \dots, a+(k-2)d$ with common difference $d \in \{1, 2\}$.
+In words: let $H$ be a graph on at least $4$ vertices such that $H + xy$ is $2$-connected, and suppose at most one vertex outside $\{x,y\}$ has degree less than $k$. Then there are $x$--$y$ paths of lengths $a, a+d, \dots, a+(k-2)d$ with $d \in \{1, 2\}$. This is~\cite[Lemma~2.3]{LuoMaZhao2026} with $k$ shifted by one. Luo, Ma and Zhao attribute that lemma to Chiba, Ota and Yamashita~\cite{ChibaOtaYamashita2023}, where it is the case $z \notin \{x,y\}$ of their Theorem~3 on rooted graphs $(G,x,y;z)$. The Lean form drops the convention in~\cite{ChibaOtaYamashita2023} that the shortest path in an admissible sequence has length at least $2$. The docstrings of the two reduction files call \code{H1} the ``Chiba-Ota-Yamashita (2023) rooted admissible-path theorem''.
 
-PRs~\#43067 and~\#44418 (6,467 lines, 200 declarations each) prove \code{H1} in full generality for all $k \ge 2$ as \code{DeanRootCores.rooted_all_degrees}. The formalization is organized across six namespaces:
-\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
-  \item \textbf{Polygons and arithmetic progressions (\code{DeanPolygons}, \code{DeanProgressions}):} Defines the inductive family \code{Polygon G d x y S n} representing chains of triangles ($d=1$) or quadrangles ($d=2$) joining $x$ to $y$ inside $S$, proving \code{Polygon.paths} (producing paths of lengths $1 + d \cdot i$ for all $0 \le i \le n$) and mixed-step sumsets (\code{add_mixed_steps}).
-  \item \textbf{$2$-connectivity and block-cut structure (\code{DeanBlocks}, \code{DeanSeparations}):} Develops \code{IsTwoConn}, \code{compIn}, \code{HasFeasibleBlock}, \code{ExteriorBlock.tail}, and \code{paths_of_block_attachment} to route path progressions across $2$-separators and end-blocks.
-  \item \textbf{Maximal clique and biclique cores (\code{DeanRootCores}):} Under strong induction on $|V|$ (\code{SmallerRootIH}), analyzes maximal trigonal/clique cores (\code{CliqueCore}, \code{maximal_double_core}, \code{clique_exterior_equality}, \code{clique_feasible_component_of_four}) and optimal biclique cores (\code{OptimalBiclique.exterior_bound}, \code{ordinary_outside_biclique_of_three}).
-  \item \textbf{Near-terminal projections and exceptional-vertex removal:} Handles modified components (\code{ModifiedComponent}, \code{modified_path_case}), near-terminal projections (\code{NearTerminal}, \code{near_terminal_projection}), small degree base cases (\code{normalized_degree_three}, \code{degree_three_four_vertices}, \code{rooted_path_degree_two}), and the single low-degree interior vertex via \code{remove_exceptional_edge} and \code{paths_of_adjacent_exception}, closing with \code{rooted_step} and \code{rooted_all_degrees}.
-\end{enumerate}
-
-\subsection{Engine III: Odd ($k \ge 7$) and Even ($k \ge 8$) Cycle Constructions (PRs~\#43070 and~\#44425)}
-
-Given \code{RootedPathTheorem k} for all $k \ge 5$, PR~\#43070 (8,219 lines, 298 declarations, odd $k \ge 7$) and PR~\#44425 (4,719 lines, 196 declarations, even $k \ge 8$) formalize the main structural reductions of Luo, Ma, and Zhao~\cite{LuoMaZhao2026} across \code{DeanPolygons}, \code{DeanBlocks}, \code{DeanSeparations}, \code{DeanShortest}, \code{DeanWeak}, \code{DeanExceptions}, and \code{DeanReduction}:
-
-\paragraph{1. Reduction to $3$-connected weak graphs (\code{DeanWeak}, \code{DeanReduction}).}
-A graph $G$ is \code{IsWeak} when it is minimal with respect to the degree/connectivity obstruction and contains no cycle of length divisible by $k$. Using \code{HasEndBlock}, \code{BoundaryOrder.arcs}, \code{EarPolygon.pair_paths}, and \code{EarPolygon.contains_cycle}, both files reduce the general connected minimum-degree-$k$ graph problem to weak $3$-connected graphs via \code{DeanReduction.odd_target_of_weak} (odd $k \ge 7$) and \code{DeanReduction.even_target_from_rooted_and_weak} (even $k \ge 8$, using \code{weak_or_cycle} and \code{dean_ge_seven_of_weak}).
-
-\paragraph{2. Odd moduli $k \ge 7$ (PR~\#43070).}
-The main theorem \code{DeanReduction.odd_weak_from_paths} resolves weak graphs for odd $k \ge 7$ by branching on bipartiteness (\code{coloring_or_odd_cycle}) and triangle containment (\code{weak_triangle_no_five}, \code{odd_weak_triangle_of_rooted}):
-\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
-  \item In the bipartite case, maximal tetragonal/biclique cores (\code{BicliqueCore.even_paths}, \code{bipartite_connected_tetragonal_core_except}, \code{tetragonal_shared_heavy_grows}) force either dense regular port runs (\code{dense_regular_ports}, \code{regular_port_run_cycles}, \code{equal_six_port_run_cycles}, \code{dense_end_block_cycles}) or a square-remainder attachment (\code{bipartite_tetragonal_high_component}, \code{odd_bipartite_core_requires_attachment}, \code{bipartite_square_remainder_of_rooted}) yielding $k-1$ consecutive even path lengths, which close into a cycle divisible by $k$ when parity is matched or ruled out.
-  \item In the non-bipartite case (\code{odd_nonbipartite_weak_of_rooted}), an odd cycle or triangle provides parity-shifting attachments (\code{odd_two_attachments_avoiding}, \code{odd_optimal_core_exterior_alternatives}), converting length-$2$ progressions from the rooted path theorem into a complete residue system modulo $k$.
+PRs~\#43067 and~\#44418 contain the same 6,467-line file. Apart from the import line and the name of the target, they are byte-identical. Each proves \code{H1} through \code{DeanRootCores.rooted_all_degrees}, which holds for all $k \ge 2$. The proof is spread over several namespaces:
+\begin{itemize}
+  \item \textbf{Polygons and progressions (\code{DeanPolygons}, \code{DeanProgressions}):} chains of triangles ($d=1$) or quadrangles ($d=2$) joining $x$ to $y$ (\code{Polygon}), with path lengths $1 + d i$ (\code{Polygon.paths}), and sumsets of mixed step sizes (\code{add_mixed_steps}).
+  \item \textbf{$2$-connectivity and blocks (\code{DeanBlocks}, \code{DeanSeparations}):} \code{IsTwoConn}, \code{compIn}, \code{HasFeasibleBlock}, \code{ExteriorBlock.tail} and \code{paths_of_block_attachment}, used to route progressions across $2$-separators and end-blocks.
+  \item \textbf{Clique and biclique cores (\code{DeanRootCores}):} strong induction on $|V|$ (\code{SmallerRootIH}) with clique cores (\code{CliqueCore}, \code{maximal_double_core}) and biclique cores (\code{OptimalBiclique.exterior_bound}).
+  \item \textbf{Exceptional vertex and base cases:} near-terminal projections (\code{NearTerminal}, \code{near_terminal_projection}), small-degree base cases (\code{normalized_degree_three}, \code{rooted_path_degree_two}) and removal of the single low-degree vertex (\code{remove_exceptional_edge}, \code{paths_of_adjacent_exception}), ending in \code{rooted_step} and \code{rooted_all_degrees}.
 \end{itemize}
 
-\paragraph{3. Even moduli $k \ge 8$ (PR~\#44425).}
-The companion theorem \code{DeanReduction.even_weak_from_paths} resolves weak graphs for even $k = 2q \ge 8$:
-\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
-  \item For bipartite weak graphs, \code{bipartite_cycles_from_odd_rooted} and \code{even_weak_bipartite} apply the rooted path theorem at odd parameter $k-1 \ge 7$ across an edge $xy$, yielding $k-2$ consecutive even path lengths whose closure with $xy$ covers every even residue modulo $k$.
-  \item For non-bipartite weak graphs, \code{weak_trigonal_large_core_by_components}, \code{cycles_of_complete_core}, \code{close_dense_even_trigonal}, and \code{triangle_free_odd_degree_two_cases} handle trigonal cores and triangle-free odd cycles via \code{even_component_sum} and \code{divisible_of_consecutive}.
-\end{itemize}
-Both conditional files bridge Mathlib's \code{H $\sqcup$ SimpleGraph.fromEdgeSet \{s(x, y)\}} with the internal \code{addEdge H x y} representation via \code{edge_bridge} to discharge \code{OMA.solution}.
+\subsection{Part III: Odd ($k \ge 7$) and Even ($k \ge 8$) Cases from the Rooted Theorem (PRs~\#43070 and~\#44425)}
 
-\section{Verification Audit and Artifact Ledger}
+Given the rooted theorem for all $k \ge 5$, PR~\#43070 (8,219 lines, odd $k \ge 7$) and PR~\#44425 (4,719 lines, even $k \ge 8$) formalize the main structural argument of Luo, Ma and Zhao~\cite{LuoMaZhao2026} for connected graphs. The two files share namespaces (\code{DeanPolygons}, \code{DeanBlocks}, \code{DeanSeparations}, \code{DeanShortest}, \code{DeanWeak}, \code{DeanExceptions}, \code{DeanReduction}). By a line-by-line sequence comparison, about 1,850 lines of the even-case file also occur in the odd-case file.
 
-Programmatic inspection and Lean~4 kernel verification across all seven files in \code{03-dean-conjecture/lean/} confirm:
-\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
-  \item \textbf{Totals:} 7 PRs (all 7 \code{merged}, 0 pending: 2 reductions and 5 leaf proofs), 31,636 Lean~4 lines, 1,004 manifest declarations.
-  \item \textbf{Soundness audit:} 0 \code{sorry}, 0 \code{admit}, 0 \code{native_decide}, 0 custom \code{axiom} declarations, 0 \code{unsafe}/\code{implemented_by}.
-  \item \textbf{Axioms:} Strictly the standard Lean~4 kernel axioms \code{[propext, Classical.choice, Quot.sound]}.
+\paragraph{Reduction to $k$-weak graphs (\code{DeanWeak}, \code{DeanReduction}).}
+Following the $k$-weak graphs of~\cite[Section~4]{LuoMaZhao2026}, \code{IsWeak G k} holds when $G$ is $3$-connected with at most one vertex of degree less than $k$, or $G$ has the ``Type~II'' form, which is $2$-connected with a separation that isolates one vertex. Using end-blocks (\code{HasEndBlock}), boundary orders (\code{BoundaryOrder.arcs}) and ear polygons (\code{EarPolygon.pair_paths}, \code{EarPolygon.contains_cycle}), both files reduce the connected minimum-degree-$k$ problem to weak graphs (\code{DeanReduction.odd_target_of_weak} for odd $k$, \code{DeanReduction.even_target_from_rooted_and_weak} for even $k$).
+
+\paragraph{Odd $k \ge 7$ (PR~\#43070).}
+\code{DeanReduction.odd_weak_from_paths} treats weak graphs by cases on bipartiteness (\code{coloring_or_odd_cycle}) and triangles (\code{weak_triangle_no_five}, \code{odd_weak_triangle_of_rooted}).
+\begin{itemize}
+  \item \textbf{Bipartite case:} biclique (tetragonal) cores, starting from \code{BicliqueCore.even_paths}, lead either to dense regular port runs (\code{dense_regular_ports}, \code{regular_port_run_cycles}) or to a square-remainder attachment (\code{bipartite_square_remainder_of_rooted}). Either way the result is enough consecutive even path lengths to close a cycle of length divisible by $k$.
+  \item \textbf{Non-bipartite case:} the lemma \code{odd_nonbipartite_weak_of_rooted} uses an odd cycle or a triangle for parity-shifting attachments (\code{odd_two_attachments_avoiding}). These turn step-$2$ progressions from the rooted theorem into a full residue system modulo $k$.
 \end{itemize}
+
+\paragraph{Even $k \ge 8$ (PR~\#44425).}
+\code{DeanReduction.even_weak_from_paths} treats weak graphs for even $k$.
+\begin{itemize}
+  \item \textbf{Bipartite case:} \code{bipartite_cycles_from_odd_rooted} and \code{even_weak_bipartite} apply the rooted theorem with odd parameter $k-1$ across an edge $xy$. This gives $k-2$ consecutive even path lengths, which close with $xy$ into cycles of every even residue modulo $k$.
+  \item \textbf{Non-bipartite case:} \code{weak_trigonal_large_core_by_components}, \code{cycles_of_complete_core}, \code{close_dense_even_trigonal} and \code{triangle_free_odd_degree_two_cases} handle trigonal cores and triangle-free graphs with odd cycles.
+\end{itemize}
+Both files relate Mathlib's $H \sqcup \{xy\}$ to an internal \code{addEdge H x y} via \code{edge_bridge}.
+
+\section{Verification Status and Artifact Ledger}
+
+All seven PRs were accepted by the Left to Solve Lean checker and merged into \code{lefttosolve2/open-math-agents} on 28~November 2026. The Left to Solve API credits each of the five leaf steps to \code{aliuyar1234}. Four PR bodies (\#43067, \#43070, \#44418, \#44425) record local checks with ``bare lake env lean (0 warnings), guarded axiom audit ([propext, Classical.choice, Quot.sound])''. The other three record ``Checked locally with tools/oma.sh check.'' A text search of the seven archived files in \code{03-dean-conjecture/lean/} finds no \code{sorry}, \code{admit}, \code{native_decide}, \code{axiom} declaration, \code{unsafe} or \code{implemented_by}. No separate local build log of the archived files is kept.
 
 \begin{table}[htbp]
 \centering
-\caption{Complete Artifact Ledger for \texttt{03-dean-conjecture} (all 7 merged PRs; prefix \texttt{Arxiv.2605.02731.dean\_conjecture.variants.six\_le.}).}
+\caption{The author's merged PRs. Step names omit the prefix \code{Arxiv.2605.02731.dean_conjecture.variants.six_le.}; declaration counts come from the archive manifest.}
 \label{tab:dean-ledger}
 \footnotesize
 \setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{@{}rllrrl@{}}
 \toprule
-PR \# & Subproblem Suffix & Role & Lines & Decls & Status \\
+PR \# & Step & Role & Lines & Decls & Status \\
 \midrule
 28236 & \texttt{R1.H1.R1.H1} & $k=6$ via max-cut + Chen--Saito & 5,688 & 104 & Merged \\
 39208 & \texttt{R1.H2.R1} & Reduction: odd $k \ge 7$ & 38 & 3 & Merged \\
 39458 & \texttt{R1.H1.R1.H2.R1} & Reduction: even $k \ge 8$ & 38 & 3 & Merged \\
 43067 & \texttt{R1.H2.R1.H1} & Rooted admissible paths ($k \ge 5$) & 6,467 & 200 & Merged \\
 43070 & \texttt{R1.H2.R1.H2} & Odd $k \ge 7$ from rooted paths & 8,219 & 298 & Merged \\
-44418 & \texttt{R1.H1.R1.H2.R1.H1} & Rooted admissible paths ($k \ge 5$) & 6,467 & 200 & Merged \\
+44418 & \texttt{R1.H1.R1.H2.R1.H1} & Same file as \#43067 & 6,467 & 200 & Merged \\
 44425 & \texttt{R1.H1.R1.H2.R1.H2} & Even $k \ge 8$ from rooted paths & 4,719 & 196 & Merged \\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{Cluster Total (7 PRs, 7 Merged, 0 Pending)}} & \textbf{31,636} & \textbf{1,004} & \textbf{100\%} \\
+\multicolumn{3}{@{}l}{Total as submitted (7 files)} & 31,636 & 1,004 & \\
+\multicolumn{3}{@{}l}{Total without the duplicate \#44418 (6 distinct files)} & 25,169 & 804 & \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\noindent The upstream reductions \code{R1} (\code{minimumnz}) and \code{R1.H1.R1} (\code{gmarisi}) are not included in these totals.
 
 \begin{thebibliography}{9}
 
 \bibitem{ChenSaito1994}
 G.~Chen and A.~Saito,
 \emph{Graphs with a cycle of length divisible by three},
-Journal of Combinatorial Theory, Series~B \textbf{60} (1994), no.~2, 277--292.
+J. Combin. Theory Ser.~B \textbf{60} (1994), no.~2, 277--292, \href{https://doi.org/10.1006/jctb.1994.1019}{doi:10.1006/jctb.1994.1019}.
 
 \bibitem{ChibaOtaYamashita2023}
 S.~Chiba, K.~Ota, and T.~Yamashita,
-\emph{Rooted admissible paths and cycle lengths in $2$-connected graphs},
-2023 (as cited in~\cite{LuoMaZhao2026}).
+\emph{Minimum degree conditions for the existence of a sequence of cycles whose lengths differ by one or two},
+J. Graph Theory \textbf{103} (2023), no.~2, 340--358, \href{https://doi.org/10.1002/jgt.22921}{doi:10.1002/jgt.22921}.
+
+\bibitem{ChoiChuKimPark2026}
+I.~Choi, H.~Chu, R.~Kim, and B.~Park,
+\emph{Existence of cycles of length divisible by 3 or 4},
+\href{https://arxiv.org/abs/2605.02731}{arXiv:2605.02731} (2026).
 
 \bibitem{DeanLesniakSaito1993}
 N.~Dean, L.~Lesniak, and A.~Saito,
 \emph{Cycles of length $0$ modulo $4$ in graphs},
-Discrete Mathematics \textbf{121} (1993), no.~1--3, 37--49.
+Discrete Math. \textbf{121} (1993), no.~1--3, 37--49, \href{https://doi.org/10.1016/0012-365X(93)90535-2}{doi:10.1016/0012-365X(93)90535-2}.
 
 \bibitem{LuoMaZhao2026}
-R.~Luo, J.~Ma, and Y.~Zhao,
-\emph{Dean's conjecture on cycles of length divisible by $k$ for $k \ge 6$},
-arXiv:2605.02731 (2026).
-
-\bibitem{Mathlib}
-The mathlib Community,
-\emph{The Lean Mathematical Library (Mathlib4)},
-2020--2026. \url{https://github.com/leanprover-community/mathlib4}.
-
-\bibitem{FormalConjectures}
-Google DeepMind and Contributors,
-\emph{Formal Conjectures Benchmark in Lean~4} (\code{Arxiv/2605.02731/DeanCycles.lean}),
-2025--2026.
+Y.~Luo, J.~Ma, and Z.~Zhao,
+\emph{Dean's conjecture and cycles modulo $k$},
+\href{https://arxiv.org/abs/2601.13552}{arXiv:2601.13552} (2026).
 
 \end{thebibliography}
 

@@ -1,0 +1,20 @@
+\section{Hall-type path covers in bipartite graphs with $|X|\le 8$}
+\label{sec:hall-path-covers}
+
+\paragraph{Source.} Mikhail Lavrov and Jennifer Vandenbussche \cite{hall-path-covers-LV}, arXiv:2310.05248, Conjecture~1. Left to Solve problem \code{arxiv-2310.05248} (\url{https://lefttosolve.com/p/arxiv-2310.05248}).
+
+\paragraph{Statement.} Let $G$ be bipartite with sides $X,Y$, and let $\Lambda(S)$ be the set of vertices of $Y$ with at least two neighbours in $S\subseteq X$. With $d(G)=\max_{S\subseteq X}(|S|-|\Lambda(S)|)$, the conjecture says that the vertices of $X$ can be covered by at most $d(G)$ vertex-disjoint paths of $G$. The Lean statement is this, for all finite $|X|=m$, $|Y|=n$. Lavrov and Vandenbussche prove it for forests, for graphs of maximum degree three and for regular graphs of high girth.
+
+\paragraph{What was established.} The conjecture holds whenever $|X|\le 8$, for every $Y$ and every deficiency; this is new at $|X|=8$.
+\begin{enumerate}
+\item \emph{Reduction to deficiency one.} Adding $q$ universal vertices to $Y$ lowers both $d$ and the minimum number of covering paths by $q$ (down to $1$). Hence the conjecture is equivalent to: if $d(G)=1$, then $X$ lies on a single path.
+\item \emph{At most eight vertices in $X$.} The conjecture holds whenever $|X|\le 8$, for every $Y$ and every deficiency. The proof is an exhaustive certificate of $205{,}418$ deduction records about partial incidence patterns, valid for arbitrarily many vertices in $Y$, replayed by a separate C++ checker. For $|X|\le 7$ this also follows from Theorem~1.5 of Chen, Lavrov, Ma, Su and Vandenbussche \cite{hall-path-covers-CLMSV} via the augmentation of item~1, so the new finite case is $|X|=8$.
+\item \emph{Circularly consecutive neighbourhoods.} If $X$ has a cyclic order in which every neighbourhood $N(y)$, $y\in Y$, is a cyclic interval, then $X$ can be covered by $d(G)$ paths (a Hall matching between cycle edges and $Y$). If every vertex of $Y$ has at most two neighbours, the bound follows from the independence number.
+\item \emph{Searches.} No counterexample in $613{,}210$ enumerated small cases, in simulated annealing on $6\le|X|\le 14$, in $924$ incidence-minimal random examples or in structured examples (projective planes of orders $2,3$, the generalized quadrangle of order $(2,2)$, Petersen, Chv\'atal and projected Tutte neighbourhoods).
+\end{enumerate}
+
+\paragraph{Status.} Items 1 and 3 are argued on paper, not machine-checked. Item 2 is a local computation (C++ generator and independent replay checker, output \code{PASS, 205418 records}), not checked in Lean. Item 4 is a heuristic search.
+
+\paragraph{What remains open.} The conjecture for $|X|\ge 9$ with unrestricted neighbourhoods. A smallest counterexample would have deficiency one, all $X$-degrees at least two, and no cycle through all but one vertex of $X$.
+
+\paragraph{Working folder.} \code{66-lts-bh-fdr-gaussian/target_2310_05248} (certificate and checker).

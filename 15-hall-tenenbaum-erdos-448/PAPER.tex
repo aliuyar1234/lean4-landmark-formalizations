@@ -31,16 +31,16 @@
   \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
 }{}
 
-\title{\textbf{Machine-Checked Formalization of the Hall--Tenenbaum Divisor Distribution and Upper Bound Theorems (Erd\H{o}s Problem 448) in Lean 4}}
+\title{\textbf{The Hall--Tenenbaum Upper Bound and Distribution Theorems for Dyadic Divisor Occupancy (Erd\H{o}s Problem 448) in Lean 4}}
 \author{Ali Uyar\\
 \small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
-\date{November 2026}
+\date{November 2026\\ \small Revised December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We present a machine-checked Lean~4 formalization suite covering the foundational theorems of Richard R.~Hall and G\'erald Tenenbaum (1988) and Erd\H{o}s--Tenenbaum (1981) on dyadic divisor occupancy (Erd\H{o}s Problem~448). For a positive integer $n$, let $\tau(n)$ denote the number of divisors of $n$, and let $\tau^+(n)$ denote the number of dyadic intervals $[2^k, 2^{k+1})$ ($k \ge 0$) containing at least one divisor of $n$. Our suite comprises three merged Open Math Agents PRs totaling 8{,}573 lines of Lean~4 and 380 cataloged declarations: (i)~a direct root proof of Hall and Tenenbaum's sharp upper bound $\overline{d}(\{n : \tau^+(n) < \varepsilon \tau(n)\}) \ll \varepsilon \log(2/\varepsilon)$ as $\varepsilon \to 0^+$ (PR~\#66392); (ii)~a direct root proof of Hall and Tenenbaum's existence theorem for the limiting distribution function $F$ of $\tau^+(n)/\tau(n)$ (PR~\#70194); and (iii)~a merged modular proof of the upper-density hypothesis \code{erdos_tenenbaum.R1.H2} yielding the $\varepsilon^{1-\eta}$ exponent bound in Erd\H{o}s--Tenenbaum's asymptotic (PR~\#66951). Every file compiles against \code{Mathlib} with zero \code{sorry}, zero \code{native_decide}, and only the standard Lean~4 kernel axioms \code{[propext, Classical.choice, Quot.sound]}.
+For a positive integer $n$, let $\tau(n)$ denote the number of divisors of $n$, and let $\tau^+(n)$ denote the number of $k \ge 0$ such that $n$ has a divisor in $[2^k, 2^{k+1})$. We prove in Lean~4 two theorems of Hall and Tenenbaum on $\tau^+$ and the upper half of the Erd\H{o}s--Tenenbaum asymptotic that answers Erd\H{o}s Problem~448. Three Open Math Agents PRs by the author were accepted by the Left to Solve Lean checker and merged: (i)~a direct proof of Hall and Tenenbaum's upper bound $\overline{d}(\{n : \tau^+(n) < \varepsilon \tau(n)\}) \ll \varepsilon \log(2/\varepsilon)$ as $\varepsilon \to 0^+$ (PR~\#66392); (ii)~a direct proof of Hall and Tenenbaum's theorem that $\tau^+(n)/\tau(n)$ has a limiting distribution function (PR~\#70194); and (iii)~a proof of the reduction step \code{erdos_tenenbaum.R1.H2}, the bound $\overline{d} \ll_\eta \varepsilon^{1-\eta}$ (PR~\#66951). Left to Solve credits the author with both Hall--Tenenbaum roots. The merge of~(iii) completed the Erd\H{o}s--Tenenbaum root, whose reduction and lower-bound step are due to the contributor \code{deepqntm} and whose solution Left to Solve credits to \code{deepqntm}. The three files total 8{,}573 lines; the \#66951 file repeats the \#66392 file with a different final theorem, so the distinct total is 6{,}228 lines. Parts of the files are adapted from other contributors' Apache-2.0 proofs (Section~\ref{sec:provenance}).
 \end{abstract}
 
 \section{Mathematical Background and Formalized Statements}
@@ -50,9 +50,9 @@ A central theme of probabilistic and multiplicative number theory, synthesized i
 \[
 \tau^+(n) := \bigl|\{k \in \N : \exists\, d \mid n,\; 2^k \le d < 2^{k+1}\}\bigr|.
 \]
-Clearly $\tau^+(n) \le \tau(n)$, and equality fails precisely when $n$ possesses divisors colliding inside the same dyadic interval. Erd\H{o}s (Problem~448) asked whether integers with unusually strong divisor clustering ($\tau^+(n) < \varepsilon \tau(n)$) have negligible density as $\varepsilon \to 0^+$ and how rapidly that density decays.
+Clearly $\tau^+(n) \le \tau(n)$, and equality fails precisely when $n$ possesses divisors colliding inside the same dyadic interval. Erd\H{o}s (Problem~448, \url{https://www.erdosproblems.com/448}) asked whether, for every $\varepsilon > 0$, $\tau^+(n) < \varepsilon \tau(n)$ holds for almost all $n$.
 
-Erd\H{o}s and Tenenbaum \cite{ErdosTenenbaum1981} resolved the order of magnitude, showing that the upper density of $\{n : \tau^+(n) < \varepsilon \tau(n)\}$ satisfies $\asymp \varepsilon^{1 - o(1)}$ as $\varepsilon \to 0^+$. Hall and Tenenbaum \cite[Section~4.6]{HallTenenbaum1988} refined both the quantitative tail bound and the global statistical behavior of the ratio $\tau^+(n)/\tau(n)$:
+Erd\H{o}s and Tenenbaum \cite{ErdosTenenbaum1981} disproved this, showing that the upper density of $\{n : \tau^+(n) < \varepsilon \tau(n)\}$ is $\asymp \varepsilon^{1 - o(1)}$ as $\varepsilon \to 0^+$. Hall and Tenenbaum \cite[Section~4.6]{HallTenenbaum1988} proved the more precise upper bound $\ll \varepsilon\log(2/\varepsilon)$, and they also proved that $\tau^+(n)/\tau(n)$ has a distribution function \cite{HallTenenbaum1988}. Both theorems are formalized here:
 
 \begin{theorem}[Hall--Tenenbaum Upper Bound {\cite[\S 4.6]{HallTenenbaum1988}}]
 As $\varepsilon \to 0^+$, the upper asymptotic density of integers with sparse dyadic divisor occupancy obeys
@@ -66,7 +66,7 @@ There exists a monotone distribution function $F : \R \to \R$ with $\lim_{z \to 
 \end{theorem}
 
 \subsection{Formalized Target Statements and Scope}
-In \code{FormalConjectures/ErdosProblems/448.lean}, the two Hall--Tenenbaum root theorems are stated verbatim as:
+In \code{FormalConjectures/ErdosProblems/448.lean}, the two Hall--Tenenbaum root theorems are stated as follows (notation lightly typeset):
 \begin{leancode}
 theorem erdos_448.variants.hall_tenenbaum_upper_bound :
     (fun $\varepsilon$ : $\R$ => ({n : $\N$ | (tauPlus n : $\R$) < $\varepsilon$ * (n.divisors.card : $\R$)}).upperDensity)
@@ -77,11 +77,18 @@ theorem erdos_448.variants.hall_tenenbaum_distribution :
       $\forall$ z : $\R$, ContinuousAt F z $\to$
         {n : $\N$ | (tauPlus n : $\R$) / (n.divisors.card : $\R$) $\le$ z}.HasDensity (F z)
 \end{leancode}
-Cluster~15 provides direct merged root proofs of \emph{both} theorems (PRs~\#66392 and \#70194), together with a third merged PR (\#66951) proving the modular upper-bound hypothesis \code{OMA.R_Erdos448_erdos_448_variants_erdos_tenenbaum_R1.H2} (that for every $\eta > 0$, the upper density is $O_\eta(\varepsilon^{1-\eta})$ as $\varepsilon \to 0^+$), which supplies the upper half of Erd\H{o}s--Tenenbaum's logarithmic exponent limit $\log(\text{upperDensity})/\log \varepsilon \to 1$.
+Both statements are faithful to the cited theorems. The distribution statement asserts existence only; the Left to Solve problem text also records a later result of Tenenbaum on continuity of $F$ at $z=1$ and his question about the discontinuity points of $F$, neither of which is addressed here. PRs~\#66392 and \#70194 prove these two root statements directly, each ending in a theorem \code{OMA.solution} whose type is the root statement. Other contributors had posted reductions of both roots on Left to Solve (by \code{yuka30240} for the upper bound and by \code{Narden91} for the distribution theorem); the direct proofs do not use them. Left to Solve lists the author as the solver of both roots.
+
+The third PR (\#66951) concerns a different root, \code{Erdos448.erdos_448.variants.erdos_tenenbaum}, which states the Erd\H{o}s--Tenenbaum asymptotic as $\log(\overline{d})/\log \varepsilon \to 1$ as $\varepsilon \to 0^+$. The contributor \code{deepqntm} reduced this root (reduction \code{R1}) to a lower bound \code{R1.H1} ($\varepsilon^p \le \overline{d}$ eventually, for every $p>1$) and an upper bound \code{R1.H2}:
+\begin{leancode}
+$\forall$ $\eta$ : $\R$, 0 < $\eta$ $\to$ $\exists$ C > 0, $\forall^f$ $\varepsilon$ : $\R$ in $\mathcal{N}$[>] 0,
+    {n : $\N$ | (tauPlus n : $\R$) < $\varepsilon$ * (n.divisors.card : $\R$)}.upperDensity $\le$ C * $\varepsilon$ ^ (1 - $\eta$)
+\end{leancode}
+PR~\#66951 proves \code{R1.H2} only. \code{R1.H1} was proved by \code{deepqntm} (PR~\#17654). With both steps merged, Left to Solve marks the \code{erdos_tenenbaum} root as solved and credits the solution to \code{deepqntm}'s reduction, listing \code{aliuyar1234} and \code{deepqntm} as contributors. A further sub-reduction of \code{R1.H2} by \code{marcusbuffett} (\code{R1.H2.R1}) was not used by PR~\#66951, although parts of its proofs were adapted (Section~\ref{sec:provenance}).
 
 \section{Formalization Architecture and Proof Engineering}
 
-The three files share a cohesive analytic-number-theoretic core (Mertens estimates, powerful/squarefree factorization, and dyadic-scale divisor energy) while specializing cleanly into two distinct proof engines: the finite-cutoff energy/Rankin method (\code{OMA.HT448}) and the smooth-part collision-plus-equidistribution engine (\code{OMA.Distribution}), summarized in Table~\ref{tab:arch-15}.
+The three files share an analytic core (Mertens estimates, powerful/squarefree factorization, and dyadic-scale divisor energy) and contain two distinct proof engines: the finite-cutoff energy/Rankin method (\code{OMA.HT448}) and the smooth-part collision-plus-equidistribution engine (\code{OMA.Distribution}), summarized in Table~\ref{tab:arch-15}.
 
 \begin{table}[ht]
 \centering
@@ -101,7 +108,7 @@ Collision \& Circle Mixing & \code{all_collision_count}, \code{divisorCoeff_mul}
 \end{table}
 
 \subsection{Dyadic Energy, Fractional Weights, and the Hall--Tenenbaum Upper Bound}
-The upper bound files (\code{Erdos448.erdos_448.variants.hall_tenenbaum_upper_bound.lean}, 2{,}348 lines, and \code{Erdos448.erdos_448.variants.erdos_tenenbaum.R1.H2.lean}, 2{,}380 lines) operate in namespace \code{OMA.HT448}:
+The upper bound files (\code{Erdos448.erdos_448.variants.hall_tenenbaum_upper_bound.lean}, 2{,}348 lines, and \code{Erdos448.erdos_448.variants.erdos_tenenbaum.R1.H2.lean}, 2{,}380 lines) operate in namespace \code{OMA.HT448}. They are identical except for the import line and the final theorem: the \#66951 file replaces the two-line \code{OMA.solution} of the \#66392 file by a 34-line deduction of \code{R1.H2}.
 \begin{itemize}
   \item \textbf{Cauchy--Schwarz energy inequality (\code{energy}, \code{energy_bound}, \code{energy_eq_collisionPairs}):} Defining
   \[
@@ -117,20 +124,17 @@ The upper bound files (\code{Erdos448.erdos_448.variants.hall_tenenbaum_upper_bo
 \end{itemize}
 
 \subsection{Smooth Approximation, Rough Collisions, and Circle Equidistribution}
-The 3{,}845-line distribution proof (\code{Erdos448.erdos_448.variants.hall_tenenbaum_distribution.lean}, namespace \code{OMA.Distribution}) establishes the existence of the limiting distribution function $F$ without appealing to external probabilistic black boxes:
+The 3{,}845-line distribution proof (\code{Erdos448.erdos_448.variants.hall_tenenbaum_distribution.lean}, namespace \code{OMA.Distribution}) establishes the existence of the limiting distribution function $F$. It re-includes, in adapted form, the Mertens estimates, squarefree weighted counts, energy decomposition, scale estimates and powerful-factor helpers of the upper-bound file (as stated in its header), so its line count overlaps with that file:
 \begin{itemize}
   \item \textbf{Approximation-by-density framework (\code{Approximable}, \code{lowerCDF}, \code{level_density}, \code{distribution_of_approximable}, \code{of_smooth_approximation}):} A bounded arithmetic function $f : \N \to [0, 1]$ is \code{Approximable} if for all $\eta, \delta > 0$ there exists $g$ whose sublevel sets all have natural density and such that $\mathrm{freq}(\{n : |f(n) - g(n)| > \eta\}, N) \le \delta$ for large $N$. Theorem \code{distribution_of_approximable} proves that \code{lowerCDF f} is then a limiting distribution function at every continuity point. Since any function depending only on the $P$-smooth part \code{smoothPart P n} for a finite prime set $P$ has periodic sublevel sets modulo truncated prime powers (\code{periodic_hasDensity}, \code{of_gcd_approximation}), \code{of_smooth_approximation} reduces \code{hall_tenenbaum_distribution} to approximating \code{ratio n} ($= \tau^+(n)/\tau(n)$) by \code{phaseMean (smoothPart P n)}.
   \item \textbf{Collision-free factorization (\code{all_collision_count}, \code{powerful_tail}, \code{collision_transfer}):} Factoring $n = m \cdot r$ into its $y$-smooth part $m$ and $y$-rough part $r$ (at $y = \mathrm{scaleStart}(J)$), the theorem \code{all_collision_count} adapts the dyadic-scale collision bounds to show that for large $J$, almost all $n$ have negligible dyadic collisions among multiples of distinct rough divisors $d_1, d_2 \mid r$. Consequently, \code{ratio n} is uniformly approximated by \code{splitAverage y n}, the empirical average over divisors $d \mid r$ of the local occupancy of $m$ shifted by the dyadic phase $\log_2 d \bmod 1$.
   \item \textbf{Circle mixing via Fourier moments and CRT (\code{divisorCoeff_mul}, \code{crt_mean}, \code{weak_phase_of_fourier}, \code{splitAverage_mixing}):} Interpreting the rough-divisor phases as a probability measure \code{divisorPhaseMeasure} on the circle \code{Phase}, the formalization computes its Fourier coefficients multiplicatively (\code{divisorCoeff_mul}), averages over coprime residue classes via Chinese Remainder Theorem (\code{crt_mean}), and invokes Weyl-type weak convergence (\code{weak_phase_of_fourier}) to prove \code{splitAverage_mixing}: for almost all $n$, \code{splitAverage y n} lies within $\eta/2$ of the Haar-circle expectation \code{phaseMean (smoothPart P n)}. Combining \code{all_collision_count} and \code{splitAverage_mixing} via the triangle inequality finishes \code{distribution_from_collision_and_mixing} and \code{OMA.solution}.
 \end{itemize}
 
-\begin{remark}[Upstream Provenance]
-As recorded in the headers of all three Lean files, the powerful decomposition is adapted under Apache-2.0 from Open Math Agents \code{Erdos448.erdos_448.variants.erdos_tenenbaum.R1.H2.R1.H3.lean}, the coprime density monotonicity from \code{@marcusbuffett} (\code{R1.H2.R1.lean}), and the elementary Mertens estimates from \code{@deepqntm} (\code{R1.H1.lean}, adapted from a Romanoff proof).
-\end{remark}
 
 \section{Verification Audit and Artifact Ledger}
 
-Table~\ref{tab:ledger-15} details all three merged PRs in Cluster~15, distinguishing direct root proofs from the modular hypothesis PR.
+Table~\ref{tab:ledger-15} lists the three PRs. All three were accepted by the Left to Solve Lean checker and merged on 2026-11-29.
 
 \begin{table}[ht]
 \centering
@@ -140,43 +144,44 @@ Table~\ref{tab:ledger-15} details all three merged PRs in Cluster~15, distinguis
 \toprule
 PR & Target Problem ID & Lean Lines & Decls & Status \\
 \midrule
-\href{https://github.com/lefttosolve2/open-math-agents/pull/66392}{\#66392} & \code{Erdos448.erdos_448.variants.hall_tenenbaum_upper_bound} & 2{,}348 & 102 & Merged (Direct Root) \\
-\href{https://github.com/lefttosolve2/open-math-agents/pull/70194}{\#70194} & \code{Erdos448.erdos_448.variants.hall_tenenbaum_distribution} & 3{,}845 & 176 & Merged (Direct Root) \\
-\href{https://github.com/lefttosolve2/open-math-agents/pull/66951}{\#66951} & \code{Erdos448.erdos_448.variants.erdos_tenenbaum.R1.H2} & 2{,}380 & 102 & Merged (Modular H2) \\
+\href{https://github.com/lefttosolve2/open-math-agents/pull/66392}{\#66392} & \code{Erdos448.erdos_448.variants.hall_tenenbaum_upper_bound} & 2{,}348 & 102 & Merged (direct root) \\
+\href{https://github.com/lefttosolve2/open-math-agents/pull/70194}{\#70194} & \code{Erdos448.erdos_448.variants.hall_tenenbaum_distribution} & 3{,}845 & 176 & Merged (direct root) \\
+\href{https://github.com/lefttosolve2/open-math-agents/pull/66951}{\#66951} & \code{Erdos448.erdos_448.variants.erdos_tenenbaum.R1.H2} & 2{,}380 & 102 & Merged (reduction step) \\
 \midrule
-Total & 2 direct roots + 1 modular H2 & 8{,}573 & 380 & All Merged \\
+Total & 2 direct roots + 1 reduction step & 8{,}573 & 380 & \\
+Distinct & \#66951 repeats \#66392 except 35 lines & 6{,}228 & & \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Soundness and Axiom Audit.}
-Static auditing and Lean~4 kernel verification across all three files confirm:
+\paragraph{Verification evidence.}
 \begin{itemize}
-  \item \textbf{Direct root proofs and modular scope:} \code{has_direct_root_proof = true} for the cluster, with direct merged root proofs of both \code{hall_tenenbaum_upper_bound} and \code{hall_tenenbaum_distribution}, plus a merged proof of the upper-bound hypothesis \code{erdos_tenenbaum.R1.H2}.
-  \item \textbf{Zero gaps or unsafe shortcuts:} 0 occurrences of \code{sorry}, 0 occurrences of \code{admit}, 0 occurrences of \code{native_decide}, and 0 custom \code{axiom} declarations across all 8{,}573 lines.
-  \item \textbf{Standard logical foundation:} Checked solely under the standard Lean~4 + \code{Mathlib} kernel axioms \code{[propext, Classical.choice, Quot.sound]}.
-  \item \textbf{Repository status:} All three PRs (\#66392, \#66951, \#70194) were merged on 2026-11-29 and archived in \code{15-hall-tenenbaum-erdos-448}.
+  \item \textbf{Left to Solve checker:} all three PRs were accepted by the Left to Solve Lean checker and merged (PR~\#66392 on 2026-11-29 at 08:59~UTC, \#66951 at 09:32~UTC, \#70194 at 11:01~UTC). Each PR body states ``Checked locally with tools/oma.sh check.''
+  \item \textbf{Static scan:} the archived files contain no occurrence of \code{sorry}, \code{admit} or \code{native_decide} and no \code{axiom} declaration.
+  \item \textbf{Local axiom audits:} the author's working notes record a successful \code{lake env lean} run and an axiom audit (dependencies contained in \code{[propext, Classical.choice, Quot.sound]}) only for earlier partial versions of the upper-bound and distribution developments. No saved build log or axiom audit exists for the final files; the evidence for them is the Left to Solve checker.
 \end{itemize}
+
+\section{Provenance}
+\label{sec:provenance}
+The formalized statements are known results (or, for \code{R1.H2}, a direct consequence of one) due to Hall and Tenenbaum \cite{HallTenenbaum1988} and, for the $\varepsilon^{1-o(1)}$ asymptotic, Erd\H{o}s and Tenenbaum \cite{ErdosTenenbaum1981}; this note documents formalizations in Lean~4 \cite{Lean4} with Mathlib \cite{Mathlib}.
+
+\paragraph{Adapted code.} The headers of the \#66392 and \#66951 files state: ``The powerful decomposition is adapted from the Apache-2.0 open-math-agents proof \code{Erdos448.erdos_448.variants.erdos_tenenbaum.R1.H2.R1.H3.lean}. The density monotonicity and the coprime factor argument are adapted from its Apache-2.0 reduction \code{Erdos448.erdos_448.variants.erdos_tenenbaum.R1.H2.R1.lean} (credited there to @marcusbuffett). The Mertens estimates in this file are from the staged Apache-2.0 proof \code{Erdos448.erdos_448.variants.erdos_tenenbaum.R1.H1.lean} (credit @deepqntm, with the estimates taken there from the Romanoff proof).'' Left to Solve lists \code{amp2600} as the solver of \code{R1.H2.R1.H3} (PR~\#19993). The header of the \#70194 file states that its Mertens estimates, squarefree weighted counts, energy decomposition, scale estimates and powerful-factor helpers are adapted from the author's upper-bound file, which in turn credits \code{@deepqntm}, \code{R1.H2.R1.H3.lean} and \code{@marcusbuffett} as above; a comment in the same file states ``Periodic counting adapted from the Erdos470 reduction in open-math-agents, credited there to @marcusbuffett (Erdos697.density\_exists).''
+
+\paragraph{Provenance.} The Lean proofs were produced with AI coding agents operated by the author; the bodies of all three PRs record ``Agent: t3-code'' and ``Model: gpt-6.2-astra''. The PR bodies contain no further third-party credits; the adapted code is credited above as stated in the file headers. The Lean files are archived at \url{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/15-hall-tenenbaum-erdos-448}; the Left to Solve problem pages are at \url{https://lefttosolve.com}, and the current status is tracked at \url{https://aliuyar.dev/math/hall-tenenbaum-erdos-448-lean4/}.
 
 \begin{thebibliography}{9}
 
 \bibitem{HallTenenbaum1988}
-R.~R.~Hall and G.~Tenenbaum, \emph{Divisors}, Cambridge Tracts in Mathematics, vol.~90, Cambridge University Press, 1988.
+R.~R.~Hall and G.~Tenenbaum, \emph{Divisors}, Cambridge Tracts in Mathematics, vol.~90, Cambridge University Press, 1988. \href{https://doi.org/10.1017/CBO9780511566004}{doi:10.1017/CBO9780511566004}.
 
 \bibitem{ErdosTenenbaum1981}
-P.~Erd\H{o}s and G.~Tenenbaum, \emph{Sur la structure de la suite des diviseurs d'un entier}, Ann.\ Inst.\ Fourier (Grenoble) \textbf{31} (1981), no.~1, 17--37.
-
-\bibitem{Tenenbaum2013}
-G.~Tenenbaum, \emph{Sur la fonction de r\'epartition de $\tau^+(n)/\tau(n)$}, J.\ Th\'eor.\ Nombres Bordeaux \textbf{25} (2013), 471--484.
-
-\bibitem{Erdos448}
-T.~F.~Bloom (ed.), \emph{Erd\H{o}s Problem \#448}, \url{https://www.erdosproblems.com/448}.
+P.~Erd\H{o}s and G.~Tenenbaum, \emph{Sur la structure de la suite des diviseurs d'un entier}, Ann.\ Inst.\ Fourier (Grenoble) \textbf{31} (1981), no.~1, 17--37. \href{https://doi.org/10.5802/aif.815}{doi:10.5802/aif.815}.
 
 \bibitem{Lean4}
-L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in CADE-28, LNCS 12699, Springer, 2021, pp.~625--635.
+L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in CADE-28, LNCS 12699, Springer, 2021, pp.~625--635. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
 
 \bibitem{Mathlib}
-The mathlib Community, \emph{The Lean mathematical library}, in CPP 2020, ACM, 2020, pp.~367--381.
+The mathlib Community, \emph{The Lean mathematical library}, in CPP 2020, ACM, 2020, pp.~367--381. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
 
 \end{thebibliography}
 

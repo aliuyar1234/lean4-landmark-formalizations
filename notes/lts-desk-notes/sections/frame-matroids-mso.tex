@@ -1,0 +1,68 @@
+\section{Monadic definability of frame matroids needs quantifier rank at least four}
+\label{sec:frame-matroids-mso}
+
+\paragraph{Source.} Funk, Mayhew and Newman conjecture that the class of frame
+matroids can be characterised by a sentence in the monadic second-order logic of
+matroids, and prove this for bicircular matroids
+\cite[Conjecture~1.1]{frame-matroids-mso-FMN}. Frame matroids are the
+restrictions of matroids with a basis (a \emph{frame}) such that every element is
+spanned by at most two frame elements; by Zaslavsky's theorem these are the bias
+matroids of biased graphs \cite{frame-matroids-mso-Zas}. Left to Solve lists the
+problem as \code{arxiv-2005.04526}
+(\url{https://lefttosolve.com/p/arxiv-2005.04526}). Its registry statement
+defines the logic $\mathrm{MS}_0$ over finite matroids on $\mathrm{Fin}\,n$ (atoms
+``$X_i$ is independent'' and ``$X_i\subseteq X_j$'', negation, conjunction,
+existential set quantification) and asks for one sentence $\varphi$ with
+$M\models\varphi$ exactly when $M$ is a restriction of a finite framed matroid. An
+audit in the working folder confirms that this is Conjecture~1.1 for finite
+matroids; a framed extension can always be chosen with at most $n+r$ elements,
+$r$ the rank of $M$, so the existential quantifier over extensions has its
+intended meaning.
+
+\paragraph{What was established.} Any defining sentence must have quantifier rank at least four; bounded-rank, bounded-corank and bounded-defect slices are definable, so a disproof needs rank and corank both tending to infinity.
+\begin{enumerate}
+\item \emph{Any defining sentence needs quantifier rank at least four.} Two
+  explicit simple rank-$3$, $3$-connected matroids $F$ and $N$ on
+  $\{1,\dots,9\}$, given by their dependent triples
+  \begin{align*}
+  F&:\ 129,138,147,234,257,268,356,379,469,589;\\
+  N&:\ 126,158,179,239,247,346,357,459,689,
+  \end{align*}
+  are separated by the class but agree on every $\mathrm{MS}_0$ sentence of
+  quantifier rank at most three. $F$ is frame via the partition $\{138,257,469\}$
+  into three disjoint dependent triples placed on the sides of a triangle; $N$ has
+  no such partition and is not frame. A script computes the complete depth-$3$
+  Ehrenfeucht--Fra\"iss\'e records of both structures in exactly the Lean
+  signature (independence and inclusion on the power set) and finds them equal,
+  with the same $14$ first-move types. Padding by direct sums yields arbitrarily
+  large pairs with the same property, at the same fixed depth.
+\item \emph{Definability with boundedly many missing frame points.} For each fixed
+  $k$, the class of matroids admitting a framed extension whose frame has at most $k$
+  elements outside the input is $\mathrm{MS}_0$-definable. The sentence guesses an
+  input basis and at most $2k$ exceptional vertices, recovers the incidence of all
+  other vertices by a closure test, and checks the biased-graph axioms. A single
+  circuit on $r+1$ elements already needs $r-2$ missing frame points, so $k$ is
+  unbounded over the whole class.
+\item \emph{Shape of any disproof.} Every bounded-rank slice is definable (by
+  item~2, and independently from the finiteness of excluded minors of each fixed
+  rank \cite{frame-matroids-mso-FM}), and every bounded-corank slice is definable
+  by a cosimplification argument (a cosimple frame matroid of corank $c$ has at
+  most $3c$ elements). Hence a sequence of frame/non-frame pairs agreeing to
+  growing depth must have both rank and corank tending to infinity.
+\end{enumerate}
+We also pin down where the natural routes stop: no uniformly
+definable incidence relation is known for arbitrary frame matroids, and the
+single-port $2$-sum truth table of DeVos, Funk and Pivotto
+\cite[Theorem~2.2]{frame-matroids-mso-DFP} yields only finitely many contexts for
+that gluing operation.
+
+\paragraph{Status.} The frame/non-frame claims of item~1 and items~2--3 are argued
+on paper, not machine-checked. The equality of depth-$3$ types is an exhaustive
+Python computation (\code{verify.py}), re-run for this note; its slower
+independent enumeration over all $512^3$ ordered triples of subsets was not
+re-run.
+
+\paragraph{What remains open.} The conjecture itself: neither a defining sentence nor
+an unbounded family of indistinguishable pairs is known.
+
+\paragraph{Working folder.} \code{116-lts-frame-matroids-mso}.

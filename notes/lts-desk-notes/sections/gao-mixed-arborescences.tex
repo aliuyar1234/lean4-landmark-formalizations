@@ -1,0 +1,54 @@
+\section{Packing mixed arborescences with an extra large branching: $d=2$, $d\mid n-1$ and small orders}
+\label{sec:gao-mixed-arborescences}
+
+\paragraph{Source.} Gao proves a digraphic version of the Fang--Yang extension of the
+Nash-Williams--Tutte tree-packing theorem and leaves the mixed-graph version open
+\cite[Conjecture~3]{gao-mixed-arborescences-Gao}. Let $H=(V,E,A)$ be a mixed graph
+and $k\ge0$, $d\ge1$ integers. For a subpartition $\mathcal P$ of $V$ let
+$c(\mathcal P)=|E(\mathcal P)|+\sum_{X\in\mathcal P}d_A^-(X)$. The conjecture
+asserts: if $c(\mathcal P)/(|\mathcal P|-1)>k+(d-1)/d$ for every subpartition with
+$|\mathcal P|\ge2$, then $H$ contains $k$ edge- and arc-disjoint spanning mixed
+arborescences and a further disjoint mixed branching $F$ with
+$|F|>\tfrac{d-1}{d}(|V|-1)$ such that, if $F$ is not spanning, some component of $F$
+has at least $d$ links; moreover the bound is sharp. Gao notes that the key lemma of
+the directed proof has no known mixed analogue. Left to Solve lists the problem as
+\code{arxiv-2511.18952} (\url{https://lefttosolve.com/p/arxiv-2511.18952}). Its
+registry statement formalizes the existence claim (not the sharpness claim) for
+labelled mixed multigraphs with $n\ge2$ vertices, parallel links kept distinct, with
+the hypothesis written as $(kd+d-1)(|\mathcal P|-1)<d\,c(\mathcal P)$.
+
+\paragraph{What was established.} We prove the full conclusion of
+the conjecture in the following cases, using Frank's mixed-tree packing theorem in
+the form stated by Gao and Yang \cite{gao-mixed-arborescences-GY} and Edmonds'
+fixed-root-set branching theorem as stated by Hoppenot and Szigeti
+\cite{gao-mixed-arborescences-HS}:
+\begin{itemize}
+\item $d\mid n-1$, for every $k$; $d=2$, for all $k$ and $n$; $n=2d$, for every $k$;
+  $k=1$ with $d\mid n$; and $k=1$ with $n=d+2$;
+\item $(n,d,k)=(7,5,2)$, and $k=1$ at every order whenever at most three links are
+  undirected;
+\item every graph admitting a fractional packing of spanning arborescences of value
+  $>k+1-1/d$ with all trees rooted at one common vertex, in particular every graph
+  with a vertex that has no possible incoming link;
+\item $k=1$ on every graph with at most $8$ vertices and unrestricted
+  multiplicities, combining the general cases with exhaustive C++/SAT searches for
+  the remaining triples $(7,4,1)$, $(8,3,1)$, $(8,5,1)$.
+\end{itemize}
+In addition, the size bound $|F|>\tfrac{d-1}{d}(n-1)$ alone holds for all $n,k,d$,
+by rounding a fractional packing through a matroid-intersection argument. A minimal
+counterexample is strongly connected, has a nonempty forest of undirected links, and
+satisfies $n\ge7$, $d\ge3$, $d\nmid n-1$ and $n\neq2d$; for fixed $k$ and a fixed
+number of undirected links the conjecture reduces to finitely many orders. A
+$4$-vertex example shows that the natural reduction ``orient the undirected edges and
+apply the directed theorem'' fails: it satisfies the hypothesis for $k=1,d=2$, every
+orientation violates the directed hypothesis, yet the mixed conclusion holds. No
+counterexample to the conjecture was found.
+
+\paragraph{Status.} Argued on paper, not machine-checked; the finite cases also rest
+on local C++ and Python exhaustive-search logs without an independent certificate.
+
+\paragraph{What remains open.} The general conjecture, including $k=1$ at arbitrary
+order. The smallest cases left open by these reports are $n=7$ with $d=4,k\ge2$ or
+$d=5,k\ge3$, and order $n=9$ for $k=1$.
+
+\paragraph{Working folder.} \code{63-lts-gao-mixed-arborescences}. A separate scouting pass (\code{66-lts-bh-fdr-gaussian/target_2511_18952}) produced a $6$-vertex example against the orientation reduction, the case $n=2d+1$ and an exhaustive check of $5$-vertex graphs for $k=1$; all three are contained in the results above.

@@ -1,0 +1,206 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{A Lean~4 Counterexample to Rule N.3.0.1 for Hyperelliptic Genus-3 Jacobians at $q = 729$}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The curve $y^2 = x^7 + x + 1$ over $\F_3$, taken over $\F_{3^6}$, disproves the Left to Solve formalization of rule N.3.0.1 of Borodin and May \cite{BorodinMay2025}. The rule is one of their conjectural obstructions, found in LMFDB data for fields with $q \le 25$, to an isogeny class of abelian threefolds over $\F_q$ containing the Jacobian of a genus-3 hyperelliptic curve; it concerns Weil polynomials that factor over $\Z$ into three quadratics and have $p$-rank $0$. The Weil polynomial of our curve is $x^6 + 6x^3 + 27$ over $\F_3$ and $(x^2 + 18x + 729)^3$ over $\F_{729}$. Since $18 = 3 \cdot v_3(729)$, this is exactly the forbidden pattern, so the rule as literally stated fails at $q = 729$, beyond the range of the authors' data. A 216-line Lean~4 file proves the negation of the Lean statement \code{OMA.S_arxiv_2508_16885.main}, which covers the odd-characteristic case; it is checked by a local Lean build and has not been submitted. The quadratic factor $x^2+18x+729$ is not the Weil polynomial of an elliptic curve, so a reading of the rule restricted to products of three elliptic curves needs a different witness. Two earlier Left to Solve pull requests, both open, also disprove the statement: \#123496 with $y^2 = x^8+1$ over $\F_{49}$, which also breaks that narrower reading, and \#183459 with $y^2 = x^7+x+2$, the quadratic twist of our curve.
+\end{abstract}
+
+\section{Problem and source}
+
+Let $q = p^n$, and let
+\[
+f(x) = x^6 + s x^5 + t x^4 + u x^3 + q t x^2 + q^2 s x + q^3
+\]
+be the Weil polynomial of an isogeny class of abelian threefolds over $\F_q$. Borodin and May \cite{BorodinMay2025} ask which such $f$ belong to an isogeny class containing the Jacobian of a genus-3 hyperelliptic curve. They use the real Weil polynomial $g$, defined by $f(x) = x^3 g(x + q/x)$. When $g$ splits into three linear factors, they write
+\[
+g(x) = (x+\alpha)(x+\beta)(x+\gamma), \qquad \alpha \le \beta \le \gamma,
+\]
+which is the same as $f(x) = (x^2+\alpha x+q)(x^2+\beta x+q)(x^2+\gamma x+q)$ over $\Z$ \cite[\S3]{BorodinMay2025}. A rule label c.n.r.i records the characteristic modulo $2$ (c), ``the number of factors of $f(x)$ over $\Z$'' (n), and the $p$-rank (r).
+
+Table~1 of \cite{BorodinMay2025} contains the following entry:
+\begin{quote}
+\textbf{N.3.0.1} (any characteristic, $3$ factors, $p$-rank $0$): $(\alpha,\beta) = (-p\cdot v_p(q),\, -p\cdot v_p(q))$ or $(\beta,\gamma) = (p\cdot v_p(q),\, p\cdot v_p(q))$; 50 isogeny classes.
+\end{quote}
+The table lists no proof for this rule. The authors say they computationally verified that all their rules hold for Weil polynomials over fields up to $\F_{25}$. They present the rules as conjectures, and they add: ``It is possible that some of these obstructions are instances of overfitting and will not prove true for larger fields'' \cite[\S2]{BorodinMay2025}.
+
+The rule was also checked against work that cites \cite{BorodinMay2025}. On 2 December 2026, Semantic Scholar listed one citing work, the authors' characteristic-2 companion paper \cite{BorodinMay2025char2}. We found no published counterexample to N.3.0.1. Earlier Lean disproofs of the Left to Solve statement do exist, though, as Section~\ref{sec:prov} explains.
+
+\section{The formal statement}\label{sec:formal}
+
+Left to Solve lists the problem as \code{arxiv-2508.16885} (category ``research open (formalized here)''; \url{https://lefttosolve.com/p/arxiv-2508.16885}). The statement file \code{statements/arxiv-2508.16885.lean} carries the header line ``Credit: @marcusbuffett''. It was added in Open Math Agents PR~\#123474, which was merged on 2 December 2026. Its two definitions and the target are reproduced verbatim below; the import, the module docstring, the \code{open}, \code{noncomputable section} and \code{namespace} lines and the closing \code{end} are omitted.
+
+\begin{leancode}
+/-- Point count on the smooth completion of the odd-characteristic model. -/
+def pointCount (F E : Type) [Field F] [Field E] [Algebra F E] (f : F[X]) : $\N$ :=
+  Nat.card {pt : E $\times$ E // pt.2 ^ 2 = (f.map (algebraMap F E)).eval pt.1} +
+    if f.natDegree = 7 then 1 else
+      Nat.card {y : E // y ^ 2 = algebraMap F E f.leadingCoeff}
+
+/-- A power sum of reciprocal-conjugate pairs of Weil roots. -/
+def powerSum (w : Fin 3 $\to$ $\C$) (k : $\N$) : $\C$ :=
+  $\sum$ i, (w i ^ k + (conj (w i)) ^ k)
+
+/-- The integer linear coefficients of the three elliptic Weil factors
+cannot have either of the extreme repeated traces specified in rule N.3.0.1. -/
+theorem main :
+    $\forall$ (F E$_2$ E$_3$ : Type) [Field F] [Field E$_2$] [Field E$_3$]
+      [Finite F] [Finite E$_2$] [Finite E$_3$] [Algebra F E$_2$] [Algebra F E$_3$]
+      (p r e : $\N$),
+      p.Prime $\to$ Odd p $\to$ 0 < r $\to$ 0 < e $\to$ Nat.card F = p ^ r $\to$
+      Nat.card E$_2$ = (Nat.card F) ^ 2 $\to$ Nat.card E$_3$ = (Nat.card F) ^ 3 $\to$
+      $\forall$ (f : F[X]), f.Separable $\to$ (f.natDegree = 7 $\vee$ f.natDegree = 8) $\to$
+      $\forall$ (w : Fin 3 $\to$ $\C$), ($\forall$ i, normSq (w i) = Nat.card F) $\to$
+      powerSum w 1 = (Nat.card F : $\C$) + 1 - (pointCount F F f : $\C$) $\to$
+      powerSum w 2 = (Nat.card F : $\C$) ^ 2 + 1 - (pointCount F E$_2$ f : $\C$) $\to$
+      powerSum w 3 = (Nat.card F : $\C$) ^ 3 + 1 - (pointCount F E$_3$ f : $\C$) $\to$
+      $\forall$ (a : Fin 3 $\to$ $\Z$), Monotone a $\to$
+      ($\forall$ i, (a i : $\C$) = -(w i ^ e + (conj (w i)) ^ e)) $\to$
+      ($\forall$ i, (p : $\Z$) $\mid$ a i) $\to$
+      let extremal : $\Z$ := (p : $\Z$) * r * e
+      $\neg$ ((a 0 = -extremal $\wedge$ a 1 = -extremal) $\vee$ (a 1 = extremal $\wedge$ a 2 = extremal))
+\end{leancode}
+
+\paragraph{Relation to rule N.3.0.1.} The following reading of the statement is argued on paper; it is not machine-checked.
+\begin{itemize}
+  \item \emph{Curve.} Take $q = p^r$ with $p$ odd. Then $y^2 = f(x)$, with $f$ separable of degree $7$ or $8$, is a genus-3 hyperelliptic curve $C/\F_q$. \code{pointCount F E f} counts the points of its smooth model over $E$: the affine points plus the points at infinity.
+  \item \emph{Weil polynomial.} The six numbers $w_i, \overline{w_i}$ have absolute value $\sqrt q$, and their first three power sums are $q^k + 1 - \#C(\F_{q^k})$. For genus $3$ these three power sums and the functional equation determine the $L$-polynomial. So the $w_i,\overline{w_i}$ are the Frobenius eigenvalues of $\mathrm{Jac}(C)$, up to order and conjugation.
+  \item \emph{Base change.} Over $\F_{q^e}$ the eigenvalues are $w_i^e,\overline{w_i}^{\,e}$. The hypotheses on \code{a} say that the Weil polynomial of $C_{\F_{q^e}}$ is $\prod_i (x^2 + a_i x + q^e)$ with $a_i \in \Z$ sorted. These $a_i$ are $\alpha \le \beta \le \gamma$ for the field $\F_{q^e}$.
+  \item \emph{$p$-rank $0$.} For such a product, the $p$-rank is the number of $i$ with $p \nmid a_i$. So $p \mid a_i$ for all $i$ is exactly $p$-rank $0$.
+  \item \emph{Extremal value.} \code{extremal} $= p\,r\,e = p\cdot v_p(q^e)$, and the conclusion negates exactly the two alternatives of N.3.0.1.
+\end{itemize}
+Every genus-3 hyperelliptic curve over a field of odd characteristic has such a model, and $e = 1$ is allowed. The statement is therefore equivalent to the following: rule N.3.0.1 holds for every odd $q$, where ``3 factors'' means that $f$ is a product of three quadratics $x^2 + a x + q$ over $\Z$. Three points about scope follow.
+\begin{enumerate}
+  \item The statement covers \emph{odd characteristic only}, while the paper's rule is stated for any characteristic.
+  \item It applies to \emph{all} odd $q$. The paper's evidence covers $q \le 25$.
+  \item The docstring speaks of ``three elliptic Weil factors''. The hypotheses, however, do not require $x^2 + a_i x + q^e$ to be the Weil polynomial of an elliptic curve; they only require integrality. This matches the paper's label definition, which counts the factors of $f$ over $\Z$. It is less clear whether the authors meant the rule to cover quadratic factors that are not elliptic Weil polynomials. Their Section~3.1.4 speaks only of the case $f = f_E^3$ with $E$ an elliptic curve.
+\end{enumerate}
+
+\section{The counterexample}\label{sec:proof}
+
+\subsection{Mathematics}
+Let $C : y^2 = x^7 + x + 1$ over $\F_3$. The point counts over $\F_3, \F_9, \F_{27}$ are $4, 10, 46$, so
+\[
+\textstyle\sum_j \pi_j^k = 3^k + 1 - \#C(\F_{3^k}) = 0,\ 0,\ -18 \qquad (k = 1,2,3),
+\]
+where the $\pi_j$ are the six Frobenius eigenvalues. Newton's identities give the Weil polynomial $x^6 + 6x^3 + 27 = (x^3 - z)(x^3 - \bar z)$ with $z = -3 + i\sqrt{18}$ and $|z|^2 = 27$. Its roots are $u, \omega u, \omega^2 u$ and their conjugates, where $u^3 = z$ and $\omega$ is a primitive cube root of unity. Over $\F_{3^6}$ each root becomes $(w^3)^2 \in \{z^2, \bar z^2\}$, and $z^2 + \bar z^2 = -18$. Hence the Weil polynomial of $C_{\F_{729}}$ is
+\[
+(x^2 + 18x + 729)^3, \qquad \alpha = \beta = \gamma = 18 = 3 \cdot 6 = p \cdot v_p(729).
+\]
+All three coefficients are divisible by $3$, so the $p$-rank is $0$, and $(\beta,\gamma) = (18,18)$ is the second forbidden alternative of N.3.0.1. Over $\F_{27}$ (the case $e = 3$) the Weil polynomial is $(x^2+6x+27)^3$, and $6 \neq 9 = 3\cdot v_3(27)$. So among the base changes $e \le 6$, only $e = 6$ hits the rule.
+
+As an independent sanity check outside Lean, a brute-force Python count (\code{check/point_counts.py}) gives $\#C(\F_{729}) = 784 = 729 + 1 + 3\cdot 18$, in agreement with $(x^2+18x+729)^3$.
+
+\begin{remark}
+The roots of $x^2 + 18x + 729$ have $3$-adic valuations $2$ and $4$, that is, Newton slopes $1/3$ and $2/3$. An elliptic curve whose trace is divisible by $p$ is supersingular, with both slopes $1/2$. So $x^2+18x+729$ is not the Weil polynomial of an elliptic curve over $\F_{729}$, and $\mathrm{Jac}(C_{\F_{729}})$ is not isogenous to a product of three elliptic curves. The example therefore refutes N.3.0.1 as literally stated (factors of $f$ over $\Z$, counted with multiplicity), but not a narrower reading restricted to products of three elliptic curves. The earlier example in PR~\#123496 does fall under that narrower reading: over $\F_{49}$, the curve $y^2 = x^8+1$ has Weil polynomial $(x+7)^6 = (x^2+14x+49)^3$, and $x^2 + 14x + 49$ is the Weil polynomial of a supersingular elliptic curve over $\F_{49}$ \cite{Waterhouse1969}. Its point counts $8, 92, 344$ over $\F_7, \F_{49}, \F_{343}$ were checked by brute force in the same script. Its Lean file was not inspected here.
+\end{remark}
+
+\subsection{Structure of the Lean file}
+The file \code{lean/arxiv-2508.16885.lean} has 216 lines and 56 declarations. It imports only \code{OMAStatements.S_arxiv_2508_16885}, which in turn imports Mathlib. It proves
+\begin{leancode}
+theorem OMA.disproof : $\neg$ (type_of% @OMA.S_arxiv_2508_16885.main)
+\end{leancode}
+in four steps:
+\begin{enumerate}
+  \item \emph{Explicit fields.} The base field is \code{K := ZMod 3}. \code{E2} is $\F_3[i]/(i^2+1)$, and \code{E3} is $\F_3[t]/(t^3 - t + 1)$; both are built as structures of coordinates with explicit multiplication. The ring axioms come from \code{CommRing.ofMinimalAxioms}, checked coordinatewise with \code{ring}. Invertibility of nonzero elements is checked by \code{decide}. The algebra maps send $a \mapsto (a,0)$ and $a \mapsto (a,0,0)$.
+  \item \emph{The curve.} \code{curve := X^7 + X + 1}. The file proves \code{curveDegree} ($\deg = 7$) and \code{curveSep}. Separability follows from the B\'ezout identity $f - X\cdot f' = 1$, using $f' = X^6+1$ in characteristic $3$.
+  \item \emph{Point counts.} \code{countFormula} rewrites \code{pointCount} as a filtered cardinality plus $1$. \code{countK}, \code{count2} and \code{count3} then establish $4$, $10$ and $46$ by \code{decide}; \code{count3} raises \code{maxRecDepth} and \code{maxHeartbeats}.
+  \item \emph{Weil roots.} \code{witnesses} takes $z = \langle -3, \sqrt{18}\rangle$, a cube root $u$ of $z$ (from \code{IsAlgClosed.exists_pow_nat_eq}) and a primitive cube root of unity $\omega$. It sets $w = (u, \omega u, \omega^2 u)$ and proves $\lvert w_i\rvert^2 = 3$, the power sums $0, 0, -18$, and $-(w_i^6 + \overline{w_i}^{\,6}) = 18$.
+\end{enumerate}
+\code{OMA.disproof} applies the assumed statement with $F = K$, $E_2$, $E_3$, $p = 3$, $r = 1$, $e = 6$, the curve, \code{w} and the constant sequence $a \equiv 18$ (monotone by \code{monotone_const}, with $3 \mid 18$ by \code{decide}). It closes the goal with the second disjunct, \code{Or.inr} applied to $\langle$\code{rfl, rfl}$\rangle$.
+
+The Lean proof does not show that the $w_i$ are the Frobenius eigenvalues of $\mathrm{Jac}(C)$. The formal statement does not need this, since it constrains $w$ only through point counts. The identification is used only in the informal interpretation above.
+
+\section{Verification and status}\label{sec:verify}
+
+This result is checked by a local Lean build. It has not been submitted to Left to Solve and has not been reviewed by a human expert. The following evidence exists in the local working folder.
+\begin{itemize}
+  \item \textbf{Build.} The file was compiled with Lean~4.33.1 against a locally built \code{OMAStatements.S_arxiv_2508_16885} olean and the Mathlib build of the local \code{formal-conjectures} checkout used by the Left to Solve tooling. The theorem text in the local statement file is identical to the Left to Solve API. \code{compile.log} contains only timing output and no errors, and the build produced \code{Counterexample.olean}.
+  \item \textbf{Axiom audit.} \code{Audit.lean} is the proof file followed by the two lines
+\begin{leancode}
+example : $\neg$ (type_of% @_root_.OMA.S_arxiv_2508_16885.main) := _root_.OMA.disproof
+#print axioms OMA.disproof
+\end{leancode}
+and \code{audit.log} reads
+\begin{leancode}
+'OMA.disproof' depends on axioms: [propext, Classical.choice, Quot.sound]
+\end{leancode}
+Re-running this audit on 2 December 2026 gave the same output, with no errors.
+  \item \textbf{Static scan.} The file contains no \code{sorry}, \code{admit}, \code{native_decide} or \code{axiom}. It does contain two \code{set_option} lines, \code{maxRecDepth} and \code{maxHeartbeats}, for \code{count3}.
+  \item \textbf{Not done.} The official Left to Solve check (\code{tools/oma.sh check}) was not run on this file, and no pull request was opened. Whether that checker accepts the \code{set_option} lines was not tested.
+  \item \textbf{Left to Solve status.} On 2 December 2026, the API reported \code{solution: null} for \code{arxiv-2508.16885}. The two disproof PRs listed in Section~\ref{sec:prov} were open and unmerged.
+\end{itemize}
+The archive directory contains the proof file \code{lean/arxiv-2508.16885.lean}, a copy of the statement file (\code{lean/statement-arxiv-2508.16885.lean}) and the script \code{check/point_counts.py}. The SHA-256 of the proof file is
+\begin{leancode}
+602e112c88c73ed478f7f8416396cbc745a2e34f21e88c7be3b03c1d1c844eb0
+\end{leancode}
+
+\section{Provenance and credits}\label{sec:prov}
+
+\paragraph{Mathematics.} Rule N.3.0.1 and the surrounding framework are due to Matvey Borodin and Liam May \cite{BorodinMay2025}.
+
+\paragraph{Formal statement.} The statement was written by GitHub user marcusbuffett (statement header ``Credit: @marcusbuffett''; Open Math Agents PR~\#123474, opened 29 November 2026 and merged 2 December 2026). The PR body reads: ``States the odd-characteristic case of the proposed obstruction N.3.0.1 in Table 1. It encodes the Weil polynomial by the first three point counts and reciprocal-conjugate root pairs. It includes extension of the base field by raising the Weil roots to the extension degree.''
+
+\paragraph{Earlier disproofs (priority).} This note does not claim priority. Two earlier pull requests to \code{lefttosolve2/open-math-agents} each add a file \code{proofs/arxiv-2508.16885.lean} disproving the same statement:
+\begin{itemize}
+  \item \textbf{PR \#123496} by marcusbuffett, opened 29 November 2026 at 22:45 UTC as a ``Pre-filed proof for statement PR \#123474'' and still open. Its body says: ``Disproves the proposed obstruction N.3.0.1. The smooth genus-three curve y$^2$ = x$^8$ + 1 has 8, 92 and 344 points over F$_7$, F$_{49}$ and F$_{343}$ respectively. Its Weil polynomial over F$_7$ is (T$^2$ + 7)$^3$, so over F$_{49}$ it is (T + 7)$^6$. All three linear coefficients of the real Weil polynomial equal 14. GCP Lean kernel verification accepted the disproof using only propext, Classical.choice and Quot.sound.''
+  \item \textbf{PR \#183459} by NOELOO6, a batch PR opened 2 December 2026 at 11:34 UTC and still open. Its body records ``Agent: Antigravity-Swarm'' and ``Model: gemini-4-neon-high''. The header of its file for this problem uses ``the separable degree-7 polynomial \code{f = X^7 + X + 2}'' over \code{ZMod 3} with $e = 6$ and point counts $(4, 10, 10)$. Substituting $x \mapsto -x$ shows that this curve is the quadratic twist by $-1$ of ours, since $-1$ is a non-square in $\F_3$. Its Frobenius eigenvalues are therefore the negatives of ours, and the data for $e = 6$ coincide.
+\end{itemize}
+The local proof file was written on 2 December 2026, around 12:02 UTC, after both PRs had been opened. The local working files do not mention either PR, and the Lean files are organized differently, but independence cannot be established beyond that.
+
+\paragraph{This file.} The Lean proof was produced with AI coding agents operated by the author. The agent and model were not recorded in the local working folder. The file credits no adapted third-party Lean code. It uses only Mathlib and the Left to Solve statement module.
+
+\begin{thebibliography}{9}
+
+\bibitem{BorodinMay2025}
+M.~Borodin and L.~May, \emph{Hyperelliptic Jacobians in isogeny classes of abelian threefolds over finite fields}, preprint (2025), \href{https://arxiv.org/abs/2508.16885}{arXiv:2508.16885}.
+
+\bibitem{BorodinMay2025char2}
+M.~Borodin and L.~May, \emph{On Weil polynomials of hyperelliptic curves over finite fields of characteristic 2}, J.\ Number Theory \textbf{292} (2027), 511--535, \href{https://doi.org/10.1016/j.jnt.2026.09.005}{doi:10.1016/j.jnt.2026.09.005}; \href{https://arxiv.org/abs/2508.16886}{arXiv:2508.16886}.
+
+\bibitem{Waterhouse1969}
+W.~C.~Waterhouse, \emph{Abelian varieties over finite fields}, Ann.\ Sci.\ \'Ec.\ Norm.\ Sup\'er.\ (4) \textbf{2} (1969), 521--560, \href{https://doi.org/10.24033/asens.1183}{doi:10.24033/asens.1183}.
+
+\end{thebibliography}
+
+\end{document}

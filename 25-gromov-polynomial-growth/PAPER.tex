@@ -1,232 +1,221 @@
 \documentclass[11pt]{article}
 
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,mathtools}
-\usepackage{booktabs}
-\usepackage{tabularx}
-\usepackage{array}
-\usepackage{xcolor}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
 \usepackage{microtype}
-\usepackage{alltt}
-\usepackage{enumitem}
-\usepackage{xurl}
-\usepackage{hyperref}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
 
-\definecolor{navy}{HTML}{1B365D}
-\definecolor{slate}{HTML}{4A5568}
-
-\hypersetup{
-  colorlinks=true,
-  linkcolor=navy,
-  citecolor=navy,
-  urlcolor=navy,
-  pdftitle={Machine-Checked Formalization in Lean 4: Gromov's Polynomial Growth Theorem},
-  pdfauthor={Ali Uyar}
-}
-
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
 \emergencystretch=1.5em
 
+\theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\newenvironment{leancode}{%
-  \par\medskip\noindent
-  \begingroup
-  \footnotesize\ttfamily
-  \begin{list}{}{\leftmargin=1.2em \rightmargin=0pt \topsep=0pt \parsep=0pt}%
-  \item\relax
-  \begin{alltt}%
-}{%
-  \end{alltt}%
-  \end{list}%
-  \endgroup\medskip
-}
-
-\newcommand{\decl}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\code}[1]{\nolinkurl{#1}}
 \newcommand{\R}{\mathbb{R}}
-\newcommand{\C}{\mathbb{C}}
-\newcommand{\Q}{\mathbb{Q}}
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
 
-\title{\textbf{\color{navy}Machine-Checked Formalization in Lean 4:\\
-Gromov's Polynomial Growth Theorem}\\[0.4em]
-\large Formalization Companion Paper for Cluster 25 (\nolinkurl{25-gromov-polynomial-growth})}
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
 
-\author{Ali Uyar\\[0.25em]
-\small Vienna, Austria \textperiodcentered\ \href{https://aliuyar.dev}{aliuyar.dev} \textperiodcentered\ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
-
-\date{November 2026}
+\title{\textbf{Gromov's Polynomial Growth Theorem:\\ A Machine-Checked Proof in Lean~4}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{November 2026\\ \small Revised December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We present a complete, merged machine-checked Lean~4 formalization of Gromov's Polynomial Growth Theorem: a finitely generated group has polynomial growth if and only if it is virtually nilpotent. Established in the converse direction by Wolf (1968) and Bass (1972) and proved in the celebrated forward direction by Mikhael Gromov (\emph{Publ. Math. IH\'ES}, 1981) before receiving a landmark elementary harmonic-function proof by Bruce Kleiner (\emph{J. Amer. Math. Soc.}, 2010), Gromov's theorem is one of the foundational pillars of geometric group theory. Ali Uyar's contribution (PR~\#45153, \texttt{merged}, \decl{has_direct_root_proof}: \texttt{true}, 4{,}565 lines of Lean~4, 151 declarations, zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms \texttt{[propext, Classical.choice, Quot.sound]}) directly proves the root equivalence \decl{GromovPolynomialGrowth.GromovPolynomialGrowthTheorem} in \texttt{FormalConjectures}. Adapting Apache-2.0 nilpotent growth and finite-index rewriting lemmas from Pedro Bessa (PR~\#3815) and Marcus Buffett (PR~\#3642) for the converse, the formalization builds the entire forward implication from first principles: growth-degree drop and finite generation for $\Z$-quotient kernels (\decl{kernel_degree_drop}, \decl{kernel_fg}), virtual nilpotence of polynomial-growth cyclic extensions (\decl{cyclic_extension}), Kleiner's discrete Poincar\'e, Dirichlet-extension, Cayley-ball Caccioppoli, and Gram-determinant finite-dimensionality theory for Lipschitz harmonic functions (\decl{nonconstant_lipschitz_harmonic}, \decl{finite_lipschitz_harmonic}), and a complete spectral/exterior-power Tits-style argument over archimedean ($\C$) and nonarchimedean ($\C_p$) complete fields (\decl{transport_mixed_eigenvalues}, \decl{compound_roots}, \decl{limit_of_dominant_simple_root}, \decl{virtual_quotient_of_separated_roots}) producing the virtual $\Z$-quotient needed for induction on the growth exponent.
+We prove Gromov's polynomial growth theorem in Lean~4: a finitely generated group has polynomial growth if and only if it is virtually nilpotent. The direction ``virtually nilpotent $\Rightarrow$ polynomial growth'' is due to Wolf~\cite{Wolf1968}; the converse is due to Gromov~\cite{Gromov1981}, and the forward direction formalized here follows Kleiner's later proof via Lipschitz harmonic functions~\cite{Kleiner2010}. The Lean file proves the full Left to Solve root statement \code{GromovPolynomialGrowth.GromovPolynomialGrowthTheorem} from the \code{FormalConjectures} collection directly, for groups in any universe. It was accepted by the Left to Solve Lean checker and merged as PR~\#45153 on 2026-11-29. The file has 4{,}565 lines and 156 top-level declarations and builds on Mathlib~\cite{Mathlib}. Its converse direction adapts Apache-2.0 Lean proofs by Pedro Bessa (PR~\#3815) and Marcus Buffett (PR~\#3642). The forward direction combines a growth-degree induction over $\Z$-quotients, the virtually solvable case, Kleiner's construction of a finite-dimensional, nontrivial space of Lipschitz harmonic functions, and a ping-pong argument over archimedean and $p$-adic fields that produces a virtual $\Z$-quotient. The Lean proof was produced with an AI coding agent operated by the author (see Section~\ref{sec:provenance}).
 \end{abstract}
 
-\section{Mathematical Background \& Formalized Statement}
+\section{Mathematical Background and Formalized Statement}
 
 \subsection{Historical Context and Attribution}
 
-Let $G$ be a finitely generated group with finite symmetric generating set $S \subseteq G$, and let $B_S(n)$ denote the closed Cayley ball of radius $n$ (elements expressible as products of at most $n$ elements from $S \cup S^{-1}$). The group $G$ has \emph{polynomial growth} if there exist constants $C, d$ such that $|B_S(n)| \le C (n+1)^d$ for all $n \ge 0$, a property independent of the choice of finite generating set $S$. In 1968, Joseph Wolf~\cite{Wolf1968} proved that every finitely generated virtually nilpotent group has polynomial growth (and that conversely a finitely generated solvable group of polynomial growth is virtually nilpotent), with Hyman Bass~\cite{Bass1972} and Yves Guivarc'h soon determining the exact polynomial growth degree in terms of the lower central series.
+Let $G$ be a group generated by a finite set $S$, and let $B_S(n)$ denote the Cayley ball of radius $n$, i.e.\ the set of elements expressible as products of at most $n$ elements of $S \cup S^{-1}$. The group $G$ has \emph{polynomial growth} if there are constants $C > 0$ and $d$ with $|B_S(n)| \le C n^d$ for all $n \ge 1$; this does not depend on the finite generating set.
 
-In his landmark 1981 paper \emph{Groups of polynomial growth and expanding maps}~\cite{Gromov1981} (\emph{Publications Math\'ematiques de l'IH\'ES}, Vol.~53), Mikhael Gromov proved the general converse---confirming Milnor's conjecture that polynomial growth completely characterizes virtual nilpotence among \emph{all} finitely generated groups:
+In 1968 Wolf~\cite{Wolf1968} proved that finitely generated nilpotent groups have polynomial growth, and that a polycyclic group has polynomial growth only if it is virtually nilpotent. Together with Milnor's theorem~\cite{Milnor1968} that finitely generated solvable groups that are not polycyclic have exponential growth, this gives the Milnor--Wolf theorem: a finitely generated solvable group has polynomial growth if and only if it is virtually nilpotent. Bass~\cite{Bass1972} and, independently, Guivarc'h computed the exact growth degree of a finitely generated nilpotent group in terms of its lower central series.
+
+Gromov~\cite{Gromov1981} proved the general forward direction, answering a question of Milnor:
 
 \begin{quote}
-\emph{Gromov's Polynomial Growth Theorem (1981):} A finitely generated group $G$ has polynomial growth if and only if $G$ is virtually nilpotent (i.e., contains a nilpotent subgroup of finite index).
+\emph{Gromov's polynomial growth theorem (1981).} A finitely generated group $G$ has polynomial growth if and only if $G$ is virtually nilpotent (contains a nilpotent subgroup of finite index).
 \end{quote}
 
-Gromov's original proof introduced the Gromov--Hausdorff convergence of rescaled Cayley graphs (asymptotic cones) and invoked Montgomery and Zippin's deep solution of Hilbert's Fifth Problem to obtain a nontrivial linear representation via a Lie group action. Nearly three decades later, Bruce Kleiner~\cite{Kleiner2010} (\emph{Journal of the American Mathematical Society}, 2010) gave a revolutionary, completely elementary proof bypassing Hilbert's Fifth Problem: on any infinite Cayley graph of polynomial growth, the space of Lipschitz harmonic functions is simultaneously nontrivial (containing nonconstant functions) and finite-dimensional! Because $G$ acts linearly on this finite-dimensional real vector space by left translation with infinite image, Tits's alternative~\cite{Tits1972} (or direct spectral ping-pong over $\C$ and $p$-adic fields) yields a finite-index subgroup surjecting onto $\Z$, allowing clean induction on the growth degree $d$.
+Gromov's proof uses limits of rescaled Cayley graphs and the Montgomery--Zippin solution of Hilbert's fifth problem, which shows that the isometry group of the limit space is a Lie group. Kleiner~\cite{Kleiner2010} gave a new proof that avoids this structure theory: on any infinite Cayley graph of polynomial growth, the space of Lipschitz harmonic functions is finite-dimensional and contains nonconstant functions. Translation then gives a finite-dimensional linear representation with infinite image, and linear-group arguments in the spirit of Tits~\cite{Tits1972} yield a finite-index subgroup surjecting onto $\Z$, which allows induction on the growth degree.
 
 \subsection{Exact Formalized Statement and Scope}
 
-\begin{remark}[Direct Root Formalization and Provenance]
-In the cluster manifest (\decl{has_direct_root_proof}: \texttt{true}), Ali Uyar's merged contribution (PR~\#45153, \texttt{status: merged}) is a complete, direct Lean~4 proof of the root theorem \decl{GromovPolynomialGrowth.GromovPolynomialGrowthTheorem} in \decl{FormalConjectures/Wikipedia/GromovPolynomialGrowth.lean}, polymorphic over an arbitrary universe \texttt{u}. As explicitly documented in the file header (lines~26--28, Apache-2.0), the converse direction adapts Pedro Bessa's nilpotent growth bound (PR~\#3815) and Marcus Buffett's finite-index rewriting proof (PR~\#3642), while the entire forward implication---cyclic extensions, Kleiner's harmonic-function representation engine, and the archimedean/$p$-adic compound-matrix spectral argument---is formalized in full to close the theorem.
-\end{remark}
+The Left to Solve problem \code{GromovPolynomialGrowth.GromovPolynomialGrowthTheorem} (listed there as a known result) is taken from \code{FormalConjectures/Wikipedia/GromovPolynomialGrowth.lean} in the \code{FormalConjectures} repository (\url{https://github.com/google-deepmind/formal-conjectures}). In that repository, \code{HasPolynomialGrowth G} means that some finite generating set $S$ satisfies $|B_S(n)| \le C n^d$ for all $n > 0$, with $C > 0$. The statement is the full equivalence for finitely generated groups, not a special case or variant.
 
-\begin{theorem}[Formalized Root Theorem: \decl{OMA.solution} / \decl{GromovPolynomialGrowthTheorem}]\label{thm:main}
-The merged Lean~4 artifact proves:
+\begin{theorem}[Formalized root theorem]\label{thm:main}
+The merged Lean~4 file proves
 \begin{leancode}
 theorem GromovPolynomialGrowthTheorem [Group.FG G] :
-    HasPolynomialGrowth G \(\leftrightarrow\) Group.IsVirtuallyNilpotent G
+    HasPolynomialGrowth G $\leftrightarrow$ Group.IsVirtuallyNilpotent G
 \end{leancode}
+for groups \code{G} in an arbitrary universe \code{u}.
 \end{theorem}
 
-The root theorem is closed cleanly at lines~4561--4565:
+The final declaration of the file (lines~4561--4565) closes the root theorem:
 \begin{leancode}
 theorem OMA.solution :
     type_of% @GromovPolynomialGrowth.GromovPolynomialGrowthTheorem := by
   apply OMA.solution_of_mixed_eigenvalues
-  intro n A _ _ _ hg \(\rho\) _ g z hz w hw ht
-  obtain \(\langle\)F, _, _, _, \(\pi\), a, b, ha, hb, hlt\(\rangle\) :=
-    OMA.transport_mixed_eigenvalues \(\rho\) g z w hz hw ht
-  exact OMA.virtual_quotient_of_separated_roots hg \(\pi\) g a b ha hb hlt
+  intro n A _ _ _ hg $\rho$ _ g z hz w hw ht
+  obtain $\langle$F,_,_,_,$\pi$,a,b,ha,hb,hlt$\rangle$ := OMA.transport_mixed_eigenvalues $\rho$ g z w hz hw ht
+  exact OMA.virtual_quotient_of_separated_roots hg $\pi$ g a b ha hb hlt
 \end{leancode}
 
-\section{Formalization Architecture \& Proof Engineering}
+\begin{remark}[Relation to other Left to Solve work on this problem]
+Left to Solve also lists a reduction \code{R1} of this root (posted by the handle Dugongue) into three steps: \code{R1.H1} (the forward direction), \code{R1.H2} (finitely generated nilpotent groups have polynomial growth) and \code{R1.H3} (polynomial growth passes from a finite-index subgroup to the group). As the file header states, the converse direction of this formalization adapts Pedro Bessa's proof of \code{R1.H2} (open-math-agents PR~\#3815) and follows Marcus Buffett's proof of \code{R1.H3} (PR~\#3642); both are distributed under Apache-2.0. The forward direction in this file does not use the reduction.
+\end{remark}
 
-The formalization (\decl{GromovPolynomialGrowth.GromovPolynomialGrowthTheorem.lean}, 4{,}565 lines, 151 declarations) is a self-contained tour de force combining geometric group theory, discrete harmonic analysis, representation theory, and algebraic number theory in Lean~4. Table~\ref{tab:arch} maps its five architectural pillars.
+\section{Formalization Architecture}
+
+The file \code{GromovPolynomialGrowth.GromovPolynomialGrowthTheorem.lean} has 4{,}565 lines and 156 top-level declarations (137 \code{theorem}, 10 \code{lemma}, 9 \code{def}, counted by keyword; an earlier version of this paper reported 151). Table~\ref{tab:arch} groups it into five parts. Line ranges are approximate.
 
 \begin{table}[ht]
 \centering
 \footnotesize
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}r>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}X@{}}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
 \toprule
-\textbf{Architectural Pillar} & \textbf{Lines} & \textbf{Key Declarations} & \textbf{Mathematical Role} \\
+\textbf{Part} & \textbf{Lines} & \textbf{Key declarations} & \textbf{Role} \\
 \midrule
-Converse: Virtually Nilpotent $\Rightarrow$ Poly.\ Growth & 33--520 & \decl{GrowthAtMost}, \decl{finite_index_ball_cover}, \decl{wordBall_poly_upperCentralSeries}, \decl{polynomial_of_virtually_nilpotent} & Upper-central-series commutator collection and Schreier finite-index ball rewriting \\
-Degree-Drop Induction \& Cyclic Extensions & 523--774, 1320--2084 & \decl{kernel_degree_drop}, \decl{kernel_fg}, \decl{solution_of_cyclic_reduction}, \decl{periodic_lattice_vector}, \decl{cyclic_extension} & Strict drop $d \to d-1$ and finite generation of $\Z$-kernels; virtual nilpotence of cyclic extensions and virtually solvable groups \\
-Kleiner's Harmonic-Function Engine & 775--1319, 2165--2485, 3118--3862 & \decl{discrete_poincare}, \decl{existsUnique_dirichlet_extension}, \decl{cayley_caccioppoli}, \decl{nonconstant_lipschitz_harmonic}, \decl{finite_lipschitz_harmonic} & Discrete Poincar\'e and Caccioppoli inequalities, nonconstant Lipschitz harmonic functions, Gram-determinant finite-dimensionality \\
-Linear Representation \& Burnside/Block Reduction & 2085--2164, 2488--3115, 3864--3980 & \decl{no_positive_ping_pong}, \decl{span_irreducible_representation}, \decl{finite_torsion_eigenvalues}, \decl{virtual_integer_quotient_of_block_reduction}, \decl{solution_of_mixed_eigenvalues} & Infinite real matrix image, Burnside density, torsion-spectrum finiteness, reduction to an element with non-torsion eigenvalue ratio \\
-Valued Fields, Exterior Powers \& Rank-One Limits & 4008--4565 & \decl{fg_field_detects_nontorsion}, \decl{compoundRepresentation}, \decl{compound_roots}, \decl{limit_of_dominant_simple_root}, \decl{virtual_quotient_of_separated_roots}, \decl{OMA.solution} & Archimedean/$p$-adic norm separation, $r$-th compound matrix with unique dominant simple root, rank-one projection ping-pong $\Rightarrow$ virtual $\Z$-quotient \\
+Converse: virtually nilpotent $\Rightarrow$ polynomial growth & 33--520 & \code{GrowthAtMost}, \code{finite_index_ball_cover}, \code{wordBall_poly_upperCentralSeries}, \code{polynomial_of_virtually_nilpotent} & Commutator collection along the upper central series; finite-index ball rewriting (adapted from Bessa and Buffett) \\
+Degree-drop induction and cyclic extensions & 523--774, 1320--2084 & \code{kernel_degree_drop}, \code{kernel_fg}, \code{solution_of_cyclic_reduction}, \code{periodic_lattice_vector}, \code{cyclic_extension} & Degree drop and finite generation of $\Z$-kernels; virtual nilpotence of cyclic extensions and of virtually solvable groups \\
+Kleiner's harmonic-function argument & 775--1319, 2165--2485, 3118--3862 & \code{discrete_poincare}, \code{existsUnique_dirichlet_extension}, \code{cayley_caccioppoli}, \code{nonconstant_lipschitz_harmonic}, \code{finite_lipschitz_harmonic} & Poincar\'e and Caccioppoli inequalities, nonconstant Lipschitz harmonic functions, finite dimensionality \\
+Linear representation and block reduction & 2085--2164, 2488--3115, 3864--3980 & \code{no_positive_ping_pong}, \code{span_irreducible_representation}, \code{finite_torsion_eigenvalues}, \code{virtual_integer_quotient_of_block_reduction}, \code{solution_of_mixed_eigenvalues} & Infinite matrix image, Burnside density, finiteness of torsion eigenvalues, reduction to an element with a non-torsion eigenvalue ratio \\
+Valued fields, exterior powers, rank-one limits & 4008--4565 & \code{fg_field_detects_nontorsion}, \code{compoundRepresentation}, \code{compound_roots}, \code{limit_of_dominant_simple_root}, \code{virtual_quotient_of_separated_roots}, \code{OMA.solution} & Archimedean/$p$-adic separation of eigenvalues, compound matrix with a dominant simple root, rank-one limit and virtual $\Z$-quotient \\
 \bottomrule
-\end{tabularx}
-\caption{Architectural decomposition of \nolinkurl{GromovPolynomialGrowth.GromovPolynomialGrowthTheorem.lean}.}
+\end{tabular}
+\caption{Structure of \code{GromovPolynomialGrowth.GromovPolynomialGrowthTheorem.lean}.}
 \label{tab:arch}
 \end{table}
 
 \subsection{Converse, Growth-Degree Induction, and Cyclic Extensions}
 
 \paragraph{Virtually nilpotent implies polynomial growth.}
-The predicate \decl{GrowthAtMost G d} (line~70) captures a uniform degree-$d$ bound on Cayley balls for every finite generating set (\decl{exists_growth_degree}, line~74). Using commutator collection along the upper central series (\decl{delta}, \decl{conj_pow_word}, \decl{pull_letter_front}, \decl{wordBall_poly_upperCentralSeries}), \decl{polynomial_of_nilpotent} (line~472) proves polynomial growth for finitely generated nilpotent groups, and Schreier coset rewriting (\decl{finite_index_ball_cover}, line~87; \decl{polynomial_of_finite_index}, line~121) lifts this to \decl{polynomial_of_virtually_nilpotent} (line~507).
+The predicate \code{GrowthAtMost G d} (line~70) expresses a degree-$d$ bound on Cayley balls for every finite generating set (\code{exists_growth_degree}, line~74). Using commutator collection along the upper central series (\code{delta}, \code{conj_pow_word}, \code{pull_letter_front}, \code{wordBall_poly_upperCentralSeries}), \code{polynomial_of_nilpotent} (line~472) proves polynomial growth for finitely generated nilpotent groups. Coset rewriting for finite-index subgroups (\code{finite_index_ball_cover}, line~87; \code{polynomial_of_finite_index}, line~121) extends this to \code{polynomial_of_virtually_nilpotent} (line~507). These parts adapt the proofs of Bessa and Buffett credited above.
 
 \paragraph{Induction on $d$ and cyclic extensions.}
-Given a surjection $f : G \to \Z$ from a finitely generated group of growth degree $\le d$, translates of a kernel ball by distinct powers of a lift $t$ of $1 \in \Z$ are disjoint (\decl{kernel_packing}, line~535), proving that $\ker(f)$ satisfies \decl{GrowthAtMost} with strictly smaller exponent $d - 1$ (\decl{kernel_degree_drop}, line~565). Moreover, polynomial growth prevents an infinite strictly ascending chain of subgroups generated by successive ball slices (\decl{exists_stable_slice}, line~584), yielding finite generation of $\ker(f)$ (\decl{kernel_fg}, line~648)! Theorem \decl{solution_of_cyclic_reduction} (line~727) thus reduces Gromov's forward theorem to two tasks: (i) proving every infinite finitely generated group of polynomial growth has a finite-index subgroup surjecting onto $\Z$; and (ii) proving that a polynomial-growth extension of a virtually nilpotent kernel by $\Z$ is virtually nilpotent (\decl{cyclic_extension}, line~2032).
+Given a surjection $f : G \to \Z$ from a finitely generated group of growth degree at most $d$, translates of a kernel ball by distinct powers of a lift $t$ of $1 \in \Z$ are disjoint (\code{kernel_packing}, line~535), so $\ker(f)$ satisfies \code{GrowthAtMost} with exponent $d - 1$ (\code{kernel_degree_drop}, line~565). Polynomial growth also rules out an infinite strictly ascending chain of subgroups generated by successive ball slices (\code{exists_stable_slice}, line~584), which gives finite generation of $\ker(f)$ (\code{kernel_fg}, line~648). The theorem \code{solution_of_cyclic_reduction} (line~727) therefore reduces the forward direction to two tasks: (i) every infinite finitely generated group of polynomial growth has a finite-index subgroup surjecting onto $\Z$; (ii) a polynomial-growth extension of a virtually nilpotent kernel by $\Z$ is virtually nilpotent (\code{cyclic_extension}, line~2032).
 
-To prove \decl{cyclic_extension} cleanly (lines~1354--2084), the formalization passes to a characteristic finite-index nilpotent subgroup of the kernel (\decl{characteristic_refinement}, \decl{extension_of_nilpotent_kernel_case}, line~1410). If the kernel is infinite, its center contains an infinite-order element (\decl{exists_infinite_order_center}, line~1774). Under polynomial growth, conjugation by the cyclic generator cannot act with any eigenvalue of modulus $> 1$ on an additive character (\decl{norm_lt_two_of_conjugation}, \decl{norm_le_one_of_conjugation}, \decl{pow_eq_one_of_conjugation}, lines~1451--1538); by Kronecker's theorem on algebraic integers (proved via \decl{periodic_lattice_vector}, line~1812), conjugation has finite order on an infinite-order central element (\decl{periodic_element_of_abelian}, line~1879), allowing induction on the quotient by that central cyclic subgroup (\decl{extension_of_virtual_central_element}, \decl{virtually_nilpotent_of_central_kernel}, line~1597). As an immediate corollary, \decl{polynomial_iff_virtually_nilpotent_of_virtually_solvable} (line~2077) establishes Wolf's theorem for all virtually solvable groups!
+For \code{cyclic_extension} (lines~1354--2084) the file passes to a characteristic finite-index nilpotent subgroup of the kernel (\code{characteristic_refinement}, \code{extension_of_nilpotent_kernel_case}, line~1410). If the kernel is infinite, its center contains an element of infinite order (\code{exists_infinite_order_center}, line~1774). Under polynomial growth, conjugation by the cyclic generator cannot expand an additive character (\code{norm_lt_two_of_conjugation}, \code{norm_le_one_of_conjugation}, lines~1451--1520), so the relevant eigenvalue is an algebraic integer whose conjugates all have absolute value at most $1$; Kronecker's theorem, available in Mathlib as \code{NumberField.Embeddings.pow_eq_one_of_norm_le_one}, shows it is a root of unity (\code{pow_eq_one_of_conjugation}, line~1538). From this, \code{periodic_lattice_vector} (line~1812) and \code{periodic_element_of_abelian} (line~1879) produce an infinite-order central element on which conjugation is periodic, and the proof inducts on the quotient by the corresponding central cyclic subgroup (\code{extension_of_virtual_central_element}, \code{virtually_nilpotent_of_central_kernel}, line~1597). As a corollary, \code{polynomial_iff_virtually_nilpotent_of_virtually_solvable} (line~2077) proves the equivalence for finitely generated virtually solvable groups, i.e.\ a version of the Milnor--Wolf theorem~\cite{Milnor1968,Wolf1968}.
 
-\subsection{Kleiner's Harmonic-Function Proof of an Infinite Linear Image}
+\subsection{Kleiner's Harmonic-Function Argument}
 
-Following sections~2--3 of Kleiner~\cite{Kleiner2010}, lines~775--1319, 2165--2485, and 3118--3862 formalize the discrete harmonic analysis of the Cayley graph $(G, S)$:
-\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
-  \item \emph{Existence of a nonconstant Lipschitz harmonic function (\decl{nonconstant_lipschitz_harmonic}, line~3347):} Volume doubling (\decl{arbitrarily_large_doubling}, line~831) yields balls with arbitrarily small relative boundary (\decl{arbitrarily_small_relative_boundary}, line~904), whose indicator functions provide almost-invariant vectors in the regular Hilbert representation \decl{regularHilbertAction} (line~3160). Extracting a sequence with small average generator displacement relative to maximum displacement (\decl{exists_small_average_displacement}, line~3201) and solving finite-domain Dirichlet problems (\decl{existsUnique_dirichlet_extension}, \decl{dirichlet_energy_minimal}, lines~2198--2245) yields uniformly edge-Lipschitz approximate harmonic functions with a nonvanishing edge difference, whose subsequential pointwise limit (\decl{harmonic_of_approximate}, line~1256) is a nonconstant element of the submodule \decl{lipschitzHarmonic S} (line~1222).
-  \item \emph{Finite-dimensionality of \decl{lipschitzHarmonic S} (\decl{finite_lipschitz_harmonic}, line~3757):} The proof combines three quantitative inequalities: the discrete Poincar\'e inequality on Cayley balls (\decl{discrete_poincare}, line~1025), the Cayley-ball Caccioppoli / reverse Poincar\'e inequality (\decl{cayley_caccioppoli}, line~2269), and a maximal disjoint packing cover of $B(R)$ by radius-$r$ balls (\decl{cayley_packing_cover}, line~1112). For any $k$ linearly independent Lipschitz harmonic functions, \decl{ball_gram_determinant_growth} (line~2396) bounds the growth of the Gram matrix determinant (\decl{sampleGram}) on $B(R)$, while \decl{paired_volume_gram_scales} (line~3572) finds paired scales where both volume and normalized Gram determinant double moderately. On such a good scale, simultaneous diagonalization (\decl{relative_gram_diagonalization}, line~3627) and the mean-kernel estimate (\decl{packing_poincare_average_kernel}, \decl{injectivity_of_cover_means}, lines~3442--3513) show that the map sending a harmonic function to its averages on the covering balls is injective on a subspace of dimension at least $k/2$, bounding $k$ solely in terms of the doubling constant (\decl{dimension_bound_of_gram_means}, line~3713).
-  \item \emph{Infinite linear image (\decl{infinite_linear_image_of_polynomial_growth}, line~3939):} By the maximum principle, any nonconstant harmonic function has infinite range (\decl{infinite_range_of_nonconstant_harmonic}, line~1196), so the left-translation action on \decl{lipschitzHarmonic S} yields a homomorphism $\rho : G \to \mathrm{GL}_n(\R)$ with infinite image (\decl{representation_of_lipschitz_harmonic}, line~1241)!
-\end{enumerate}
-
-\subsection{Spectral Separation, Exterior Powers, and Rank-One Ping-Pong}
-
-Rather than formalizing the entire general Tits alternative~\cite{Tits1972} in full, the formalization isolates the exact linear-group mechanism needed under polynomial growth---an especially clean proof-engineering insight (lines~2488--3115 and 3864--4565):
-\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
-  \item \emph{Reduction to mixed eigenvalues (\decl{solution_of_mixed_eigenvalues}, line~3960):} If the determinant image $\det(\rho(G)) \subset \R^\times$ is infinite, \decl{integer_quotient_of_abelian_image} (line~1300) immediately supplies a $\Z$-quotient. Otherwise $\det(\rho(G))$ is finite. Passing to an irreducible finite-index block via \decl{virtual_integer_quotient_of_block_reduction} (line~3085) and extending scalars to $\C$, if every element $g$ had all eigenvalue ratios of finite order, then by \decl{finite_torsion_eigenvalues} (line~3004: all torsion eigenvalues of a finitely generated characteristic-zero matrix group lie in a finite set of roots of unity, proved via \decl{fg_minpoly_degree_bound} and \decl{fg_finite_roots_of_unity}) and Burnside's density theorem (\decl{span_irreducible_representation}, line~2546; \decl{finite_irreducible_image_of_torsion_ratios}, line~3041), the image would be finite---contradiction! Thus some $g \in G$ has two eigenvalues $z, w$ whose ratio $z / w$ has infinite order (\decl{linear_quotient_of_mixed_eigenvalues}, line~3868).
-  \item \emph{Archimedean or $p$-adic norm separation (\decl{transport_mixed_eigenvalues}, line~4409):} Using \decl{number_field_detects_nontorsion} (line~4021) and \decl{fg_field_detects_nontorsion} (line~4079: any non-torsion element of a finitely generated characteristic-zero field has absolute value $\neq 1$ at some archimedean or $p$-adic place), the proof re-embeds the countable coefficient field into a complete algebraically closed nontrivially normed field $F$ (\decl{extend_fg_embedding}, line~4010) in which $\|a\| > \|b\|$ for two eigenvalues $a, b$ of $\pi(g)$.
-  \item \emph{Exterior powers and rank-one projection (\decl{virtual_quotient_of_separated_roots}, line~4465):} Let $M = \max_i \|v_i\| > 1$ (forced because $\prod_i \|v_i\| = \|\det \pi(g)\| = 1$ and $\|b\| < \|a\|$), and let $r$ be the multiplicity of eigenvalues attaining modulus $M$. Forming the $r$-th compound representation \decl{compoundRepresentation} (line~4164, acting on $r$-element subsets of $\mathrm{Fin}\;n$), \decl{compound_roots} (line~4256, proved via triangular flags \decl{triangular_basis}) shows that the characteristic roots of the compound matrix are the $r$-fold products of eigenvalues of $\pi(g)$. Hence the unique subset of all $r$ maximal-modulus eigenvalues produces a \emph{strictly dominant simple eigenvalue} $\lambda$ with $\|\lambda\| = M^r > 1$! By \decl{limit_of_dominant_simple_root} (line~4348), the normalized powers $\lambda^{-t} T^t$ converge in operator norm to a rank-one projection onto the eigenline. Under polynomial growth, \decl{no_positive_ping_pong} (line~2490) forbids two disjoint attracting/repelling domains, forcing the eigenline orbit to lie in a hyperplane complement controlled by \decl{virtual_integer_quotient_of_orbit_hyperplane} (line~2659) and \decl{virtual_integer_quotient_of_rank_one_limit} (line~2836)---delivering the required virtual $\Z$-quotient and completing \decl{OMA.solution}!
+Following Sections~2--3 of Kleiner~\cite{Kleiner2010}, as the file header states, lines~775--1319, 2165--2485 and 3118--3862 formalize discrete harmonic analysis on the Cayley graph $(G, S)$:
+\begin{itemize}
+  \item \emph{A nonconstant Lipschitz harmonic function (\code{nonconstant_lipschitz_harmonic}, line~3347).} Volume doubling (\code{arbitrarily_large_doubling}, line~831) gives balls with arbitrarily small relative boundary (\code{arbitrarily_small_relative_boundary}, line~904), whose indicator functions are almost invariant vectors in the regular representation \code{regularHilbertAction} (line~3160). Choosing vectors with small average generator displacement relative to maximal displacement (\code{exists_small_average_displacement}, line~3201) and solving finite Dirichlet problems (\code{existsUnique_dirichlet_extension}, \code{dirichlet_energy_minimal}, lines~2198--2245) gives uniformly Lipschitz approximately harmonic functions with a nonvanishing edge difference. A pointwise subsequential limit (\code{harmonic_of_approximate}, line~1256) is a nonconstant element of the submodule \code{lipschitzHarmonic S} (line~1222).
+  \item \emph{Finite dimensionality of \code{lipschitzHarmonic S} (\code{finite_lipschitz_harmonic}, line~3757).} The proof combines a discrete Poincar\'e inequality on Cayley balls (\code{discrete_poincare}, line~1025), a Caccioppoli (reverse Poincar\'e) inequality (\code{cayley_caccioppoli}, line~2269) and a packing cover of $B(R)$ by balls of radius $r$ (\code{cayley_packing_cover}, line~1112). For $k$ linearly independent Lipschitz harmonic functions, \code{ball_gram_determinant_growth} (line~2396) bounds the growth of the Gram determinant on $B(R)$, and \code{paired_volume_gram_scales} (line~3572) finds scales at which volume and normalized Gram determinant both grow moderately. At such a scale, simultaneous diagonalization (\code{relative_gram_diagonalization}, line~3627) and the mean estimates (\code{packing_poincare_average_kernel}, \code{injectivity_of_cover_means}, lines~3442--3513) show that taking averages over the covering balls is injective on a subspace of dimension at least $k/2$, which bounds $k$ in terms of the doubling constant (\code{dimension_bound_of_gram_means}, line~3713).
+  \item \emph{Infinite linear image (\code{infinite_linear_image_of_polynomial_growth}, line~3939).} A nonconstant harmonic function has infinite range (\code{infinite_range_of_nonconstant_harmonic}, line~1196), so translation on \code{lipschitzHarmonic S} gives a representation of $G$ on a finite-dimensional real vector space with infinite image (\code{representation_of_lipschitz_harmonic}, line~1241).
 \end{itemize}
 
-\section{Verification Audit \& Artifact Ledger}
+\subsection{Spectral Separation, Exterior Powers, and Rank-One Limits}
 
-Cluster~25 is a complete, merged direct root formalization verified against the Lean~4 kernel with zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and zero custom axioms. Table~\ref{tab:audit} summarizes the exact verification ledger from \texttt{manifest.json}.
+Instead of formalizing the general Tits alternative~\cite{Tits1972}, the file proves only the linear-group statement needed under polynomial growth (lines~2488--3115 and 3864--4565):
+\begin{itemize}
+  \item \emph{Reduction to mixed eigenvalues (\code{solution_of_mixed_eigenvalues}, line~3960).} If $\det(\rho(G))$ is infinite, \code{integer_quotient_of_abelian_image} (line~1300) gives a $\Z$-quotient. Otherwise the proof passes to an irreducible block at finite index (\code{virtual_integer_quotient_of_block_reduction}, line~3085) and extends scalars to $\C$. If every element had only finite-order eigenvalue ratios, then \code{finite_torsion_eigenvalues} (line~3004; torsion eigenvalues of a finitely generated characteristic-zero matrix group lie in a finite set, via \code{fg_minpoly_degree_bound} and \code{fg_finite_roots_of_unity}) together with Burnside's density theorem (\code{span_irreducible_representation}, line~2546, proved from Schur's lemma and Jacobson density; \code{finite_irreducible_image_of_torsion_ratios}, line~3041) would force a finite image. Hence some $g$ has eigenvalues $z, w$ with $z/w$ of infinite order (\code{linear_quotient_of_mixed_eigenvalues}, line~3868).
+  \item \emph{Archimedean or $p$-adic separation (\code{transport_mixed_eigenvalues}, line~4409).} Using \code{number_field_detects_nontorsion} (line~4021; the nonarchimedean case uses Mathlib's \code{PadicComplex}) and \code{fg_field_detects_nontorsion} (line~4079: a non-torsion nonzero element of a finitely generated characteristic-zero field has norm greater than $1$ under some embedding into a complete, algebraically closed, nontrivially normed field), the proof re-embeds the coefficient field (\code{extend_fg_embedding}, line~4010) so that two eigenvalues $a, b$ of $\pi(g)$ satisfy $\|a\| > \|b\|$.
+  \item \emph{Exterior powers and rank-one limit (\code{virtual_quotient_of_separated_roots}, line~4465).} Let $M$ be the largest absolute value of an eigenvalue of $\pi(g)$ and $r$ the number of eigenvalues (with multiplicity) of absolute value $M$. On the $r$-th compound representation \code{compoundRepresentation} (line~4164, indexed by $r$-element subsets of \code{Fin n}), \code{compound_roots} (line~4256, via the triangular bases \code{triangular_basis}) shows that the characteristic roots are the $r$-fold products of eigenvalues of $\pi(g)$, so the compound matrix has a simple eigenvalue $\lambda$ of strictly largest absolute value. By \code{limit_of_dominant_simple_root} (line~4348), suitably normalized powers converge to a rank-one projection onto its eigenline. Polynomial growth excludes ping-pong on two disjoint domains (\code{no_positive_ping_pong}, line~2490), and \code{virtual_integer_quotient_of_orbit_hyperplane} (line~2659) and \code{virtual_integer_quotient_of_rank_one_limit} (line~2836) turn this into the required virtual $\Z$-quotient, completing \code{OMA.solution}.
+\end{itemize}
+
+\section{Verification and Provenance}\label{sec:provenance}
+
+\paragraph{Verification.}
+The file was accepted by the Left to Solve Lean checker and merged as PR~\#45153 (\url{https://github.com/lefttosolve2/open-math-agents/pull/45153}) on 2026-11-29; the Left to Solve solution record for the problem (\url{https://lefttosolve.com/p/GromovPolynomialGrowth.GromovPolynomialGrowthTheorem}) credits the handle \code{aliuyar1234}. The PR body states that the file was ``checked locally with \code{tools/oma.sh check}''. A text search of the merged file finds no \code{sorry}, \code{admit}, \code{native_decide} or \code{axiom} declarations. We have no stored \code{\#print axioms} output for this file, so we do not list the axioms it depends on.
 
 \begin{table}[ht]
 \centering
 \small
-\begin{tabularx}{\textwidth}{@{}p{4.6cm}>{\raggedright\arraybackslash}X@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{10.6cm}@{}}
 \toprule
-\textbf{Audit Field} & \textbf{Verified Value} \\
+\textbf{Field} & \textbf{Value} \\
 \midrule
-Cluster Identifier & \nolinkurl{25-gromov-polynomial-growth} \\
-Root Problem ID & \decl{GromovPolynomialGrowth.GromovPolynomialGrowthTheorem} \\
-Direct Root Proof? & \texttt{true} (complete direct proof of \decl{GromovPolynomialGrowthTheorem}) \\
-Pull Request & \href{https://github.com/lefttosolve2/open-math-agents/pull/45153}{\texttt{PR \#45153}} (\textbf{merged}, 2026-11-29) \\
-Lean Source File & \decl{lean/GromovPolynomialGrowth.GromovPolynomialGrowthTheorem.lean} \\
-Total Lean~4 Lines & 4{,}565 \\
-Total Declarations (Manifest) & 151 \\
-\texttt{sorry} / \texttt{admit} Count & 0 / 0 \\
-\texttt{native\_decide} / Custom \texttt{axiom} & 0 / 0 \\
-Kernel Axioms Used & \texttt{[propext, Classical.choice, Quot.sound]} \\
-Upstream Lean~4 Provenance & Converse direction adapts Apache-2.0 proofs by Pedro Bessa (PR~\#3815, nilpotent growth bound) and Marcus Buffett (PR~\#3642, finite-index rewriting) \\
+Root problem & \code{GromovPolynomialGrowth.GromovPolynomialGrowthTheorem} \\
+Statement match & Full equivalence for finitely generated groups (no variant) \\
+Pull request & \href{https://github.com/lefttosolve2/open-math-agents/pull/45153}{PR \#45153}, accepted by the Left to Solve Lean checker and merged, 2026-11-29 \\
+Lean source & \code{lean/GromovPolynomialGrowth.GromovPolynomialGrowthTheorem.lean} \\
+Lines / top-level declarations & 4{,}565 / 156 \\
+\code{sorry}, \code{admit}, \code{native_decide}, \code{axiom} & none found by text search \\
+Adapted code & Converse: Pedro Bessa (PR \#3815), Marcus Buffett (PR \#3642), Apache-2.0 \\
 \bottomrule
-\end{tabularx}
-\caption{Verification audit and artifact ledger for Cluster 25.}
+\end{tabular}
+\caption{Verification record.}
 \label{tab:audit}
 \end{table}
 
-\section{References}
+\paragraph{Provenance.}
+The Lean proof was produced with an AI coding agent operated by the author; the PR body records ``Agent: t3-code'' and ``Model: gpt-6.2-astra''. The mathematics follows Gromov's theorem~\cite{Gromov1981}, Kleiner's proof~\cite{Kleiner2010} (Sections~2--3, as stated in the file header), the Milnor--Wolf theorem~\cite{Milnor1968,Wolf1968}, and linear-group arguments in the spirit of Tits~\cite{Tits1972}. The file header states: ``The nilpotent growth bound adapts Pedro Bessa's proof of R1.H2 (open-math-agents PR \#3815). The finite-index rewriting follows Marcus Buffett's proof of R1.H3 (PR \#3642). Both source proofs are distributed under Apache-2.0.'' The target statement comes from the \code{FormalConjectures} repository, and the proof builds on Lean~4~\cite{Lean4} and Mathlib~\cite{Mathlib}.
 
 \begin{thebibliography}{9}
 
 \bibitem{Gromov1981}
 M.~Gromov,
-Groups of polynomial growth and expanding maps,
+Groups of polynomial growth and expanding maps (with an appendix by J.~Tits),
 \emph{Publications Math\'ematiques de l'IH\'ES} \textbf{53} (1981), 53--78.
+doi:\href{https://doi.org/10.1007/BF02698687}{10.1007/BF02698687}.
 
 \bibitem{Kleiner2010}
 B.~Kleiner,
 A new proof of Gromov's theorem on groups of polynomial growth,
 \emph{Journal of the American Mathematical Society} \textbf{23} (2010), no.~3, 815--829.
+doi:\href{https://doi.org/10.1090/S0894-0347-09-00658-4}{10.1090/S0894-0347-09-00658-4}.
 
 \bibitem{Wolf1968}
 J.~A. Wolf,
 Growth of finitely generated solvable groups and curvature of Riemannian manifolds,
 \emph{Journal of Differential Geometry} \textbf{2} (1968), no.~4, 421--446.
+doi:\href{https://doi.org/10.4310/jdg/1214428658}{10.4310/jdg/1214428658}.
+
+\bibitem{Milnor1968}
+J.~Milnor,
+Growth of finitely generated solvable groups,
+\emph{Journal of Differential Geometry} \textbf{2} (1968), no.~4, 447--449.
+doi:\href{https://doi.org/10.4310/jdg/1214428659}{10.4310/jdg/1214428659}.
 
 \bibitem{Bass1972}
 H.~Bass,
 The degree of polynomial growth of finitely generated nilpotent groups,
 \emph{Proceedings of the London Mathematical Society} (3) \textbf{25} (1972), no.~4, 603--614.
+doi:\href{https://doi.org/10.1112/plms/s3-25.4.603}{10.1112/plms/s3-25.4.603}.
 
 \bibitem{Tits1972}
 J.~Tits,
 Free subgroups in linear groups,
 \emph{Journal of Algebra} \textbf{20} (1972), no.~2, 250--270.
-
-\bibitem{ShalomTao2010}
-Y.~Shalom and T.~Tao,
-A finitary version of Gromov's polynomial growth theorem,
-\emph{Geometric and Functional Analysis (GAFA)} \textbf{20} (2010), 1502--1547.
+doi:\href{https://doi.org/10.1016/0021-8693(72)90058-0}{10.1016/0021-8693(72)90058-0}.
 
 \bibitem{Lean4}
 L.~de Moura and S.~Ullrich,
 The Lean~4 theorem prover and programming language,
-in \emph{CADE-28}, Lecture Notes in Computer Science \textbf{12699}, Springer, 2021, pp.~625--635.
+in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699}, Springer, 2021, pp.~625--635.
+doi:\href{https://doi.org/10.1007/978-3-030-79876-5_37}{10.1007/978-3-030-79876-5\_37}.
 
 \bibitem{Mathlib}
 The mathlib Community,
-The Lean Mathematical Library,
-\emph{Proceedings of CPP 2020}, ACM, 2020, pp.~367--381.
+The Lean mathematical library,
+in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, pp.~367--381.
+doi:\href{https://doi.org/10.1145/3372885.3373824}{10.1145/3372885.3373824}.
 
 \end{thebibliography}
 

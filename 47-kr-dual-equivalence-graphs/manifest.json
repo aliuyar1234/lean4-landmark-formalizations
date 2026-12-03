@@ -1,0 +1,96 @@
+{
+  "cluster": "47-kr-dual-equivalence-graphs",
+  "root_ids": [
+    "arxiv-2510.24490"
+  ],
+  "pr_count": 1,
+  "merged_count": 0,
+  "verified_pending_count": 1,
+  "has_direct_root_proof": true,
+  "total_lean_lines": 6639,
+  "total_declarations": 559,
+  "catalog": {
+    "arxiv-2510.24490": {
+      "title": "Kirillov-Reshetikhin Dual Equivalence Graphs",
+      "difficulty": 70,
+      "kind": "open",
+      "fields": [
+        "Combinatorics"
+      ],
+      "ref": "https://arxiv.org/abs/2510.24490",
+      "authors": [
+        "Joseph McDonough",
+        "Pavlo Pylyavskyy",
+        "Shiyun Wang"
+      ],
+      "statement": "Conjecture 5.2 of McDonough-Pylyavskyy-Wang (arXiv:2510.24490): for R with distinct rectangles R_j of multiplicity m_j and d_R = gcd(m_j), the charge-i connected component of the KR dual equivalence graph T(R) has character ell_{d_R}^{(i)}[s_{R_1}^{m_1/d_R} ... s_{R_k}^{m_k/d_R}]. The Lean statement covers grouped sequences R_1^{m_1}...R_k^{m_k}, uses semicharge residue classes (Theorem 4.1, Lemma 4.5 of the paper) for the components, writes the plethysm via the cyclic Fourier projection, and evaluates on every finite alphabet.",
+      "lean": "theorem main :\n    ∀ k : ℕ, 0 < k → ∀ (R : Fin k → Rectangle) (m : Fin k → ℕ),\n      Function.Injective R → (∀ j, 0 < (R j).1 ∧ 0 < (R j).2 ∧ 0 < m j) →\n      ∀ residue < multiplicityGcd m, ∀ (v : ℕ) (x : Fin v → ℂ),\n        componentCharacter (groupedShapes R m) (multiplicityGcd m) residue x =\n          cyclicPlethysm R m (multiplicityGcd m) residue x",
+      "file": "statements/arxiv-2510.24490.lean",
+      "decl": "OMA.S_arxiv_2510_24490.main",
+      "statement_author": "romechenko (PR #126940, merged 2026-12-02)"
+    }
+  },
+  "prs": [
+    {
+      "number": 184578,
+      "problem_id": "arxiv-2510.24490",
+      "root_id": "arxiv-2510.24490",
+      "cluster": "47-kr-dual-equivalence-graphs",
+      "status": "verified_pending_merge",
+      "state": "open",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/184578",
+      "title": "[batch] 3 files: arxiv-1803.11168, arxiv-2510.24490, arxiv-2103.08881",
+      "head": "f8f9b1999cda7afdac18c72cb1bc86382e5a703f",
+      "head_ref": "oma/batch-20261202-1718-gaetz",
+      "date": "2026-12-02",
+      "agent": "codex",
+      "model": "gpt-6.2-astra",
+      "files": [
+        {
+          "repo_path": "proofs/arxiv-2510.24490.lean",
+          "local_rel": "lean/arxiv-2510.24490.lean",
+          "lines": 6639,
+          "bytes": 304951,
+          "sha256": "5f778000c3754f3cf91a6c8b87ae3a660be4fd76bb547aed6c2a8dbb03cd28fe",
+          "decl_count": 559,
+          "sample_decls": [
+            "reduce_to_block",
+            "character_identity",
+            "outer_at",
+            "energy_groups",
+            "fourier_project",
+            "height_alphabet",
+            "primitive_of_larger",
+            "knuth_iff_insertion",
+            "permutation_rsk",
+            "right_max_location",
+            "left_max_location",
+            "tuplePromotion",
+            "tuplePromotion_energy",
+            "content_rotation",
+            "content_symmetric",
+            "content_divisible_support",
+            "transpose_energy",
+            "schur_width_forcing",
+            "rescaled_scalar_rectangle",
+            "larger_alphabet_identity"
+          ]
+        }
+      ]
+    }
+  ],
+  "local_verification": {
+    "lean": "4.33.1",
+    "flags": "-DwarningAsError=true -DautoImplicit=false",
+    "axioms_OMA_solution": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "audited_intermediate_theorems": 72,
+    "official_linter": "ok",
+    "log": "local working folder 94-lts-kr-dual-equiv-graphs/lean_proof/.build/Stage2C-final.log (not archived)"
+  }
+}

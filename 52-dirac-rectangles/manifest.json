@@ -1,0 +1,79 @@
+{
+  "cluster": "52-dirac-rectangles",
+  "root_ids": [
+    "arxiv-2103.08881"
+  ],
+  "pr_count": 0,
+  "merged_count": 0,
+  "verified_pending_count": 0,
+  "open_unverified_count": 0,
+  "has_direct_root_proof": false,
+  "direct_root_proof_submitted": true,
+  "local_direct_root_proof": true,
+  "total_lean_lines": 6426,
+  "total_declarations": 698,
+  "catalog": {
+    "arxiv-2103.08881": {
+      "title": "Spectral optimisation of Dirac rectangles",
+      "kind": "open",
+      "difficulty": 70,
+      "fields": [
+        "Operator Theory"
+      ],
+      "authors": [
+        "Philippe Briet",
+        "David Krejcirik"
+      ],
+      "ref": "https://arxiv.org/abs/2103.08881",
+      "category": "research open (formalized here)",
+      "solution": null,
+      "lean": "theorem main : ∀ m : ℝ, 0 ≤ m →\n    (∀ a : ℝ, 0 < a → lowestEigenvalueSq m 1 1 ≤ lowestEigenvalueSq m a a⁻¹) ∧\n    (∀ a : ℝ, 0 < a → a < 2 → lowestEigenvalueSq m 1 1 ≤ lowestEigenvalueSq m a (2 - a))",
+      "file": "statements/arxiv-2103.08881.lean",
+      "upstream_commit": "9097e2f90e66d2f6244209cb1c07f7120d17ec53"
+    }
+  },
+  "prs": [
+    {
+      "number": 184578,
+      "problem_id": "arxiv-2103.08881",
+      "state": "open",
+      "head": "f8f9b1999cda7afdac18c72cb1bc86382e5a703f",
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/184578",
+      "note": "batch PR with arxiv-1803.11168 and arxiv-2510.24490; file byte-identical to lean/arxiv-2103.08881.lean"
+    }
+  ],
+  "files": [
+    {
+      "local_rel": "lean/arxiv-2103.08881.lean",
+      "intended_repo_path": "proofs/arxiv-2103.08881.lean",
+      "lines": 6426,
+      "bytes": 344696,
+      "sha256": "6996a1b4890e292f4e7c4d1b662dc491b54607c5de7a34a1df6bfd3bce38d374",
+      "decl_count": 698,
+      "theorem_count": 380,
+      "sample_decls": [
+        "DiracRectangle.lowest_swap",
+        "DiracRectangle.rayleigh_square_model",
+        "DiracRectangle.riccati_energy",
+        "DiracRectangle.concrete_frequencies",
+        "DiracRectangle.concrete_trials",
+        "DiracRectangle.high_character_bound",
+        "DiracRectangle.mixed_discriminant",
+        "DiracRectangle.near_of_high_character",
+        "DiracRectangle.far_comparison",
+        "DiracRectangle.elongated_comparison",
+        "DiracRectangle.area_implies_perimeter",
+        "DiracRectangle.green_of_clear_corners",
+        "DiracRectangle.clear_corner_green",
+        "DiracRectangle.rectangle_of_square_estimates",
+        "DiracRectangle.rectangle_of_clear_corner_green",
+        "OMA.solution"
+      ]
+    }
+  ],
+  "local_verification": "Submitted to Left to Solve in batch PR #184578 (no PR; LTS solution null on 2026-12-02). Local evidence for this exact file (sha256 6996a1b4...d38d374): olean/memory-check/verify-modules.log in the working folder (36 modules compiled with warnings as errors, kernel audit of 437 public declarations, OMA lint [], standalone compile 55.01 s, axioms [propext, Classical.choice, Quot.sound]); olean/memory-check/oma-verdict.json (local run of the Left to Solve checking script: verdict 'accepted', kernel accepted, axioms within propext/Classical.choice/Quot.sound); Linux aarch64 runs under 3 GiB and 6 GiB cgroup limits with the same axiom output. Independently re-compiled on 2026-12-02 with Lean 4.33.1, Mathlib 0df444a3 (formal-conjectures 9097e2f9), -DwarningAsError=true: exit 0, 37.8 s, axioms [propext, Classical.choice, Quot.sound]. Static scan: no sorry, admit, native_decide or axiom declarations; certificate trees are checked with decide +kernel. Not independently reviewed.",
+  "statement_credit": "Lean statement OMA.S_arxiv_2103_08881.main formalized by GitHub user romechenko (open-math-agents PR #128112, merged 2026-12-02; PR body: Agent codex, Model gpt-6).",
+  "agent": null,
+  "model": null,
+  "provenance_note": "Proof produced with AI coding agents operated by the author; agent and model not recorded in the local working folder 114-lts-dirac-rectangles. No adapted third-party Lean code is credited in the file."
+}

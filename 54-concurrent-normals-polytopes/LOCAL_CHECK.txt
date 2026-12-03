@@ -1,0 +1,31 @@
+Local re-check of the file submitted in Left to Solve PR #185210 (arxiv-2406.01773)
+Date: 2026-12-02. This is a local build only; it is not the Left to Solve checker and not an independent review.
+
+File: lean/arxiv-2406.01773.lean   (8,024 lines, 407,806 bytes)
+  SHA-1 (shasum)        27d7796e485a6477943bca10e79ffcc8e4e233e4
+  git blob              45abe9f047b60ab01be179bd482097cf0eec47d0
+  = blob of proofs/arxiv-2406.01773.lean at PR head 0e0a012b26088746b987aa62cea26a523118b6bc
+Statement: lean/S_arxiv_2406_01773.statement.lean
+  git blob              81bbcd582318897c6d65d53337565ed2a44c9e58
+  = blob of statements/arxiv-2406.01773.lean at the same head (added upstream by PR #93006)
+
+Environment: Lean 4.33.1; formal-conjectures checkout 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+(the upstreamCommit reported by the Left to Solve API), Mathlib 0df444a360eaa60ab8c11dca51a86af692955474.
+
+1. lean OMAStatements/S_arxiv_2406_01773.lean -o ...olean
+   -> exit 0; only message: "declaration uses `sorry`" at line 19 (the statement's own placeholder, expected)
+2. lean ProofCheck.lean -o ProofCheck.olean   (ProofCheck.lean = byte-identical copy of the submitted file)
+   -> exit 0, no errors, no warnings (wall time about 31 s)
+3. lean Audit.lean   (lean/Audit.lean)
+   theorem exactCheck : type_of% @OMA.S_arxiv_2406_01773.main := @OMA.solution
+   #print axioms OMA.solution
+   -> exit 0; 'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+4. Static scan of the file: no occurrences of sorry, admit, native_decide or axiom declarations.
+
+Not reproduced here: the open-math-agents static gate (tools/lint.py). The local open-math-agents
+checkout predates the merge of the statement file (PR #93006, 2026-11-30), so its catalog rejects the
+file as having no statement. The PR body reports {"ok": true, "errors": []} from that tool.
+
+Earlier evidence from the original working folder (not reproduced here):
+  indep_verify/ProofCheck.olean (13 MB) compiled from the byte-identical file at 20:13-20:14 CET on 2026-12-02,
+  a few minutes before the PR was opened; its compiler output and audit output were not saved.

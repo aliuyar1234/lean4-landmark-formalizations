@@ -1,0 +1,94 @@
+{
+  "cluster": "46-gaetz-dual-towers",
+  "root_ids": [
+    "arxiv-1803.11168"
+  ],
+  "pr_count": 1,
+  "merged_count": 0,
+  "open_count": 1,
+  "verified_pending_count": 0,
+  "has_direct_root_proof": true,
+  "total_lean_lines": 6771,
+  "total_declarations": 444,
+  "catalog": {
+    "arxiv-1803.11168": {
+      "title": "Dual graded graphs and Bratteli diagrams of towers of groups",
+      "difficulty": 70,
+      "kind": "open",
+      "category": "research open (formalized here)",
+      "fields": [
+        "Combinatorics"
+      ],
+      "ref": "https://arxiv.org/abs/1803.11168",
+      "authors": [
+        "Christian Gaetz"
+      ],
+      "statement_file": "statements/arxiv-1803.11168.lean",
+      "decl": "OMA.S_arxiv_1803_11168.main",
+      "lean": "theorem main :\n    ∀ (G : ℕ → Type) [∀ n, Group (G n)] [∀ n, Fintype (G n)]\n      (i : ∀ n, G n →* G (n + 1)) (r : ℕ),\n      Fintype.card (G 0) = 1 → (∀ n, Function.Injective (i n)) →\n      0 < r → IsDualTower i r →\n      (∃ (k : ℕ) (d : Fin k → ℕ)\n          (f : ∀ n, IrreducibleCharacter (G n) ≃ DiagramsAt k n),\n        (∀ j, 0 < d j) ∧\n        ∀ n χ ψ, branching (i n) χ ψ = diagramEdges d (f n χ) (f (n + 1) ψ)) ∧\n      Fintype.card (G 1) = r ∧\n      ∀ n, Nonempty (G n ≃* Wreath (G 1) n)",
+      "solution_on_lts": null
+    }
+  },
+  "prs": [
+    {
+      "number": 184578,
+      "problem_id": "arxiv-1803.11168",
+      "root_id": "arxiv-1803.11168",
+      "cluster": "46-gaetz-dual-towers",
+      "state": "OPEN",
+      "status": "open (submitted to Left to Solve, not yet verified)",
+      "title": "[batch] 3 files: arxiv-1803.11168, arxiv-2510.24490, arxiv-2103.08881",
+      "head": "f8f9b1999cda7afdac18c72cb1bc86382e5a703f",
+      "head_checked_at": "2026-12-02T21:19Z",
+      "head_ref": "oma/batch-20261202-1718-gaetz",
+      "is_direct_root": true,
+      "is_reduction": false,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/184578",
+      "date": "2026-12-02",
+      "other_files_in_pr": [
+        "proofs/arxiv-2510.24490.lean",
+        "proofs/arxiv-2103.08881.lean"
+      ],
+      "pr_body_agent": "codex",
+      "pr_body_model": "gpt-6.2-astra",
+      "files": [
+        {
+          "repo_path": "proofs/arxiv-1803.11168.lean",
+          "local_rel": "lean/arxiv-1803.11168.lean",
+          "git_blob": "922e70279ac416603baf9c96ef35d600129edd7a",
+          "sha256": "4647fce0a7d0b54790e8289d1b4f4fe02c319f74fa6d38e8b07e6dbb34513393",
+          "bytes": 315226,
+          "lines": 6771,
+          "decl_count": 444,
+          "sample_decls": [
+            "induce_one",
+            "fixed_succ",
+            "tower_order",
+            "moved_succ",
+            "count_minimal",
+            "suppGraph",
+            "graph_bound",
+            "large_rank",
+            "high_components",
+            "first_block",
+            "tower_full_on",
+            "lifts_all_pairs",
+            "standard_of_two_le",
+            "standard_of_one",
+            "glue_choices",
+            "tower_classification",
+            "symmetric_branching",
+            "wreathYoung_edges",
+            "standard_wreath_branching",
+            "of_standard_branching"
+          ]
+        }
+      ]
+    }
+  ],
+  "local_verification": {
+    "status": "checked by a local Lean build; Left to Solve status is tracked at https://aliuyar.dev/math/gaetz-dual-towers-lean4/",
+    "lean": "4.33.1",
+    "evidence": "local (unpublished) working folder 96-lts-gaetz-dual-towers, olean/verification/final-run.log: 89 modules compiled, 443 declarations axiom-audited, OMA lint errors [], OMA.solution axioms [propext, Classical.choice, Quot.sound]; statement module byte-identical to upstream statements/arxiv-1803.11168.lean"
+  }
+}

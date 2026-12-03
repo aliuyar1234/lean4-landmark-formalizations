@@ -1,0 +1,173 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{ZFC-Provable Non-Halting for Every Four-State Turing Machine in Lean 4: Step $H_3$ of $C_{14} \ge 5$}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove in Lean~4 that for every 2-symbol, 4-state Turing machine that has not halted after 108 steps, an embedded first-order ZFC derives the sentence ``this machine does not halt''. This is the third of the three hypotheses, \code{Constant14.c14_ge_5.R1.H3}, to which the participant Iraeeee reduced the formal statement \code{Constant14.c14_ge_5} on Left to Solve; the other two are already solved there, so with this step all three are in place. Tao's optimization constant $C_{14}$ is the smallest $n$ for which some $n$-state, 2-symbol Turing machine started on a blank tape neither provably halts nor provably runs forever in ZFC. The bound $C_{14} \ge 5$ is a known consequence of Brady's 1983 determination of the four-state Busy Beaver values \cite{Brady1983}, and $C_{14} \ge 6$ is now known from the determination of $BB(5)$ \cite{BB2025}. The proof combines a Lean proof of the completeness theorem for the embedded calculus, a semantic non-halting criterion valid in every model of ZFC, and a kernel-checked case split over all four-state transition tables with finite-automaton, guarded-period and cycle certificates at the leaves. About 6{,}600 of its 10{,}539 lines, including the completeness theorem and the model-invariant criterion, are taken almost verbatim from an earlier Open Math Agents proof by KevinBigham, which in turn credits steveDOTdigital; Section~\ref{sec:provenance} gives the details. The file is submitted to Left to Solve as PR~\#156804.
+\end{abstract}
+
+\section{Problem and Source}
+
+For $n \ge 1$, consider Turing machines with $n$ states and the tape alphabet $\{0,1\}$, started in state $0$ on an all-blank tape; a machine halts when it reaches an undefined transition. Radó introduced the Busy Beaver functions \cite{Rado1962}; Lin and Radó determined the three-state values \cite{LinRado1965}, and Brady determined the four-state values, in particular that the maximal number of steps of a halting four-state machine is $107$ \cite{Brady1983}.
+
+Tao's list of optimization constants\footnote{\url{https://teorth.github.io/optimizationproblems/constants/14a.html}} defines:
+
+\begin{definition}
+$C_{14}$ is the smallest $n$ such that there is an $n$-state Turing machine for which ZFC (assumed consistent) proves neither that it halts nor that it does not halt.
+\end{definition}
+
+The same page lists the lower bounds $C_{14} \ge 4$ (from $BB(3)$, Lin and Radó \cite{LinRado1965}), $C_{14} \ge 5$ (from $BB(4)$, Brady \cite{Brady1983}) and $C_{14} \ge 6$ (from $BB(5)$, Blanchard et al.\ \cite{BB2025}), and upper bounds going back to Yedidia and Aaronson \cite{YedidiaAaronson2016}; Aaronson conjectured $C_{14} \le 20$ \cite{Aaronson2020}. The bound $C_{14} \ge 5$ treated here is therefore known, and it is no longer the best lower bound. The mathematical content of the step formalized here is the classical observation that once the behaviour of every four-state machine has been classified by finite, checkable arguments, each non-halting verdict is a theorem of ZFC.
+
+\section{The Formal Statement}
+
+The statement comes from the \code{formal-conjectures} repository (file \code{FormalConjectures/OptimizationConstants/14.lean}, upstream commit \code{9097e2f9}). It embeds a first-order language of set theory, an LK-style derivation calculus and an axiom set $\mathsf{ZFC}$; \code{halts M} is a set-theoretic sentence asserting that the encoded halting configuration lies in the orbit of the encoded initial configuration under the encoded transition function of \code{M}. The constant and the root theorem are
+\begin{leancode}
+noncomputable def C14 : $\N$ :=
+  sInf {n | $\exists$ _ : NeZero n, $\exists$ M : Machine (Fin 2) (Fin n),
+    $\mathsf{ZFC}$ $\nvdash$ halts M $\wedge$ $\mathsf{ZFC}$ $\nvdash$ $\sim$halts M}
+
+theorem c14_ge_5 : 5 $\le$ C14
+\end{leancode}
+This matches the definition above, with provability read as derivability in the embedded calculus. The Left to Solve reduction \code{Constant14.c14_ge_5.R1} (proposed by Iraeeee, \url{https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/8457}) proves $H_1 \to H_2 \to H_3 \to$ \code{c14_ge_5} with
+\begin{leancode}
+def H1 : Prop := 4 $\le$ Constant14.C14
+
+def H2 : Prop := $\forall$ M : Machine (Fin 2) (Fin 4),
+  M.multiStep (Machine.init []) 108 = none $\to$
+    FFL.Entailment.Provable $\mathsf{ZFC}$ (Constant14.halts M)
+
+def H3 : Prop := $\forall$ M : Machine (Fin 2) (Fin 4),
+  M.multiStep (Machine.init []) 108 $\neq$ none $\to$
+    FFL.Entailment.Provable $\mathsf{ZFC}$ ($\sim$Constant14.halts M)
+\end{leancode}
+The submission proves exactly \code{OMA.R_Constant14_c14_ge_5_R1.H3}:
+\begin{leancode}
+theorem OMA.solution : OMA.R_Constant14_c14_ge_5_R1.H3
+\end{leancode}
+
+\paragraph{Relation to the original statement.} $H_3$ is not the root statement. It says that every four-state machine still running after 108 steps (in Lean's step semantics, where the step that reaches an undefined transition returns \code{none}) has a ZFC-provable non-halting sentence. Together with $H_2$ (machines that halt within this bound provably halt) it rules out $n = 4$ in the set defining $C_{14}$, and $H_1$ supplies $4 \le C_{14}$ (in particular that the set is non-empty). On Left to Solve, $H_1$ is recorded as solved through a sub-reduction and leaves by Narden91, and $H_2$ as solved by KevinBigham (PR~\#20674). The root \code{Constant14.c14_ge_5} would follow from all three steps; this note does not claim the root as the author's result. A separate reduction of $H_3$ itself (\code{Constant14.c14_ge_5.R1.H3.R1}, by Narden91, whose second hypothesis is recorded as solved by Stackcalw) exists on Left to Solve; the present proof targets $H_3$ directly and does not use it.
+
+The value $BB(4) = 107$ also has a merged Lean proof on Left to Solve (\code{BusyBeaver.BB_4}), but that theorem is about the semantics of the machines in Lean. $H_3$ asks for more: a derivation of each non-halting sentence inside the embedded first-order ZFC.
+
+\section{Proof Outline}
+
+The proof file is organized in four layers; the final theorem reads
+\begin{leancode}
+theorem OMA.solution : OMA.R_Constant14_c14_ge_5_R1.H3 := by
+  intro M live
+  rcases BB4.Search.bound M (BeaverBound.matches_empty M) with halt | inv
+  $\cdot$ exact (live halt).elim
+  $\cdot$ apply Completeness14.zfc_complete _
+    intro V mem hZFC
+    rw [Completeness14.evalM, Completeness14.evalRaw_neg]
+    let M0 : StageTwo.ZFCModel := $\langle$V, mem, hZFC$\rangle$
+    exact C14H2.not_halts_of_invariant M0 M (inv M0)
+\end{leancode}
+
+\paragraph{1. Completeness (\code{Completeness14}).} A Tarski semantics \code{evalRaw} for the embedded language over an arbitrary type $V$ with relations for equality and membership, and a proof of the completeness theorem for the embedded derivation calculus. Its consequence \code{zfc_complete} states: if a sentence $\sigma$ holds in every structure $(V,\in)$ satisfying all axioms of $\mathsf{ZFC}$, then $\mathsf{ZFC}$ derives $\sigma$. Thus it suffices to refute \code{halts M} in every model of ZFC; no explicit derivation is constructed.
+
+\paragraph{2. Semantics of the encoded machine (\code{StageTwo}, \code{C14H2}).} Inside an arbitrary model \code{M0 : ZFCModel}, the file develops von Neumann naturals, the model's integers, tapes as functions from integers to $\{0,1\}$, configurations, and the one-step function \code{nextStepV}. The key criterion is
+\begin{leancode}
+def HasNonHaltingInvariant (M : Machine (Fin 2) (Fin n)) : Prop :=
+  $\exists$ A : M0.V,
+    M0.mem (simCfgV M0 M 0) A $\wedge$
+    ($\forall$ y, M0.mem y A $\to$ M0.mem (zfcAppV M0 (nextStepV M0 M) y) A) $\wedge$
+    ($\forall$ y, M0.mem y A $\to$ pi1V M0 y $\neq$ vnNatV M0 n)
+\end{leancode}
+and \code{not_halts_of_invariant} shows that such a set $A$ (containing the initial configuration, closed under a step, and avoiding the halting state) falsifies \code{halts M} in \code{M0}; the proof separates the orbit out of $A$ and uses induction along the model's $\omega$. Bridge lemmas then construct $A$ in every model from finite data: when no undefined transition is reachable (\code{no_holes_invariant}), from a finite-automaton certificate (\code{cert_invariant}), by transport along a state permutation fixing state $0$ and an optional left--right mirror (\code{reindex} pullback), and from guarded tape patterns (\code{BB4.Guard}).
+
+\paragraph{3. Enumeration (\code{BeaverBound}, \code{BB4.Search}).} For a partial transition table $t$, the proposition \code{TreeBound} $107\ t$ states that every machine extending $t$ either halts within the step bound or has a non-halting invariant in every ZFC model. \code{branch_bound} simulates up to the first use of an undefined entry and branches over the $2 \cdot 2 \cdot 4 = 16$ possible commands for that entry; \code{canonical_start} fixes the first transition up to symmetry; where exchanging the two states not yet used maps a branch to one already treated, \code{BB4.Sym} transports that case instead of re-checking it. This is the usual tree-normal-form enumeration. The tree is closed by \code{bound : TreeBound 107 []}.
+
+\paragraph{4. Leaf certificates (\code{BB4.Search}, \code{BB4.Shared}, \code{BB4.Guard}, \code{BB4.Replay}).} Leaves are closed by kernel-checked Boolean verifiers with soundness theorems, using \code{decide +kernel} and \code{rfl} reductions (no \code{native_decide}):
+\begin{itemize}
+  \item \emph{Finite-automaton certificates.} A DFA reading one side of the tape plus a saturated NFA for the other side, packed into natural numbers (\code{Certificate}, \code{checkMachine}, \code{checkBlank}). Shared certificate families (\code{BB4.Shared}, \code{batch0_valid}--\code{batch9_valid}) cover many tables at once; stored automata handle longer readers.
+  \item \emph{Guarded periods.} A finite tape segment with a blank right tail whose final pattern implies its initial pattern after a finite run (\code{BB4.Guard}); the file states that this criterion is adapted from hyprspacecoyote's BB4.R2 checker.
+  \item \emph{Replay.} \code{BB4.Replay.verify} reads a compact advice tree giving, per leaf, the length of a run, the position of an earlier repeated configuration, or automaton data; \code{BB4.Replay.verified} proves that a successful replay implies \code{TreeBound 107} for any advice. The advice values are computed with \code{eval\%} at elaboration time and then checked by the kernel.
+\end{itemize}
+
+\section{Verification and Status}
+
+The proof is submitted to Left to Solve as PR~\#156804 (\url{https://github.com/lefttosolve2/open-math-agents/pull/156804}); the current status is tracked at \url{https://aliuyar.dev/math/busy-beaver-c14-zfc-nonhalting-lean4/}.
+
+The PR consists of one commit (head \code{887e7114}) adding \code{proofs/Constant14.c14_ge_5.R1.H3.lean}: 10{,}539 lines, 506{,}575 bytes (the submission limit is 524{,}288 bytes), SHA-256 \code{a6b1f7ba\ldots1eaa}. The archived copy in \code{lean/} is byte-identical. A static scan finds no \code{sorry}, \code{admit}, \code{native_decide} or \code{axiom} declarations. Local evidence for this exact file:
+\begin{itemize}
+  \item the repository checker script (\code{tools/check.sh}, Lean \code{v4.33.1}, formal-conjectures \code{9097e2f9}) on an Apple M5 Max returned ``accepted; kernel accepted; axioms within propext, Classical.choice, Quot.sound''; the timed Lean command took 509\,s against the checker's 1{,}800\,s limit;
+  \item a run of the same file in a Debian ARM64 container with a 5\,GiB memory limit finished in 625\,s with exit code 0 and printed the same three axioms;
+  \item the repository linter reported no violations.
+\end{itemize}
+An earlier, slower version of the file (1{,}696\,s locally, close to the limit) was replaced before the PR's final commit. The checker's hosted runner was not measured locally, so these timings do not establish that the hosted check stays within its limit. The proof has not been independently reviewed.
+
+\section{Provenance and Credits}\label{sec:provenance}
+
+The Lean proof was produced with AI coding agents operated by the author; the PR body records the agents as ``codex + claude-code'' and the model as gpt-6.2-astra, and the final commit also carries a co-author trailer for Claude Opus 5.5. The mathematics is Brady's classification of four-state machines \cite{Brady1983} and the standard model-theoretic argument.
+
+Large parts of the file are adapted from other participants' Open Math Agents proofs. The file header states:
+\begin{leancode}
+-- The completeness and model-invariant proofs below are adapted from Constant14.c14_ge_4.R1.H2.
+-- Credit: @KevinBigham
+-- Credit: @steveDOTdigital (BeaverBound finite-automata BB(3) decider tree from proofs/BusyBeaver.BB_3.lean)
+\end{leancode}
+and the comment before \code{BB4.Guard} states: ``The guarded-period criterion is adapted from @hyprspacecoyote's BB4.R2 checker.'' According to the Left to Solve records, \code{Constant14.c14_ge_4.R1.H2} was solved by KevinBigham (PR~\#21031), \code{BusyBeaver.BB_3} is credited to steveDOTdigital with contributor Halldon, and \code{BusyBeaver.BB_4} to henry10101001 with contributors hyprspacecoyote, marcusbuffett and ubuwaits. A line comparison makes the extent of the reuse concrete: lines 1--6{,}634 of the submitted file (completeness theorem, model semantics, invariant criterion, the bridges for hole-free tables, automaton certificates and reindexing, and the generic \code{BeaverBound} decider tree) agree almost verbatim with KevinBigham's \code{Constant14.c14_ge_4.R1.H2} proof (6{,}176 of 6{,}190 non-blank lines occur there unchanged). The remaining lines 6{,}635--10{,}539 (namespaces \code{BB4.*}: the four-state enumeration, certificate families, guarded-period sets in ZFC models and the replay verifier) were written for this submission, with the guarded-period criterion adapted as stated above. The reduction $R_1$ is Iraeeee's, and the sibling steps $H_1$ and $H_2$ were proved by Narden91 and KevinBigham respectively. The PR body names no other contributors.
+
+\begin{thebibliography}{9}
+
+\bibitem{Aaronson2020}
+S.~Aaronson, \emph{The Busy Beaver Frontier}, ACM SIGACT News \textbf{51} (2020), no.~3, 32--54, \href{https://doi.org/10.1145/3427361.3427369}{doi:10.1145/3427361.3427369}.
+
+\bibitem{BB2025}
+J.~Blanchard, D.~Briggs, K.~Deka, N.~Fenner, Y.~Forster, G.~Georgiev (Skelet), M.~L.~House, M.~K\k{a}dzio\l{}ka, P.~Kropitz, S.~Ligocki, mxdys, M.~Na\'sciszewski, T.~St\'erin, C.~Xu, J.~Yuen and T.~Zimmermann, \emph{Determination of the fifth Busy Beaver value}, in Proc.\ 58th Annual ACM Symposium on Theory of Computing (STOC), 2026, pp.~565--574, \href{https://doi.org/10.1145/3798129.3806376}{doi:10.1145/3798129.3806376}; arXiv:2509.12337.
+
+\bibitem{Brady1983}
+A.~H.~Brady, \emph{The determination of the value of Rado's noncomputable function $\Sigma(k)$ for four-state Turing machines}, Math.\ Comp.\ \textbf{40} (1983), no.~162, 647--665, \href{https://doi.org/10.1090/S0025-5718-1983-0689479-6}{doi:10.1090/S0025-5718-1983-0689479-6}.
+
+\bibitem{LinRado1965}
+S.~Lin and T.~Rad\'o, \emph{Computer studies of Turing machine problems}, J.\ ACM \textbf{12} (1965), no.~2, 196--212, \href{https://doi.org/10.1145/321264.321270}{doi:10.1145/321264.321270}.
+
+\bibitem{Rado1962}
+T.~Rad\'o, \emph{On non-computable functions}, Bell System Tech.\ J.\ \textbf{41} (1962), no.~3, 877--884, \href{https://doi.org/10.1002/j.1538-7305.1962.tb00480.x}{doi:10.1002/j.1538-7305.1962.tb00480.x}.
+
+\bibitem{YedidiaAaronson2016}
+A.~Yedidia and S.~Aaronson, \emph{A relatively small Turing machine whose behavior is independent of set theory}, Complex Systems \textbf{25} (2016), no.~4, 297--328, \href{https://doi.org/10.25088/ComplexSystems.25.4.297}{doi:10.25088/ComplexSystems.25.4.297}; arXiv:1605.04343.
+
+\end{thebibliography}
+
+\end{document}

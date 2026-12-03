@@ -31,37 +31,43 @@
   \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
 }{}
 
-\title{\textbf{Machine-Checked Formalization of the Exact Extremal Number for Erd\H{o}s Problem 643 in Lean 4}}
+\title{\textbf{The Exact Tur\'an Number for Generalized 4-Cycles, $t \ge 4$ (Erd\H{o}s Problem 643): A Complete Lean 4 Proof}}
 \author{Ali Uyar\\
 \small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
-\date{November 2026}
+\date{November 2026\\ \small Revised December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We present a complete, machine-checked Lean~4 formalization of the exact hypergraph Tur\'an theorem of Hao Huang, Jie Ma, and Tianchi Yang (2026) resolving Erd\H{o}s Problem~643 for all uniformities $t \ge 4$ and sufficiently large $n$. A $t$-uniform hypergraph $\mathcal{H}$ avoids repeated disjoint unions (generalized $4$-cycles) if there are no four distinct edges $A, B, C, D \in \mathcal{H}$ satisfying $A \cup B = C \cup D$ and $A \cap B = C \cap D = \emptyset$. Huang, Ma, and Yang proved that for every fixed $t \ge 4$ and all sufficiently large $n$, the maximum number of edges in such a hypergraph on $n$ vertices is exactly $\binom{n-1}{t-1} + \lfloor (n-1)/t \rfloor$, confirming F\"uredi's extremal construction consisting of a full star plus a maximum matching off the center. Our Lean~4 formalization directly proves \code{Erdos643.erdos_643.variants.exact_t_ge_four} from \code{FormalConjectures} in 10{,}911 lines and 418 cataloged declarations (merged as Open Math Agents PR~\#37257), with zero \code{sorry}, zero \code{native_decide}, and only the standard Lean~4 kernel axioms \code{[propext, Classical.choice, Quot.sound]}. This companion report details the mathematical background, the modular Lean~4 architecture integrating local starification, deletion-lemma alignment, path-based deficit bounds, and off-star incidence counting, and the verification audit.
+We give a complete Lean~4 \cite{Lean4} proof of the theorem of Hao Huang, Jie Ma, and Tianchi Yang \cite{HMY2026} that settles F\"uredi's 1984 conjecture \cite{Furedi1984}: for every fixed $t \ge 4$ and all sufficiently large $n$, the maximum number of edges in a $t$-uniform hypergraph on $n$ vertices without a generalized $4$-cycle (four distinct edges $A, B, C, D$ with $A \cup B = C \cup D$ and $A \cap B = C \cap D = \emptyset$) is exactly $\binom{n-1}{t-1} + \lfloor (n-1)/t \rfloor$. A single 10{,}911-line file with 488 declarations and no \code{sorry} proves the \code{FormalConjectures} statement \code{Erdos643.erdos_643.variants.exact_t_ge_four} directly: it constructs F\"uredi's star-plus-matching extremal family and proves the matching upper bound by local starification, deletion-lemma alignment of star centers, an $n \log n$ bound on the star deficit, and exact off-star incidence counting. The file was accepted by the Left to Solve Lean checker (Open Math Agents PR~\#37257, merged 2026-11-28), and Left to Solve credits the root to the author. It integrates Apache-2.0 components by \code{@justusklocke-cloud} and \code{@peyton-thalman} into one direct proof (Section~\ref{sec:prov}). The formalized statement is the extremal-number equality for $t \ge 4$; the case $t = 3$ and the classification and stability theorems of \cite{HMY2026} lie outside it.
 \end{abstract}
 
 \section{Mathematical Background and Formalized Statement}
 
 \subsection{Generalized 4-Cycles in Uniform Hypergraphs}
-A central theme in extremal set theory, originating with Erd\H{o}s and F\"uredi (Erd\H{o}s Problem~643), asks for the maximum number of edges in a $t$-uniform hypergraph $\mathcal{H} \subseteq \binom{[n]}{t}$ containing no four distinct edges $A, B, C, D$ such that
+Erd\H{o}s posed in 1977 the problem (Erd\H{o}s Problem~643, \url{https://www.erdosproblems.com/643}) of determining the maximum number of edges in a $t$-uniform hypergraph $\mathcal{H} \subseteq \binom{[n]}{t}$ containing no four distinct edges $A, B, C, D$ such that
 \[
 A \cup B = C \cup D \qquad \text{and} \qquad A \cap B = C \cap D = \emptyset.
 \]
-Such a four-edge configuration is called a \emph{repeated disjoint union} (or a \emph{generalized $4$-cycle} of disjoint pairs, also known as a non-trivial Sidon relation among disjoint $t$-sets).
+Such a four-edge configuration is called a \emph{repeated disjoint union} (or a \emph{generalized $4$-cycle}). The erdosproblems.com formulation uses the forcing threshold $f(n;t)$, which is one more than this maximum, and asks in particular whether $f(n;t) = (1+o(1))\binom{n}{t-1}$ for $t \ge 3$.
 
-F\"uredi \cite{Furedi1984} observed a natural extremal construction for every $t \ge 3$: fix a center vertex $v \in [n]$, take the complete $t$-uniform star of all $\binom{n-1}{t-1}$ edges containing $v$, and add a maximum matching of $\lfloor (n-1)/t \rfloor$ pairwise disjoint $t$-edges inside $[n] \setminus \{v\}$. Any two disjoint edges in this family include at most one edge containing $v$, and two disjoint off-star edges determine their union uniquely because the off-star edges are pairwise disjoint. Thus this family avoids repeated disjoint unions and achieves size $\binom{n-1}{t-1} + \lfloor (n-1)/t \rfloor$.
+F\"uredi \cite{Furedi1984} gave a natural construction for every $t \ge 3$: fix a center vertex $v \in [n]$, take the complete $t$-uniform star of all $\binom{n-1}{t-1}$ edges containing $v$, and add a maximum matching of $\lfloor (n-1)/t \rfloor$ pairwise disjoint $t$-edges inside $[n] \setminus \{v\}$. Two disjoint edges of this family contain at most one edge through $v$, and two disjoint off-star edges determine their union uniquely because the off-star edges are pairwise disjoint. Thus this family avoids repeated disjoint unions and has $\binom{n-1}{t-1} + \lfloor (n-1)/t \rfloor$ edges.
 
-While the asymptotic behavior $\binom{n-1}{t-1} + O(n^{t-2})$ was studied by F\"uredi \cite{Furedi1984} and Pikhurko--Verstra\"ete \cite{PikhurkoVerstraete2009}, determining the exact extremal number remained open for decades. In 2026, Hao Huang, Jie Ma, and Tianchi Yang \cite{HMY2026} resolved the problem completely for all $t \ge 4$ and large $n$.
+In the notation of the forcing threshold, F\"uredi \cite{Furedi1984} proved
+\[
+\binom{n-1}{t-1} + \left\lfloor \frac{n-1}{t} \right\rfloor \le f(n;t) < \frac{7}{2}\binom{n}{t-1}
+\]
+and conjectured that the lower bound is sharp for $t \ge 4$ (he also showed $f(n;3) > \binom{n}{2}$ for infinitely many $n$). Pikhurko and Verstra\"ete \cite{PikhurkoVerstraete2009} proved $\limsup_{n \to \infty} f(n;t)/\binom{n}{t-1} \le \min(7/4,\, 1 + 2/\sqrt{t})$ for all $t \ge 3$. In 2026, Huang, Ma, and Yang \cite{HMY2026} proved F\"uredi's conjecture for every fixed $t \ge 4$ and all sufficiently large $n$, and also determined all extremal hypergraphs and proved a stability theorem confirming a conjecture of Mubayi (see \cite{HMY2026}).
 
-\begin{theorem}[Huang--Ma--Yang {\cite[Theorem~1.2]{HMY2026}}]
+\begin{theorem}[Huang--Ma--Yang {\cite[Theorem~1.2]{HMY2026}}, extremal-number part]
 For every integer $t \ge 4$, there exists $n_0(t)$ such that for all $n \ge n_0(t)$, the maximum number of edges in a $t$-uniform hypergraph on $n$ vertices without a repeated disjoint union is
 \[
 \operatorname{ex}_t(n, \text{repeated disjoint union}) = \binom{n-1}{t-1} + \left\lfloor \frac{n-1}{t} \right\rfloor.
 \]
 \end{theorem}
+
+The remaining case $t = 3$ is treated in a later preprint of Zhang \cite{Zhang2026}, which states that it settles the $3$-uniform case of the conjecture; that work is not part of this formalization, and at the time of writing erdosproblems.com lists Problem~643 as open.
 
 \subsection{Formalized Target Statement}
 In \code{FormalConjectures/ErdosProblems/643.lean}, the extremal number is expressed using \code{Hypergraph.extremalNumber} and the predicate \code{HasRepeatedDisjointUnion}. The target theorem is:
@@ -71,88 +77,90 @@ theorem erdos_643.variants.exact_t_ge_four :
       Hypergraph.extremalNumber n t (fun H $\mapsto$ $\neg$ H.HasRepeatedDisjointUnion) =
         (n - 1).choose (t - 1) + (n - 1) / t
 \end{leancode}
-Our formalization proves this exact statement directly via \code{OMA.solution}, assembling an exact stability-to-extremal pipeline with zero \code{sorry} and zero unproved hypotheses.
+This is exactly the extremal-number equality of \cite[Theorem~1.2]{HMY2026} (fixed $t \ge 4$, eventually in $n$). The proof file proves it directly; its final theorem \code{OMA.solution} has exactly the type of \code{Erdos643.erdos_643.variants.exact_t_ge_four}, with no \code{sorry} and no unproved hypotheses.
 
-\section{Formalization Architecture and Proof Engineering}
+\section{Formalization Architecture}
 
-The proof file \code{Erdos643.erdos_643.variants.exact_t_ge_four.lean} organizes the 10{,}911 lines of Lean~4 code around a hierarchical decomposition (Table~\ref{tab:arch-10}): an outer exactness theorem (\code{OMA.Exact.main}) fed by a coarse stability theorem (\code{OMA.Stability.stability_of_star_size}), a small star-deficit theorem (\code{OMA.smallDeficit}), and an off-star incidence bound (\code{OMA.offStar}).
+The proof file \code{Erdos643.erdos_643.variants.exact_t_ge_four.lean} (10{,}911 lines, built on \code{Mathlib} \cite{Mathlib}) is organized around a hierarchical decomposition (Table~\ref{tab:arch-10}): an outer exactness theorem (\code{OMA.Exact.main}) fed by a coarse stability theorem (\code{OMA.Stability.stability_of_star_size}), a small star-deficit theorem (\code{OMA.smallDeficit}), and an off-star incidence bound (\code{OMA.offStar}). The authorship of each component is recorded in Section~\ref{sec:prov}.
 
 \begin{table}[ht]
 \centering
-\caption{Modular proof architecture in \code{Erdos643.erdos_643.variants.exact_t_ge_four.lean}.}
+\caption{Proof architecture in \code{Erdos643.erdos_643.variants.exact_t_ge_four.lean}.}
 \label{tab:arch-10}
 \begin{tabular}{@{} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{5.4cm} >{\raggedright\arraybackslash}p{6.0cm} @{}}
 \toprule
 Module & Key Lean Declarations & Mathematical Role \\
 \midrule
 Exactness \& Lower Bound & \code{starPlusBlocksLower}, \code{OMA.Exact.main}, \code{correction_le_deficit} & F\"uredi construction and reduction of exactness to \code{H1}, \code{H2}, \code{H3} \\
-Local Starification & \code{CN_intersecting}, \code{card_CN_le}, \code{OMA.localStars} & Deletes $o(n^{t-1})$ edges so every $(t-2)$-link is locally a star \\
+Local Starification & \code{CN_intersecting}, \code{card_CN_le}, \code{OMA.localStars} & Deletes an $\varepsilon$-fraction of edges so that the common link of every vertex pair is a star \\
 Deletion \& Alignment & \code{OMA_DL.exchange}, \code{mono_K2t}, \code{block_cluster}, \code{OMA.alignedStars} & $\beta$-triangle cleaning and permutation averaging to align star centers \\
-Deficit Collapse & \code{missingLinks}, \code{ordered_paths_card_le}, \code{deficit_le_n_log_n}, \code{OMA.smallDeficit} & Competing path counts collapse star deficit from $\delta \binom{n-1}{t-1}$ to $O(n \log n)$ \\
-Off-Star Counting & \code{intersection_card_le_two}, \code{off_star_incidence_lower}, \code{OMA.offStar} & Sharp incidence upper/lower bounds yield $t|F_{\bar{v}}| \le m + (n-1) + 2k(k+1)$ \\
+Deficit Collapse & \code{missingLinks}, \code{ordered_paths_card_le}, \code{deficit_le_n_log_n}, \code{OMA.smallDeficit} & Competing path counts bound the star deficit by $n \log n$ \\
+Off-Star Counting & \code{intersection_card_le_two}, \code{off_star_incidence_lower}, \code{OMA.offStar} & Incidence upper/lower bounds yield $t|F_{\bar{v}}| \le m + (n-1) + 2k(k+1)$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Exactness Framework and Lower Bound}
 \begin{itemize}
-  \item \textbf{F\"uredi lower bound (\code{star_union_matching_free}, \code{starPlusBlocksLower}):} We explicitly construct the star centered at vertex $0 \in \operatorname{Fin} n$ unioned with $\lfloor (n-1)/t \rfloor$ disjoint contiguous $t$-blocks on the remaining vertices, verify that no four distinct edges form a repeated disjoint union (\code{star_union_matching_free}), and conclude the lower bound in \code{starPlusBlocksLower}.
-  \item \textbf{Three-pillar exactness (\code{OMA.Exact.main}):} Setting $s = \binom{n-1}{t-1}$, $m = s - d_{\mathcal{F}}(v)$ for the star deficit at a high-degree vertex $v$, $c = 4 t^{2t}$, and $k = \lfloor c m / n \rfloor$, the theorem \code{Exact.main} establishes the upper bound $|\mathcal{F}| \le s + \lfloor (n-1)/t \rfloor$ from three interfaces:
+  \item \textbf{F\"uredi lower bound (\code{star_union_matching_free}, \code{starPlusBlocksLower}):} The file constructs the star centered at a fixed vertex of $\operatorname{Fin} n$ together with $\lfloor (n-1)/t \rfloor$ disjoint contiguous $t$-blocks on the remaining vertices, verifies that no four distinct edges form a repeated disjoint union (\code{star_union_matching_free}), and concludes the lower bound in \code{starPlusBlocksLower}.
+  \item \textbf{Three-part exactness (\code{OMA.Exact.main}):} Setting $s = \binom{n-1}{t-1}$, $m = s - d_{\mathcal{F}}(v)$ for the star deficit at a vertex $v$, $c = 4 t^{2t}$, and $k = \lfloor c m / n \rfloor$, the theorem \code{Exact.main} derives the upper bound $|\mathcal{F}| \le s + \lfloor (n-1)/t \rfloor$ from three hypotheses:
   \begin{enumerate}
-    \item \code{Exact.H1} (coarse star stability): any avoiding $t$-graph with $|\mathcal{F}| \ge s + \lfloor (n-1)/t \rfloor$ has a vertex $v$ with deficit $m \le \delta s$ for arbitrarily small $\delta > 0$.
-    \item \code{Exact.H2} (quadratic deficit tightening): once $m \le \delta s$, the deficit automatically collapses to $4 c^2 m \le n^2$.
+    \item \code{Exact.H1} (coarse star stability): for every $\delta > 0$ and large $n$, any avoiding $t$-graph with $|\mathcal{F}| \ge s + \lfloor (n-1)/t \rfloor$ has a vertex $v$ with deficit $m \le \delta s$.
+    \item \code{Exact.H2} (deficit tightening): there is $\delta > 0$ such that, for large $n$, $m \le \delta s$ implies $4 c^2 m \le n^2$.
     \item \code{Exact.H3} (off-star bound): whenever $4 c^2 m \le n^2$, the number of edges not containing $v$ obeys
     \[
     t \cdot |\{E \in \mathcal{F} : v \notin E\}| \le m + (n - 1) + 2 k (k + 1).
     \]
   \end{enumerate}
-  When $4 c^2 m \le n^2$ and $n \ge 4c$, the arithmetic lemma \code{correction_le_deficit} shows $2k(k+1) \le (t-1)m$, forcing $t|F_{\bar{v}}| \le t m + (n-1)$ and hence $|\mathcal{F}| = (s - m) + |F_{\bar{v}}| \le s + \lfloor (n-1)/t \rfloor$.
+  When $4 c^2 m \le n^2$ and $n \ge 4c$, the arithmetic lemma \code{correction_le_deficit} shows $2k(k+1) \le m$, so $t|F_{\bar{v}}| \le t m + (n-1)$ and hence $|\mathcal{F}| = (s - m) + |F_{\bar{v}}| \le s + \lfloor (n-1)/t \rfloor$.
 \end{itemize}
+These three hypotheses are verbatim the statements of the Left to Solve reduction steps \code{R1.H1}, \code{R1.H2}, \code{R1.H3} of this root (Section~\ref{sec:prov}).
 
 \subsection{Stability via Local Starification and Deletion Lemma}
-The stability engine \code{Stability.stability_of_star_size} deduces \code{Exact.H1} from three structural modules:
+The stability theorem \code{Stability.stability_of_star_size} deduces \code{Exact.H1} from three structural modules:
 \begin{itemize}
-  \item \textbf{Local starification (\code{OMA.localStars} : \code{Stability.H1}):} Using the intersecting property of common links (\code{CN_intersecting}) and the cubic-deficit bound for non-star links with a $3$-element root (\code{card_CN_le}), \code{OMA.localStars} deletes a negligible fraction of edges so that every remaining $(t-2)$-set link behaves locally like a star.
-  \item \textbf{Deletion lemma and edge exchange (\code{OMA_DL}):} A dedicated 2{,}000-line combinatorial deletion engine models compatibility graphs on $(t-2)$-sets and vertex pairs via \code{Inv}, \code{BetaPair}, and triangles \code{tri}. In three pruning stages (\code{stage2_ker}, \code{mem_F0_tri}, \code{cn_Fn}), incompatible pairs are classified into $\beta$-triangles and cleaned by the final exchange theorem \code{exchange}.
-  \item \textbf{Common-center alignment (\code{OMA.alignedStars} : \code{Stability.H2}):} Projecting each block onto a bipartite $3$-graph (\code{proj}, \code{DLStruct}), the formalization proves a monochromatic $K_{2,t}$ lemma (\code{mono_K2t}), rules out heavy $\beta$-triangles (\code{no_beta_in_V}), and averages over permutations (\code{perm_avg}, \code{block_cluster}, \code{avg_gam}, \code{avg_alpha}) via cyclic transversal shifts (\code{shift}, \code{blk}) to show that almost all local stars share a single global center $v$.
+  \item \textbf{Local starification (\code{OMA.localStars} : \code{Stability.H1}):} Using that common links are intersecting in an avoiding family (\code{CN_intersecting}) and the bound of at most $3 n^{t-3}$ members for a non-star common link with a three-element root set (\code{card_CN_le}), \code{OMA.localStars} deletes at most an $\varepsilon$-fraction of $\binom{n-1}{t-1}$ edges so that, for every pair of vertices $x \ne y$, the common link (the $(t-1)$-sets $S$ with $S \cup \{x\}$ and $S \cup \{y\}$ both edges) is a star. The file header describes this as an elementary proof of a weak form of \cite[Lemma~2.1]{HMY2026}.
+  \item \textbf{Deletion lemma and edge exchange (\code{OMA_DL}):} A combinatorial deletion module of about 2{,}300 lines, following \cite[Lemma~6.1 and \S6.3]{HMY2026}, models compatibility graphs via \code{Inv}, \code{BetaPair}, and triangles \code{tri}. In three pruning stages (\code{stage2_ker}, \code{mem_F0_tri}, \code{cn_Fn}), incompatible pairs are classified into $\beta$-triangles and cleaned by the final exchange theorem \code{exchange}.
+  \item \textbf{Common-center alignment (\code{OMA.alignedStars} : \code{Stability.H2}):} Projecting each block onto a bipartite $3$-graph (\code{proj}, \code{DLStruct}), the formalization proves a monochromatic $K_{2,t}$ lemma (\code{mono_K2t}), rules out heavy $\beta$-triangles (\code{no_beta_in_V}), and averages over permutations (\code{perm_avg}, \code{block_cluster}, \code{avg_gam}, \code{avg_alpha}) via cyclic transversal shifts (\code{shift}, \code{blk}) to show that almost all local stars share a single center $v$.
 \end{itemize}
 
 \subsection{Logarithmic Deficit Collapse and Off-Star Incidence Counting}
-The last 3{,}400 lines establish both the deficit collapse (\code{OMA.smallDeficit} and \code{OMA.alignedDeficit}) and the sharp off-star bound (\code{OMA.offStar}).
+The final roughly 3{,}200 lines establish the deficit bounds (\code{OMA.smallDeficit} and \code{OMA.alignedDeficit}) and the off-star bound (\code{OMA.offStar}). The file header states that this part follows \cite[Section~3.2]{HMY2026}, and that its auxiliary crude bound uses a tripartite specialization of the charge method of Zhang \cite[Section~2]{Zhang2026}.
 \begin{itemize}
-  \item \textbf{Common fillers and missing links (\code{Erdos643CommonFiller}, \code{Erdos643ExceptionalBounds}):} Defining \code{missingLinks F v t} as the $(t-1)$-subsets $E$ off $v$ with $E \cup \{v\} \notin \mathcal{F}$, the lemma \code{filler_count_le_missing} covers admissible off-star fillers by missing links, leading to the sharp incidence-to-exceptional estimate \code{incidence_to_exceptional_bound_sharp}.
-  \item \textbf{Ordered path counting and $n \log n$ deficit bound (\code{Erdos643DeficitPaths}, \code{Erdos643CrudeAmbient}):} Using link buckets (\code{goodBucket}, \code{good_bucket_le_exceptional_plus_peak}), double counting of one-vertex deletions (\code{bad_link_mass_eq_vertex_sum}), and an ambient crude bound (\code{Erdos643CrudeAmbient.card_uniform_le}, using rainbow colorings \code{colorEquivOnEdge} and tripartite tuple bounds \code{card_fin_tuple_le_of_tripartite_bound}), the formalization derives competing upper (\code{path_count_upper}) and lower (\code{path_mass_lower}) path counts. When $m > n \log n$, \code{incompatible_path_counts} and \code{deficit_le_n_log_n} yield a contradiction, proving both \code{OMA.smallDeficit} ($4 c^2 m \le n^2$ for large $n$) and \code{OMA.alignedDeficit}.
-  \item \textbf{Sharp off-star counting (\code{Erdos643OffStarLower}, \code{Erdos643OffStarProof}):} Once $4 c^2 m \le n^2$, \code{intersection_card_le_two} shows that distinct off-star edges intersect in at most $2$ vertices. Combining the incidence lower bound \code{off_star_incidence_lower} with the exceptional-incidence upper bound \code{card_exceptional_incidences_le} proves \code{off_star_bound} and hence \code{OMA.offStar}, closing \code{OMA.solution}.
+  \item \textbf{Common fillers and missing links (\code{Erdos643CommonFiller}, \code{Erdos643ExceptionalBounds}):} Defining \code{missingLinks F v t} as the $(t-1)$-subsets $E$ off $v$ with $E \cup \{v\} \notin \mathcal{F}$, the lemma \code{filler_count_le_missing} covers admissible off-star fillers by missing links, leading to the incidence-to-exceptional estimate \code{incidence_to_exceptional_bound_sharp}.
+  \item \textbf{Ordered path counting and the $n \log n$ deficit bound (\code{Erdos643DeficitPaths}, \code{Erdos643CrudeAmbient}):} Using link buckets (\code{goodBucket}, \code{good_bucket_le_exceptional_plus_peak}), double counting of one-vertex deletions (\code{bad_link_mass_eq_vertex_sum}), and an ambient crude bound (\code{Erdos643CrudeAmbient.card_uniform_le}, using rainbow colorings \code{colorEquivOnEdge} and tripartite tuple bounds \code{card_fin_tuple_le_of_tripartite_bound}), the formalization derives competing upper (\code{path_count_upper}) and lower (\code{path_mass_lower}) path counts. When $m > n \log n$, \code{incompatible_path_counts} and \code{deficit_le_n_log_n} yield a contradiction, giving both \code{OMA.smallDeficit} ($4 c^2 m \le n^2$ for large $n$) and \code{OMA.alignedDeficit}.
+  \item \textbf{Off-star counting (\code{Erdos643OffStarLower}, \code{Erdos643OffStarProof}):} Under the small-deficit hypothesis, \code{intersection_card_le_two} shows that distinct off-star edges intersect in at most $2$ vertices. Combining the incidence lower bound \code{off_star_incidence_lower} with the exceptional-incidence upper bound \code{card_exceptional_incidences_le} proves \code{off_star_bound} and hence \code{OMA.offStar}, which closes \code{OMA.solution}.
 \end{itemize}
 
-\begin{remark}[Upstream Provenance]
-As recorded in the header of \code{Erdos643.erdos_643.variants.exact_t_ge_four.lean}, the formalization follows Huang, Ma, and Yang \cite{HMY2026} and integrates Apache-2.0 Open Math Agents components: the exact reduction, star-deficit bounds, off-star count, and stability reduction by \code{@justusklocke-cloud}, and the local starification, common-center stability, and logarithmic-deficit adaptation by \code{@peyton-thalman} (PRs~\#17305, \#19724, and \#16483), unified into a single direct root proof sharing common incidence estimates.
-\end{remark}
+\section{Provenance and Credits}\label{sec:prov}
 
-\section{Verification Audit and Artifact Ledger}
+\paragraph{Mathematics.} The argument is that of Huang, Ma, and Yang \cite{HMY2026}; the construction is F\"uredi's \cite{Furedi1984}. Parts of the star-deficit section use a specialization of the charge method of Zhang \cite{Zhang2026}, as stated in the file.
 
-Table~\ref{tab:ledger-10} records the verification status and structural metrics for Cluster~10.
+\paragraph{Lean code.} The header of the proof file reads: ``Lean formalization assembled from open-math-agents (Apache-2.0). The exact reduction, star-deficit bounds, off-star count and stability reduction are by @justusklocke-cloud. The local starification, common-center stability and logarithmic-deficit adaptation are by @peyton-thalman (PRs 17305, 19724 and 16483). This file integrates the two reductions, sharing their common incidence estimates.'' Individual sections carry the further line ``Credit: @justusklocke-cloud''. The author's contribution is this integration into a single file that proves the root statement directly. On Left to Solve (\url{https://lefttosolve.com/p/Erdos643.erdos_643.variants.exact_t_ge_four}), the reduction \code{R1} of this root into the three steps \code{R1.H1}--\code{R1.H3} is credited to \code{@justusklocke-cloud}, who also closed \code{R1.H2} and \code{R1.H3} (Open Math Agents PRs \#14895 and \#14920); \code{R1.H1} was closed separately by \code{@Dolcruz} (PR \#99185, December 2026), after PR~\#37257 had been merged. The Left to Solve solution record for the root names \code{aliuyar1234} (PR~\#37257).
+
+\paragraph{Provenance.} The Lean proof file was produced with AI coding agents operated by the author; the PR body records the agent as \code{t3-code} and the model as \code{gpt-6.2-astra}. The adapted code is credited above as stated in the file header.
+
+\section{Verification Evidence}
+
+Table~\ref{tab:ledger-10} records the submission.
 
 \begin{table}[ht]
 \centering
-\caption{Verification audit and artifact ledger for Cluster~10 (\code{10-erdos-643-hypergraph-turan}).}
+\caption{Submission ledger for \code{10-erdos-643-hypergraph-turan}.}
 \label{tab:ledger-10}
 \begin{tabular}{@{}l >{\raggedright\arraybackslash}p{6.6cm} rrl@{}}
 \toprule
 PR & Target Problem ID & Lean Lines & Decls & Status \\
 \midrule
-\href{https://github.com/lefttosolve2/open-math-agents/pull/37257}{\#37257} & \code{Erdos643.erdos_643.variants.exact_t_ge_four} & 10{,}911 & 418 & Merged (Direct Root) \\
+\href{https://github.com/lefttosolve2/open-math-agents/pull/37257}{\#37257} & \code{Erdos643.erdos_643.variants.exact_t_ge_four} & 10{,}911 & 488 & Merged \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Soundness and Axiom Audit.}
-Static inspection and Lean~4 kernel verification of \code{lean/Erdos643.erdos_643.variants.exact_t_ge_four.lean} confirm:
 \begin{itemize}
-  \item \textbf{Direct root proof:} \code{has_direct_root_proof = true}; \code{OMA.solution} proves the exact type of \code{Erdos643.erdos_643.variants.exact_t_ge_four}.
-  \item \textbf{Zero gaps or unsafe shortcuts:} 0 occurrences of \code{sorry}, 0 occurrences of \code{admit}, 0 occurrences of \code{native_decide}, and 0 custom \code{axiom} declarations.
-  \item \textbf{Standard logical foundation:} Verified strictly within the standard Lean~4 + \code{Mathlib} axiom profile \code{[propext, Classical.choice, Quot.sound]}.
-  \item \textbf{Repository status:} Merged in PR~\#37257 (2026-11-28) and archived in \code{10-erdos-643-hypergraph-turan}.
+  \item \textbf{Status:} accepted by the Left to Solve Lean checker and merged (PR~\#37257, 2026-11-28); Left to Solve credits the root to \code{aliuyar1234}.
+  \item \textbf{Checker policy:} according to the checker script \code{tools/check.sh} of the Open Math Agents repository, acceptance means that the file compiled against the pinned \code{FormalConjectures} statement and that the axiom report of the target theorem lies within \code{propext}, \code{Classical.choice}, \code{Quot.sound}. The PR body states ``Checked locally with tools/oma.sh check.''; the author did not retain a local build or \code{\#print axioms} log.
+  \item \textbf{Static inspection} of \code{lean/Erdos643.erdos_643.variants.exact_t_ge_four.lean} (identical to the submitted file): no occurrences of \code{sorry}, \code{admit}, \code{native_decide}, or \code{axiom}. The declaration count 488 is a regular-expression count of \code{theorem}, \code{lemma}, \code{def}, and \code{abbrev} declarations.
 \end{itemize}
 
 \begin{thebibliography}{9}
@@ -160,20 +168,20 @@ Static inspection and Lean~4 kernel verification of \code{lean/Erdos643.erdos_64
 \bibitem{HMY2026}
 H.~Huang, J.~Ma, and T.~Yang, \emph{Extremal hypergraphs without generalized 4-cycles}, arXiv:2609.37744 (2026).
 
+\bibitem{Zhang2026}
+L.~Zhang, \emph{Extremal 3-uniform hypergraphs without generalized 4-cycles}, arXiv:2610.34038 (2026).
+
 \bibitem{Furedi1984}
-Z.~F\"uredi, \emph{Hypergraphs in which all disjoint pairs have distinct unions}, Combinatorica \textbf{4} (1984), 161--168.
+Z.~F\"uredi, \emph{Hypergraphs in which all disjoint pairs have distinct unions}, Combinatorica \textbf{4} (1984), 161--168, doi:10.1007/BF02579216.
 
 \bibitem{PikhurkoVerstraete2009}
-O.~Pikhurko and J.~Verstra\"ete, \emph{The maximum size of hypergraphs without generalized 4-cycles}, J.\ Combin.\ Theory Ser.\ A \textbf{116} (2009), 637--649.
-
-\bibitem{Erdos643}
-T.~F.~Bloom (ed.), \emph{Erd\H{o}s Problem \#643}, \url{https://www.erdosproblems.com/643}.
+O.~Pikhurko and J.~Verstra\"ete, \emph{The maximum size of hypergraphs without generalized 4-cycles}, J.\ Combin.\ Theory Ser.\ A \textbf{116} (2009), 637--649, doi:10.1016/j.jcta.2008.09.002.
 
 \bibitem{Lean4}
-L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in CADE-28, LNCS 12699, Springer, 2021, pp.~625--635.
+L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in CADE-28, LNCS 12699, Springer, 2021, pp.~625--635, doi:10.1007/978-3-030-79876-5\_37.
 
 \bibitem{Mathlib}
-The mathlib Community, \emph{The Lean mathematical library}, in CPP 2020, ACM, 2020, pp.~367--381.
+The mathlib Community, \emph{The Lean mathematical library}, in CPP 2020, ACM, 2020, pp.~367--381, doi:10.1145/3372885.3373824.
 
 \end{thebibliography}
 

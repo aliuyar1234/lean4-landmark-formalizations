@@ -1,0 +1,51 @@
+\section{Moment matrix extension: efficiency for all blocks $c\le 11$ and every $n\le 20$}
+\label{sec:moment-matrix-tensor}
+
+\paragraph{Source.}
+Conjecture~1 of Shi, Lindberg and Kileel~\cite{moment-matrix-tensor-slk}, concerning the moment matrix
+extension algorithm of Brachat, Comon, Mourrain and Tsigaridas~\cite{moment-matrix-tensor-bcmt}.
+Left to Solve problem \code{arxiv-2506.22564} (\url{https://lefttosolve.com/p/arxiv-2506.22564}).
+
+\paragraph{Statement.}
+For a symmetric order-4 tensor of rank $r$ in $n+1$ variables, written in an affine chart as
+$\sum_{k=1}^r w_k(1,z_k)^{\otimes4}$, the moment matrix extension method leads to linear systems E1
+and E2 in the unknown quintic moments. Fix the first $r$ monomials of degree at most two in the
+order of the paper's Condition~4.5 and the block ranks $R(n,c)=\sum_{j=0}^{c}(n+1-j)$. The Lean
+statement \code{OMA.S_arxiv_2506_22564.main} has two parts. \emph{Part~1}: if $1\le c\le n$ and the
+number of quintic unknowns does not exceed the number of E1 rows (the counts of the paper's
+Theorem~4.8), then E1 alone has only the trivial solution for some points $z$ and nonzero weights $w$
+with invertible Hankel minor (``E1-efficiency'' at rank $R(n,c)$). \emph{Part~2}: E1-efficiency at
+some block rank $R(n,c)\ge r$ implies that E1 and E2 together are efficient at rank $r$. The paper
+proves efficiency for $r\le 2n+1$ ($n\ge3$) and gives finite-field computations for $n\le17$.
+
+\paragraph{What was established.}
+We prove Part~2 in full and Part~1 for every block $c\le11$ in every dimension $n$; together
+these give the complete Lean statement for every $n\le20$. Status: \emph{argued on paper, not
+machine-checked}, with the base cases of (c) certified by exact rank computations modulo the prime
+$65521$ in Python/C++.
+\begin{enumerate}
+\item[(a)] \emph{Part~2 for all $n$ and $r$.} After dividing by the Hankel determinant, all weights
+  drop out of the E1/E2 rows. For $r>n+1$ the joint kernel is identified with the dual of
+  $S_5/(K_Z S_3)$, where $S=\mathbb C[x_1,\dots,x_n]$ and $K_Z$ is the space of quadrics $q$ for
+  which $q+\ell$ vanishes on the point set $Z$ for some $\ell$ of degree at most one. Deleting points
+  from a witness at the larger block rank (keeping a nonzero minor of the initial basis) only enlarges
+  $K_Z$, which gives Part~2; the case $r\le n+1$ is immediate.
+\item[(b)] \emph{Part~1 as a spanning problem.} At a block with $C=(x_1,\dots,x_c)$ and $J=(C)$,
+  E1-efficiency is equivalent to $(J^2)_3K_Z=(J^2)_5$.
+\item[(c)] \emph{Part~1 for every $c\le 11$ and every $n$.} An induction on $n$ at fixed $c$
+  (adjoin a variable, place the old points at $t=0$ and copy $c+1$ affinely independent anchor
+  points to $t=1$) propagates the spanning identity provided the base configuration also satisfies a
+  quartic condition $A_2\,\rho(K_Z)=A_4$ on $A=\mathbb C[C]$. Base configurations satisfying both
+  conditions are certified at $(c,n_0)=(1,4),(2,5),(3,7),(4,8),(5,10),(6,12),(7,13),(8,15),(9,16),
+  (10,18),(11,19)$, where $n_0$ is the first $n$ satisfying the row-count hypothesis. The point and
+  weight data are integers, so full rank modulo $p$ gives a nonzero complex minor.
+\end{enumerate}
+This extends the authors' range $r\le 2n+1$ (the block $c=1$) to all blocks $c\le11$, in every
+dimension where the row-count hypothesis holds.
+
+\paragraph{What remains open.}
+Part~1 for unbounded $c$: the induction needs a base witness for each $c$, and a uniform construction
+is still missing. The first uncovered block is $(n,c)=(21,12)$, with $47{,}970$ E1 rows and
+$45{,}903$ unknowns.
+
+\paragraph{Working folder.} \code{93-lts-moment-matrix-tensor}.

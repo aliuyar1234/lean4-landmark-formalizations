@@ -1,0 +1,161 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{Cells with Every Number of Sides in Regular Polygons with All Diagonals Drawn: A Lean~4 Proof}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Peter Luschny asked on MathOverflow (question 385729, March 2021) whether for every integer $n\ge3$ some regular $m$-gon with all sides and diagonals drawn contains a cell with exactly $n$ sides. For odd $n$ the central cell of the regular $n$-gon answers this, as Shannon and Sloane note in OEIS A342222; their computations give examples for every even $n\le18$, and no example with an even number $n\ge20$ of sides was known. We answer the question affirmatively for every $n$. A 2{,}086-line Lean~4 file proves the Left to Solve formalization of the question, which matches it exactly. For $n\ge4$ the file uses $N=5^{n-3}$ and $m=2000N^3$, and exhibits a cell near the midpoint of a side of the regular $m$-gon whose sides lie on the $n-2$ chords indexed by the ordered factorizations of $N$ and two further chords. The proof is checked by a local Lean build (Lean~4.33.1, no errors or warnings, axioms \code{propext}, \code{Classical.choice} and \code{Quot.sound} only) and submitted to Left to Solve as Open Math Agents PR~\#184474. We explain how the formal statement relates to the question, outline the proof along the structure of the file, and record the verification evidence.
+\end{abstract}
+
+\section{Problem and source}
+
+Draw all sides and diagonals of a regular $m$-gon. They cut the interior of the polygon into convex polygonal \emph{cells}. Luschny's question (\url{https://mathoverflow.net/questions/385729}, posted 6 March 2021) reads: ``For any integer $n\ge3$, does there exist a regular $m$-gon with all diagonals drawn containing a cell with $n$ sides?'' It points to OEIS A342222 (\url{https://oeis.org/A342222}), by Scott R.\ Shannon and N.~J.~A.\ Sloane, in which $a(n)$ is the least such $m$, or $-1$ if there is none. The question had no posted answer when this note was written.
+
+What was known, as recorded in the OEIS entries:
+\begin{itemize}
+  \item For odd $n$, $a(n)=n$: the central cell of the regular $n$-gon is a smaller regular $n$-gon, and a cell of a convex $m$-gon with all diagonals drawn has at most $m$ sides (Shannon and Sloane's proof in A342222).
+  \item For even $n\le18$ the least hosts $a(4),a(6),\dots,a(18)$, found by computer, are $6$, $9$, $13$, $29$, $40$, $43$, $212$ and $231$.
+  \item The entry records that $a(20)$, if it exists, exceeds $765$. The companion sequence A349784 (\url{https://oeis.org/A349784}), the largest cell size excluding the central cell, comments that the data up to $765$ suggest it is possibly bounded. In a comment on the question (7 March 2021), Timothy Chow noted that, as the OEIS entry then stated, even the existence of a $16$-sided cell appeared to be unknown; the $16$- and $18$-sided examples now listed were found later.
+\end{itemize}
+Balko, Brötzner, Klute and Tkadlec \cite{BBKT2025} study faces of convex rectilinear drawings of $K_n$ and ask, as Problem~2 of the arXiv version, the stronger question whether for every $k\ge3$ \emph{every} sufficiently large regular drawing contains a $k$-face; they cite the Shannon--Sloane values. Poonen and Rubinstein \cite{PR1998} count the intersection points and regions of the regular $m$-gon with all diagonals drawn; their results do not distinguish cells by their number of sides.
+
+On Left to Solve the problem is \code{mo-385729} (\url{https://lefttosolve.com/p/mo-385729}), listed as ``research open (formalized here)''. Its statement file credits @Cameron-Lyons for the formalization. At the time of writing Left to Solve records no solution.
+
+We searched MathOverflow, the OEIS entries above and arXiv for an earlier general answer and found none. This search is not exhaustive.
+
+\section{The formal statement}
+
+The Left to Solve statement file \code{statements/mo-385729.lean} (module \code{OMAStatements.S_mo_385729}) reads, without its import line and namespace wrapper:
+\begin{leancode}
+/-- The vertices of the regular polygon on the complex unit circle. -/
+noncomputable def vertex (m : $\N$) (i : Fin m) : $\C$ :=
+  Complex.exp (Complex.I * ((2 * Real.pi * (i.val : $\R$) / (m : $\R$) : $\R$) : $\C$))
+
+/-- The interior after drawing the sides and all diagonals. -/
+def cutInterior (m : $\N$) : Set $\C$ :=
+  interior (convexHull $\R$ (Set.range (vertex m))) $\setminus$
+    $\textstyle\bigcup$ i : Fin m, $\textstyle\bigcup$ j : Fin m, segment $\R$ (vertex m i) (vertex m j)
+
+/-- For every n $\ge$ 3, some regular polygon has a cell with exactly n sides. -/
+theorem main : $\forall$ n : $\N$, 3 $\le$ n $\to$ $\exists$ m : $\N$, 3 $\le$ m $\land$ $\exists$ x $\in$ cutInterior m,
+    ((closure (connectedComponentIn (cutInterior m) x)).extremePoints $\R$).ncard = n
+\end{leancode}
+The vertices are the $m$-th roots of unity; since a similarity preserves cells and their side counts, this loses nothing. A cell is a connected component of the open polygon minus all drawn segments (the degenerate segments with $i=j$ are single vertices and do not meet the open polygon). Its number of sides is counted as the number of extreme points of its closure. A cell is an open convex polygon with nonempty interior, so its closure is a compact convex polygon, whose extreme points are exactly its corners; their number equals the number of sides. The statement is therefore an exact formalization of Luschny's question, stated in its affirmative form. It asks only for \emph{some} $m$, not for the least one and not for all large $m$.
+
+The submitted file proves
+\begin{leancode}
+theorem OMA.solution : type_of% @OMA.S_mo_385729.main
+\end{leancode}
+directly; Left to Solve lists no reduction steps for this problem.
+
+\section{Proof outline}
+
+The file treats $n=3$ separately and gives one uniform construction for $n\ge4$; it does not use the trivial odd-$n$ cells or the computed examples. The construction is chosen for a clean proof, not for small hosts: for $n=4$ it uses $m=250{,}000$, whereas $a(4)=6$.
+
+\paragraph{The case $n=3$ (\code{triangle_case}).} For $m=3$ the drawn segments are the three sides, so \code{cutInterior 3} is the open triangle (\code{triangle_cut}, via an affine basis). The component of $0$ is the whole triangle, whose closure has the three vertices as extreme points.
+
+\paragraph{The construction for $n\ge4$.} Fix an odd $N\ge5$, put $M=N-2$, and let $m$ be even with $m>N$ and $h=\pi/(2m)<1/(1000N^3)$ (structure \code{Config}). Rotate by $-\pi/m$, so that the vertices have arguments $\pm a\pi/m$ for odd $0<a<m$, and apply the projective change of coordinates
+\[
+(u,v)\longmapsto (X,Y)=\Bigl(\frac{v}{h(1+u)},\ \frac{1-u}{h^2(1+u)}\Bigr),
+\]
+defined on $u>-1$ (\code{straight}, \code{unstraight}, packaged as the partial homeomorphism \code{chart}). It maps segments onto segments (\code{straight_segment}) and therefore transports interiors, closures, connected components, convex hulls and extreme points (\code{chart_image_interior}, \code{chart_image_closure}, \code{chart_image_component}, \code{chart_image_hull}, \code{chart_image_extreme}). Writing $t_a=\tan(ah)/h$, the vertex with signed odd index $\pm a$ goes to the parabola point $(\pm t_a,t_a^2)$ (\code{vertex_straight}), and the chord from $(-t_a,t_a^2)$ to $(t_b,t_b^2)$ lies on the line (\code{chord})
+\[
+Y=F_{ab}(X)=t_at_b+(t_b-t_a)\,X .
+\]
+Since $t_a\approx a$, near $X=0$ all chords with the same product $ab$ pass close to the same height. The cubic term of the tangent separates them. The file proves $|\tan u-u-u^3/3|\le u^5$ for $0\le u\le 1/4$ (\code{tan_estimate}, by comparing derivatives on $[0,u]$) and from it explicit error bounds for the intercepts $t_at_b$ and slopes $t_b-t_a$ (\code{abscissa_error}, \code{chord_intercept_error}, \code{chord_slope_error}, \code{chord_error}): the intercept of $F_{ab}$ is $ab+\tfrac{ab}{3}(a^2+b^2)h^2$ up to $O(h^4)$ terms with explicit constants.
+
+\paragraph{The cell.} The candidate cell is the open region bounded below by the two lines $F_{1M}$, $F_{M1}$ and above by the lines $F_{ab}$ for all ordered pairs with $ab=N$ (\code{constraints}, \code{Band}). It contains the point $(X,Y)=(0,N-1)$ (\code{band_middle}), which corresponds to the point $e^{i\pi/m}\,\frac{1-(N-1)h^2}{1+(N-1)h^2}$ of the original polygon (\code{witness}, \code{witness_image}). The main estimates are:
+\begin{itemize}
+  \item the region lies in the strip $|X|<1/2$ and is compact (\code{band_bounded_x}, \code{band_compact});
+  \item every other chord misses the open region: chords with product below $M$ stay below it, chords with product above $N$ stay above it, and since $N$ is odd no odd product lies strictly between $M$ and $N$ (\code{small_product_below}, \code{big_product_above}, \code{all_chords_avoid}, \code{avoids_segments});
+  \item each of the $d(N)+2$ constraints is the only active one at some point of the boundary (\code{band_sides}, using the test points $X=-\tfrac23 N(b-a)h^2$ for the upper lines and \code{lower_sample} for the lower pair); \code{lower_dominates} shows that the other chords of product $M$ lie below the two lower lines.
+\end{itemize}
+A general lemma about finite systems of strict linear inequalities identifies the connected component of the cut region containing the witness with the strict region (\code{region_cell}) and its closure with the weak region (\code{closure_region}).
+
+\paragraph{Counting corners.} \code{polygon_extreme_count} states: if a compact region $\{z:\ell_i(z)\ge0\ \forall i\}$ is cut out by finitely many non-vertical half-planes, each of which is the only active constraint at some point, then its number of extreme points equals the number of constraints. The proof shows that a point is extreme iff two constraints are active there (\code{extreme_iff_two_active}), that each side carries exactly two extreme points (\code{two_extremes_on_face}) and that each extreme point lies on exactly two sides (\code{two_sides_at_extreme}). Applied to the cell this gives $d(N)+2$ corners in the chart, and \code{transfer_polygon} carries the count back to \code{cutInterior m} (\code{drawing_result}).
+
+\paragraph{Choosing $N$.} \code{many_sides} takes $N=5^r$ with $r\ge1$, whose ordered factor pairs are $(5^i,5^{r-i})$ for $0\le i\le r$ (\code{factorPair_range}), and $m=2000N^3$. This gives a cell with $2+(r+1)$ sides. The final theorem uses $r=n-3$ for $n\ge4$ and \code{triangle_case} for $n=3$.
+
+Because the hosts $m=2000N^3$ are even, the centre of the polygon lies on diameters and the constructed cells are not central cells. The construction therefore also yields off-centre cells with arbitrarily many sides, which bears on the A349784 comment quoted above. This is a property of the construction in the file; the formal statement \code{main} does not record it.
+
+\section{Verification and status}
+
+\begin{table}[ht]
+\centering
+\caption{Artifact ledger for \code{45-luschny-polygon-diagonal-cells}.}
+\label{tab:ledger-45}
+\begin{tabular}{@{}llrl@{}}
+\toprule
+PR & Target problem ID & Lean lines & Status \\
+\midrule
+\href{https://github.com/lefttosolve2/open-math-agents/pull/184474}{\#184474} & \code{mo-385729} & 2{,}086 & submitted; see status page \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Status.} Submitted to Left to Solve as PR~\#184474 (opened 2 December 2026, head commit \code{05dbb976}); the current status is tracked at \url{https://aliuyar.dev/math/luschny-polygon-diagonal-cells-lean4/}.
+  \item \textbf{Static scan.} The archived file \code{lean/mo-385729.lean} has SHA-256 \code{0fe749c1...4bc4830e4a} (abbreviated). It is byte-identical to the file in the PR head commit and to the locally compiled file. It contains no \code{sorry}, \code{admit}, \code{native_decide} or \code{axiom} declarations.
+  \item \textbf{Local build (saved logs).} Before submission the file was compiled with Lean~4.33.1 and Mathlib at commit \code{0df444a3}, against the verbatim statement module, with default heartbeat limits. The saved compiler log is empty (no errors, no warnings). A separate audit file checks \code{example : type\_of\% @OMA.S\_mo\_385729.main := OMA.solution} and prints \code{'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]}. A second compilation of an identical copy also produced an \code{.olean}; its log was not saved.
+  \item \textbf{Author's pre-submission check.} The PR body additionally records that the repository's \code{tools/lint.py} returned \texttt{\{"ok": true, "errors": []\}}. No log of that run was saved.
+  \item \textbf{Review.} Neither the Lean proof nor the informal argument behind it has been independently reviewed.
+\end{itemize}
+
+\paragraph{Supplementary material (not machine-checked, not reviewed).} The working notes contain a prose version of the argument and two Python programs, which are not part of the formal proof. One program enumerates all cells for $3\le m\le100$ and $m\in\{212,231\}$, using exact cyclotomic comparisons; according to the notes, its region totals agree with the Poonen--Rubinstein formula and its maxima agree with the listed terms of A349784. The other program certifies by interval arithmetic a $20$-sided cell for $N=3^2\cdot5^2\cdot7=1575$ in the regular $131{,}072$-gon. The notes also sketch, on paper only, an extension of the construction to every $m\ge2000N^3$, odd or even, which would bear on Problem~2 of \cite{BBKT2025}. None of this is claimed here.
+
+\section{Provenance and credits}
+
+The question is Peter Luschny's. The odd case, the computed least hosts for even $n\le18$ and the bounds in A342222 and A349784 are due to Scott R.\ Shannon and N.~J.~A.\ Sloane. The Lean statement is Left to Solve's; its file credits @Cameron-Lyons for the formalization. The Lean proof was produced with AI coding agents operated by the author; the PR body records the agent as codex with model gpt-6.2-astra. The file header credits @aliuyar1234 and contains no credits for adapted code; the file builds only on Mathlib \cite{Mathlib2020}, and the PR body records no third-party contributions. The prose argument, the local checks and the supplementary computations were also produced with AI coding agents operated by the author. Source archive: \url{https://github.com/aliuyar1234/lean4-landmark-formalizations/tree/main/45-luschny-polygon-diagonal-cells}.
+
+\begin{thebibliography}{9}
+
+\bibitem{BBKT2025}
+M.~Balko, A.~Brötzner, F.~Klute and J.~Tkadlec, \emph{Faces in rectilinear drawings of complete graphs}, European J.\ Combin.\ \textbf{130} (2025), 104217, \href{https://doi.org/10.1016/j.ejc.2025.104217}{doi:10.1016/j.ejc.2025.104217}; \href{https://arxiv.org/abs/2507.00313}{arXiv:2507.00313}.
+
+\bibitem{Mathlib2020}
+The mathlib Community, \emph{The Lean mathematical library}, in Proc.\ 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), 2020, pp.~367--381, \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\bibitem{PR1998}
+B.~Poonen and M.~Rubinstein, \emph{The number of intersection points made by the diagonals of a regular polygon}, SIAM J.\ Discrete Math.\ \textbf{11} (1998), no.~1, 135--156, \href{https://doi.org/10.1137/S0895480195281246}{doi:10.1137/S0895480195281246}; \href{https://arxiv.org/abs/math/9508209}{arXiv:math/9508209}.
+
+\end{thebibliography}
+
+\end{document}
